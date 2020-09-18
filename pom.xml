@@ -114,7 +114,8 @@
                 <module>textarea</module>
                 <module>user</module>
                 <module>userauditservice</module>
-                <module>usermembership</module>
+		<module>usermembership</module>
+                <module>uva-assets</module>
                 <module>velocity</module>
                 <module>web</module>
                 <module>webcomponents</module>

@@ -1,0 +1,12 @@
+<?xml version="1.0"?>
+
+<registration>
+
+	<tool
+			id="sakai.uva.utils"
+			title="UVA Utilities"
+			description="UVA custom tools and utilities">
+
+	</tool>
+
+</registration>

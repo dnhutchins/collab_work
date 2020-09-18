@@ -1,0 +1,52 @@
+<div class="portletBody">
+#if($menu)
+	#toolbar($menu)
+#end
+	<style>
+		table.listHier {
+			font-size: 9pt;
+			table-layout: fixed;
+		}
+		table.listHier tr th {
+			font-weight: bold;
+		}
+		table.listHier tr td {
+			font-size: 9pt;
+			word-wrap: break-word;
+		}
+		table.listHier tr th:nth-of-type(1), table.listHier tr td:nth-of-type(1) {
+			width: 35%;
+		}
+		table.listHier tr th:nth-of-type(2), table.listHier tr td:nth-of-type(2) {
+			width: 50%;
+		}
+		table.listHier tr th:nth-of-type(3), table.listHier tr td:nth-of-type(3) {
+			width: 15%;
+		}
+		table.listHier .fa {
+			font-family: FontAwesome;
+		}
+	</style>
+
+	<h4>$tlang.getString("utils.props")</h4>
+
+	#if ($alertMessage) <div class="alertMessage">$tlang.getFormattedMessage('utils.alert.message', $validator.escapeHtml($alertMessage))</div> #end
+
+	<table class="listHier lines" cellspacing="0" border="0">
+		<tr>
+			<th>$tlang.getString("utils.props.name")</th>
+			<th>$tlang.getString("utils.props.value")</th>
+			<th>$tlang.getString("utils.props.source")</th>
+		</tr>
+		#foreach($config in $props-configs)
+		    #if ($config.getSource().contains(".properties"))
+			<tr>
+				<td>$config.getName()</td>
+				<td>#if($config.isSecured()) <i class="fa fa-lock"></i> #else $config.getValue().replace("<", "&lt;") #end</td>
+				<td>$config.getSource()</td>
+			</tr>
+		    #end
+		#end
+	</table>
+
+</div>

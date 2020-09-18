@@ -1,0 +1,71 @@
+##<!-- $Header: /cvs/sakai2/legacy/tools/src/webapp/vm/admin/chef_presence.servers-List.vm,v 1.3 2005/05/24 20:00:39 gsilver.umich.edu Exp $ -->
+<div class="portletBody">
+#if($menu)
+	#toolbar($menu)
+#end
+	<style>
+		#cmForm div {
+			padding: 4px;
+		}
+		#cmForm div input {
+			margin-right: 4px;
+		}
+		table.tablesorter {
+			background-color: #CDCDCD;
+			margin:10px 0pt 15px;
+			font-size: 9pt;
+			width: 100%;
+			text-align: left;
+		}
+		table.tablesorter thead tr th, table.tablesorter tfoot tr th {
+			background-color: #E6EFED;
+			font-size: 9pt;
+			padding: 4px;
+		}
+		table.tablesorter tbody td {
+			color: #3D3D3D;
+			padding: 4px;
+			background-color: #FFF;
+			vertical-align: top;
+		}
+		table.tablesorter tbody tr:nth-child(even) td {
+			background-color: #F0F0F6;
+		}
+	</style>
+
+	<h4>$tlang.getString("utils.cmdata")</h4>
+
+	#if ($alertMessage) <div class="alertMessage">$tlang.getFormattedMessage('utils.alert.message', $validator.escapeHtml($alertMessage))</div> #end
+
+	<form name="cmForm" id="cmForm" class="inlineForm" method="post" action="#toolForm('$action')">
+	    <div>
+		<label for="term">$tlang.getString('utils.cmdata.term')</label>
+		<select name="term">
+			<option value="">$tlang.getString('utils.cmdata.term.any')</option>
+			$!cmdata-termList
+		</select>
+	    </div>
+	    <div>
+		<label for="user">$tlang.getString('utils.cmdata.user')</label>
+		<input name="user" type="text" size="8" value="$!cmdata-user" />
+	    </div>
+	    <div>
+		<input type="radio" name="type" value="instructors"
+			#if ($cmdata-instructorChecked) checked="checked" #end
+		><label style="margin-right: 8px;">$tlang.getString('utils.cmdata.user.instructor')</label></input>
+		<input type="radio" name="type" value="enrollments"
+			#if ($cmdata-studentChecked) checked="checked" #end
+		><label>$tlang.getString('utils.cmdata.user.student')</label></input>
+	    </div>
+	    <div>
+		<input type="submit" name="eventSubmit_doCmData" value="$tlang.getString('utils.cmdata.submit')"/>
+		<input type="submit" name="eventSubmit_doCmDataReset" value="$tlang.getString('utils.cmdata.reset')"/>
+		<input type="hidden" name="sakai_csrf_token" value="$sakai_csrf_token" />
+	    </div>
+	</form>
+
+	<div style="margin-top: 16px;">
+		$!cmdata-output
+	</div>
+
+</div>

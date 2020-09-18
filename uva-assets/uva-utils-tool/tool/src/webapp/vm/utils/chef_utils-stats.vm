@@ -1,0 +1,20 @@
+<div class="portletBody">
+#if($menu)
+	#toolbar($menu)
+#end
+
+	<h4>$tlang.getString("utils.stats")</h4>
+
+	#if ($alertMessage) <div class="alertMessage">$tlang.getFormattedMessage('utils.alert.message', $validator.escapeHtml($alertMessage))</div> #end
+
+	<div class="instruction">$tlang.getFormattedMessage("utils.stats.users", $stats-users)</div>
+	<div class="instruction">$tlang.getFormattedMessage("utils.stats.guests", $stats-guests)</div>
+	<div class="instruction">$tlang.getFormattedMessage("utils.stats.coursesites", $stats-courseSites)</div>
+	<div class="instruction" style="margin-left: 10px;">
+	    #foreach ($term in $stats-courseSitesByTerm.keySet())
+		<div>$term: $stats-courseSitesByTerm.get($term)</div>
+	    #end
+	</div>
+	<div class="instruction">$tlang.getFormattedMessage("utils.stats.collabsites", $stats-collabSites)</div>
+
+</div>

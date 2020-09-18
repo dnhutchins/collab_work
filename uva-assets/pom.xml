@@ -1,0 +1,19 @@
+<?xml version="1.0"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0">
+  <modelVersion>4.0.0</modelVersion>
+  <parent>
+    <artifactId>master</artifactId>
+    <groupId>org.sakaiproject</groupId>
+    <version>20.1</version>
+    <relativePath>../master/pom.xml</relativePath>
+  </parent>
+  <name>UVa Configs and Utils</name>
+  <groupId>edu.virginia.sakai</groupId>
+  <artifactId>uva-base</artifactId>
+  <packaging>pom</packaging>
+  <modules>
+    <module>root-webapp</module>
+    <module>uva-utils-tool/tool</module>
+    <module>accesslog</module>
+  </modules>
+</project>

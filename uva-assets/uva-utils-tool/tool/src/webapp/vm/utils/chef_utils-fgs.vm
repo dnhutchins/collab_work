@@ -1,0 +1,44 @@
+<div class="portletBody">
+#if($menu)
+	#toolbar($menu)
+#end
+
+	<style>
+		table.listHier {
+			max-width: 450px;
+			font-size: 9pt;
+		}
+		table.listHier tr td {
+			font-size: 9pt;
+		}
+	</style>
+
+	<h4>$tlang.getString("utils.fgs")</h4>
+
+	#if ($alertMessage) <div class="alertMessage">$tlang.getFormattedMessage('utils.alert.message', $validator.escapeHtml($alertMessage))</div> #end
+
+	<h5>$tlang.getString("utils.fgs.pickup")</h5>
+	<div class="instruction">$tlang.getString("utils.fgs.pickup.msg")</div>
+	<table class="listHier lines" cellspacing="0" border="0">
+		#foreach($file in $fgs-pickup)
+			<tr>
+				#set($noout = $fgs-date.setTime($file.lastModified()))
+				<td>$fgs-date.toString()</td>
+				<td>$file.getName()</td>
+			</tr>
+		#end
+	</table>
+
+	<h5>$tlang.getString("utils.fgs.done")</h5>
+	<div class="instruction">$tlang.getString("utils.fgs.done.msg")</div>
+	<table class="listHier lines" cellspacing="0" border="0">
+		#foreach($file in $fgs-done)
+			<tr>
+				#set($noout = $fgs-date.setTime($file.lastModified()))
+				<td>$fgs-date.toString()</td>
+				<td>$file.getName()</td>
+			</tr>
+		#end
+	</table>
+
+</div>
