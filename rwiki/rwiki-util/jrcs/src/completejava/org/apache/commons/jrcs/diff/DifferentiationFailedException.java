@@ -58,25 +58,19 @@
 package org.apache.commons.jrcs.diff;
 
 /**
- * Thrown whenever the differencing engine cannot produce the differences
- * between two revisions of ta text.
+ * Thrown whenever the differencing engine cannot produce the differences between two revisions of
+ * ta text.
  *
  * @version $Revision$ $Date$
- *
  * @author <a href="mailto:juanco@suigeneris.org">Juanco Anez</a>
  * @see Diff
  * @see DiffAlgorithm
  */
-public class DifferentiationFailedException extends DiffException
-{
+public class DifferentiationFailedException extends DiffException {
 
-    public DifferentiationFailedException()
-    {
-    }
+  public DifferentiationFailedException() {}
 
-    public DifferentiationFailedException(String msg)
-    {
-        super(msg);
-    }
+  public DifferentiationFailedException(String msg) {
+    super(msg);
+  }
 }
-

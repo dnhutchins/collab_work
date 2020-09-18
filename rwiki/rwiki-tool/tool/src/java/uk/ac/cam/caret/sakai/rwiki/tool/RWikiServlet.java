@@ -1,42 +1,37 @@
-/**********************************************************************************
- * $URL$
- * $Id$
- ***********************************************************************************
+/**
+ * ******************************************************************************** $URL$ $Id$
+ * **********************************************************************************
  *
- * Copyright (c) 2003, 2004, 2005, 2006 The Sakai Foundation.
+ * <p>Copyright (c) 2003, 2004, 2005, 2006 The Sakai Foundation.
  *
- * Licensed under the Educational Community License, Version 1.0 (the "License");
- * you may not use this file except in compliance with the License.
- * You may obtain a copy of the License at
+ * <p>Licensed under the Educational Community License, Version 1.0 (the "License"); you may not use
+ * this file except in compliance with the License. You may obtain a copy of the License at
  *
- *      http://www.opensource.org/licenses/ecl1.php
+ * <p>http://www.opensource.org/licenses/ecl1.php
  *
- * Unless required by applicable law or agreed to in writing, software
- * distributed under the License is distributed on an "AS IS" BASIS,
- * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
- * See the License for the specific language governing permissions and
+ * <p>Unless required by applicable law or agreed to in writing, software distributed under the
+ * License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either
+ * express or implied. See the License for the specific language governing permissions and
  * limitations under the License.
  *
- **********************************************************************************/
+ * <p>********************************************************************************
+ */
 package uk.ac.cam.caret.sakai.rwiki.tool;
-import java.io.IOException;
 
+import java.io.IOException;
 import javax.servlet.ServletConfig;
 import javax.servlet.ServletContext;
 import javax.servlet.ServletException;
 import javax.servlet.http.HttpServlet;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
-
+import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
-import org.sakaiproject.component.cover.ServerConfigurationService;
 import org.sakaiproject.tool.api.Tool;
 import org.sakaiproject.tool.api.ToolSession;
 import org.sakaiproject.tool.cover.SessionManager;
 import org.springframework.web.context.WebApplicationContext;
 import org.springframework.web.context.support.WebApplicationContextUtils;
-
-import lombok.extern.slf4j.Slf4j;
 import uk.ac.cam.caret.sakai.rwiki.service.exception.PermissionException;
 import uk.ac.cam.caret.sakai.rwiki.tool.api.HttpCommand;
 import uk.ac.cam.caret.sakai.rwiki.tool.bean.PrePopulateBean;
@@ -45,253 +40,216 @@ import uk.ac.cam.caret.sakai.rwiki.tool.command.Dispatcher;
 import uk.ac.cam.caret.sakai.rwiki.tool.util.WikiPageAction;
 import uk.ac.cam.caret.sakai.rwiki.utils.TimeLogger;
 
-/**
- * @author andrew
- */
+/** @author andrew */
 @Slf4j
-public class RWikiServlet extends HttpServlet
-{
+public class RWikiServlet extends HttpServlet {
 
-	/**
-	 * Required for serialization... also to stop eclipse from giving me a
-	 * warning!
-	 */
-	private static final long serialVersionUID = 676743152200357706L;
+  /** Required for serialization... also to stop eclipse from giving me a warning! */
+  private static final long serialVersionUID = 676743152200357706L;
 
-	public static final String SAVED_REQUEST_URL = "uk.ac.cam.caret.sakai.rwiki.tool.RWikiServlet.last-request-url";
+  public static final String SAVED_REQUEST_URL =
+      "uk.ac.cam.caret.sakai.rwiki.tool.RWikiServlet.last-request-url";
 
-	private WebApplicationContext wac;
+  private WebApplicationContext wac;
 
-	private String headerPreContent;
+  private String headerPreContent;
 
-	private String headerScriptSource;
+  private String headerScriptSource;
 
-	private String footerScript;
-	
-	private Dispatcher dispatcher = null;
+  private String footerScript;
 
-	public void init(ServletConfig servletConfig) throws ServletException
-	{
+  private Dispatcher dispatcher = null;
 
-		super.init(servletConfig);
+  public void init(ServletConfig servletConfig) throws ServletException {
 
-		ServletContext sc = servletConfig.getServletContext();
+    super.init(servletConfig);
 
-		wac = WebApplicationContextUtils.getWebApplicationContext(sc);
-		headerPreContent = servletConfig.getInitParameter("headerPreContent");
-		headerScriptSource = servletConfig
-				.getInitParameter("headerScriptSource");
-		footerScript = servletConfig.getInitParameter("footerScript");
-		try
-		{
-			boolean logResponse = "true".equalsIgnoreCase(servletConfig
-					.getInitParameter("log-response"));
-			TimeLogger.setLogResponse(logResponse);
-		}
-		catch (Exception ex)
-		{
+    ServletContext sc = servletConfig.getServletContext();
 
-		}
-		try
-		{
-			boolean logFullResponse = "true".equalsIgnoreCase(servletConfig
-					.getInitParameter("log-full-response"));
-			TimeLogger.setLogFullResponse(logFullResponse);
-		}
-		catch (Exception ex)
-		{
+    wac = WebApplicationContextUtils.getWebApplicationContext(sc);
+    headerPreContent = servletConfig.getInitParameter("headerPreContent");
+    headerScriptSource = servletConfig.getInitParameter("headerScriptSource");
+    footerScript = servletConfig.getInitParameter("footerScript");
+    try {
+      boolean logResponse = "true".equalsIgnoreCase(servletConfig.getInitParameter("log-response"));
+      TimeLogger.setLogResponse(logResponse);
+    } catch (Exception ex) {
 
-		}
-		
-		
-		String basePath = servletConfig.getServletContext().getRealPath("/");
-		dispatcher = new MapDispatcher(sc);
+    }
+    try {
+      boolean logFullResponse =
+          "true".equalsIgnoreCase(servletConfig.getInitParameter("log-full-response"));
+      TimeLogger.setLogFullResponse(logFullResponse);
+    } catch (Exception ex) {
 
-	}
+    }
 
-	protected void doGet(HttpServletRequest request,
-			HttpServletResponse response) throws ServletException, IOException
-	{
-		try {
-			execute(request, response);
-		} finally {
-			RequestScopeSuperBean.clearInstance();
-		}
-	}
+    String basePath = servletConfig.getServletContext().getRealPath("/");
+    dispatcher = new MapDispatcher(sc);
+  }
 
-	protected void doPost(HttpServletRequest request,
-			HttpServletResponse response) throws ServletException, IOException
-	{
-		try {
-			execute(request, response);
-		} finally {
-			RequestScopeSuperBean.clearInstance();
-		}
-	}
+  protected void doGet(HttpServletRequest request, HttpServletResponse response)
+      throws ServletException, IOException {
+    try {
+      execute(request, response);
+    } finally {
+      RequestScopeSuperBean.clearInstance();
+    }
+  }
 
-	public void execute(HttpServletRequest request, HttpServletResponse response)
-			throws ServletException, IOException
-	{
-	
-	
-		if (wac == null)
-		{
-			wac = WebApplicationContextUtils
-					.getRequiredWebApplicationContext(this.getServletContext());
-			if (wac == null)
-			{
-				response.sendError(HttpServletResponse.SC_SERVICE_UNAVAILABLE,
-						"Cannot get WebApplicationContext");
-				return;
-			}
-		}
-		log.debug("========================Page Start==========");
-		request.setAttribute(Tool.NATIVE_URL, Tool.NATIVE_URL);
-		
-		String targetURL = persistState(request);
+  protected void doPost(HttpServletRequest request, HttpServletResponse response)
+      throws ServletException, IOException {
+    try {
+      execute(request, response);
+    } finally {
+      RequestScopeSuperBean.clearInstance();
+    }
+  }
 
-		String action = request.getParameter ("action");
-		if (!StringUtils.isEmpty (targetURL) && !StringUtils.equals (action, "search") && !StringUtils.equals (action, "full_search")) 
-		{
-			response.sendRedirect(targetURL);
- 			return;
-		}
+  public void execute(HttpServletRequest request, HttpServletResponse response)
+      throws ServletException, IOException {
 
-		// Must be done on every request
-		prePopulateRealm(request);
+    if (wac == null) {
+      wac = WebApplicationContextUtils.getRequiredWebApplicationContext(this.getServletContext());
+      if (wac == null) {
+        response.sendError(
+            HttpServletResponse.SC_SERVICE_UNAVAILABLE, "Cannot get WebApplicationContext");
+        return;
+      }
+    }
+    log.debug("========================Page Start==========");
+    request.setAttribute(Tool.NATIVE_URL, Tool.NATIVE_URL);
 
-		addWikiStylesheet(request);
+    String targetURL = persistState(request);
 
-		request.setAttribute("footerScript", footerScript);
-		if ( headerScriptSource != null && headerScriptSource.length() > 0 ) 
-		{
-			request.setAttribute("headerScriptSource", headerScriptSource);
-		}
+    String action = request.getParameter("action");
+    if (!StringUtils.isEmpty(targetURL)
+        && !StringUtils.equals(action, "search")
+        && !StringUtils.equals(action, "full_search")) {
+      response.sendRedirect(targetURL);
+      return;
+    }
 
-		RequestHelper helper = (RequestHelper) wac.getBean(RequestHelper.class
-				.getName());
+    // Must be done on every request
+    prePopulateRealm(request);
 
-		HttpCommand command = helper.getCommandForRequest(request);
-		
-		// fix for IE6's poor cache capabilities
-		String userAgent = request.getHeader("User-Agent");
-		if ( userAgent != null && userAgent.indexOf("MSIE 6") >= 0 ) {
-			response.addHeader("Expires","0");
-			response.addHeader("Pragma","cache");
-			response.addHeader("Cache-Control","private");
-		}
-		
-		command.execute(dispatcher,request, response);
+    addWikiStylesheet(request);
 
-		request.removeAttribute(Tool.NATIVE_URL);
-		log.debug("=====================Page End=============");
-	}
+    request.setAttribute("footerScript", footerScript);
+    if (headerScriptSource != null && headerScriptSource.length() > 0) {
+      request.setAttribute("headerScriptSource", headerScriptSource);
+    }
 
-	public void prePopulateRealm(HttpServletRequest request)
-	{
-		RequestScopeSuperBean rssb = RequestScopeSuperBean.createAndAttach(
-				request, wac);
-		
+    RequestHelper helper = (RequestHelper) wac.getBean(RequestHelper.class.getName());
 
-		PrePopulateBean ppBean = rssb.getPrePopulateBean();
+    HttpCommand command = helper.getCommandForRequest(request);
 
-		try {
-			ppBean.doPrepopulate();
-		} catch (PermissionException pe) {
-			log.debug("No permission to create subspace default pages");
-		}
-	}
+    // fix for IE6's poor cache capabilities
+    String userAgent = request.getHeader("User-Agent");
+    if (userAgent != null && userAgent.indexOf("MSIE 6") >= 0) {
+      response.addHeader("Expires", "0");
+      response.addHeader("Pragma", "cache");
+      response.addHeader("Cache-Control", "private");
+    }
 
-	public void addWikiStylesheet(HttpServletRequest request)
-	{
-		String sakaiHeader = (String) request.getAttribute("sakai.html.head");
-		request.setAttribute("sakai.html.head", headerPreContent + sakaiHeader);
-	}
+    command.execute(dispatcher, request, response);
 
-	/**
-	 * returns the request state for the tool. If the state is restored, we set
-	 * the request attribute RWikiServlet.REQUEST_STATE_RESTORED to Boolean.TRUE
-	 * and a Thread local named RWikiServlet.REQUEST_STATE_RESTORED to
-	 * Boolean.TRUE. These MUST be checked by anything that modifies state, to
-	 * ensure that a reinitialisation of Tool state does not result in a repost
-	 * of data.
-	 * 
-	 * @param request
-	 * @return
-	 */
-	private String persistState(HttpServletRequest request)
-	{
-		ToolSession ts = SessionManager.getCurrentToolSession();
-		if (isPageToolDefault(request))
-		{
-			if (log.isDebugEnabled())
-			{
-				log.debug("Incomming URL is " + request.getRequestURL().toString() + "?" + request.getQueryString());
-				log.debug("Restore " + ts.getAttribute(SAVED_REQUEST_URL));
-			}
-			return (String) ts.getAttribute(SAVED_REQUEST_URL);
-		}
-		if (isPageRestorable(request))
-		{
-			ts.setAttribute(SAVED_REQUEST_URL, request.getRequestURL()
-					.toString()
-					+ "?" + request.getQueryString());
-			if (log.isDebugEnabled())
-			{
-				log.debug("Saved " + ts.getAttribute(SAVED_REQUEST_URL));
-			}
-		}
-		return null;
-	}
+    request.removeAttribute(Tool.NATIVE_URL);
+    log.debug("=====================Page End=============");
+  }
 
-	/**
-	 * Check to see if the reques represents the Tool default page. This is not
-	 * the same as the view Home. It is the same as first entry into a Tool or
-	 * when the page is refreshed
-	 * 
-	 * @param request
-	 * @return true if the page is the Tool default page
-	 */
-	// XXX this should not be here!! The RequestHelper should perform this
-	// functionality.
-	private boolean isPageToolDefault(HttpServletRequest request)
-	{
-		if ( request.getPathInfo() != null && request.getPathInfo().startsWith("/helper/") ) {
-			return false;
-		}
+  public void prePopulateRealm(HttpServletRequest request) {
+    RequestScopeSuperBean rssb = RequestScopeSuperBean.createAndAttach(request, wac);
 
-		String action = request.getParameter(RequestHelper.ACTION);
-		if (action != null && action.length() > 0) {
-			return false;
-		}
+    PrePopulateBean ppBean = rssb.getPrePopulateBean();
 
-		String pageName = request.getParameter(ViewBean.PAGE_NAME_PARAM);
-		if  (pageName == null || pageName.trim().length() == 0) {
-			return true;
-		} else {
-			return false;
-		}
-	}
+    try {
+      ppBean.doPrepopulate();
+    } catch (PermissionException pe) {
+      log.debug("No permission to create subspace default pages");
+    }
+  }
 
-	/**
-	 * Check to see if the request represents a page that can act as a restor
-	 * point.
-	 * 
-	 * @param request
-	 * @return true if it is possible to restore to this point.
-	 */
-	private boolean isPageRestorable(HttpServletRequest request)
-	{
-		if (RequestHelper.TITLE_PANEL.equals(request
-				.getParameter(RequestHelper.PANEL))) return false;
+  public void addWikiStylesheet(HttpServletRequest request) {
+    String sakaiHeader = (String) request.getAttribute("sakai.html.head");
+    request.setAttribute("sakai.html.head", headerPreContent + sakaiHeader);
+  }
 
-		if (WikiPageAction.PUBLICVIEW_ACTION.getName().equals(
-				request.getParameter(RequestHelper.ACTION))) return false;
+  /**
+   * returns the request state for the tool. If the state is restored, we set the request attribute
+   * RWikiServlet.REQUEST_STATE_RESTORED to Boolean.TRUE and a Thread local named
+   * RWikiServlet.REQUEST_STATE_RESTORED to Boolean.TRUE. These MUST be checked by anything that
+   * modifies state, to ensure that a reinitialisation of Tool state does not result in a repost of
+   * data.
+   *
+   * @param request
+   * @return
+   */
+  private String persistState(HttpServletRequest request) {
+    ToolSession ts = SessionManager.getCurrentToolSession();
+    if (isPageToolDefault(request)) {
+      if (log.isDebugEnabled()) {
+        log.debug(
+            "Incomming URL is "
+                + request.getRequestURL().toString()
+                + "?"
+                + request.getQueryString());
+        log.debug("Restore " + ts.getAttribute(SAVED_REQUEST_URL));
+      }
+      return (String) ts.getAttribute(SAVED_REQUEST_URL);
+    }
+    if (isPageRestorable(request)) {
+      ts.setAttribute(
+          SAVED_REQUEST_URL, request.getRequestURL().toString() + "?" + request.getQueryString());
+      if (log.isDebugEnabled()) {
+        log.debug("Saved " + ts.getAttribute(SAVED_REQUEST_URL));
+      }
+    }
+    return null;
+  }
 
-		
-		if ("GET".equalsIgnoreCase(request.getMethod())) return true;
+  /**
+   * Check to see if the reques represents the Tool default page. This is not the same as the view
+   * Home. It is the same as first entry into a Tool or when the page is refreshed
+   *
+   * @param request
+   * @return true if the page is the Tool default page
+   */
+  // XXX this should not be here!! The RequestHelper should perform this
+  // functionality.
+  private boolean isPageToolDefault(HttpServletRequest request) {
+    if (request.getPathInfo() != null && request.getPathInfo().startsWith("/helper/")) {
+      return false;
+    }
 
-		return false;
-	}
+    String action = request.getParameter(RequestHelper.ACTION);
+    if (action != null && action.length() > 0) {
+      return false;
+    }
 
+    String pageName = request.getParameter(ViewBean.PAGE_NAME_PARAM);
+    if (pageName == null || pageName.trim().length() == 0) {
+      return true;
+    } else {
+      return false;
+    }
+  }
+
+  /**
+   * Check to see if the request represents a page that can act as a restor point.
+   *
+   * @param request
+   * @return true if it is possible to restore to this point.
+   */
+  private boolean isPageRestorable(HttpServletRequest request) {
+    if (RequestHelper.TITLE_PANEL.equals(request.getParameter(RequestHelper.PANEL))) return false;
+
+    if (WikiPageAction.PUBLICVIEW_ACTION
+        .getName()
+        .equals(request.getParameter(RequestHelper.ACTION))) return false;
+
+    if ("GET".equalsIgnoreCase(request.getMethod())) return true;
+
+    return false;
+  }
 }

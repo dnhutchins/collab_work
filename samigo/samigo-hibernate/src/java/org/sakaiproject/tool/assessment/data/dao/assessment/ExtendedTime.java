@@ -17,125 +17,130 @@
 
 package org.sakaiproject.tool.assessment.data.dao.assessment;
 
+import java.io.Serializable;
+import java.util.Date;
 import lombok.*;
 import org.apache.commons.lang3.builder.EqualsBuilder;
 import org.apache.commons.lang3.builder.HashCodeBuilder;
+import org.sakaiproject.tool.assessment.data.ifc.assessment.AssessmentAccessControlIfc;
 import org.sakaiproject.tool.assessment.data.ifc.assessment.AssessmentBaseIfc;
 import org.sakaiproject.tool.assessment.data.ifc.assessment.PublishedAssessmentIfc;
-import org.sakaiproject.tool.assessment.data.ifc.assessment.AssessmentAccessControlIfc;
 
-
-import java.io.Serializable;
-import java.util.Date;
-
-/**
- * Created by Leonardo Canessa [lcanessa1 (at) udayton (dot) edu]
- */
+/** Created by Leonardo Canessa [lcanessa1 (at) udayton (dot) edu] */
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
 public class ExtendedTime implements Serializable {
-    private static final    long                    serialVersionUID = 1L;
+  private static final long serialVersionUID = 1L;
 
-    private                 Long                    id;
-    private                 AssessmentBaseIfc       assessment;
-    private                 PublishedAssessmentIfc  pubAssessment;
-    private                 String                  user;
-    private                 String                  group;
-    private                 Date                    startDate;
-    private                 Date                    dueDate;
-    private                 Date                    retractDate;
-    private                 Integer                 timeHours;
-    private                 Integer                 timeMinutes;
+  private Long id;
+  private AssessmentBaseIfc assessment;
+  private PublishedAssessmentIfc pubAssessment;
+  private String user;
+  private String group;
+  private Date startDate;
+  private Date dueDate;
+  private Date retractDate;
+  private Integer timeHours;
+  private Integer timeMinutes;
 
-    public ExtendedTime(AssessmentBaseIfc ass) {
-        this.assessment = ass;
+  public ExtendedTime(AssessmentBaseIfc ass) {
+    this.assessment = ass;
+  }
+
+  public ExtendedTime(PublishedAssessmentIfc pub) {
+    this.pubAssessment = pub;
+  }
+
+  public ExtendedTime(ExtendedTime source) {
+    this(
+        source.id,
+        source.assessment,
+        source.pubAssessment,
+        source.user,
+        source.group,
+        source.startDate,
+        source.dueDate,
+        source.retractDate,
+        source.timeHours,
+        source.timeMinutes);
+  }
+
+  public Long getAssessmentId() {
+    if (assessment == null) {
+      return null;
+    }
+    return assessment.getAssessmentBaseId();
+  }
+
+  public Long getPubAssessmentId() {
+    if (pubAssessment == null) {
+      return null;
+    }
+    return pubAssessment.getPublishedAssessmentId();
+  }
+
+  /** Sync the dates up to the dates in AssessmentAccessControlIfc */
+  public void syncDates(AssessmentAccessControlIfc control) {
+    AssessmentAccessControlIfc ac = null;
+    if (control != null) {
+      ac = control;
+    } else if (assessment != null) {
+      ac = assessment.getAssessmentAccessControl();
+    } else if (pubAssessment != null) {
+      ac = pubAssessment.getAssessmentAccessControl();
     }
 
-    public ExtendedTime(PublishedAssessmentIfc pub) {
-        this.pubAssessment = pub;
+    if (ac == null) {
+      return;
     }
 
-    public ExtendedTime(ExtendedTime source) {
-        this(source.id, source.assessment, source.pubAssessment, source.user, source.group, source.startDate, source.dueDate, source.retractDate, source.timeHours, source.timeMinutes);
+    if (this.getDueDate() == null) {
+      this.setDueDate(ac.getDueDate());
     }
-
-    public Long getAssessmentId() {
-        if(assessment == null) {
-            return null;
-        }
-        return assessment.getAssessmentBaseId();
+    if (this.getStartDate() == null) {
+      this.setStartDate(ac.getStartDate());
     }
-
-    public Long getPubAssessmentId() {
-        if(pubAssessment == null) {
-            return null;
-        }
-        return pubAssessment.getPublishedAssessmentId();
+    if (this.getRetractDate() == null
+        && ac.getLateHandling() == AssessmentAccessControlIfc.ACCEPT_LATE_SUBMISSION) {
+      this.setRetractDate(ac.getRetractDate());
     }
+  }
 
-    /**
-     * Sync the dates up to the dates in AssessmentAccessControlIfc
-     */
-    public void syncDates(AssessmentAccessControlIfc control) {
-        AssessmentAccessControlIfc ac = null;
-        if (control != null) {
-            ac = control;
-        } else if (assessment != null) {
-            ac = assessment.getAssessmentAccessControl();
-        } else if (pubAssessment != null) {
-            ac = pubAssessment.getAssessmentAccessControl();
-        }
-
-        if (ac == null) {
-            return;
-        }
-
-        if (this.getDueDate() == null) {
-            this.setDueDate(ac.getDueDate());
-        }
-        if (this.getStartDate() == null) {
-            this.setStartDate(ac.getStartDate());
-        }
-        if (this.getRetractDate() == null && ac.getLateHandling() == AssessmentAccessControlIfc.ACCEPT_LATE_SUBMISSION) {
-            this.setRetractDate(ac.getRetractDate());
-        }
+  @Override
+  public boolean equals(final Object obj) {
+    if (obj == this) return true; // test for reference equality
+    if (obj == null) return false; // test for null
+    if (obj instanceof ExtendedTime) {
+      final ExtendedTime other = (ExtendedTime) obj;
+      return new EqualsBuilder()
+          .append(getAssessmentId(), other.getAssessmentId())
+          .append(getPubAssessmentId(), other.getPubAssessmentId())
+          .append(user, other.user)
+          .append(group, other.group)
+          .append(startDate, other.startDate)
+          .append(dueDate, other.dueDate)
+          .append(retractDate, other.retractDate)
+          .append(timeHours, other.timeHours)
+          .append(timeMinutes, other.timeMinutes)
+          .isEquals();
+    } else {
+      return false;
     }
+  }
 
-    @Override
-    public boolean equals(final Object obj) {
-        if(obj == this) return true;  // test for reference equality
-        if(obj == null) return false; // test for null
-        if(obj instanceof ExtendedTime) {
-            final ExtendedTime other = (ExtendedTime) obj;
-            return new EqualsBuilder()
-                    .append(getAssessmentId(), other.getAssessmentId())
-                    .append(getPubAssessmentId(), other.getPubAssessmentId())
-                    .append(user, other.user)
-                    .append(group, other.group)
-                    .append(startDate, other.startDate)
-                    .append(dueDate, other.dueDate)
-                    .append(retractDate, other.retractDate)
-                    .append(timeHours, other.timeHours)
-                    .append(timeMinutes, other.timeMinutes)
-                    .isEquals();
-        } else{
-            return false;
-        }
-    }
-
-    @Override
-    public int hashCode() {
-        return new HashCodeBuilder()
-                .append(getAssessmentId())
-                .append(getPubAssessmentId())
-                .append(user)
-                .append(group)
-                .append(startDate)
-                .append(dueDate)
-                .append(retractDate)
-                .append(timeHours)
-                .append(timeMinutes)
-                .toHashCode();
-    }
+  @Override
+  public int hashCode() {
+    return new HashCodeBuilder()
+        .append(getAssessmentId())
+        .append(getPubAssessmentId())
+        .append(user)
+        .append(group)
+        .append(startDate)
+        .append(dueDate)
+        .append(retractDate)
+        .append(timeHours)
+        .append(timeMinutes)
+        .toHashCode();
+  }
 }

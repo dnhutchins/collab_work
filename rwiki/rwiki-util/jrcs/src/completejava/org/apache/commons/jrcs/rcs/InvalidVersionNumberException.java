@@ -57,29 +57,20 @@
 
 package org.apache.commons.jrcs.rcs;
 
-
 /**
- * Thrown whenever a given version number is invalid for the context.
- * This class is NOT thread safe.
+ * Thrown whenever a given version number is invalid for the context. This class is NOT thread safe.
  *
  * @author <a href="mailto:juanco@suigeneris.org">Juanco Anez</a>
  * @version $Id$
  */
+public class InvalidVersionNumberException extends IllegalArgumentException {
+  public InvalidVersionNumberException() {}
 
-public class InvalidVersionNumberException
-        extends IllegalArgumentException
-{
-    public InvalidVersionNumberException()
-    {
-    }
+  public InvalidVersionNumberException(String v) {
+    super(v);
+  }
 
-    public InvalidVersionNumberException(String v)
-    {
-        super(v);
-    }
-
-    public InvalidVersionNumberException(Version v)
-    {
-        super(v.toString());
-    }
+  public InvalidVersionNumberException(Version v) {
+    super(v.toString());
+  }
 }

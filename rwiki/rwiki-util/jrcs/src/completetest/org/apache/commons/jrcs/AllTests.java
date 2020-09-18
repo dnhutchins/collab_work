@@ -72,7 +72,7 @@ public class AllTests extends TestCase {
     suite.addTestSuite(org.apache.commons.jrcs.rcs.ArchiveTest.class);
     suite.addTestSuite(org.apache.commons.jrcs.rcs.ChangeDeltaTest.class);
     suite.addTestSuite(org.apache.commons.jrcs.rcs.KeywordsFormatTest.class);
-    //suite.addTestSuite(org.apache.commons.jrcs.rcs.ParsingTest.class);
+    // suite.addTestSuite(org.apache.commons.jrcs.rcs.ParsingTest.class);
     return suite;
   }
 }

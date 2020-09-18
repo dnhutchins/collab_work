@@ -61,38 +61,30 @@ import java.util.Iterator;
 import java.util.TreeMap;
 
 /**
- * A set of "new phrases" for an Archive.
- * Phrases are keyed lists of symbols. An Archive stores the keys
- * it doesn't recognizes in a Phrases set to preserve them. Unrecognized
- * keys probably belong to archive extensions.
+ * A set of "new phrases" for an Archive. Phrases are keyed lists of symbols. An Archive stores the
+ * keys it doesn't recognizes in a Phrases set to preserve them. Unrecognized keys probably belong
+ * to archive extensions.
  *
  * @see Archive
- *
  * @author <a href="mailto:juanco@suigeneris.org">Juanco Anez</a>
  * @version $Id$
  */
-class Phrases
-        extends TreeMap
-{
-    public void toString(StringBuffer s, String EOL)
-    {
-        Iterator i = keySet().iterator();
-        while (i.hasNext())
-        {
-            String key = i.next().toString();
-            String value = get(key).toString();
-            s.append(key.toString());
-            s.append(" ");
-            s.append(value);
-            s.append(EOL);
-        }
+class Phrases extends TreeMap {
+  public void toString(StringBuffer s, String EOL) {
+    Iterator i = keySet().iterator();
+    while (i.hasNext()) {
+      String key = i.next().toString();
+      String value = get(key).toString();
+      s.append(key.toString());
+      s.append(" ");
+      s.append(value);
+      s.append(EOL);
     }
+  }
 
-    public String toString()
-    {
-        StringBuffer s = new StringBuffer();
-        toString(s, Archive.RCS_NEWLINE);
-        return s.toString();
-    }
+  public String toString() {
+    StringBuffer s = new StringBuffer();
+    toString(s, Archive.RCS_NEWLINE);
+    return s.toString();
+  }
 }
-

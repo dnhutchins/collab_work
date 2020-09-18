@@ -25,7 +25,6 @@ package org.radeox.macro;
 
 import java.io.IOException;
 import java.io.Writer;
-
 import lombok.extern.slf4j.Slf4j;
 import org.radeox.Messages;
 import org.radeox.api.macro.MacroParameter;
@@ -35,44 +34,37 @@ import org.radeox.api.macro.MacroParameter;
  * way and then display the file path as needed. This macro also solves the
  * problems with to many backslashes in Windows filepaths when they are entered
  * in Snipsnap. @author stephan @team sonicteam
- * 
+ *
  * @version $Id: FilePathMacro.java 7707 2006-04-12 17:30:19Z
  *          ian@caret.cam.ac.uk $
  */
 @Slf4j
-public class FilePathMacro extends LocalePreserved
-{
-	private String[] paramDescription = { Messages.getString("FilePathMacro.0") }; //$NON-NLS-1$
+public class FilePathMacro extends LocalePreserved {
+  private String[] paramDescription = {Messages.getString("FilePathMacro.0")}; // $NON-NLS-1$
 
-	public String getLocaleKey()
-	{
-		return "macro.filepath"; //$NON-NLS-1$
-	}
+  public String getLocaleKey() {
+    return "macro.filepath"; // $NON-NLS-1$
+  }
 
-	public FilePathMacro()
-	{
-		addSpecial('\\');
-	}
+  public FilePathMacro() {
+    addSpecial('\\');
+  }
 
-	public String getDescription()
-	{
-		return Messages.getString("FilePathMacro.2"); //$NON-NLS-1$
-	}
+  public String getDescription() {
+    return Messages.getString("FilePathMacro.2"); // $NON-NLS-1$
+  }
 
-	public String[] getParamDescription()
-	{
-		return paramDescription;
-	}
+  public String[] getParamDescription() {
+    return paramDescription;
+  }
 
-	public void execute(Writer writer, MacroParameter params)
-			throws IllegalArgumentException, IOException
-	{
+  public void execute(Writer writer, MacroParameter params)
+      throws IllegalArgumentException, IOException {
 
-		if (params.getLength() == 1)
-		{
-			String path = params.get("0").replace('/', '\\'); //$NON-NLS-1$
-			writer.write(replace(path));
-		}
-		return;
-	}
+    if (params.getLength() == 1) {
+      String path = params.get("0").replace('/', '\\'); // $NON-NLS-1$
+      writer.write(replace(path));
+    }
+    return;
+  }
 }

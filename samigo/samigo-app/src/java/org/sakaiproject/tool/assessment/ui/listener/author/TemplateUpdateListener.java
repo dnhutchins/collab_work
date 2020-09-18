@@ -1,24 +1,21 @@
-/**********************************************************************************
- * $URL$
- * $Id$
- ***********************************************************************************
+/**
+ * ******************************************************************************** $URL$ $Id$
+ * **********************************************************************************
  *
- * Copyright (c) 2004, 2005, 2006, 2008, 2009 The Sakai Foundation
+ * <p>Copyright (c) 2004, 2005, 2006, 2008, 2009 The Sakai Foundation
  *
- * Licensed under the Educational Community License, Version 2.0 (the "License");
- * you may not use this file except in compliance with the License.
- * You may obtain a copy of the License at
+ * <p>Licensed under the Educational Community License, Version 2.0 (the "License"); you may not use
+ * this file except in compliance with the License. You may obtain a copy of the License at
  *
- *       http://www.opensource.org/licenses/ECL-2.0
+ * <p>http://www.opensource.org/licenses/ECL-2.0
  *
- * Unless required by applicable law or agreed to in writing, software
- * distributed under the License is distributed on an "AS IS" BASIS,
- * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
- * See the License for the specific language governing permissions and
+ * <p>Unless required by applicable law or agreed to in writing, software distributed under the
+ * License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either
+ * express or implied. See the License for the specific language governing permissions and
  * limitations under the License.
  *
- **********************************************************************************/
-
+ * <p>********************************************************************************
+ */
 package org.sakaiproject.tool.assessment.ui.listener.author;
 
 import java.text.ParseException;
@@ -27,15 +24,12 @@ import java.util.Date;
 import java.util.HashSet;
 import java.util.Iterator;
 import java.util.Optional;
-
 import javax.faces.application.FacesMessage;
 import javax.faces.context.FacesContext;
 import javax.faces.event.AbortProcessingException;
 import javax.faces.event.ActionEvent;
 import javax.faces.event.ActionListener;
-
 import lombok.extern.slf4j.Slf4j;
-
 import org.sakaiproject.samigo.util.SamigoConstants;
 import org.sakaiproject.tool.assessment.data.dao.assessment.AssessmentAccessControl;
 import org.sakaiproject.tool.assessment.data.dao.assessment.AssessmentFeedback;
@@ -50,72 +44,82 @@ import org.sakaiproject.tool.assessment.data.ifc.assessment.EvaluationModelIfc;
 import org.sakaiproject.tool.assessment.facade.AgentFacade;
 import org.sakaiproject.tool.assessment.facade.TypeFacade;
 import org.sakaiproject.tool.assessment.services.assessment.AssessmentService;
-import org.sakaiproject.tool.assessment.ui.bean.author.TemplateBean;
 import org.sakaiproject.tool.assessment.ui.bean.author.IndexBean;
+import org.sakaiproject.tool.assessment.ui.bean.author.TemplateBean;
 import org.sakaiproject.tool.assessment.ui.listener.util.ContextUtil;
 import org.sakaiproject.tool.assessment.util.TextFormat;
 import org.sakaiproject.user.cover.UserDirectoryService;
 
 /**
- * <p>Description: Action Listener for template updates</p>
- * <p>Copyright: Copyright (c) 2004</p>
- * <p>Organization: Sakai Project</p>
+ * Description: Action Listener for template updates
+ *
+ * <p>Copyright: Copyright (c) 2004
+ *
+ * <p>Organization: Sakai Project
+ *
  * @author Ed Smiley
  * @version $Id$
  */
 @Slf4j
-public class TemplateUpdateListener
-    extends TemplateBaseListener
-    implements ActionListener
-{
+public class TemplateUpdateListener extends TemplateBaseListener implements ActionListener {
 
   /**
    * Normal listener method.
+   *
    * @param ae
    * @throws AbortProcessingException
    */
-  public void processAction(ActionEvent ae) throws AbortProcessingException
-  {
+  public void processAction(ActionEvent ae) throws AbortProcessingException {
     FacesContext context = FacesContext.getCurrentInstance();
 
     TemplateBean templateBean = lookupTemplateBean(context);
     IndexBean templateIndex = (IndexBean) ContextUtil.lookupBean("templateIndex");
 
-    
-    String tempName = TextFormat.convertPlaintextToFormattedTextNoHighUnicode(templateBean.getTemplateName());
+    String tempName =
+        TextFormat.convertPlaintextToFormattedTextNoHighUnicode(templateBean.getTemplateName());
     AssessmentService assessmentService = new AssessmentService();
 
-    boolean isUnique = assessmentService.assessmentTitleIsUnique(templateBean.getIdString(),tempName,true);
-    if(tempName!=null && (tempName.trim()).equals("")){
-     	String err1=ContextUtil.getLocalizedString("org.sakaiproject.tool.assessment.bundle.TemplateMessages","templateName_empty");
-	context.addMessage(null,new FacesMessage(err1));
-        templateIndex.setOutcome("editTemplate");
-	return;
-    }
-    if (!isUnique){
-      String error=ContextUtil.getLocalizedString("org.sakaiproject.tool.assessment.bundle.TemplateMessages","duplicateName_error");
-      context.addMessage(null,new FacesMessage(error));
+    boolean isUnique =
+        assessmentService.assessmentTitleIsUnique(templateBean.getIdString(), tempName, true);
+    if (tempName != null && (tempName.trim()).equals("")) {
+      String err1 =
+          ContextUtil.getLocalizedString(
+              "org.sakaiproject.tool.assessment.bundle.TemplateMessages", "templateName_empty");
+      context.addMessage(null, new FacesMessage(err1));
       templateIndex.setOutcome("editTemplate");
       return;
     }
-    
-    if (templateBean.getValueMap().get("submissionModel_isInstructorEditable") != null && ((Boolean) templateBean.getValueMap().get("submissionModel_isInstructorEditable"))) {
-    	if (templateBean.getSubmissionModel().equals(AssessmentAccessControlIfc.LIMITED_SUBMISSIONS.toString())) {
-    		try {
-   	   			String submissionsAllowed = templateBean.getSubmissionNumber().trim();
-   	   			int submissionAllowed = Integer.parseInt(submissionsAllowed);
-   	   			if (submissionAllowed < 1) {
-   	   				throw new RuntimeException();
-   	   			}
-   			}
-    		catch (RuntimeException e){
-    			String error=ContextUtil.getLocalizedString("org.sakaiproject.tool.assessment.bundle.TemplateMessages","submissions_allowed_error");
-    			context.addMessage(null,new FacesMessage(error));
-    			templateIndex.setOutcome("editTemplate");
-    			return;
-    		}
-   		}
-   	}
+    if (!isUnique) {
+      String error =
+          ContextUtil.getLocalizedString(
+              "org.sakaiproject.tool.assessment.bundle.TemplateMessages", "duplicateName_error");
+      context.addMessage(null, new FacesMessage(error));
+      templateIndex.setOutcome("editTemplate");
+      return;
+    }
+
+    if (templateBean.getValueMap().get("submissionModel_isInstructorEditable") != null
+        && ((Boolean) templateBean.getValueMap().get("submissionModel_isInstructorEditable"))) {
+      if (templateBean
+          .getSubmissionModel()
+          .equals(AssessmentAccessControlIfc.LIMITED_SUBMISSIONS.toString())) {
+        try {
+          String submissionsAllowed = templateBean.getSubmissionNumber().trim();
+          int submissionAllowed = Integer.parseInt(submissionsAllowed);
+          if (submissionAllowed < 1) {
+            throw new RuntimeException();
+          }
+        } catch (RuntimeException e) {
+          String error =
+              ContextUtil.getLocalizedString(
+                  "org.sakaiproject.tool.assessment.bundle.TemplateMessages",
+                  "submissions_allowed_error");
+          context.addMessage(null, new FacesMessage(error));
+          templateIndex.setOutcome("editTemplate");
+          return;
+        }
+      }
+    }
     templateBean.setTemplateName(tempName);
     updateAssessment(templateBean);
 
@@ -130,6 +134,7 @@ public class TemplateUpdateListener
 
   /**
    * Update an existing assessment.
+   *
    * @param templateBean
    * @param template
    * @param props
@@ -140,15 +145,12 @@ public class TemplateUpdateListener
    * @param templateBean
    * @return true on success
    */
-  public boolean updateAssessment(TemplateBean templateBean)
-  {
-    try
-    {
-      String templateIdString =  templateBean.getIdString();
+  public boolean updateAssessment(TemplateBean templateBean) {
+    try {
+      String templateIdString = templateBean.getIdString();
       AssessmentService delegate = new AssessmentService();
       AssessmentBaseIfc template;
-      if ("0".equals(templateIdString))
-      {
+      if ("0".equals(templateIdString)) {
         template = new AssessmentTemplateData();
         template.setAssessmentBaseId(Long.valueOf(0));
         AssessmentAccessControl aac = new AssessmentAccessControl();
@@ -169,24 +171,30 @@ public class TemplateUpdateListener
         template.setInstructorNotification(1);
         template.setTesteeNotification(1);
         template.setMultipartAllowed(1);
-      }
-      else
-      {
+      } else {
         template = (delegate.getAssessmentTemplate(templateIdString)).getData();
         if (template == null) {
           log.info("Can't find template " + templateIdString);
           throw new AbortProcessingException("Can't find template ");
-         }
+        }
       }
 
       template.setTitle(templateBean.getTemplateName());
-      
+
       // ignore any author set by the user
       if (!"0".equals(templateIdString)) {
-        String author =  (String)template.getCreatedBy();
+        String author = (String) template.getCreatedBy();
         if (author == null || !author.equals(UserDirectoryService.getCurrentUser().getId())) {
-          log.info("trying to update template not your own " + author + " " + UserDirectoryService.getCurrentUser().getId());
-          throw new AbortProcessingException("Attempted to update template owned by another author " + author + " " + UserDirectoryService.getCurrentUser().getId());
+          log.info(
+              "trying to update template not your own "
+                  + author
+                  + " "
+                  + UserDirectoryService.getCurrentUser().getId());
+          throw new AbortProcessingException(
+              "Attempted to update template owned by another author "
+                  + author
+                  + " "
+                  + UserDirectoryService.getCurrentUser().getId());
         }
       }
 
@@ -194,8 +202,7 @@ public class TemplateUpdateListener
 
       // Assessment Access Control
       AssessmentAccessControlIfc aac = template.getAssessmentAccessControl();
-      if (aac == null)
-      {
+      if (aac == null) {
         aac = new AssessmentAccessControl();
         template.setAssessmentAccessControl(aac);
         aac.setAssessmentBase(template);
@@ -203,71 +210,65 @@ public class TemplateUpdateListener
       aac.setItemNavigation(Integer.valueOf(templateBean.getItemAccessType()));
       aac.setAssessmentFormat(Integer.valueOf(templateBean.getDisplayChunking()));
       aac.setItemNumbering(Integer.valueOf(templateBean.getQuestionNumbering()));
-      aac.setDisplayScoreDuringAssessments(Integer.valueOf(templateBean.getDisplayScoreDuringAssessments()));
+      aac.setDisplayScoreDuringAssessments(
+          Integer.valueOf(templateBean.getDisplayScoreDuringAssessments()));
       aac.setHonorPledge(templateBean.isHonorPledge());
-      if (templateBean.getMarkForReview() != null && templateBean.getMarkForReview().equals(Boolean.TRUE)) {
-    	  aac.setMarkForReview(1);
-      }
-      else {
-    	  aac.setMarkForReview(0);
+      if (templateBean.getMarkForReview() != null
+          && templateBean.getMarkForReview().equals(Boolean.TRUE)) {
+        aac.setMarkForReview(1);
+      } else {
+        aac.setMarkForReview(0);
       }
       aac.setSubmissionsSaved(Integer.valueOf(templateBean.getSubmissionModel()));
-      
-      if (templateBean.getValueMap().get("submissionModel_isInstructorEditable") != null && ((Boolean) templateBean.getValueMap().get("submissionModel_isInstructorEditable"))) {
-    	  if (templateBean.getSubmissionModel().equals(AssessmentAccessControlIfc.UNLIMITED_SUBMISSIONS.toString()))
-    	  {
-    		  aac.setSubmissionsAllowed(null);
-    		  aac.setUnlimitedSubmissions(Boolean.TRUE);
-    	  }
-    	  else{
-    		  aac.setSubmissionsAllowed(Integer.valueOf(templateBean.getSubmissionNumber()));
-    		  aac.setUnlimitedSubmissions(Boolean.FALSE);
-    	  }
-      }
-      else { // if "Number of Submissions Allowed" is not editable, just default to unlimited
-		  aac.setSubmissionsAllowed(null);
-		  aac.setUnlimitedSubmissions(Boolean.TRUE);
+
+      if (templateBean.getValueMap().get("submissionModel_isInstructorEditable") != null
+          && ((Boolean) templateBean.getValueMap().get("submissionModel_isInstructorEditable"))) {
+        if (templateBean
+            .getSubmissionModel()
+            .equals(AssessmentAccessControlIfc.UNLIMITED_SUBMISSIONS.toString())) {
+          aac.setSubmissionsAllowed(null);
+          aac.setUnlimitedSubmissions(Boolean.TRUE);
+        } else {
+          aac.setSubmissionsAllowed(Integer.valueOf(templateBean.getSubmissionNumber()));
+          aac.setUnlimitedSubmissions(Boolean.FALSE);
+        }
+      } else { // if "Number of Submissions Allowed" is not editable, just default to unlimited
+        aac.setSubmissionsAllowed(null);
+        aac.setUnlimitedSubmissions(Boolean.TRUE);
       }
       aac.setLateHandling(Integer.valueOf(templateBean.getLateHandling()));
-      try
-      {
-          aac.setInstructorNotification(Integer.valueOf(templateBean.getInstructorNotification()));
+      try {
+        aac.setInstructorNotification(Integer.valueOf(templateBean.getInstructorNotification()));
+      } catch (NullPointerException | NumberFormatException ex) {
+        log.warn(ex.getMessage());
+        aac.setInstructorNotification(SamigoConstants.NOTI_PREF_INSTRUCTOR_EMAIL_DEFAULT);
       }
-      catch( NullPointerException | NumberFormatException ex )
-      {
-          log.warn(ex.getMessage());
-          aac.setInstructorNotification( SamigoConstants.NOTI_PREF_INSTRUCTOR_EMAIL_DEFAULT );
-      }
-      
+
       if (templateBean.getValueMap().get("automaticSubmission_isInstructorEditable") == null) {
-    	  templateBean.setValue("automaticSubmission_isInstructorEditable", "false");
+        templateBean.setValue("automaticSubmission_isInstructorEditable", "false");
       }
-      
+
       if (templateBean.getAutomaticSubmission()) {
-    	  aac.setAutoSubmit(Integer.valueOf("1"));
+        aac.setAutoSubmit(Integer.valueOf("1"));
+      } else {
+        aac.setAutoSubmit(Integer.valueOf("0"));
       }
-      else {
-    	  aac.setAutoSubmit(Integer.valueOf("0"));
-      }
-      
+
       // Evaluation Model
       EvaluationModelIfc model = template.getEvaluationModel();
-      if (model == null)
-      {
+      if (model == null) {
         model = new EvaluationModel();
         model.setAssessmentBase(template);
         template.setEvaluationModel(model);
       }
       model.setAssessmentBase(template);
-      model.setAnonymousGrading
-        (Integer.valueOf(templateBean.getAnonymousGrading()));
+      model.setAnonymousGrading(Integer.valueOf(templateBean.getAnonymousGrading()));
       model.setToGradeBook(templateBean.getToGradebook());
       model.setScoringType(Integer.valueOf(templateBean.getRecordedScore()));
 
       // Assessment Feedback
       AssessmentFeedbackIfc feedback = template.getAssessmentFeedback();
-      if (feedback == null)
-      {
+      if (feedback == null) {
         feedback = new AssessmentFeedback();
         feedback.setAssessmentBase(template);
         template.setAssessmentFeedback(feedback);
@@ -275,100 +276,81 @@ public class TemplateUpdateListener
       feedback.setFeedbackDelivery(Integer.valueOf(templateBean.getFeedbackType()));
       feedback.setFeedbackAuthoring(Integer.valueOf(templateBean.getFeedbackAuthoring()));
 
-      Boolean canEditFeedbackComponent=(Boolean)templateBean.getValue("feedbackComponents_isInstructorEditable");
-      // SAK-3573: looks like at some point the "feedbackComponents_isInstructorEditable" were being used
-      // in place of "EditComponent" but 
-      // 1) the changes was not done all the way (see TemplateBean, line 99 is missing) and 
+      Boolean canEditFeedbackComponent =
+          (Boolean) templateBean.getValue("feedbackComponents_isInstructorEditable");
+      // SAK-3573: looks like at some point the "feedbackComponents_isInstructorEditable" were being
+      // used
+      // in place of "EditComponent" but
+      // 1) the changes was not done all the way (see TemplateBean, line 99 is missing) and
       // 2) "EditComponent" was always set to 1 instead of being updated
       // correctly to provide backward compatibility to old data. -daisyf
-      if (canEditFeedbackComponent)
-	  feedback.setEditComponents(Integer.valueOf("1"));
-      else
-	  feedback.setEditComponents(Integer.valueOf("0"));
-      // if 'No feedback' (it corresponds to value 3) is selected, 
+      if (canEditFeedbackComponent) feedback.setEditComponents(Integer.valueOf("1"));
+      else feedback.setEditComponents(Integer.valueOf("0"));
+      // if 'No feedback' (it corresponds to value 3) is selected,
       // all components are unchecked
-      if (feedback.getFeedbackDelivery().equals(new Integer("3")))
-      {
-    	  feedback.setShowQuestionText(false);
-    	  feedback.setShowStudentResponse(false);
-    	  feedback.setShowCorrectResponse(false);
-    	  feedback.setShowStudentScore(false);
-    	  feedback.setShowStudentQuestionScore(false);
-    	  feedback.setShowQuestionLevelFeedback(false);
-    	  feedback.setShowSelectionLevelFeedback(false);
-    	  feedback.setShowGraderComments(false);
-    	  feedback.setShowStatistics(false);
-      }
-      else {
-    	  	feedback.setShowQuestionText
-    	  		(templateBean.getFeedbackComponent_QuestionText());
-    	  	feedback.setShowStudentResponse
-    	  		(templateBean.getFeedbackComponent_StudentResp());
-    	  	feedback.setShowCorrectResponse
-    	  		(templateBean.getFeedbackComponent_CorrectResp());
-    	  	feedback.setShowStudentScore
-    	  		(templateBean.getFeedbackComponent_StudentScore());
-    	  	feedback.setShowStudentQuestionScore
-    	  		(templateBean.getFeedbackComponent_StudentQuestionScore());
-    	  	feedback.setShowQuestionLevelFeedback
-    	  		(templateBean.getFeedbackComponent_QuestionLevel());
-    	  	feedback.setShowSelectionLevelFeedback
-    	  		(templateBean.getFeedbackComponent_SelectionLevel());
-    	  	feedback.setShowGraderComments
-    	  		(templateBean.getFeedbackComponent_GraderComments());
-    	  	feedback.setShowStatistics
-    	  		(templateBean.getFeedbackComponent_Statistics());
+      if (feedback.getFeedbackDelivery().equals(new Integer("3"))) {
+        feedback.setShowQuestionText(false);
+        feedback.setShowStudentResponse(false);
+        feedback.setShowCorrectResponse(false);
+        feedback.setShowStudentScore(false);
+        feedback.setShowStudentQuestionScore(false);
+        feedback.setShowQuestionLevelFeedback(false);
+        feedback.setShowSelectionLevelFeedback(false);
+        feedback.setShowGraderComments(false);
+        feedback.setShowStatistics(false);
+      } else {
+        feedback.setShowQuestionText(templateBean.getFeedbackComponent_QuestionText());
+        feedback.setShowStudentResponse(templateBean.getFeedbackComponent_StudentResp());
+        feedback.setShowCorrectResponse(templateBean.getFeedbackComponent_CorrectResp());
+        feedback.setShowStudentScore(templateBean.getFeedbackComponent_StudentScore());
+        feedback.setShowStudentQuestionScore(
+            templateBean.getFeedbackComponent_StudentQuestionScore());
+        feedback.setShowQuestionLevelFeedback(templateBean.getFeedbackComponent_QuestionLevel());
+        feedback.setShowSelectionLevelFeedback(templateBean.getFeedbackComponent_SelectionLevel());
+        feedback.setShowGraderComments(templateBean.getFeedbackComponent_GraderComments());
+        feedback.setShowStatistics(templateBean.getFeedbackComponent_Statistics());
       }
 
       if ("0".equals(templateIdString)) // New template
       {
         template.setCreatedBy(AgentFacade.getAgentString());
         template.setCreatedDate(new Date());
-      }
-      else
-      {
+      } else {
         template.setCreatedBy(ContextUtil.lookupParam("createdBy"));
         SimpleDateFormat format = new SimpleDateFormat();
-        template.setCreatedDate(format.parse
-          (ContextUtil.lookupParam("createdDate")));
+        template.setCreatedDate(format.parse(ContextUtil.lookupParam("createdDate")));
       }
       template.setLastModifiedBy(AgentFacade.getAgentString());
       template.setLastModifiedDate(new Date());
 
-      //** save template before dealing with meta data set
-      delegate.save((AssessmentTemplateData)template);
+      // ** save template before dealing with meta data set
+      delegate.save((AssessmentTemplateData) template);
 
-      delegate.deleteAllMetaData((AssessmentTemplateData)template);
+      delegate.deleteAllMetaData((AssessmentTemplateData) template);
 
       log.debug("**** after deletion of meta data");
       HashSet<AssessmentMetaData> set = new HashSet<>();
       Iterator iter = templateBean.getValueMap().keySet().iterator();
-      while (iter.hasNext())
-      {
+      while (iter.hasNext()) {
         String label = (String) iter.next();
-        
+
         Object value = templateBean.getValueMap().get(label);
-        String metadata = Optional.ofNullable(value)
-                                  .map(Object::toString)
-                                  .orElse("");
+        String metadata = Optional.ofNullable(value).map(Object::toString).orElse("");
 
         AssessmentMetaData data = new AssessmentMetaData(template, label, metadata);
         set.add(data);
       }
       template.setAssessmentMetaDataSet(set);
 
-      delegate.save((AssessmentTemplateData)template);
+      delegate.save((AssessmentTemplateData) template);
 
-    }
-    catch (RuntimeException ex)
-    {
+    } catch (RuntimeException ex) {
       log.error(ex.getMessage(), ex);
       return false;
-    } 
-    catch (ParseException e) {
-    	log.error(e.getMessage(), e);
-        return false;
-	}
+    } catch (ParseException e) {
+      log.error(e.getMessage(), e);
+      return false;
+    }
 
     return true;
   }

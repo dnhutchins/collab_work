@@ -1,16 +1,14 @@
 /**
  * Copyright (c) 2008-2012 The Sakai Foundation
  *
- * Licensed under the Educational Community License, Version 2.0 (the "License");
- * you may not use this file except in compliance with the License.
- * You may obtain a copy of the License at
+ * <p>Licensed under the Educational Community License, Version 2.0 (the "License"); you may not use
+ * this file except in compliance with the License. You may obtain a copy of the License at
  *
- *             http://www.osedu.org/licenses/ECL-2.0
+ * <p>http://www.osedu.org/licenses/ECL-2.0
  *
- * Unless required by applicable law or agreed to in writing, software
- * distributed under the License is distributed on an "AS IS" BASIS,
- * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
- * See the License for the specific language governing permissions and
+ * <p>Unless required by applicable law or agreed to in writing, software distributed under the
+ * License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either
+ * express or implied. See the License for the specific language governing permissions and
  * limitations under the License.
  */
 package org.sakaiproject.profile2.tool.pages.panels;
@@ -27,7 +25,6 @@ import org.apache.wicket.markup.repeater.data.IDataProvider;
 import org.apache.wicket.model.ResourceModel;
 import org.apache.wicket.model.StringResourceModel;
 import org.apache.wicket.spring.injection.annot.SpringBean;
-
 import org.sakaiproject.profile2.logic.ProfileLogic;
 import org.sakaiproject.profile2.logic.SakaiProxy;
 import org.sakaiproject.profile2.model.GalleryImage;
@@ -39,132 +36,132 @@ import org.sakaiproject.profile2.tool.pages.ViewPictures;
 
 /**
  * Gallery image feed component which sits on MyProfile/ViewProfile.
- * 
+ *
  * @author d.b.robinson@lancaster.ac.uk
  */
 @Slf4j
 public class GalleryFeed extends Panel {
 
-	private static final long serialVersionUID = 1L;
+  private static final long serialVersionUID = 1L;
 
-	@SpringBean(name="org.sakaiproject.profile2.logic.SakaiProxy")
-	private SakaiProxy sakaiProxy;
-	
-	@SpringBean(name="org.sakaiproject.profile2.logic.ProfileLogic")
-	private ProfileLogic profileLogic;	
+  @SpringBean(name = "org.sakaiproject.profile2.logic.SakaiProxy")
+  private SakaiProxy sakaiProxy;
 
-	@SuppressWarnings("unchecked")
-	public GalleryFeed(String id, final String ownerUserId,
-			final String viewingUserId) {
+  @SpringBean(name = "org.sakaiproject.profile2.logic.ProfileLogic")
+  private ProfileLogic profileLogic;
 
-		super(id);
+  @SuppressWarnings("unchecked")
+  public GalleryFeed(String id, final String ownerUserId, final String viewingUserId) {
 
-		log.debug("GalleryFeed()");
+    super(id);
 
-		Label heading;
-		if (viewingUserId.equals(ownerUserId)) {
-			heading = new Label("heading", new ResourceModel(
-					"heading.widget.my.pictures"));
-		} else {
-			heading = new Label("heading", new StringResourceModel(
-					"heading.widget.view.pictures", null, new Object[] { sakaiProxy.getUserDisplayName(ownerUserId) }));
-		}
-		add(heading);
-		
-		IDataProvider dataProvider = new GalleryImageRandomizedDataProvider(ownerUserId);
+    log.debug("GalleryFeed()");
 
-		GridView dataView = new GridView("rows", dataProvider) {
+    Label heading;
+    if (viewingUserId.equals(ownerUserId)) {
+      heading = new Label("heading", new ResourceModel("heading.widget.my.pictures"));
+    } else {
+      heading =
+          new Label(
+              "heading",
+              new StringResourceModel(
+                  "heading.widget.view.pictures",
+                  null,
+                  new Object[] {sakaiProxy.getUserDisplayName(ownerUserId)}));
+    }
+    add(heading);
 
-			private static final long serialVersionUID = 1L;
+    IDataProvider dataProvider = new GalleryImageRandomizedDataProvider(ownerUserId);
 
-			@Override
-			protected void populateEmptyItem(Item item) {
-				// TODO make "fake" clickable
-				Link emptyImageLink = new Link("galleryFeedItem") {
-					public void onClick() {
-					}
+    GridView dataView =
+        new GridView("rows", dataProvider) {
 
-				};
+          private static final long serialVersionUID = 1L;
 
-				Label galleryFeedPicture = new Label("galleryImageThumbnailRenderer", "");
-				emptyImageLink.add(galleryFeedPicture);
+          @Override
+          protected void populateEmptyItem(Item item) {
+            // TODO make "fake" clickable
+            Link emptyImageLink =
+                new Link("galleryFeedItem") {
+                  public void onClick() {}
+                };
 
-				item.add(emptyImageLink);
-			}
+            Label galleryFeedPicture = new Label("galleryImageThumbnailRenderer", "");
+            emptyImageLink.add(galleryFeedPicture);
 
-			@Override
-			protected void populateItem(Item item) {
+            item.add(emptyImageLink);
+          }
 
-				final GalleryImage image = (GalleryImage) item.getModelObject();
+          @Override
+          protected void populateItem(Item item) {
 
-				GalleryImageRenderer galleryImageThumbnailRenderer = new GalleryImageRenderer(
-						"galleryImageThumbnailRenderer", image
-								.getThumbnailResource());
+            final GalleryImage image = (GalleryImage) item.getModelObject();
 
-				AjaxLink galleryFeedItem = new AjaxLink("galleryFeedItem") {
+            GalleryImageRenderer galleryImageThumbnailRenderer =
+                new GalleryImageRenderer(
+                    "galleryImageThumbnailRenderer", image.getThumbnailResource());
 
-					@Override
-					public void onClick(AjaxRequestTarget target) {
-						// view-only (i.e. no edit functionality)
-						setResponsePage(new ViewPicture(image));
-					}
-				};
-				galleryFeedItem.add(galleryImageThumbnailRenderer);
+            AjaxLink galleryFeedItem =
+                new AjaxLink("galleryFeedItem") {
 
-				item.add(galleryFeedItem);
+                  @Override
+                  public void onClick(AjaxRequestTarget target) {
+                    // view-only (i.e. no edit functionality)
+                    setResponsePage(new ViewPicture(image));
+                  }
+                };
+            galleryFeedItem.add(galleryImageThumbnailRenderer);
 
-			}
+            item.add(galleryFeedItem);
+          }
+        };
+    // limit gallery to 3x2 thumbnails
+    dataView.setColumns(3);
+    dataView.setRows(2);
 
-		};
-		// limit gallery to 3x2 thumbnails
-		dataView.setColumns(3);
-		dataView.setRows(2);
+    add(dataView);
 
-		add(dataView);
+    AjaxLink viewPicturesLink =
+        new AjaxLink("viewPicturesLink") {
 
-		AjaxLink viewPicturesLink = new AjaxLink("viewPicturesLink") {
+          private static final long serialVersionUID = 1L;
 
-			private static final long serialVersionUID = 1L;
+          @Override
+          public void onClick(AjaxRequestTarget target) {
 
-			@Override
-			public void onClick(AjaxRequestTarget target) {
+            if (sakaiProxy.isSuperUserAndProxiedToUser(ownerUserId)) {
+              setResponsePage(new ViewPictures(ownerUserId));
+            } else if (viewingUserId.equals(ownerUserId)) {
+              setResponsePage(new MyPictures());
+            } else {
+              setResponsePage(new ViewPictures(ownerUserId));
+            }
+          }
+        };
 
-				if (sakaiProxy.isSuperUserAndProxiedToUser(ownerUserId)) {
-					setResponsePage(new ViewPictures(ownerUserId));
-				} else if (viewingUserId.equals(ownerUserId)) {
-					setResponsePage(new MyPictures());
-				} else {
-					setResponsePage(new ViewPictures(ownerUserId));
-				}
-			}
+    Label numPicturesLabel = new Label("numPicturesLabel");
+    add(numPicturesLabel);
 
-		};
+    Label viewPicturesLabel;
 
-		Label numPicturesLabel = new Label("numPicturesLabel");
-		add(numPicturesLabel);
+    if (dataView.getItemCount() == 0) {
+      numPicturesLabel.setDefaultModel(new ResourceModel("text.gallery.feed.num.none"));
+      viewPicturesLabel =
+          new Label("viewPicturesLabel", new ResourceModel("link.gallery.feed.addnew"));
 
-		Label viewPicturesLabel;
+      if (!viewingUserId.equals(ownerUserId)
+          || sakaiProxy.isSuperUserAndProxiedToUser(ownerUserId)) {
+        viewPicturesLink.setVisible(false);
+      }
 
-		if (dataView.getItemCount() == 0) {
-			numPicturesLabel.setDefaultModel(new ResourceModel(
-					"text.gallery.feed.num.none"));
-			viewPicturesLabel = new Label("viewPicturesLabel",
-					new ResourceModel("link.gallery.feed.addnew"));
+    } else {
+      numPicturesLabel.setVisible(false);
+      viewPicturesLabel =
+          new Label("viewPicturesLabel", new ResourceModel("link.gallery.feed.view"));
+    }
 
-			if (!viewingUserId.equals(ownerUserId) || 
-					sakaiProxy.isSuperUserAndProxiedToUser(ownerUserId)) {
-				viewPicturesLink.setVisible(false);
-			}
+    viewPicturesLink.add(viewPicturesLabel);
 
-		} else {
-			numPicturesLabel.setVisible(false);
-			viewPicturesLabel = new Label("viewPicturesLabel",
-					new ResourceModel("link.gallery.feed.view"));
-		}
-
-		viewPicturesLink.add(viewPicturesLabel);
-
-		add(viewPicturesLink);
-	}
-
+    add(viewPicturesLink);
+  }
 }

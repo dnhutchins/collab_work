@@ -1,58 +1,51 @@
 /**
  * Copyright (c) 2005-2016 The Apereo Foundation
  *
- * Licensed under the Educational Community License, Version 2.0 (the "License");
- * you may not use this file except in compliance with the License.
- * You may obtain a copy of the License at
+ * <p>Licensed under the Educational Community License, Version 2.0 (the "License"); you may not use
+ * this file except in compliance with the License. You may obtain a copy of the License at
  *
- *             http://opensource.org/licenses/ecl2
+ * <p>http://opensource.org/licenses/ecl2
  *
- * Unless required by applicable law or agreed to in writing, software
- * distributed under the License is distributed on an "AS IS" BASIS,
- * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
- * See the License for the specific language governing permissions and
+ * <p>Unless required by applicable law or agreed to in writing, software distributed under the
+ * License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either
+ * express or implied. See the License for the specific language governing permissions and
  * limitations under the License.
  */
-
 package org.sakaiproject.tool.assessment.business.entity.helper;
 
 import java.io.InputStream;
-import java.util.ArrayList;
-
 import lombok.extern.slf4j.Slf4j;
-import org.w3c.dom.Document;
-
-import org.sakaiproject.tool.assessment.facade.PublishedAssessmentFacade;
-import org.sakaiproject.tool.assessment.services.assessment.AssessmentService;
 import org.sakaiproject.tool.assessment.qti.constants.QTIVersion;
-import org.sakaiproject.tool.assessment.qti.helper.AuthoringHelper;
 import org.sakaiproject.tool.assessment.qti.helper.AuthoringXml;
 import org.sakaiproject.tool.assessment.qti.util.XmlUtil;
+import org.w3c.dom.Document;
 
 /**
- * <p>Test bed for QTI utilities.</p>
- * <p> </p>
- * <p> </p>
+ * Test bed for QTI utilities.
+ *
+ * <p>
+ *
+ * <p>
+ *
  * @author Ed Smiley esmiley@stanford.edu
  * @version $Id$
  */
 @Slf4j
 public class QTITester {
-//  private static boolean useContextPath = true;
+  //  private static boolean useContextPath = true;
   private static boolean useContextPath = false;
-//  private static int version = QTIVersion.VERSION_1_2;
+  //  private static int version = QTIVersion.VERSION_1_2;
   private static int version = QTIVersion.VERSION_2_0;
 
   public static void main(String[] args) {
-//    log.debug("testing: AuthoringHelper");
-//    testAuthoringHelper();
-//    log.debug("<!--testing: AuthoringXml templates-->");
-//    testAuthoringXmlTemplates();
+    //    log.debug("testing: AuthoringHelper");
+    //    testAuthoringHelper();
+    //    log.debug("<!--testing: AuthoringXml templates-->");
+    //    testAuthoringXmlTemplates();
     log.debug("<!--testing: AuthoringXml routines-->");
     testAuthoringXmlRoutines();
+  }
 
-    }
-  
   /*
   private static void testAuthoringHelper()
   {
@@ -76,7 +69,7 @@ public class QTITester {
         "=======================================================");
     }
   }
-  
+
   private static void testAuthoringXmlTemplates()
   {
     AuthoringXml ax = new AuthoringXml(version);
@@ -127,9 +120,8 @@ public class QTITester {
 
   }
   */
-  
-  public static void testAuthoringXmlRoutines()
-  {
+
+  public static void testAuthoringXmlRoutines() {
     AuthoringXml ax = new AuthoringXml(version);
     Document assessmentXml = null;
     Document sectionXml = null;
@@ -148,29 +140,20 @@ public class QTITester {
     log.debug("<!--============= section ================================-->");
     log.debug(XmlUtil.getDOMString(sectionXml));
     log.debug("<!--=======================================================-->");
-    try
-    {
-      assessmentXml = ax.update(assessmentXml, "questestinterop/assessment/@ident",
-            "test_ident");
-      assessmentXml = ax.update(assessmentXml, "questestinterop/assessment/@title",
-            "this is a title");
-    }
-    catch (Exception ex)
-    {
+    try {
+      assessmentXml = ax.update(assessmentXml, "questestinterop/assessment/@ident", "test_ident");
+      assessmentXml =
+          ax.update(assessmentXml, "questestinterop/assessment/@title", "this is a title");
+    } catch (Exception ex) {
       log.error("oops: " + ex);
     }
     log.debug("<!--============= modified assessment =====================-->");
     log.debug(XmlUtil.getDOMString(assessmentXml));
     log.debug("<!--=======================================================-->");
-    try
-    {
-      sectionXml = ax.update(sectionXml, "section/@ident",
-            "test_section_ident");
-      sectionXml = ax.update(sectionXml, "section/@title",
-            "this is a section title");
-    }
-    catch (Exception ex)
-    {
+    try {
+      sectionXml = ax.update(sectionXml, "section/@ident", "test_section_ident");
+      sectionXml = ax.update(sectionXml, "section/@title", "this is a section title");
+    } catch (Exception ex) {
       log.error("oops: " + ex);
     }
     log.debug("<!--============= modified section ===============-->");
@@ -178,22 +161,15 @@ public class QTITester {
     log.debug("<!--=======================================================-->");
 
     try {
-      ax.addElement(assessmentXml, "questestinterop/assessment",
-                    sectionXml.getDocumentElement());
-      ax.addAttribute(assessmentXml, "questestinterop/assessment",
-                      "custom_attribute");
-      sectionXml = ax.update(assessmentXml,
-                             "questestinterop/assessment/@custom_attribute",
-                             "custom_value");
-    }
-    catch (Exception ex) {
+      ax.addElement(assessmentXml, "questestinterop/assessment", sectionXml.getDocumentElement());
+      ax.addAttribute(assessmentXml, "questestinterop/assessment", "custom_attribute");
+      sectionXml =
+          ax.update(assessmentXml, "questestinterop/assessment/@custom_attribute", "custom_value");
+    } catch (Exception ex) {
       log.error("oops: " + ex);
     }
     log.debug("<!--============= modified assessment and section ===============-->");
     log.debug(XmlUtil.getDOMString(sectionXml));
     log.debug("<!--=======================================================-->");
-
-
   }
-
 }

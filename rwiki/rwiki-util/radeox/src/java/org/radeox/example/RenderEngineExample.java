@@ -24,7 +24,6 @@
 package org.radeox.example;
 
 import java.util.Locale;
-
 import lombok.extern.slf4j.Slf4j;
 import org.radeox.api.engine.RenderEngine;
 import org.radeox.api.engine.context.InitialRenderContext;
@@ -35,27 +34,24 @@ import org.radeox.engine.context.BaseRenderContext;
 
 /*
  * Example how to use BaseRenderEngine @author Stephan J. Schmidt
- * 
+ *
  * @version $Id: RenderEngineExample.java 7707 2006-04-12 17:30:19Z
  *          ian@caret.cam.ac.uk $
  */
 @Slf4j
-public class RenderEngineExample
-{
-	public static void main(String[] args)
-	{
-		String test = "__SnipSnap__ {link:Radeox|http://radeox.org} ==Other Bold==";
+public class RenderEngineExample {
+  public static void main(String[] args) {
+    String test = "__SnipSnap__ {link:Radeox|http://radeox.org} ==Other Bold==";
 
-		RenderContext context = new BaseRenderContext();
-		RenderEngine engine = new BaseRenderEngine();
-		log.info("Rendering with default:");
-		log.info(engine.render(test, context));
+    RenderContext context = new BaseRenderContext();
+    RenderEngine engine = new BaseRenderEngine();
+    log.info("Rendering with default:");
+    log.info(engine.render(test, context));
 
-		log.info("Rendering with alternative Wiki:");
-		InitialRenderContext initialContext = new BaseInitialRenderContext();
-		initialContext.set(RenderContext.INPUT_LOCALE, new Locale("otherwiki",
-				""));
-		RenderEngine engineWithContext = new BaseRenderEngine(initialContext);
-		log.info(engineWithContext.render(test, context));
-	}
+    log.info("Rendering with alternative Wiki:");
+    InitialRenderContext initialContext = new BaseInitialRenderContext();
+    initialContext.set(RenderContext.INPUT_LOCALE, new Locale("otherwiki", ""));
+    RenderEngine engineWithContext = new BaseRenderEngine(initialContext);
+    log.info(engineWithContext.render(test, context));
+  }
 }

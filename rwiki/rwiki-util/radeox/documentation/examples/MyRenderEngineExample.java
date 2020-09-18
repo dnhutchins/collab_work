@@ -35,7 +35,6 @@ import org.radeox.engine.context.BaseRenderContext;
  * @author Stephan J. Schmidt
  * @version $Id$
  */
-
 public class MyRenderEngineExample extends RadeoxTestSupport {
   public MyRenderEngineExample(String name) {
     super(name);
@@ -54,16 +53,18 @@ public class MyRenderEngineExample extends RadeoxTestSupport {
     RenderEngine engine = new MyWikiRenderEngine();
     context.setRenderEngine(engine);
     String result = engine.render("[stephan] and [leo]", context);
-    assertEquals("Rendered wiki correctly.", "<a href=\"/show?wiki=stephan\">stephan</a> and leo<a href=\"/create?wiki=leo\">?</a>", result);
+    assertEquals(
+        "Rendered wiki correctly.",
+        "<a href=\"/show?wiki=stephan\">stephan</a> and leo<a href=\"/create?wiki=leo\">?</a>",
+        result);
   }
 
   public void testRenderWithMyRenderEngine() {
-// cut:start-1
+    // cut:start-1
     RenderContext context = new BaseRenderContext();
     RenderEngine engine = new MyRenderEngine();
     String result = engine.render("X and Y", context);
-// cut:end-1
+    // cut:end-1
     assertEquals("Rendered correctly.", "Y and Y", result);
-
   }
 }

@@ -24,32 +24,25 @@ package org.radeox.test.macro;
 
 import java.util.HashMap;
 import java.util.Map;
-
 import junit.framework.Test;
 import junit.framework.TestSuite;
-
 import org.radeox.EngineManager;
 
-public class ParamMacroTest extends MacroTestSupport
-{
+public class ParamMacroTest extends MacroTestSupport {
 
-	public ParamMacroTest(String name)
-	{
-		super(name);
-	}
+  public ParamMacroTest(String name) {
+    super(name);
+  }
 
-	public static Test suite()
-	{
-		return new TestSuite(ParamMacroTest.class);
-	}
+  public static Test suite() {
+    return new TestSuite(ParamMacroTest.class);
+  }
 
-	public void testParamMacro()
-	{
-		Map params = new HashMap();
-		params.put("user", "stephan");
-		context.setParameters(params);
-		String result = EngineManager.getInstance().render("{hello:$user}",
-				context);
-		assertEquals("Hello <b>stephan</b>", result);
-	}
+  public void testParamMacro() {
+    Map params = new HashMap();
+    params.put("user", "stephan");
+    context.setParameters(params);
+    String result = EngineManager.getInstance().render("{hello:$user}", context);
+    assertEquals("Hello <b>stephan</b>", result);
+  }
 }

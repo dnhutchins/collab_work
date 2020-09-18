@@ -1,24 +1,21 @@
-/**********************************************************************************
- * $URL$
- * $Id$
- ***********************************************************************************
+/**
+ * ******************************************************************************** $URL$ $Id$
+ * **********************************************************************************
  *
- * Copyright (c) 2004, 2005, 2006, 2007, 2008, 2009 The Sakai Foundation
+ * <p>Copyright (c) 2004, 2005, 2006, 2007, 2008, 2009 The Sakai Foundation
  *
- * Licensed under the Educational Community License, Version 2.0 (the "License");
- * you may not use this file except in compliance with the License.
- * You may obtain a copy of the License at
+ * <p>Licensed under the Educational Community License, Version 2.0 (the "License"); you may not use
+ * this file except in compliance with the License. You may obtain a copy of the License at
  *
- *       http://www.opensource.org/licenses/ECL-2.0
+ * <p>http://www.opensource.org/licenses/ECL-2.0
  *
- * Unless required by applicable law or agreed to in writing, software
- * distributed under the License is distributed on an "AS IS" BASIS,
- * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
- * See the License for the specific language governing permissions and
+ * <p>Unless required by applicable law or agreed to in writing, software distributed under the
+ * License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either
+ * express or implied. See the License for the specific language governing permissions and
  * limitations under the License.
  *
- **********************************************************************************/
-
+ * <p>********************************************************************************
+ */
 package org.sakaiproject.tool.assessment.data.dao.assessment;
 
 import java.io.IOException;
@@ -30,10 +27,8 @@ import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Set;
-
 import lombok.Getter;
 import lombok.Setter;
-
 import org.sakaiproject.tool.assessment.data.ifc.assessment.AssessmentAccessControlIfc;
 import org.sakaiproject.tool.assessment.data.ifc.assessment.AssessmentAttachmentIfc;
 import org.sakaiproject.tool.assessment.data.ifc.assessment.AssessmentFeedbackIfc;
@@ -43,13 +38,13 @@ import org.sakaiproject.tool.assessment.data.ifc.shared.TypeIfc;
 
 public class PublishedAssessmentData
     implements java.io.Serializable,
-    org.sakaiproject.tool.assessment.data.ifc.assessment.PublishedAssessmentIfc {
+        org.sakaiproject.tool.assessment.data.ifc.assessment.PublishedAssessmentIfc {
 
   private static final long serialVersionUID = 7526471155622776147L;
 
   private Long assessmentId; // this is the core assessment Id
   private Long assessmentBaseId; // this is the published AssessmentId
-////  private AssessmentIfc assessment;
+  ////  private AssessmentIfc assessment;
   private String title;
   private String description;
   private String comments;
@@ -84,35 +79,31 @@ public class PublishedAssessmentData
   private Date feedbackDate;
   @Setter @Getter private Date feedbackEndDate;
   @Setter @Getter private Double feedbackScoreThreshold;
-  //private String ownerSiteName;
+  // private String ownerSiteName;
   private Set assessmentAttachmentSet;
   private Integer scoringType;
   private Date lastNeedResubmitDate;
   private Integer timeLimit;
   private Long categoryId;
 
-  
   public PublishedAssessmentData() {}
   /**
-   * "Convenient Constructor"
-   * This is a cheap object created for holding just the Id, title. This object is merely used for validation of assessmentTitleIsUniqueForAll. It is not used
-   * for persistence.
+   * "Convenient Constructor" This is a cheap object created for holding just the Id, title. This
+   * object is merely used for validation of assessmentTitleIsUniqueForAll. It is not used for
+   * persistence.
    */
-    public PublishedAssessmentData(Long id, String title, Date lastModifiedDate) {
+  public PublishedAssessmentData(Long id, String title, Date lastModifiedDate) {
     this.assessmentBaseId = id;
     this.title = title;
-    this.lastModifiedDate=lastModifiedDate;
+    this.lastModifiedDate = lastModifiedDate;
   }
 
-
   /**
-   * "Convenient Constructor"
-   * This is a cheap object created for holding just the Id, title &
-   * delivery dates. This object is merely used for display. It is not used
-   * for persistence.
+   * "Convenient Constructor" This is a cheap object created for holding just the Id, title &
+   * delivery dates. This object is merely used for display. It is not used for persistence.
    */
-  public PublishedAssessmentData(Long id, String title, String releaseTo,
-                                 Date startDate, Date dueDate, Date retractDate) {
+  public PublishedAssessmentData(
+      Long id, String title, String releaseTo, Date startDate, Date dueDate, Date retractDate) {
     this.assessmentBaseId = id;
     this.title = title;
     this.releaseTo = releaseTo;
@@ -120,17 +111,24 @@ public class PublishedAssessmentData
     this.dueDate = dueDate;
     this.retractDate = retractDate;
   }
-  
+
   /**
-   * "Convenient Constructor"
-   * This is a cheap object created for holding just the Id, title &
-   * delivery dates. This object is merely used for display. It is not used
-   * for persistence.
+   * "Convenient Constructor" This is a cheap object created for holding just the Id, title &
+   * delivery dates. This object is merely used for display. It is not used for persistence.
    */
-  public PublishedAssessmentData(Long id, String title, String releaseTo,
-                                 Date startDate, Date dueDate, Date retractDate, Integer status,
-                                 Date lastModifiedDate, String lastModifiedBy,
-                                 Integer lateHandling, Boolean unlimitedSubmissions, Integer submissionsAllowed) {
+  public PublishedAssessmentData(
+      Long id,
+      String title,
+      String releaseTo,
+      Date startDate,
+      Date dueDate,
+      Date retractDate,
+      Integer status,
+      Date lastModifiedDate,
+      String lastModifiedBy,
+      Integer lateHandling,
+      Boolean unlimitedSubmissions,
+      Integer submissionsAllowed) {
     this.assessmentBaseId = id;
     this.title = title;
     this.releaseTo = releaseTo;
@@ -146,13 +144,18 @@ public class PublishedAssessmentData
   }
 
   /**
-   * "Convenient Constructor"
-   * This is a cheap object created for holding just the Id, title &
-   * delivery dates. This object is merely used for display. It is not used
-   * for persistence.
+   * "Convenient Constructor" This is a cheap object created for holding just the Id, title &
+   * delivery dates. This object is merely used for display. It is not used for persistence.
    */
-  public PublishedAssessmentData(Long id, String title, String releaseTo,
-                                 Date startDate, Date dueDate, Date retractDate, Date lastModifiedDate, String lastModifiedBy) {
+  public PublishedAssessmentData(
+      Long id,
+      String title,
+      String releaseTo,
+      Date startDate,
+      Date dueDate,
+      Date retractDate,
+      Date lastModifiedDate,
+      String lastModifiedBy) {
     this.assessmentBaseId = id;
     this.title = title;
     this.releaseTo = releaseTo;
@@ -162,128 +165,266 @@ public class PublishedAssessmentData
     this.lastModifiedDate = lastModifiedDate;
     this.lastModifiedBy = lastModifiedBy;
   }
-  
-  public PublishedAssessmentData(Long id, String title, String releaseTo,
-          Date startDate, Date dueDate, Date retractDate, Integer status) {
-	  this.assessmentBaseId = id;
-	  this.title = title;
-	  this.releaseTo = releaseTo;
-	  this.startDate = startDate;
-	  this.dueDate = dueDate;
-	  this.retractDate = retractDate;
-	  this.status = status;
-  }
-  
-  public PublishedAssessmentData(Long id, String title, String releaseTo,
-          Date startDate, Date dueDate, Date retractDate, Integer status, Date lastModifiedDate, String lastModifiedBy) {
-	  this.assessmentBaseId = id;
-	  this.title = title;
-	  this.releaseTo = releaseTo;
-	  this.startDate = startDate;
-	  this.dueDate = dueDate;
-	  this.retractDate = retractDate;
-	  this.status = status;
-	  this.lastModifiedDate = lastModifiedDate;
-	  this.lastModifiedBy = lastModifiedBy;
-  }
 
-  /**
-   * Someone forgot to check this in, so I'm adding it.
-   */
-  public PublishedAssessmentData(Long id, String title, String releaseTo,
-                                 Date startDate, Date dueDate, Date retractDate,
-                                 Integer lateHandling,
-                                 Boolean unlimitedSubmissions,
-                                 Integer submissionsAllowed)
- {
-		this.assessmentBaseId = id;
-		this.title = title;
-		this.releaseTo = releaseTo;
-		this.startDate = startDate;
-		this.dueDate = dueDate;
-		this.retractDate = retractDate;
-		this.lateHandling = lateHandling;
-		if (unlimitedSubmissions != null)
-			this.unlimitedSubmissions = unlimitedSubmissions;
-		else
-			this.unlimitedSubmissions = Boolean.TRUE;
-		if (submissionsAllowed == null)
-			this.submissionsAllowed =  Integer.valueOf(0);
-		else
-			this.submissionsAllowed = submissionsAllowed;
-	}
-
-  public PublishedAssessmentData(Long id, String title,
-                                 PublishedAccessControl assessmentAccessControl) {
-    this.assessmentBaseId = id;
-    this.title = title;
-    this.assessmentAccessControl = assessmentAccessControl;
-  }
-  
-  public PublishedAssessmentData(Long id, String title, String releaseTo,
-          Date startDate, Date dueDate, Date retractDate,
-          Date feedbackDate, Integer feedbackDelivery, Integer feedbackComponentOption,  Integer feedbackAuthoring,
-          Integer lateHandling,
-          Boolean unlimitedSubmissions,
-          Integer submissionsAllowed, Date feedbackEndDate, Double feedbackScoreThreshold) {
-	  this(id, title, releaseTo, startDate, dueDate, retractDate, feedbackDate,
-			  feedbackDelivery,feedbackComponentOption,  feedbackAuthoring, lateHandling, unlimitedSubmissions, submissionsAllowed, null, null, null, feedbackEndDate, feedbackScoreThreshold);
-  }
-  
-  public PublishedAssessmentData(Long id, String title, String releaseTo,
-          Date startDate, Date dueDate, Date retractDate,
-          Date feedbackDate, Integer feedbackDelivery, Integer feedbackComponentOption, Integer feedbackAuthoring,
-          Integer lateHandling,
-          Boolean unlimitedSubmissions,
-          Integer submissionsAllowed, Integer scoringType, Date feedbackEndDate, Double feedbackScoreThreshold) {
-	  this(id, title, releaseTo, startDate, dueDate, retractDate, feedbackDate,
-			  feedbackDelivery, feedbackComponentOption, feedbackAuthoring, lateHandling, unlimitedSubmissions, submissionsAllowed, scoringType, null, null, feedbackEndDate, feedbackScoreThreshold);
-  }
-
-  public PublishedAssessmentData(Long id, String title, String releaseTo,
-          Date startDate, Date dueDate, Date retractDate,
-          Date feedbackDate, Integer feedbackDelivery, Integer feedbackComponentOption, Integer feedbackAuthoring,
-          Integer lateHandling,
-          Boolean unlimitedSubmissions,
-          Integer submissionsAllowed, Integer scoringType, Integer status, Date feedbackEndDate, Double feedbackScoreThreshold) {
-	  this(id, title, releaseTo, startDate, dueDate, retractDate, feedbackDate,
-			  feedbackDelivery,feedbackComponentOption, feedbackAuthoring, lateHandling, unlimitedSubmissions, submissionsAllowed, scoringType, status, null, feedbackEndDate, feedbackScoreThreshold);
-  }
-  
-  public PublishedAssessmentData(Long id, String title, String releaseTo,
-          Date startDate, Date dueDate, Date retractDate,
-          Date feedbackDate, Integer feedbackDelivery,  Integer feedbackComponentOption,Integer feedbackAuthoring,
-          Integer lateHandling,
-          Boolean unlimitedSubmissions,
-          Integer submissionsAllowed, Integer scoringType, Integer status, Date lastModifiedDate, Date feedbackEndDate, Double feedbackScoreThreshold) {
-	  this(id, title, releaseTo, startDate, dueDate, retractDate, feedbackDate,
-			  feedbackDelivery,feedbackComponentOption, feedbackAuthoring, lateHandling, unlimitedSubmissions, submissionsAllowed, scoringType, status, lastModifiedDate, null, feedbackEndDate, feedbackScoreThreshold);
-  }
-  public PublishedAssessmentData(Long id, String title, String releaseTo,
-                                 Date startDate, Date dueDate, Date retractDate,
-                                 Date feedbackDate, Integer feedbackDelivery,  Integer feedbackComponentOption,Integer feedbackAuthoring,
-                                 Integer lateHandling,
-                                 Boolean unlimitedSubmissions,
-                                 Integer submissionsAllowed, Integer scoringType, Integer status, Date lastModifiedDate, Integer timeLimit, Date feedbackEndDate, Double feedbackScoreThreshold) {
+  public PublishedAssessmentData(
+      Long id,
+      String title,
+      String releaseTo,
+      Date startDate,
+      Date dueDate,
+      Date retractDate,
+      Integer status) {
     this.assessmentBaseId = id;
     this.title = title;
     this.releaseTo = releaseTo;
     this.startDate = startDate;
     this.dueDate = dueDate;
     this.retractDate = retractDate;
-    this.feedbackDelivery = feedbackDelivery; //=publishedFeedback.feedbackDelivery
+    this.status = status;
+  }
+
+  public PublishedAssessmentData(
+      Long id,
+      String title,
+      String releaseTo,
+      Date startDate,
+      Date dueDate,
+      Date retractDate,
+      Integer status,
+      Date lastModifiedDate,
+      String lastModifiedBy) {
+    this.assessmentBaseId = id;
+    this.title = title;
+    this.releaseTo = releaseTo;
+    this.startDate = startDate;
+    this.dueDate = dueDate;
+    this.retractDate = retractDate;
+    this.status = status;
+    this.lastModifiedDate = lastModifiedDate;
+    this.lastModifiedBy = lastModifiedBy;
+  }
+
+  /** Someone forgot to check this in, so I'm adding it. */
+  public PublishedAssessmentData(
+      Long id,
+      String title,
+      String releaseTo,
+      Date startDate,
+      Date dueDate,
+      Date retractDate,
+      Integer lateHandling,
+      Boolean unlimitedSubmissions,
+      Integer submissionsAllowed) {
+    this.assessmentBaseId = id;
+    this.title = title;
+    this.releaseTo = releaseTo;
+    this.startDate = startDate;
+    this.dueDate = dueDate;
+    this.retractDate = retractDate;
+    this.lateHandling = lateHandling;
+    if (unlimitedSubmissions != null) this.unlimitedSubmissions = unlimitedSubmissions;
+    else this.unlimitedSubmissions = Boolean.TRUE;
+    if (submissionsAllowed == null) this.submissionsAllowed = Integer.valueOf(0);
+    else this.submissionsAllowed = submissionsAllowed;
+  }
+
+  public PublishedAssessmentData(
+      Long id, String title, PublishedAccessControl assessmentAccessControl) {
+    this.assessmentBaseId = id;
+    this.title = title;
+    this.assessmentAccessControl = assessmentAccessControl;
+  }
+
+  public PublishedAssessmentData(
+      Long id,
+      String title,
+      String releaseTo,
+      Date startDate,
+      Date dueDate,
+      Date retractDate,
+      Date feedbackDate,
+      Integer feedbackDelivery,
+      Integer feedbackComponentOption,
+      Integer feedbackAuthoring,
+      Integer lateHandling,
+      Boolean unlimitedSubmissions,
+      Integer submissionsAllowed,
+      Date feedbackEndDate,
+      Double feedbackScoreThreshold) {
+    this(
+        id,
+        title,
+        releaseTo,
+        startDate,
+        dueDate,
+        retractDate,
+        feedbackDate,
+        feedbackDelivery,
+        feedbackComponentOption,
+        feedbackAuthoring,
+        lateHandling,
+        unlimitedSubmissions,
+        submissionsAllowed,
+        null,
+        null,
+        null,
+        feedbackEndDate,
+        feedbackScoreThreshold);
+  }
+
+  public PublishedAssessmentData(
+      Long id,
+      String title,
+      String releaseTo,
+      Date startDate,
+      Date dueDate,
+      Date retractDate,
+      Date feedbackDate,
+      Integer feedbackDelivery,
+      Integer feedbackComponentOption,
+      Integer feedbackAuthoring,
+      Integer lateHandling,
+      Boolean unlimitedSubmissions,
+      Integer submissionsAllowed,
+      Integer scoringType,
+      Date feedbackEndDate,
+      Double feedbackScoreThreshold) {
+    this(
+        id,
+        title,
+        releaseTo,
+        startDate,
+        dueDate,
+        retractDate,
+        feedbackDate,
+        feedbackDelivery,
+        feedbackComponentOption,
+        feedbackAuthoring,
+        lateHandling,
+        unlimitedSubmissions,
+        submissionsAllowed,
+        scoringType,
+        null,
+        null,
+        feedbackEndDate,
+        feedbackScoreThreshold);
+  }
+
+  public PublishedAssessmentData(
+      Long id,
+      String title,
+      String releaseTo,
+      Date startDate,
+      Date dueDate,
+      Date retractDate,
+      Date feedbackDate,
+      Integer feedbackDelivery,
+      Integer feedbackComponentOption,
+      Integer feedbackAuthoring,
+      Integer lateHandling,
+      Boolean unlimitedSubmissions,
+      Integer submissionsAllowed,
+      Integer scoringType,
+      Integer status,
+      Date feedbackEndDate,
+      Double feedbackScoreThreshold) {
+    this(
+        id,
+        title,
+        releaseTo,
+        startDate,
+        dueDate,
+        retractDate,
+        feedbackDate,
+        feedbackDelivery,
+        feedbackComponentOption,
+        feedbackAuthoring,
+        lateHandling,
+        unlimitedSubmissions,
+        submissionsAllowed,
+        scoringType,
+        status,
+        null,
+        feedbackEndDate,
+        feedbackScoreThreshold);
+  }
+
+  public PublishedAssessmentData(
+      Long id,
+      String title,
+      String releaseTo,
+      Date startDate,
+      Date dueDate,
+      Date retractDate,
+      Date feedbackDate,
+      Integer feedbackDelivery,
+      Integer feedbackComponentOption,
+      Integer feedbackAuthoring,
+      Integer lateHandling,
+      Boolean unlimitedSubmissions,
+      Integer submissionsAllowed,
+      Integer scoringType,
+      Integer status,
+      Date lastModifiedDate,
+      Date feedbackEndDate,
+      Double feedbackScoreThreshold) {
+    this(
+        id,
+        title,
+        releaseTo,
+        startDate,
+        dueDate,
+        retractDate,
+        feedbackDate,
+        feedbackDelivery,
+        feedbackComponentOption,
+        feedbackAuthoring,
+        lateHandling,
+        unlimitedSubmissions,
+        submissionsAllowed,
+        scoringType,
+        status,
+        lastModifiedDate,
+        null,
+        feedbackEndDate,
+        feedbackScoreThreshold);
+  }
+
+  public PublishedAssessmentData(
+      Long id,
+      String title,
+      String releaseTo,
+      Date startDate,
+      Date dueDate,
+      Date retractDate,
+      Date feedbackDate,
+      Integer feedbackDelivery,
+      Integer feedbackComponentOption,
+      Integer feedbackAuthoring,
+      Integer lateHandling,
+      Boolean unlimitedSubmissions,
+      Integer submissionsAllowed,
+      Integer scoringType,
+      Integer status,
+      Date lastModifiedDate,
+      Integer timeLimit,
+      Date feedbackEndDate,
+      Double feedbackScoreThreshold) {
+    this.assessmentBaseId = id;
+    this.title = title;
+    this.releaseTo = releaseTo;
+    this.startDate = startDate;
+    this.dueDate = dueDate;
+    this.retractDate = retractDate;
+    this.feedbackDelivery = feedbackDelivery; // =publishedFeedback.feedbackDelivery
     this.feedbackComponentOption = feedbackComponentOption;
-    this.feedbackAuthoring = feedbackAuthoring; //=publishedFeedback.feedbackAuthoring
+    this.feedbackAuthoring = feedbackAuthoring; // =publishedFeedback.feedbackAuthoring
     this.feedbackDate = feedbackDate;
     this.lateHandling = lateHandling;
-    if (unlimitedSubmissions != null)
-      this.unlimitedSubmissions = unlimitedSubmissions;
-    else
-      this.unlimitedSubmissions = Boolean.TRUE;
-    if (submissionsAllowed == null)
-      this.submissionsAllowed =  Integer.valueOf(0);
-    else
-      this.submissionsAllowed = submissionsAllowed;
+    if (unlimitedSubmissions != null) this.unlimitedSubmissions = unlimitedSubmissions;
+    else this.unlimitedSubmissions = Boolean.TRUE;
+    if (submissionsAllowed == null) this.submissionsAllowed = Integer.valueOf(0);
+    else this.submissionsAllowed = submissionsAllowed;
     this.scoringType = scoringType;
     this.status = status;
     this.lastModifiedDate = lastModifiedDate;
@@ -298,11 +439,17 @@ public class PublishedAssessmentData
   }
 
   public PublishedAssessmentData(
-      String title, String description, String comments,
+      String title,
+      String description,
+      String comments,
       Long typeId,
-      Integer instructorNotification, Integer testeeNotification,
-      Integer multipartAllowed, Integer status, String createdBy,
-      Date createdDate, String lastModifiedBy,
+      Integer instructorNotification,
+      Integer testeeNotification,
+      Integer multipartAllowed,
+      Integer status,
+      String createdBy,
+      Date createdDate,
+      String lastModifiedBy,
       Date lastModifiedDate) {
     this.title = title;
     this.description = description;
@@ -334,14 +481,14 @@ public class PublishedAssessmentData
     this.assessmentBaseId = assessmentBaseId;
   }
 
-/*  public AssessmentIfc getAssessment() {
-    return assessment;
-  }
+  /*  public AssessmentIfc getAssessment() {
+      return assessment;
+    }
 
-  public void setAssessment(AssessmentIfc assessment) {
-    this.assessment = assessment;
-  }
-*/
+    public void setAssessment(AssessmentIfc assessment) {
+      this.assessment = assessment;
+    }
+  */
   public String getTitle() {
     return this.title;
   }
@@ -442,8 +589,7 @@ public class PublishedAssessmentData
     return this.assessmentAccessControl;
   }
 
-  public void setAssessmentAccessControl(AssessmentAccessControlIfc
-                                         assessmentAccessControl) {
+  public void setAssessmentAccessControl(AssessmentAccessControlIfc assessmentAccessControl) {
     this.assessmentAccessControl = assessmentAccessControl;
   }
 
@@ -485,8 +631,7 @@ public class PublishedAssessmentData
     if (assessmentMetaDataSet != null) {
       for (Iterator i = assessmentMetaDataSet.iterator(); i.hasNext(); ) {
         PublishedMetaData assessmentMetaData = (PublishedMetaData) i.next();
-        assessmentMetaDataMap.put(assessmentMetaData.getLabel(),
-                                  assessmentMetaData.getEntry());
+        assessmentMetaDataMap.put(assessmentMetaData.getLabel(), assessmentMetaData.getEntry());
       }
     }
     return assessmentMetaDataMap;
@@ -497,15 +642,14 @@ public class PublishedAssessmentData
     if (this.assessmentMetaDataSet != null) {
       for (Iterator i = this.assessmentMetaDataSet.iterator(); i.hasNext(); ) {
         PublishedMetaData assessmentMetaData = (PublishedMetaData) i.next();
-        assessmentMetaDataMap.put(assessmentMetaData.getLabel(),
-                                  assessmentMetaData.getEntry());
+        assessmentMetaDataMap.put(assessmentMetaData.getLabel(), assessmentMetaData.getEntry());
       }
     }
     return assessmentMetaDataMap;
   }
 
   public String getAssessmentMetaDataByLabel(String label) {
-    return (String)this.assessmentMetaDataMap.get(label);
+    return (String) this.assessmentMetaDataMap.get(label);
   }
 
   public void addAssessmentMetaData(String label, String entry) {
@@ -518,10 +662,9 @@ public class PublishedAssessmentData
           metadata.setEntry(entry);
         }
       }
-    }
-    else { // add
+    } else { // add
       AssessmentMetaData metadata = null;
-      if (! ("").equals(entry.trim())) {
+      if (!("").equals(entry.trim())) {
         metadata = new AssessmentMetaData(this, label, entry);
         this.assessmentMetaDataSet.add(metadata);
       }
@@ -545,8 +688,7 @@ public class PublishedAssessmentData
     out.defaultWriteObject();
   }
 
-  private void readObject(java.io.ObjectInputStream in) throws IOException,
-      ClassNotFoundException {
+  private void readObject(java.io.ObjectInputStream in) throws IOException, ClassNotFoundException {
     in.defaultReadObject();
   }
 
@@ -562,26 +704,23 @@ public class PublishedAssessmentData
     return Boolean.FALSE;
   }
 
-  public void setIsTemplate(Boolean isTemplate) {
-  }
+  public void setIsTemplate(Boolean isTemplate) {}
 
   // axed it, published assessment don't have parent
   public Long getParentId() {
     return null;
   }
 
-  public void setParentId(Long parentId) {
-  }
+  public void setParentId(Long parentId) {}
 
   public Long getAssessmentTemplateId() {
     return null;
   }
 
-  public void setAssessmentTemplateId(Long assessmentTemplateId) {
-  }
+  public void setAssessmentTemplateId(Long assessmentTemplateId) {}
 
   public TypeIfc getType() {
-      /*
+    /*
     TypeFacadeQueriesAPI typeFacadeQueries = PersistenceService.getInstance().
         getTypeFacadeQueries();
     TypeIfc type = typeFacadeQueries.getTypeFacadeById(this.typeId);
@@ -632,19 +771,16 @@ public class PublishedAssessmentData
     ArrayList list = getSectionArraySorted();
     if (list == null) {
       return null;
-    }
-    else {
+    } else {
       return (SectionDataIfc) list.get(sequence.intValue() - 1);
     }
-
   }
 
   public SectionDataIfc getDefaultSection() {
     ArrayList list = getSectionArraySorted();
     if (list == null) {
       return null;
-    }
-    else {
+    } else {
       return (SectionDataIfc) list.get(0);
     }
   }
@@ -660,23 +796,20 @@ public class PublishedAssessmentData
   public Integer getSubmissionsAllowed() {
     return submissionsAllowed;
   }
-  
+
   public Integer getScoringType() {
-	    return scoringType;
+    return scoringType;
   }
 
-  public Integer getFeedbackDelivery()
-  {
+  public Integer getFeedbackDelivery() {
     return feedbackDelivery;
   }
-  
-  public Integer getFeedbackComponentOption()
-  {
+
+  public Integer getFeedbackComponentOption() {
     return feedbackComponentOption;
   }
 
-  public Integer getFeedbackAuthoring()
-  {
+  public Integer getFeedbackAuthoring() {
     return feedbackAuthoring;
   }
 
@@ -684,39 +817,40 @@ public class PublishedAssessmentData
     return this.feedbackDate;
   }
 
-  public Double getTotalScore(){
+  public Double getTotalScore() {
     BigDecimal total = BigDecimal.valueOf(0);
     Iterator iter = this.sectionSet.iterator();
-    while (iter.hasNext()){
+    while (iter.hasNext()) {
       PublishedSectionData s = (PublishedSectionData) iter.next();
       ArrayList list = s.getItemArray();
       Iterator iter2 = null;
-      if ((s.getSectionMetaDataByLabel(SectionDataIfc.AUTHOR_TYPE)!=null) && (s.getSectionMetaDataByLabel(SectionDataIfc.AUTHOR_TYPE).equals(SectionDataIfc.RANDOM_DRAW_FROM_QUESTIONPOOL.toString())))
-{
+      if ((s.getSectionMetaDataByLabel(SectionDataIfc.AUTHOR_TYPE) != null)
+          && (s.getSectionMetaDataByLabel(SectionDataIfc.AUTHOR_TYPE)
+              .equals(SectionDataIfc.RANDOM_DRAW_FROM_QUESTIONPOOL.toString()))) {
         ArrayList randomsample = new ArrayList();
-        Integer numberToBeDrawn= Integer.valueOf(0);
-        if (s.getSectionMetaDataByLabel(SectionDataIfc.NUM_QUESTIONS_DRAWN) !=null ) {
-          numberToBeDrawn= new Integer(s.getSectionMetaDataByLabel(SectionDataIfc.NUM_QUESTIONS_DRAWN));
+        Integer numberToBeDrawn = Integer.valueOf(0);
+        if (s.getSectionMetaDataByLabel(SectionDataIfc.NUM_QUESTIONS_DRAWN) != null) {
+          numberToBeDrawn =
+              new Integer(s.getSectionMetaDataByLabel(SectionDataIfc.NUM_QUESTIONS_DRAWN));
         }
 
         int samplesize = numberToBeDrawn.intValue();
-        for (int i=0; i<samplesize; i++){
+        for (int i = 0; i < samplesize; i++) {
           randomsample.add(list.get(i));
         }
         iter2 = randomsample.iterator();
-      }
-      else {
+      } else {
         iter2 = list.iterator();
       }
 
-      while (iter2.hasNext()){
-        PublishedItemData item = (PublishedItemData)iter2.next();
-        if(!item.getIsExtraCredit()) {
-            total = total.add(BigDecimal.valueOf(item.getScore()));
+      while (iter2.hasNext()) {
+        PublishedItemData item = (PublishedItemData) iter2.next();
+        if (!item.getIsExtraCredit()) {
+          total = total.add(BigDecimal.valueOf(item.getScore()));
         }
       }
     }
-    return  Double.valueOf(total.doubleValue());
+    return Double.valueOf(total.doubleValue());
   }
 
   public Set getAssessmentAttachmentSet() {
@@ -729,36 +863,36 @@ public class PublishedAssessmentData
 
   public List getAssessmentAttachmentList() {
     ArrayList list = new ArrayList();
-    if (assessmentAttachmentSet != null){
+    if (assessmentAttachmentSet != null) {
       Iterator iter = assessmentAttachmentSet.iterator();
-      while (iter.hasNext()){
-        AssessmentAttachmentIfc a = (AssessmentAttachmentIfc)iter.next();
+      while (iter.hasNext()) {
+        AssessmentAttachmentIfc a = (AssessmentAttachmentIfc) iter.next();
         list.add(a);
       }
     }
     return list;
   }
-  
-  // Not used. But have to implement this API because this class 
+
+  // Not used. But have to implement this API because this class
   // implement AssessmentIfc
   public String getHasMetaDataForQuestions() {
-		return "false";
+    return "false";
   }
-  
+
   public Date getLastNeedResubmitDate() {
-	  return this.lastNeedResubmitDate;
+    return this.lastNeedResubmitDate;
   }
 
   public void setLastNeedResubmitDate(Date lastNeedResubmitDate) {
-	  this.lastNeedResubmitDate = lastNeedResubmitDate;
+    this.lastNeedResubmitDate = lastNeedResubmitDate;
   }
 
   public Integer getTimeLimit() {
-	  return this.timeLimit;
+    return this.timeLimit;
   }
 
   public void setTimeLimit(Integer timeLimit) {
-	  this.timeLimit = timeLimit;
+    this.timeLimit = timeLimit;
   }
 
   public Long getCategoryId() {

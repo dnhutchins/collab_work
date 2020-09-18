@@ -63,73 +63,58 @@ import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
-
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.jrcs.diff.Diff;
 import org.apache.commons.jrcs.diff.Revision;
 
 /**
  * A program to compare two files.
- * <p>JDiff produces the deltas between the two given files in Unix diff
- * format.
- * </p>
- * <p>The program was written as a simple test of the
- * {@linkplain org.apache.commons.jrcs.diff diff} package.
+ *
+ * <p>JDiff produces the deltas between the two given files in Unix diff format.
+ *
+ * <p>The program was written as a simple test of the {@linkplain org.apache.commons.jrcs.diff diff}
+ * package.
  */
 @Slf4j
-public class JDiff
-{
+public class JDiff {
 
-    static final String[] loadFile(String name) throws IOException
-    {
-        BufferedReader data = new BufferedReader(new FileReader(name));
-        List lines = new ArrayList();
-        String s;
-        while ((s = data.readLine()) != null)
-        {
-            lines.add(s);
-        }
-        return (String[])lines.toArray(new String[lines.size()]);
+  static final String[] loadFile(String name) throws IOException {
+    BufferedReader data = new BufferedReader(new FileReader(name));
+    List lines = new ArrayList();
+    String s;
+    while ((s = data.readLine()) != null) {
+      lines.add(s);
     }
+    return (String[]) lines.toArray(new String[lines.size()]);
+  }
 
-    static final void usage(String name)
-    {
-        log.error("Usage: " + name + " file1 file2");
-    }
+  static final void usage(String name) {
+    log.error("Usage: " + name + " file1 file2");
+  }
 
-    public static void main(String[] argv) throws Exception
-    {
-        if (argv.length < 2)
-        {
-            usage("JDiff");
+  public static void main(String[] argv) throws Exception {
+    if (argv.length < 2) {
+      usage("JDiff");
+    } else {
+      Object[] orig = loadFile(argv[0]);
+      Object[] rev = loadFile(argv[1]);
+
+      Diff df = new Diff(orig);
+      Revision r = df.diff(rev);
+
+      log.info("------");
+      log.info(r.toString());
+      log.info("------" + new Date());
+
+      try {
+        Object[] reco = r.patch(orig);
+        // String recos = Diff.arrayToString(reco);
+        if (!Diff.compare(rev, reco)) {
+          log.error("INTERNAL ERROR:" + "files differ after patching!");
         }
-        else
-        {
-            Object[] orig = loadFile(argv[0]);
-            Object[] rev = loadFile(argv[1]);
-
-            Diff df = new Diff(orig);
-            Revision r = df.diff(rev);
-
-            log.info("------");
-            log.info(r.toString());
-            log.info("------" + new Date());
-
-            try
-            {
-                Object[] reco = r.patch(orig);
-                //String recos = Diff.arrayToString(reco);
-                if (!Diff.compare(rev, reco))
-                {
-                    log.error("INTERNAL ERROR:"
-                                        + "files differ after patching!");
-                }
-            }
-            catch (Throwable o)
-            {
-                log.info("Patch failed");
-            }
-        }
+      } catch (Throwable o) {
+        log.info("Patch failed");
+      }
     }
+  }
 }
-

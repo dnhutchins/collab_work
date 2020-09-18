@@ -25,7 +25,6 @@ package org.radeox.macro;
 
 import java.io.IOException;
 import java.io.Writer;
-
 import org.radeox.Messages;
 import org.radeox.api.macro.MacroParameter;
 import org.radeox.macro.table.Table;
@@ -36,39 +35,34 @@ import org.radeox.macro.table.TableBuilder;
  * by newlins and the columns are divided by pipe symbols "|". The first line of
  * the table is rendered as column headers. {table} A|B|C 1|2|3 {table} @author
  * stephan @team sonicteam
- * 
+ *
  * @version $Id$
  */
 
-public class TableMacro extends BaseLocaleMacro
-{
-	private String[] paramDescription = {};
+public class TableMacro extends BaseLocaleMacro {
+  private String[] paramDescription = {};
 
-	public String[] getParamDescription()
-	{
-		return paramDescription;
-	}
+  public String[] getParamDescription() {
+    return paramDescription;
+  }
 
-	public String getLocaleKey()
-	{
-		return "macro.table"; //$NON-NLS-1$
-	}
+  public String getLocaleKey() {
+    return "macro.table"; // $NON-NLS-1$
+  }
 
-	public void execute(Writer writer, MacroParameter params)
-			throws IllegalArgumentException, IOException
-	{
+  public void execute(Writer writer, MacroParameter params)
+      throws IllegalArgumentException, IOException {
 
-		String content = params.getContent();
+    String content = params.getContent();
 
-		if (null == content)
-			throw new IllegalArgumentException(
-					Messages.getString("TableMacro.1")); //$NON-NLS-1$
+    if (null == content)
+      throw new IllegalArgumentException(Messages.getString("TableMacro.1")); // $NON-NLS-1$
 
-		content = content.trim() + "\n"; //$NON-NLS-1$
+    content = content.trim() + "\n"; // $NON-NLS-1$
 
-		Table table = TableBuilder.build(content);
-		table.calc(); // calculate macros like =SUM(A1:A3)
-		table.appendTo(writer);
-		return;
-	}
+    Table table = TableBuilder.build(content);
+    table.calc(); // calculate macros like =SUM(A1:A3)
+    table.appendTo(writer);
+    return;
+  }
 }

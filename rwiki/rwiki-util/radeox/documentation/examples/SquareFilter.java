@@ -23,9 +23,9 @@
 
 package examples;
 
+import org.radeox.filter.context.FilterContext;
 import org.radeox.filter.regex.RegexTokenFilter;
 import org.radeox.regex.MatchResult;
-import org.radeox.filter.context.FilterContext;
 
 // cut:start-1
 public class SquareFilter extends RegexTokenFilter {
@@ -33,14 +33,10 @@ public class SquareFilter extends RegexTokenFilter {
     super("\\$[0-9]+", true);
   };
 
-  public void handleMatch(StringBuffer buffer,
-                          MatchResult result,
-                          FilterContext context) {
+  public void handleMatch(StringBuffer buffer, MatchResult result, FilterContext context) {
     // group(0) will e.g. return "$3" so we have to cut the $
-    int number = Integer.parseInt(
-        result.group(0).substring(1));
-    buffer.append(number*number);
+    int number = Integer.parseInt(result.group(0).substring(1));
+    buffer.append(number * number);
   }
 }
 // cut:end-1
-

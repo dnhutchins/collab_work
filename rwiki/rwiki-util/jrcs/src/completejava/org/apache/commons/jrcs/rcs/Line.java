@@ -58,56 +58,43 @@
 package org.apache.commons.jrcs.rcs;
 
 /**
- * An annotated line of a revision.
- * Line contains both the original text of the line, plus the node
- * that indicates the revision in which the line was last added or changed.
- * This class is NOT thread safe.
+ * An annotated line of a revision. Line contains both the original text of the line, plus the node
+ * that indicates the revision in which the line was last added or changed. This class is NOT thread
+ * safe.
  *
  * @see Node
  * @see Archive
- *
  * @author <a href="mailto:juanco@suigeneris.org">Juanco Anez</a>
  * @version $Id$
  */
-final public class Line
-{
-    private final Node revision;
-    private final Object text;
+public final class Line {
+  private final Node revision;
+  private final Object text;
 
-    Line(Node revision, Object text)
-    {
-        this.text = text;
-        this.revision = revision;
-    }
+  Line(Node revision, Object text) {
+    this.text = text;
+    this.revision = revision;
+  }
 
-    public boolean equals(Object other)
-    {
-        if (this == other)
-        {
-            return true;
-        }
-        else if (!(other instanceof Line))
-        {
-            return false;
-        }
-        else
-        {
-            return this.getText().equals(((Line) other).getText());
-        }
+  public boolean equals(Object other) {
+    if (this == other) {
+      return true;
+    } else if (!(other instanceof Line)) {
+      return false;
+    } else {
+      return this.getText().equals(((Line) other).getText());
     }
+  }
 
-    public int hashCode()
-    {
-        return getText().hashCode();
-    }
+  public int hashCode() {
+    return getText().hashCode();
+  }
 
-    final Node getRevision()
-    {
-        return revision;
-    }
+  final Node getRevision() {
+    return revision;
+  }
 
-    final Object getText()
-    {
-        return text;
-    }
+  final Object getText() {
+    return text;
+  }
 }

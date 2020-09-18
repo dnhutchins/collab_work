@@ -1,57 +1,44 @@
-/**********************************************************************************
- * $URL$
- * $Id$
- ***********************************************************************************
+/**
+ * ******************************************************************************** $URL$ $Id$
+ * **********************************************************************************
  *
- * Copyright (c) 2004, 2005, 2006, 2008, 2009 The Sakai Foundation
+ * <p>Copyright (c) 2004, 2005, 2006, 2008, 2009 The Sakai Foundation
  *
- * Licensed under the Educational Community License, Version 2.0 (the "License");
- * you may not use this file except in compliance with the License.
- * You may obtain a copy of the License at
+ * <p>Licensed under the Educational Community License, Version 2.0 (the "License"); you may not use
+ * this file except in compliance with the License. You may obtain a copy of the License at
  *
- *       http://www.opensource.org/licenses/ECL-2.0
+ * <p>http://www.opensource.org/licenses/ECL-2.0
  *
- * Unless required by applicable law or agreed to in writing, software
- * distributed under the License is distributed on an "AS IS" BASIS,
- * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
- * See the License for the specific language governing permissions and
+ * <p>Unless required by applicable law or agreed to in writing, software distributed under the
+ * License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either
+ * express or implied. See the License for the specific language governing permissions and
  * limitations under the License.
  *
- **********************************************************************************/
-
+ * <p>********************************************************************************
+ */
 package org.sakaiproject.tool.assessment.data.dao.assessment;
 
-import org.sakaiproject.event.cover.NotificationService;
-import org.sakaiproject.tool.assessment.data.ifc.assessment.AssessmentAccessControlIfc;
-import org.sakaiproject.tool.assessment.data.ifc.assessment.AssessmentBaseIfc;
-import org.sakaiproject.tool.assessment.data.ifc.assessment.AssessmentTemplateIfc;
-import org.sakaiproject.tool.assessment.data.ifc.assessment.AssessmentIfc;
-
-//import org.sakaiproject.tool.assessment.facade.AuthzQueriesFacadeAPI;
-//import org.sakaiproject.tool.assessment.services.PersistenceService;
-
 import java.util.Date;
-
 import lombok.Getter;
 import lombok.Setter;
+import org.sakaiproject.tool.assessment.data.ifc.assessment.AssessmentAccessControlIfc;
+import org.sakaiproject.tool.assessment.data.ifc.assessment.AssessmentBaseIfc;
+import org.sakaiproject.tool.assessment.data.ifc.assessment.AssessmentIfc;
+import org.sakaiproject.tool.assessment.data.ifc.assessment.AssessmentTemplateIfc;
 
 /**
  * This keeps track of the submission scheme, and the number allowed.
  *
  * @author Rachel Gollub
  */
-public class AssessmentAccessControl
-    implements java.io.Serializable, AssessmentAccessControlIfc
-{
+public class AssessmentAccessControl implements java.io.Serializable, AssessmentAccessControlIfc {
   // keep in mind that this id can be an assesmentId or assessmentTemplateId.
   // This depends on the AssessmentBase object (superclass of AssessmentData and
   // AssessmentTemplateData) that is associated with it.
 
-  /**
-	 * 
-	 */
-	private static final long serialVersionUID = 8330416434678491916L;
-// flag it when no editing on the property is desire
+  /** */
+  private static final long serialVersionUID = 8330416434678491916L;
+  // flag it when no editing on the property is desire
   public static final Integer NO_EDIT = Integer.valueOf(-1);
   // timedAssessment
   public static final Integer TIMED_ASSESSMENT = Integer.valueOf(1);
@@ -72,7 +59,7 @@ public class AssessmentAccessControl
   // itemNumbering
   public static final Integer CONTINUOUS_NUMBERING = Integer.valueOf(1);
   public static final Integer RESTART_NUMBERING_BY_PART = Integer.valueOf(2);
-  //itemScoreDisplay
+  // itemScoreDisplay
   public static Integer DISPLAY_ITEM_SCORE_DURING_ASSESSMENT = Integer.valueOf(1);
   public static Integer HIDE_ITEM_SCORE_DURING_ASSESSMENT = Integer.valueOf(2);
   // markForReview
@@ -104,9 +91,9 @@ public class AssessmentAccessControl
   @Setter @Getter private Date feedbackEndDate;
   @Setter @Getter private Double feedbackScoreThreshold;
   private Date retractDate;
-  private Integer autoSubmit;  // auto submit when time expires
+  private Integer autoSubmit; // auto submit when time expires
   private Integer itemNavigation; // linear (1)or random (0)
-  private Integer itemNumbering;  // continuous between parts(1), restart between parts(0)
+  private Integer itemNumbering; // continuous between parts(1), restart between parts(0)
   private Integer displayScoreDuringAssessments;
   private String submissionMessage;
   private String finalPageUrl;
@@ -115,29 +102,37 @@ public class AssessmentAccessControl
   private Integer markForReview;
   private Boolean honorPledge;
 
-  /**
-   * Creates a new SubmissionModel object.
-   */
-  public AssessmentAccessControl()
-  {
+  /** Creates a new SubmissionModel object. */
+  public AssessmentAccessControl() {
     this.submissionsAllowed = Integer.valueOf(9999); // =  no limit
-    this.submissionsSaved =  Integer.valueOf(1); // no. of copy
+    this.submissionsSaved = Integer.valueOf(1); // no. of copy
   }
 
-  public AssessmentAccessControl(Integer submissionsAllowed, Integer submissionsSaved,
-                                 Integer assessmentFormat, Integer bookMarkingItem,
-                                 Integer timeLimit, Integer timedAssessment,
-                                 Integer retryAllowed, Integer lateHandling, Integer instructorNotification,
-                                 Date startDate, Date dueDate,
-                                 Date scoreDate, Date feedbackDate,
-                                 Date retractDate, Integer autoSubmit,
-                                 Integer itemNavigation, Integer itemNumbering, Integer displayScoreDuringAssessments,
-                                 String submissionMessage, String releaseTo)
-  {
+  public AssessmentAccessControl(
+      Integer submissionsAllowed,
+      Integer submissionsSaved,
+      Integer assessmentFormat,
+      Integer bookMarkingItem,
+      Integer timeLimit,
+      Integer timedAssessment,
+      Integer retryAllowed,
+      Integer lateHandling,
+      Integer instructorNotification,
+      Date startDate,
+      Date dueDate,
+      Date scoreDate,
+      Date feedbackDate,
+      Date retractDate,
+      Integer autoSubmit,
+      Integer itemNavigation,
+      Integer itemNumbering,
+      Integer displayScoreDuringAssessments,
+      String submissionMessage,
+      String releaseTo) {
     this.submissionsAllowed = submissionsAllowed; // =  no limit
     this.submissionsSaved = submissionsSaved; // no. of copy
     this.assessmentFormat = assessmentFormat;
-    this.bookMarkingItem =  bookMarkingItem;
+    this.bookMarkingItem = bookMarkingItem;
     this.timeLimit = timeLimit;
     this.timedAssessment = timedAssessment;
     this.retryAllowed = retryAllowed; // cannot edit(0)
@@ -148,151 +143,142 @@ public class AssessmentAccessControl
     this.scoreDate = scoreDate;
     this.feedbackDate = feedbackDate;
     this.retractDate = retractDate;
-    this.autoSubmit = autoSubmit;  // cannot edit (0) auto submit(1) when time expires (2)
+    this.autoSubmit = autoSubmit; // cannot edit (0) auto submit(1) when time expires (2)
     this.itemNavigation = itemNavigation; // cannot edit (0) linear(1) or random (2)
-    this.itemNumbering = itemNumbering;  // cannot edit(0) continuous between parts (1), restart between parts (2)
+    this.itemNumbering =
+        itemNumbering; // cannot edit(0) continuous between parts (1), restart between parts (2)
     this.displayScoreDuringAssessments = displayScoreDuringAssessments;
     this.submissionMessage = submissionMessage;
     this.releaseTo = releaseTo;
   }
 
-  public Object clone() throws CloneNotSupportedException{
-    Object cloned = new AssessmentAccessControl(
-        this.getSubmissionsAllowed(), this.getSubmissionsSaved(),
-        this.getAssessmentFormat(), this.getBookMarkingItem(),
-        this.getTimeLimit(), this.getTimedAssessment(),
-        this.getRetryAllowed(), this.getLateHandling(), this.getInstructorNotification(),
-        this.getStartDate(), this.getDueDate(),
-        this.getScoreDate(), this.getFeedbackDate(),
-        this.getRetractDate(), this.getAutoSubmit(),
-        this.getItemNavigation(), this.getItemNumbering(), this.getDisplayScoreDuringAssessments(),
-        this.getSubmissionMessage(), this.getReleaseTo());
-    ((AssessmentAccessControl)cloned).setRetractDate(this.retractDate);
-    ((AssessmentAccessControl)cloned).setAutoSubmit(this.autoSubmit);
-    ((AssessmentAccessControl)cloned).setItemNavigation(this.itemNavigation);
-    ((AssessmentAccessControl)cloned).setItemNumbering(this.itemNumbering);
-    ((AssessmentAccessControl)cloned).setDisplayScoreDuringAssessments(this.displayScoreDuringAssessments);
-    ((AssessmentAccessControl)cloned).setSubmissionMessage(this.submissionMessage);
-    ((AssessmentAccessControl)cloned).setPassword(this.password);
-    ((AssessmentAccessControl)cloned).setFinalPageUrl(this.finalPageUrl);
-    ((AssessmentAccessControl)cloned).setUnlimitedSubmissions(this.unlimitedSubmissions);
-    ((AssessmentAccessControl)cloned).setMarkForReview(this.markForReview);
-    ((AssessmentAccessControl)cloned).setHonorPledge(this.honorPledge);
-    ((AssessmentAccessControl)cloned).setFeedbackEndDate(this.feedbackEndDate);
-    ((AssessmentAccessControl)cloned).setFeedbackScoreThreshold(this.feedbackScoreThreshold);
+  public Object clone() throws CloneNotSupportedException {
+    Object cloned =
+        new AssessmentAccessControl(
+            this.getSubmissionsAllowed(),
+            this.getSubmissionsSaved(),
+            this.getAssessmentFormat(),
+            this.getBookMarkingItem(),
+            this.getTimeLimit(),
+            this.getTimedAssessment(),
+            this.getRetryAllowed(),
+            this.getLateHandling(),
+            this.getInstructorNotification(),
+            this.getStartDate(),
+            this.getDueDate(),
+            this.getScoreDate(),
+            this.getFeedbackDate(),
+            this.getRetractDate(),
+            this.getAutoSubmit(),
+            this.getItemNavigation(),
+            this.getItemNumbering(),
+            this.getDisplayScoreDuringAssessments(),
+            this.getSubmissionMessage(),
+            this.getReleaseTo());
+    ((AssessmentAccessControl) cloned).setRetractDate(this.retractDate);
+    ((AssessmentAccessControl) cloned).setAutoSubmit(this.autoSubmit);
+    ((AssessmentAccessControl) cloned).setItemNavigation(this.itemNavigation);
+    ((AssessmentAccessControl) cloned).setItemNumbering(this.itemNumbering);
+    ((AssessmentAccessControl) cloned)
+        .setDisplayScoreDuringAssessments(this.displayScoreDuringAssessments);
+    ((AssessmentAccessControl) cloned).setSubmissionMessage(this.submissionMessage);
+    ((AssessmentAccessControl) cloned).setPassword(this.password);
+    ((AssessmentAccessControl) cloned).setFinalPageUrl(this.finalPageUrl);
+    ((AssessmentAccessControl) cloned).setUnlimitedSubmissions(this.unlimitedSubmissions);
+    ((AssessmentAccessControl) cloned).setMarkForReview(this.markForReview);
+    ((AssessmentAccessControl) cloned).setHonorPledge(this.honorPledge);
+    ((AssessmentAccessControl) cloned).setFeedbackEndDate(this.feedbackEndDate);
+    ((AssessmentAccessControl) cloned).setFeedbackScoreThreshold(this.feedbackScoreThreshold);
     return cloned;
   }
 
-  public Long getId()
-  {
+  public Long getId() {
     return id;
   }
 
-  public void setId(Long id)
-  {
+  public void setId(Long id) {
     this.id = id;
   }
 
-  public void setAssessmentBase(AssessmentBaseIfc assessmentBase)
-  {
+  public void setAssessmentBase(AssessmentBaseIfc assessmentBase) {
     this.assessmentBase = assessmentBase;
   }
 
-  public AssessmentBaseIfc getAssessmentBase()
-  {
+  public AssessmentBaseIfc getAssessmentBase() {
     if (assessmentBase.getIsTemplate().equals(Boolean.TRUE))
-      return (AssessmentTemplateIfc)assessmentBase;
-    else
-      return (AssessmentIfc)assessmentBase;
+      return (AssessmentTemplateIfc) assessmentBase;
+    else return (AssessmentIfc) assessmentBase;
   }
 
-  public Integer getSubmissionsAllowed()
-  {
+  public Integer getSubmissionsAllowed() {
     return submissionsAllowed;
   }
 
-  public void setSubmissionsAllowed(Integer psubmissionsAllowed)
-  {
+  public void setSubmissionsAllowed(Integer psubmissionsAllowed) {
     submissionsAllowed = psubmissionsAllowed;
   }
 
-  public Integer getSubmissionsSaved()
-  {
+  public Integer getSubmissionsSaved() {
     return submissionsSaved;
   }
 
-  public void setSubmissionsSaved(Integer psubmissionsSaved)
-  {
+  public void setSubmissionsSaved(Integer psubmissionsSaved) {
     submissionsSaved = psubmissionsSaved;
   }
 
-  public Integer getAssessmentFormat()
-  {
+  public Integer getAssessmentFormat() {
     return assessmentFormat;
   }
 
-  public void setAssessmentFormat(Integer assessmentFormat)
-  {
+  public void setAssessmentFormat(Integer assessmentFormat) {
     this.assessmentFormat = assessmentFormat;
   }
 
-  public Integer getBookMarkingItem()
-  {
+  public Integer getBookMarkingItem() {
     return bookMarkingItem;
   }
 
-  public void setBookMarkingItem(Integer bookMarkingItem)
-  {
+  public void setBookMarkingItem(Integer bookMarkingItem) {
     this.bookMarkingItem = bookMarkingItem;
   }
 
-  public Integer getTimeLimit()
-  {
+  public Integer getTimeLimit() {
     return timeLimit;
   }
 
-  public void setTimeLimit(Integer timeLimit)
-  {
+  public void setTimeLimit(Integer timeLimit) {
     this.timeLimit = timeLimit;
   }
 
-  public Integer getTimedAssessment()
-  {
+  public Integer getTimedAssessment() {
     return timedAssessment;
   }
 
-  public void setTimedAssessment(Integer timedAssessment)
-  {
+  public void setTimedAssessment(Integer timedAssessment) {
     this.timedAssessment = timedAssessment;
   }
 
-  public void setRetryAllowed(Integer retryAllowed)
-  {
+  public void setRetryAllowed(Integer retryAllowed) {
     this.retryAllowed = retryAllowed;
   }
 
-  public Integer getRetryAllowed()
-  {
+  public Integer getRetryAllowed() {
     return retryAllowed;
   }
 
-  public void setLateHandling(Integer lateHandling)
-  {
+  public void setLateHandling(Integer lateHandling) {
     this.lateHandling = lateHandling;
   }
 
-  public Integer getLateHandling()
-  {
+  public Integer getLateHandling() {
     return lateHandling;
   }
 
-  public void setInstructorNotification(Integer instructorNotification)
-  {
+  public void setInstructorNotification(Integer instructorNotification) {
     this.instructorNotification = instructorNotification;
   }
 
-  public Integer getInstructorNotification()
-  {
+  public Integer getInstructorNotification() {
     return instructorNotification;
   }
 
@@ -336,53 +322,43 @@ public class AssessmentAccessControl
     this.retractDate = retractDate;
   }
 
-  public void setAutoSubmit(Integer autoSubmit)
-  {
+  public void setAutoSubmit(Integer autoSubmit) {
     this.autoSubmit = autoSubmit;
   }
 
-  public Integer getAutoSubmit()
-  {
+  public Integer getAutoSubmit() {
     return autoSubmit;
   }
 
-  public void setItemNavigation(Integer itemNavigation)
-  {
+  public void setItemNavigation(Integer itemNavigation) {
     this.itemNavigation = itemNavigation;
   }
 
-  public Integer getItemNavigation()
-  {
+  public Integer getItemNavigation() {
     return itemNavigation;
   }
 
-  public void setItemNumbering(Integer itemNumbering)
-  {
+  public void setItemNumbering(Integer itemNumbering) {
     this.itemNumbering = itemNumbering;
   }
 
-  public Integer getItemNumbering()
-  {
+  public Integer getItemNumbering() {
     return itemNumbering;
   }
-  
-  public void setDisplayScoreDuringAssessments(Integer displayScoreDuringAssessments)
-  {
+
+  public void setDisplayScoreDuringAssessments(Integer displayScoreDuringAssessments) {
     this.displayScoreDuringAssessments = displayScoreDuringAssessments;
   }
 
-  public Integer getDisplayScoreDuringAssessments()
-  {
+  public Integer getDisplayScoreDuringAssessments() {
     return displayScoreDuringAssessments;
   }
-  
-  public void setSubmissionMessage(String submissionMessage)
-  {
+
+  public void setSubmissionMessage(String submissionMessage) {
     this.submissionMessage = submissionMessage;
   }
 
-  public String getSubmissionMessage()
-  {
+  public String getSubmissionMessage() {
     return submissionMessage;
   }
 
@@ -417,20 +393,22 @@ public class AssessmentAccessControl
   public void setUnlimitedSubmissions(Boolean unlimitedSubmissions) {
     this.unlimitedSubmissions = unlimitedSubmissions;
   }
-  
 
   public Integer getMarkForReview() {
-	return this.markForReview;
+    return this.markForReview;
   }
 
   public void setMarkForReview(Integer markForReview) {
-	this.markForReview = markForReview;
+    this.markForReview = markForReview;
   }
 
   @Override
-  public Boolean getHonorPledge() { return this.honorPledge; }
+  public Boolean getHonorPledge() {
+    return this.honorPledge;
+  }
 
   @Override
-  public void setHonorPledge(Boolean honorPledge) { this.honorPledge = honorPledge; }
-
+  public void setHonorPledge(Boolean honorPledge) {
+    this.honorPledge = honorPledge;
+  }
 }

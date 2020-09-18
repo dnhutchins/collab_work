@@ -1,16 +1,14 @@
 /**
  * Copyright (c) 2005-2017 The Apereo Foundation
  *
- * Licensed under the Educational Community License, Version 2.0 (the "License");
- * you may not use this file except in compliance with the License.
- * You may obtain a copy of the License at
+ * <p>Licensed under the Educational Community License, Version 2.0 (the "License"); you may not use
+ * this file except in compliance with the License. You may obtain a copy of the License at
  *
- *             http://opensource.org/licenses/ecl2
+ * <p>http://opensource.org/licenses/ecl2
  *
- * Unless required by applicable law or agreed to in writing, software
- * distributed under the License is distributed on an "AS IS" BASIS,
- * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
- * See the License for the specific language governing permissions and
+ * <p>Unless required by applicable law or agreed to in writing, software distributed under the
+ * License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either
+ * express or implied. See the License for the specific language governing permissions and
  * limitations under the License.
  */
 package org.sakaiproject.component.app.messageforums.entity;
@@ -20,9 +18,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-
 import lombok.extern.slf4j.Slf4j;
-
 import org.sakaiproject.api.app.messageforums.DiscussionForum;
 import org.sakaiproject.api.app.messageforums.entity.ForumEntityProvider;
 import org.sakaiproject.api.app.messageforums.entity.ForumTopicEntityProvider;
@@ -31,8 +27,8 @@ import org.sakaiproject.entitybroker.entityprovider.capabilities.AutoRegisterEnt
 import org.sakaiproject.entitybroker.entityprovider.capabilities.PropertyProvideable;
 
 @Slf4j
-public class ForumEntityProviderImpl implements ForumEntityProvider, AutoRegisterEntityProvider,
-    PropertyProvideable {
+public class ForumEntityProviderImpl
+    implements ForumEntityProvider, AutoRegisterEntityProvider, PropertyProvideable {
 
   private DiscussionForumManager forumManager;
 
@@ -44,15 +40,14 @@ public class ForumEntityProviderImpl implements ForumEntityProvider, AutoRegiste
     DiscussionForum forum = null;
     try {
       forum = forumManager.getForumById(Long.valueOf(id));
-    }
-    catch (Exception e) {
+    } catch (Exception e) {
       log.error(e.getMessage(), e);
     }
     return (forum != null);
   }
 
-  public List<String> findEntityRefs(String[] prefixes, String[] name, String[] searchValue,
-      boolean exactMatch) {
+  public List<String> findEntityRefs(
+      String[] prefixes, String[] name, String[] searchValue, boolean exactMatch) {
     List<String> rv = new ArrayList<String>();
 
     String userId = null;
@@ -66,17 +61,17 @@ public class ForumEntityProviderImpl implements ForumEntityProvider, AutoRegiste
         else if ("user".equalsIgnoreCase(name[i]) || "userId".equalsIgnoreCase(name[i]))
           userId = searchValue[i];
       }
-      
+
       String siteRef = siteId;
-      if(siteRef != null && !siteRef.startsWith("/site/")){
-    	  siteRef = "/site/" + siteRef;
+      if (siteRef != null && !siteRef.startsWith("/site/")) {
+        siteRef = "/site/" + siteRef;
       }
 
       if (siteId != null && userId != null) {
         List<DiscussionForum> forums = forumManager.getDiscussionForumsByContextId(siteId);
         for (int i = 0; i < forums.size(); i++) {
           // TODO: authz is way too basic, someone more hip to message center please improve...
-          //This should also allow people with read access to an item to link to it
+          // This should also allow people with read access to an item to link to it
           if (forumManager.isInstructor(userId, siteRef)
               || userId.equals(forums.get(i).getCreatedBy())) {
             rv.add("/" + ENTITY_PREFIX + "/" + forums.get(i).getId().toString());
@@ -91,7 +86,8 @@ public class ForumEntityProviderImpl implements ForumEntityProvider, AutoRegiste
   public Map<String, String> getProperties(String reference) {
     Map<String, String> props = new HashMap<String, String>();
     DiscussionForum forum =
-      forumManager.getForumById(Long.valueOf(reference.substring(reference.lastIndexOf("/") + 1)));
+        forumManager.getForumById(
+            Long.valueOf(reference.substring(reference.lastIndexOf("/") + 1)));
 
     props.put("title", forum.getTitle());
     props.put("author", forum.getCreatedBy());
@@ -103,10 +99,8 @@ public class ForumEntityProviderImpl implements ForumEntityProvider, AutoRegiste
     }
     props.put("short_description", forum.getShortDescription());
     props.put("description", forum.getExtendedDescription());
-    if (forum.getDraft() != null)
-      props.put("draft", forum.getDraft().toString());
-    if (forum.getModerated() != null)
-      props.put("moderated", forum.getModerated().toString());
+    if (forum.getDraft() != null) props.put("draft", forum.getDraft().toString());
+    if (forum.getModerated() != null) props.put("moderated", forum.getModerated().toString());
     props.put("child_provider", ForumTopicEntityProvider.ENTITY_PREFIX);
     props.put("assignment_name", forum.getDefaultAssignName());
     return props;

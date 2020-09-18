@@ -1,16 +1,14 @@
 package org.tsugi.lti13.objects;
 
-import javax.annotation.Generated;
-
 import com.fasterxml.jackson.annotation.JsonProperty;
-import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
+import javax.annotation.Generated;
 
 @JsonSerialize(include = JsonSerialize.Inclusion.NON_NULL)
 @Generated("com.googlecode.jsonschema2pojo")
 
 /*
- 
+
     https://www.imsglobal.org/spec/lti/v1p3/migr#lti-1-1-migration-claim
 
     sign=base64(hmac_sha256(utf8bytes('179248902&689302&https://lmsvendor.com&PM48OJSfGDTAzAo&1551290856&172we8671fd8z'), utf8bytes('my-lti11-secret')))
@@ -32,10 +30,12 @@ import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 
 */
 public class LTI11Transition {
-	@JsonProperty("user_id")
-	public String user_id;
-	@JsonProperty("oauth_consumer_key")
-	public String oauth_consumer_key;
-	@JsonProperty("oauth_consumer_key_sign")
-	public String oauth_consumer_key_sign;
+  @JsonProperty("user_id")
+  public String user_id;
+
+  @JsonProperty("oauth_consumer_key")
+  public String oauth_consumer_key;
+
+  @JsonProperty("oauth_consumer_key_sign")
+  public String oauth_consumer_key_sign;
 }

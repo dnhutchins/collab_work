@@ -1,24 +1,21 @@
-/**********************************************************************************
- * $URL$
- * $Id$
- ***********************************************************************************
+/**
+ * ******************************************************************************** $URL$ $Id$
+ * **********************************************************************************
  *
- * Copyright (c) 2004, 2005, 2006, 2008, 2009 The Sakai Foundation
+ * <p>Copyright (c) 2004, 2005, 2006, 2008, 2009 The Sakai Foundation
  *
- * Licensed under the Educational Community License, Version 2.0 (the "License");
- * you may not use this file except in compliance with the License.
- * You may obtain a copy of the License at
+ * <p>Licensed under the Educational Community License, Version 2.0 (the "License"); you may not use
+ * this file except in compliance with the License. You may obtain a copy of the License at
  *
- *       http://www.opensource.org/licenses/ECL-2.0
+ * <p>http://www.opensource.org/licenses/ECL-2.0
  *
- * Unless required by applicable law or agreed to in writing, software
- * distributed under the License is distributed on an "AS IS" BASIS,
- * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
- * See the License for the specific language governing permissions and
+ * <p>Unless required by applicable law or agreed to in writing, software distributed under the
+ * License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either
+ * express or implied. See the License for the specific language governing permissions and
  * limitations under the License.
  *
- **********************************************************************************/
-
+ * <p>********************************************************************************
+ */
 package org.sakaiproject.tool.assessment.ui.bean.evaluation;
 
 import java.io.Serializable;
@@ -27,28 +24,27 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Set;
 import java.util.TreeSet;
-
 import javax.faces.bean.ManagedBean;
 import javax.faces.bean.SessionScoped;
-
 import lombok.extern.slf4j.Slf4j;
 import org.sakaiproject.tool.assessment.ui.bean.util.Validator;
 
 /* For evaluation: Histogram Question Scores backing bean. */
 @Slf4j
-@ManagedBean(name="histogramquestionscores")
+@ManagedBean(name = "histogramquestionscores")
 @SessionScoped
 public class HistogramQuestionScoresBean implements Serializable {
   private String assessmentName;
   private String title;
 
   /** Use serialVersionUID for interoperability. */
-  private final static long serialVersionUID = -584855389374044609L;
+  private static final long serialVersionUID = -584855389374044609L;
+
   private String assessmentId;
   private String agent;
   private String groupName;
   private String maxScore; // heighest score
-  private String totalScore; //total possible score
+  private String totalScore; // total possible score
   private String adjustedScore;
   private boolean allSubmissions;
   private String questionLabelFormat;
@@ -63,17 +59,14 @@ public class HistogramQuestionScoresBean implements Serializable {
   private String mode;
   private String highestRange;
   private String standDev;
-  private String lowerQuartile; //medidan of lowest-median
-  private String upperQuartile; //median of median-highest
+  private String lowerQuartile; // medidan of lowest-median
+  private String upperQuartile; // median of median-highest
   private int interval; // number interval breaks down
   private Collection info;
-  private int[] numStudentCollection =
-                                       {};
-  private String[] rangeCollection =
-                                     {};
-  private int[] columnHeight =
-                               {};
-  private int arrayLength; //length of array
+  private int[] numStudentCollection = {};
+  private String[] rangeCollection = {};
+  private int[] columnHeight = {};
+  private int arrayLength; // length of array
   private String range; // range of student Score lowest-highest
   private int numResponses;
   private String q1;
@@ -84,28 +77,23 @@ public class HistogramQuestionScoresBean implements Serializable {
   private int totalResponses;
   private HistogramBarBean[] histogramBars;
 
-  private boolean randomType;   // this part is a random draw part
+  private boolean randomType; // this part is a random draw part
 
   private Long subQuestionSequence;
   private boolean showIndividualAnswersInDetailedStatistics;
-  
+
   private String objectives;
   private String keywords;
 
-  /**
-   * Creates a new HistogramQuestionScoresBean object.
-   */
-  public HistogramQuestionScoresBean()
-  {
-  }
+  /** Creates a new HistogramQuestionScoresBean object. */
+  public HistogramQuestionScoresBean() {}
 
   /**
    * set the agent
    *
    * @param pagent the agent
    */
-  public void setAgent(String pagent)
-  {
+  public void setAgent(String pagent) {
     agent = pagent;
   }
 
@@ -114,8 +102,7 @@ public class HistogramQuestionScoresBean implements Serializable {
    *
    * @return the agent
    */
-  public String getAgent()
-  {
+  public String getAgent() {
     return Validator.check(agent, "N/A");
   }
 
@@ -124,8 +111,7 @@ public class HistogramQuestionScoresBean implements Serializable {
    *
    * @return the name
    */
-  public String getAssessmentName()
-  {
+  public String getAssessmentName() {
     return Validator.check(assessmentName, "N/A");
   }
 
@@ -134,8 +120,7 @@ public class HistogramQuestionScoresBean implements Serializable {
    *
    * @param passessmentName the name
    */
-  public void setAssessmentName(String passessmentName)
-  {
+  public void setAssessmentName(String passessmentName) {
     assessmentName = passessmentName;
   }
 
@@ -144,8 +129,7 @@ public class HistogramQuestionScoresBean implements Serializable {
    *
    * @return the title
    */
-  public String getTitle()
-  {
+  public String getTitle() {
     return Validator.check(title, "N/A");
   }
 
@@ -154,8 +138,7 @@ public class HistogramQuestionScoresBean implements Serializable {
    *
    * @param ptitle The title.
    */
-  public void setTitle(String ptitle)
-  {
+  public void setTitle(String ptitle) {
     title = ptitle;
   }
 
@@ -164,8 +147,7 @@ public class HistogramQuestionScoresBean implements Serializable {
    *
    * @return the id
    */
-  public String getAssessmentId()
-  {
+  public String getAssessmentId() {
     return Validator.check(assessmentId, "0");
   }
 
@@ -174,8 +156,7 @@ public class HistogramQuestionScoresBean implements Serializable {
    *
    * @param passessmentId the id
    */
-  public void setAssessmentId(String passessmentId)
-  {
+  public void setAssessmentId(String passessmentId) {
     assessmentId = passessmentId;
   }
 
@@ -184,8 +165,7 @@ public class HistogramQuestionScoresBean implements Serializable {
    *
    * @return the name
    */
-  public String getGroupName()
-  {
+  public String getGroupName() {
     return Validator.check(groupName, "N/A");
   }
 
@@ -194,8 +174,7 @@ public class HistogramQuestionScoresBean implements Serializable {
    *
    * @return all submissions true or false
    */
-  public boolean getAllSubmissions()
-  {
+  public boolean getAllSubmissions() {
     return allSubmissions;
   }
 
@@ -204,8 +183,7 @@ public class HistogramQuestionScoresBean implements Serializable {
    *
    * @param pallSubmissions all submissions true or false
    */
-  public void setAllSubmissions(boolean pallSubmissions)
-  {
+  public void setAllSubmissions(boolean pallSubmissions) {
     allSubmissions = pallSubmissions;
   }
 
@@ -214,8 +192,7 @@ public class HistogramQuestionScoresBean implements Serializable {
    *
    * @param pgroupName the name
    */
-  public void setGroupName(String pgroupName)
-  {
+  public void setGroupName(String pgroupName) {
     groupName = pgroupName;
   }
 
@@ -224,10 +201,8 @@ public class HistogramQuestionScoresBean implements Serializable {
    *
    * @return the range collection
    */
-  public String[] getRangeCollection()
-  {
-    if (rangeCollection == null)
-      return new String[0];
+  public String[] getRangeCollection() {
+    if (rangeCollection == null) return new String[0];
     return rangeCollection;
   }
 
@@ -236,8 +211,7 @@ public class HistogramQuestionScoresBean implements Serializable {
    *
    * @param prange the range collection
    */
-  public void setRangeCollection(String[] prange)
-  {
+  public void setRangeCollection(String[] prange) {
     rangeCollection = prange;
   }
 
@@ -246,10 +220,8 @@ public class HistogramQuestionScoresBean implements Serializable {
    *
    * @return the number array
    */
-  public int[] getNumStudentCollection()
-  {
-    if (numStudentCollection == null)
-      return new int[0];
+  public int[] getNumStudentCollection() {
+    if (numStudentCollection == null) return new int[0];
     return numStudentCollection;
   }
 
@@ -258,20 +230,17 @@ public class HistogramQuestionScoresBean implements Serializable {
    *
    * @param pnumStudent the nunber array
    */
-  public void setNumStudentCollection(int[] pnumStudent)
-  {
+  public void setNumStudentCollection(int[] pnumStudent) {
     numStudentCollection = pnumStudent;
   }
 
   /**
-   * get  column height, or width if horizontal
+   * get column height, or width if horizontal
    *
    * @return the array of height for each bar
    */
-  public int[] getColumnHeight()
-  {
-    if (columnHeight == null)
-      return new int[0];
+  public int[] getColumnHeight() {
+    if (columnHeight == null) return new int[0];
     return columnHeight;
   }
 
@@ -280,8 +249,7 @@ public class HistogramQuestionScoresBean implements Serializable {
    *
    * @param pcolumnHeight the column height array
    */
-  public void setColumnHeight(int[] pcolumnHeight)
-  {
+  public void setColumnHeight(int[] pcolumnHeight) {
     columnHeight = pcolumnHeight;
   }
 
@@ -290,8 +258,7 @@ public class HistogramQuestionScoresBean implements Serializable {
    *
    * @return the number
    */
-  public int getArrayLength()
-  {
+  public int getArrayLength() {
     return arrayLength;
   }
 
@@ -300,18 +267,16 @@ public class HistogramQuestionScoresBean implements Serializable {
    *
    * @param parrayLength number
    */
-  public void setArrayLength(int parrayLength)
-  {
+  public void setArrayLength(int parrayLength) {
     arrayLength = parrayLength;
   }
 
   /**
-   * get  the interval
+   * get the interval
    *
    * @return the interval
    */
-  public int getInterval()
-  {
+  public int getInterval() {
     return interval;
   }
 
@@ -320,8 +285,7 @@ public class HistogramQuestionScoresBean implements Serializable {
    *
    * @param pinterval the interval
    */
-  public void setInterval(int pinterval)
-  {
+  public void setInterval(int pinterval) {
     interval = pinterval;
   }
 
@@ -330,10 +294,8 @@ public class HistogramQuestionScoresBean implements Serializable {
    *
    * @return info
    */
-  public Collection getInfo()
-  {
-    if (info == null)
-      return new ArrayList();
+  public Collection getInfo() {
+    if (info == null) return new ArrayList();
     return info;
   }
 
@@ -342,8 +304,7 @@ public class HistogramQuestionScoresBean implements Serializable {
    *
    * @param pinfo info
    */
-  public void setInfo(Collection pinfo)
-  {
+  public void setInfo(Collection pinfo) {
     info = pinfo;
   }
 
@@ -352,8 +313,7 @@ public class HistogramQuestionScoresBean implements Serializable {
    *
    * @return score
    */
-  public String getMaxScore()
-  {
+  public String getMaxScore() {
     return Validator.check(maxScore, "N/A");
   }
 
@@ -362,8 +322,7 @@ public class HistogramQuestionScoresBean implements Serializable {
    *
    * @param pmaxScore maxscore
    */
-  public void setMaxScore(String pmaxScore)
-  {
+  public void setMaxScore(String pmaxScore) {
     maxScore = pmaxScore;
   }
 
@@ -372,18 +331,16 @@ public class HistogramQuestionScoresBean implements Serializable {
    *
    * @return the total score
    */
-  public String getTotalScore()
-  {
+  public String getTotalScore() {
     return Validator.check(totalScore, "N/A");
   }
 
   /**
    * set the total score
    *
-   * @param ptotalScore  total score
+   * @param ptotalScore total score
    */
-  public void setTotalScore(String ptotalScore)
-  {
+  public void setTotalScore(String ptotalScore) {
     totalScore = ptotalScore;
   }
 
@@ -392,8 +349,7 @@ public class HistogramQuestionScoresBean implements Serializable {
    *
    * @return the adjusted score
    */
-  public String getAdjustedScore()
-  {
+  public String getAdjustedScore() {
     return Validator.check(adjustedScore, "N/A");
   }
 
@@ -402,8 +358,7 @@ public class HistogramQuestionScoresBean implements Serializable {
    *
    * @param padjustedScoret the adjusted score
    */
-  public void setAdjustedScore(String padjustedScore)
-  {
+  public void setAdjustedScore(String padjustedScore) {
     adjustedScore = padjustedScore;
   }
 
@@ -412,8 +367,7 @@ public class HistogramQuestionScoresBean implements Serializable {
    *
    * @return the question number
    */
-  public String getQuestionNumber()
-  {
+  public String getQuestionNumber() {
     return Validator.check(questionNumber, "N/A");
   }
 
@@ -422,8 +376,7 @@ public class HistogramQuestionScoresBean implements Serializable {
    *
    * @param pquestionNumber the question number
    */
-  public void setQuestionNumber(String pquestionNumber)
-  {
+  public void setQuestionNumber(String pquestionNumber) {
     questionNumber = pquestionNumber;
   }
 
@@ -432,8 +385,7 @@ public class HistogramQuestionScoresBean implements Serializable {
    *
    * @return the question text
    */
-  public String getQuestionText()
-  {
+  public String getQuestionText() {
     return Validator.check(questionText, "N/A");
   }
 
@@ -442,8 +394,7 @@ public class HistogramQuestionScoresBean implements Serializable {
    *
    * @param pquestionText the question text
    */
-  public void setQuestionText(String pquestionText)
-  {
+  public void setQuestionText(String pquestionText) {
     questionText = pquestionText;
   }
 
@@ -452,8 +403,7 @@ public class HistogramQuestionScoresBean implements Serializable {
    *
    * @return the correct answer
    */
-  public String getCorrectAnswer()
-  {
+  public String getCorrectAnswer() {
     return Validator.check(correctAnswer, "N/A");
   }
 
@@ -462,8 +412,7 @@ public class HistogramQuestionScoresBean implements Serializable {
    *
    * @param pcorrectAnswer the correct answer
    */
-  public void setCorrectAnswer(String pcorrectAnswer)
-  {
+  public void setCorrectAnswer(String pcorrectAnswer) {
     correctAnswer = pcorrectAnswer;
   }
 
@@ -472,8 +421,7 @@ public class HistogramQuestionScoresBean implements Serializable {
    *
    * @return the question type
    */
-  public String getQuestionType()
-  {
+  public String getQuestionType() {
     return Validator.check(questionType, "0");
   }
 
@@ -482,8 +430,7 @@ public class HistogramQuestionScoresBean implements Serializable {
    *
    * @param pquestionType the question type
    */
-  public void setQuestionType(String pquestionType)
-  {
+  public void setQuestionType(String pquestionType) {
     questionType = pquestionType;
   }
 
@@ -492,8 +439,7 @@ public class HistogramQuestionScoresBean implements Serializable {
    *
    * @return the pool name
    */
-  public String getPoolName()
-  {
+  public String getPoolName() {
     return poolName;
   }
 
@@ -502,8 +448,7 @@ public class HistogramQuestionScoresBean implements Serializable {
    *
    * @param qpoolName the pool name
    */
-  public void setPoolName(String qpoolName)
-  {
+  public void setPoolName(String qpoolName) {
     poolName = qpoolName;
   }
   /**
@@ -511,8 +456,7 @@ public class HistogramQuestionScoresBean implements Serializable {
    *
    * @return the percent correct
    */
-  public String getPercentCorrect()
-  {
+  public String getPercentCorrect() {
     return Validator.check(percentCorrect, "N/A");
   }
 
@@ -521,8 +465,7 @@ public class HistogramQuestionScoresBean implements Serializable {
    *
    * @param ppercentCorrect the percent correct
    */
-  public void setPercentCorrect(String ppercentCorrect)
-  {
+  public void setPercentCorrect(String ppercentCorrect) {
     percentCorrect = ppercentCorrect;
   }
 
@@ -531,8 +474,7 @@ public class HistogramQuestionScoresBean implements Serializable {
    *
    * @return the part number
    */
-  public String getPartNumber()
-  {
+  public String getPartNumber() {
     return Validator.check(partNumber, "N/A");
   }
 
@@ -541,8 +483,7 @@ public class HistogramQuestionScoresBean implements Serializable {
    *
    * @param ppartNumber the part number
    */
-  public void setPartNumber(String ppartNumber)
-  {
+  public void setPartNumber(String ppartNumber) {
     partNumber = ppartNumber;
   }
 
@@ -551,8 +492,7 @@ public class HistogramQuestionScoresBean implements Serializable {
    *
    * @return mean
    */
-  public String getMean()
-  {
+  public String getMean() {
     return Validator.check(mean, "N/A");
   }
 
@@ -561,8 +501,7 @@ public class HistogramQuestionScoresBean implements Serializable {
    *
    * @param pmean mean
    */
-  public void setMean(String pmean)
-  {
+  public void setMean(String pmean) {
     mean = pmean;
   }
 
@@ -571,8 +510,7 @@ public class HistogramQuestionScoresBean implements Serializable {
    *
    * @return median
    */
-  public String getMedian()
-  {
+  public String getMedian() {
     return Validator.check(median, "N/A");
   }
 
@@ -581,8 +519,7 @@ public class HistogramQuestionScoresBean implements Serializable {
    *
    * @param pmedian median
    */
-  public void setMedian(String pmedian)
-  {
+  public void setMedian(String pmedian) {
     median = pmedian;
   }
 
@@ -591,8 +528,7 @@ public class HistogramQuestionScoresBean implements Serializable {
    *
    * @return mode
    */
-  public String getMode()
-  {
+  public String getMode() {
     return Validator.check(mode, "N/A");
   }
 
@@ -601,8 +537,7 @@ public class HistogramQuestionScoresBean implements Serializable {
    *
    * @param pmode mode
    */
-  public void setMode(String pmode)
-  {
+  public void setMode(String pmode) {
     mode = pmode;
   }
 
@@ -611,8 +546,7 @@ public class HistogramQuestionScoresBean implements Serializable {
    *
    * @return the standard deviation
    */
-  public String getStandDev()
-  {
+  public String getStandDev() {
     return Validator.check(standDev, "N/A");
   }
 
@@ -621,8 +555,7 @@ public class HistogramQuestionScoresBean implements Serializable {
    *
    * @param pstandDev the standard deviation
    */
-  public void setStandDev(String pstandDev)
-  {
+  public void setStandDev(String pstandDev) {
     standDev = pstandDev;
   }
 
@@ -631,8 +564,7 @@ public class HistogramQuestionScoresBean implements Serializable {
    *
    * @return the lower quartile
    */
-  public String getLowerQuartile()
-  {
+  public String getLowerQuartile() {
     return Validator.check(lowerQuartile, "N/A");
   }
 
@@ -641,8 +573,7 @@ public class HistogramQuestionScoresBean implements Serializable {
    *
    * @param plowerQuartile the lower quartile
    */
-  public void setLowerQuartile(String plowerQuartile)
-  {
+  public void setLowerQuartile(String plowerQuartile) {
     lowerQuartile = plowerQuartile;
   }
 
@@ -651,8 +582,7 @@ public class HistogramQuestionScoresBean implements Serializable {
    *
    * @return the upper quartile
    */
-  public String getUpperQuartile()
-  {
+  public String getUpperQuartile() {
     return Validator.check(upperQuartile, "N/A");
   }
 
@@ -661,8 +591,7 @@ public class HistogramQuestionScoresBean implements Serializable {
    *
    * @param pupperQuartile the upper quartile
    */
-  public void setUpperQuartile(String pupperQuartile)
-  {
+  public void setUpperQuartile(String pupperQuartile) {
     upperQuartile = pupperQuartile;
   }
 
@@ -671,8 +600,7 @@ public class HistogramQuestionScoresBean implements Serializable {
    *
    * @return the first quartile
    */
-  public String getQ1()
-  {
+  public String getQ1() {
     return Validator.check(q1, "N/A");
   }
 
@@ -681,8 +609,7 @@ public class HistogramQuestionScoresBean implements Serializable {
    *
    * @param pq1 the first quartile
    */
-  public void setQ1(String pq1)
-  {
+  public void setQ1(String pq1) {
     q1 = pq1;
   }
 
@@ -691,8 +618,7 @@ public class HistogramQuestionScoresBean implements Serializable {
    *
    * @return the second quartile
    */
-  public String getQ2()
-  {
+  public String getQ2() {
     return Validator.check(q2, "N/A");
   }
 
@@ -701,8 +627,7 @@ public class HistogramQuestionScoresBean implements Serializable {
    *
    * @param pq2 the second quartile
    */
-  public void setQ2(String pq2)
-  {
+  public void setQ2(String pq2) {
     q2 = pq2;
   }
 
@@ -711,8 +636,7 @@ public class HistogramQuestionScoresBean implements Serializable {
    *
    * @return the third quartile
    */
-  public String getQ3()
-  {
+  public String getQ3() {
     return Validator.check(q3, "N/A");
   }
 
@@ -721,8 +645,7 @@ public class HistogramQuestionScoresBean implements Serializable {
    *
    * @param pq3 the third quartile
    */
-  public void setQ3(String pq3)
-  {
+  public void setQ3(String pq3) {
     q3 = pq3;
   }
 
@@ -731,8 +654,7 @@ public class HistogramQuestionScoresBean implements Serializable {
    *
    * @return the fourth quartile
    */
-  public String getQ4()
-  {
+  public String getQ4() {
     return Validator.check(q4, "N/A");
   }
 
@@ -741,8 +663,7 @@ public class HistogramQuestionScoresBean implements Serializable {
    *
    * @param pq4 the fourth quartile
    */
-  public void setQ4(String pq4)
-  {
+  public void setQ4(String pq4) {
     q4 = pq4;
   }
 
@@ -751,8 +672,7 @@ public class HistogramQuestionScoresBean implements Serializable {
    *
    * @return range
    */
-  public String getRange()
-  {
+  public String getRange() {
     return Validator.check(range, "N/A");
   }
 
@@ -761,8 +681,7 @@ public class HistogramQuestionScoresBean implements Serializable {
    *
    * @param prange range
    */
-  public void setRange(String prange)
-  {
+  public void setRange(String prange) {
     range = prange;
   }
 
@@ -771,8 +690,7 @@ public class HistogramQuestionScoresBean implements Serializable {
    *
    * @return the number of responses
    */
-  public int getNumResponses()
-  {
+  public int getNumResponses() {
     return numResponses;
   }
 
@@ -781,8 +699,7 @@ public class HistogramQuestionScoresBean implements Serializable {
    *
    * @param pnumResponses the number of responses
    */
-  public void setNumResponses(int pnumResponses)
-  {
+  public void setNumResponses(int pnumResponses) {
     numResponses = pnumResponses;
   }
 
@@ -791,8 +708,7 @@ public class HistogramQuestionScoresBean implements Serializable {
    *
    * @return the total number of responses
    */
-  public int getTotalResponses()
-  {
+  public int getTotalResponses() {
     return totalResponses;
   }
 
@@ -801,8 +717,7 @@ public class HistogramQuestionScoresBean implements Serializable {
    *
    * @param ptotalResponses the total number of responses
    */
-  public void setTotalResponses(int ptotalResponses)
-  {
+  public void setTotalResponses(int ptotalResponses) {
     totalResponses = ptotalResponses;
   }
 
@@ -811,10 +726,8 @@ public class HistogramQuestionScoresBean implements Serializable {
    *
    * @return HistogramBar arrray
    */
-  public HistogramBarBean[] getHistogramBars()
-  {
-    if (histogramBars != null)
-    {
+  public HistogramBarBean[] getHistogramBars() {
+    if (histogramBars != null) {
       return histogramBars;
     }
 
@@ -826,8 +739,7 @@ public class HistogramQuestionScoresBean implements Serializable {
 
     histogramBars = new HistogramBarBean[length];
 
-    for (int i = 0; i < length; i++)
-    {
+    for (int i = 0; i < length; i++) {
       histogramBars[i] = new HistogramBarBean();
       histogramBars[i].setColumnHeight(Integer.toString(height[i]));
       histogramBars[i].setNumStudents(nums[i]);
@@ -842,317 +754,258 @@ public class HistogramQuestionScoresBean implements Serializable {
    *
    * @param bars HistogramBar arrray
    */
-  public void setHistogramBars(HistogramBarBean[] bars)
-  {
+  public void setHistogramBars(HistogramBarBean[] bars) {
     histogramBars = bars;
   }
 
   /**
    * Do we show detailed statistics for this question
+   *
    * @return boolean true if we do
    */
-  public boolean getDetailedStats()
-  {
-    if ("True False".equals(questionType) ||
-      "Multiple Choice".equals(questionType) ||
-      "Multiple Correct Answer".equals(questionType) ||
-      "Multiple Correct Single Selection".equals(questionType) 
-      )
-    {
-      return false; //shouldn't happen
-    }
-    else
-    {
+  public boolean getDetailedStats() {
+    if ("True False".equals(questionType)
+        || "Multiple Choice".equals(questionType)
+        || "Multiple Correct Answer".equals(questionType)
+        || "Multiple Correct Single Selection".equals(questionType)) {
+      return false; // shouldn't happen
+    } else {
       return true;
     }
   }
 
-  public void setDetailedStats(boolean ignored)
-  {
-  }
+  public void setDetailedStats(boolean ignored) {}
 
-
-  public boolean getRandomType()
-  {
+  public boolean getRandomType() {
     return randomType;
   }
 
-  public void setRandomType(boolean param)
-  {
-    randomType= param;
+  public void setRandomType(boolean param) {
+    randomType = param;
   }
 
-  /**
-   * 
-   * The set of students with all answers correct for this question
-   */
+  /** The set of students with all answers correct for this question */
   private Set studentsWithAllCorrect;
 
-  
-  /**
-   * @param studentsWithAllCorrect
-   */
+  /** @param studentsWithAllCorrect */
   public void setStudentsWithAllCorrect(Set studentsWithAllCorrect) {
-	this.studentsWithAllCorrect = studentsWithAllCorrect;
+    this.studentsWithAllCorrect = studentsWithAllCorrect;
   }
 
-
-
-/**
-   * 
-   * The set of students who responded to this question
-   */
+  /** The set of students who responded to this question */
   private Set studentsResponded;
-  
-  
-  /**
-   * @param studentsResponded
-   */
+
+  /** @param studentsResponded */
   public void setStudentsResponded(Set studentsResponded) {
-	this.studentsResponded = studentsResponded;
+    this.studentsResponded = studentsResponded;
   }
 
-
-
-/**
-   * 
-   * Percentage of students in the overall upper 25%
-   * who got this question right
-   */
+  /** Percentage of students in the overall upper 25% who got this question right */
   private String percentCorrectFromUpperQuartileStudents;
-  
-  /**
-   * 
-   * Percentage of students in the overall lower 25%
-   * who got this question right
-   */
+
+  /** Percentage of students in the overall lower 25% who got this question right */
   private String percentCorrectFromLowerQuartileStudents;
 
-  /**
-   * 
-   * Discrimination value of this question
-   */
+  /** Discrimination value of this question */
   private String discrimination;
-  
-  /**
-   * 
-   * Count of selected answer frequencies 
-   * plus numberOfStudentsWithZeroAnswers
-   */
+
+  /** Count of selected answer frequencies plus numberOfStudentsWithZeroAnswers */
   private String n;
-  
-  /**
-   * 
-   * Number of students who selected no answer 
-   */
+
+  /** Number of students who selected no answer */
   private int numberOfStudentsWithZeroAnswers = 0;
-  
-  /**
-   * 
-   * The published item (question) id
-   */
+
+  /** The published item (question) id */
   private Long itemId;
 
-  
-  /**
-   * 
-   * The published item (question) id
-   */
+  /** The published item (question) id */
   private int numberOfParts;
-  
-  
+
   public String getQuestionLabel() {
-      if(questionLabelFormat == null){
-        String label = "Q" + questionNumber;
-        if(randomType && poolName != null){
-            label = label + "-Pool:" + poolName;
-        }
-	  if (getNumberOfParts() > 1) {
-		  return "P" + partNumber + "-" + label;
-	  }
-	  else {
-		  return label;
-	  }
-      }else{
-          return MessageFormat.format(questionLabelFormat, questionNumber, partNumber, poolName);
+    if (questionLabelFormat == null) {
+      String label = "Q" + questionNumber;
+      if (randomType && poolName != null) {
+        label = label + "-Pool:" + poolName;
       }
+      if (getNumberOfParts() > 1) {
+        return "P" + partNumber + "-" + label;
+      } else {
+        return label;
+      }
+    } else {
+      return MessageFormat.format(questionLabelFormat, questionNumber, partNumber, poolName);
+    }
   }
 
-  public void setQuestionLabelFormat(String questionLabelFormat){
-      this.questionLabelFormat = questionLabelFormat;
+  public void setQuestionLabelFormat(String questionLabelFormat) {
+    this.questionLabelFormat = questionLabelFormat;
   }
-  
+
   public void addStudentWithAllCorrect(String agentId) {
-	  if (studentsWithAllCorrect == null) {
-		  studentsWithAllCorrect = new TreeSet();
-	  }
-	  studentsWithAllCorrect.add(agentId);
+    if (studentsWithAllCorrect == null) {
+      studentsWithAllCorrect = new TreeSet();
+    }
+    studentsWithAllCorrect.add(agentId);
   }
-  
+
   public void addStudentResponded(String agentId) {
-	  if (studentsResponded == null) {
-		  studentsResponded = new TreeSet();
-	  }
-	  studentsResponded.add(agentId);
+    if (studentsResponded == null) {
+      studentsResponded = new TreeSet();
+    }
+    studentsResponded.add(agentId);
   }
-  
+
   public void clearStudentsWithAllCorrect() {
-	  studentsWithAllCorrect = null;
+    studentsWithAllCorrect = null;
   }
-  
+
   public void clearStudentsResponded() {
-	  studentsResponded = null;
+    studentsResponded = null;
   }
 
-  
   public Set getStudentsWithAllCorrect() {
-	return studentsWithAllCorrect;
-  }
-	
-  public Set getStudentsResponded() {
-	return studentsResponded;
+    return studentsWithAllCorrect;
   }
 
+  public Set getStudentsResponded() {
+    return studentsResponded;
+  }
 
   public String getDiscrimination() {
-	  return discrimination;
+    return discrimination;
   }
 
   public void setDiscrimination(String discrimination) {
-	  this.discrimination = discrimination;
+    this.discrimination = discrimination;
   }
 
   public String getPercentCorrectFromUpperQuartileStudents() {
-	  return percentCorrectFromUpperQuartileStudents;
+    return percentCorrectFromUpperQuartileStudents;
   }
 
   public void setPercentCorrectFromUpperQuartileStudents(
-		  String percentCorrectFromUpperQuartileStudents) {
-	  this.percentCorrectFromUpperQuartileStudents = percentCorrectFromUpperQuartileStudents;
+      String percentCorrectFromUpperQuartileStudents) {
+    this.percentCorrectFromUpperQuartileStudents = percentCorrectFromUpperQuartileStudents;
   }
 
   public String getPercentCorrectFromLowerQuartileStudents() {
-	  return percentCorrectFromLowerQuartileStudents;
+    return percentCorrectFromLowerQuartileStudents;
   }
 
   public void setPercentCorrectFromLowerQuartileStudents(
-		  String percentCorrectFromLowerQuartileStudents) {
-	  this.percentCorrectFromLowerQuartileStudents = percentCorrectFromLowerQuartileStudents;
+      String percentCorrectFromLowerQuartileStudents) {
+    this.percentCorrectFromLowerQuartileStudents = percentCorrectFromLowerQuartileStudents;
   }
 
   public String getN() {
-	/*
-		if (histogramBars == null) return "0";
-		int numberOfStudents = 0;
-		for (int i=0; i<histogramBars.length; i++) {
-			numberOfStudents += histogramBars[i].getNumStudents();
-		}
-		int n = numberOfStudents + getNumberOfStudentsWithZeroAnswers();
-	*/
-	/*  
-		int n = getNumResponses() + getNumberOfStudentsWithZeroAnswers();
-		return "" + n;
-	*/
-	  return n;
+    /*
+    	if (histogramBars == null) return "0";
+    	int numberOfStudents = 0;
+    	for (int i=0; i<histogramBars.length; i++) {
+    		numberOfStudents += histogramBars[i].getNumStudents();
+    	}
+    	int n = numberOfStudents + getNumberOfStudentsWithZeroAnswers();
+    */
+    /*
+    	int n = getNumResponses() + getNumberOfStudentsWithZeroAnswers();
+    	return "" + n;
+    */
+    return n;
   }
-  
+
   public void setN(String n) {
-	  this.n = n;
+    this.n = n;
   }
 
   public int getNumberOfStudentsWithZeroAnswers() {
-	  return numberOfStudentsWithZeroAnswers;
+    return numberOfStudentsWithZeroAnswers;
   }
 
-  public void setNumberOfStudentsWithZeroAnswers(
-		  int numberOfStudentsWithZeroAnswers) {
-	  this.numberOfStudentsWithZeroAnswers = numberOfStudentsWithZeroAnswers;
+  public void setNumberOfStudentsWithZeroAnswers(int numberOfStudentsWithZeroAnswers) {
+    this.numberOfStudentsWithZeroAnswers = numberOfStudentsWithZeroAnswers;
   }
 
   public Long getItemId() {
-	  return itemId;
+    return itemId;
   }
 
   public void setItemId(Long itemId) {
-	  this.itemId = itemId;
+    this.itemId = itemId;
   }
 
   public int getNumberOfParts() {
-	  return numberOfParts;
+    return numberOfParts;
   }
 
   public void setNumberOfParts(int numberOfParts) {
-	  this.numberOfParts = numberOfParts;
+    this.numberOfParts = numberOfParts;
   }
-  
+
   public boolean getShowPercentageCorrectAndDiscriminationFigures() {
-	  return !getQuestionType().equals("3");
+    return !getQuestionType().equals("3");
   }
 
   public int getSumOfStudentResponsesInUndisplayedItemAnalysisColumns() {
-	  if (histogramBars==null || histogramBars.length<13) {
-		  return 0;
-	  }
-	  else {
-		  int sum = 0;
-		  for (int i=12; i<histogramBars.length; i++) {
-			  sum += histogramBars[i].getNumStudents();
-		  }
-		  return sum;
-	  }
+    if (histogramBars == null || histogramBars.length < 13) {
+      return 0;
+    } else {
+      int sum = 0;
+      for (int i = 12; i < histogramBars.length; i++) {
+        sum += histogramBars[i].getNumStudents();
+      }
+      return sum;
+    }
   }
-  
+
   public String getStudentResponsesInUndisplayedItemAnalysisColumns() {
-	  if (histogramBars==null || histogramBars.length<13) {
-		  return "";
-	  }
-	  else {
-		  String sep = " | ";
-		  StringBuilder responsesbuf = new StringBuilder(sep);
-		  
-		  for (int i=12; i<histogramBars.length; i++) {
-			  if (histogramBars[i].getIsCorrect()) {
-				  responsesbuf.append("(" + histogramBars[i].getNumStudents() + ")" + sep);
-			  }
-			  else {
-				  responsesbuf.append(histogramBars[i].getNumStudents() + sep);
-			  }
-		  }
-		  String responses = responsesbuf.toString();
-		  return responses;
-	  }
+    if (histogramBars == null || histogramBars.length < 13) {
+      return "";
+    } else {
+      String sep = " | ";
+      StringBuilder responsesbuf = new StringBuilder(sep);
+
+      for (int i = 12; i < histogramBars.length; i++) {
+        if (histogramBars[i].getIsCorrect()) {
+          responsesbuf.append("(" + histogramBars[i].getNumStudents() + ")" + sep);
+        } else {
+          responsesbuf.append(histogramBars[i].getNumStudents() + sep);
+        }
+      }
+      String responses = responsesbuf.toString();
+      return responses;
+    }
   }
 
   public Long getSubQuestionSequence() {
-	return subQuestionSequence;
+    return subQuestionSequence;
   }
 
   public void setSubQuestionSequence(Long subQuestionSequence) {
-	this.subQuestionSequence = subQuestionSequence;
+    this.subQuestionSequence = subQuestionSequence;
   }
-  
+
   public boolean getShowIndividualAnswersInDetailedStatistics() {
-	return showIndividualAnswersInDetailedStatistics;
+    return showIndividualAnswersInDetailedStatistics;
   }
 
   public void setShowIndividualAnswersInDetailedStatistics(
-		boolean showIndividualAnswersInDetailedStatistics) {
-	this.showIndividualAnswersInDetailedStatistics = showIndividualAnswersInDetailedStatistics;
+      boolean showIndividualAnswersInDetailedStatistics) {
+    this.showIndividualAnswersInDetailedStatistics = showIndividualAnswersInDetailedStatistics;
   }
-  
+
   public String getObjectives() {
-      return objectives;
+    return objectives;
   }
-   
+
   public void setObjectives(String objectives) {
-      this.objectives = objectives;
+    this.objectives = objectives;
   }
-    
+
   public String getKeywords() {
-      return keywords;
+    return keywords;
   }
- 
+
   public void setKeywords(String keywords) {
-      this.keywords = keywords;
+    this.keywords = keywords;
   }
 }

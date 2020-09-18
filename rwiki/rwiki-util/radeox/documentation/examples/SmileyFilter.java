@@ -32,4 +32,3 @@ public class SmileyFilter extends RegexReplaceFilter {
   };
 }
 // cut:end-1
-

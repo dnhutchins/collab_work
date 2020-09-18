@@ -1,34 +1,28 @@
-/**********************************************************************************
- * $URL$
- * $Id$
- ***********************************************************************************
+/**
+ * ******************************************************************************** $URL$ $Id$
+ * **********************************************************************************
  *
- * Copyright (c) 2005, 2006, 2008 The Sakai Foundation
+ * <p>Copyright (c) 2005, 2006, 2008 The Sakai Foundation
  *
- * Licensed under the Educational Community License, Version 2.0 (the "License");
- * you may not use this file except in compliance with the License.
- * You may obtain a copy of the License at
+ * <p>Licensed under the Educational Community License, Version 2.0 (the "License"); you may not use
+ * this file except in compliance with the License. You may obtain a copy of the License at
  *
- *       http://www.opensource.org/licenses/ECL-2.0
+ * <p>http://www.opensource.org/licenses/ECL-2.0
  *
- * Unless required by applicable law or agreed to in writing, software
- * distributed under the License is distributed on an "AS IS" BASIS,
- * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
- * See the License for the specific language governing permissions and
+ * <p>Unless required by applicable law or agreed to in writing, software distributed under the
+ * License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either
+ * express or implied. See the License for the specific language governing permissions and
  * limitations under the License.
  *
- **********************************************************************************/
-
-
+ * <p>********************************************************************************
+ */
 package org.sakaiproject.tool.assessment.util;
 
 import java.util.HashMap;
-
 import lombok.extern.slf4j.Slf4j;
 
 /**
- * In memory mime type lookup utility class.
- * We could also load from config file/table...
+ * In memory mime type lookup utility class. We could also load from config file/table...
  *
  * @author esmiley@stanford.edu
  * @version $Id$
@@ -41,49 +35,46 @@ public class MimeType {
   private static final String UNKNOWN_EXTENSION = ".unknown_binary";
 
   /**
-   *  command line unit test
+   * command line unit test
+   *
    * @param args command line args
    */
-  public static void main(String[] args)
-  {
+  public static void main(String[] args) {
     log.info("mime for BMP= " + get("BMP"));
     log.info("mime for .zip= " + get(".zip"));
-    log.info("mime for .HTM= " + get (".HTM"));
-    log.info("extension for application/x-tar= " +
-                       getExtension("application/x-tar"));
-    log.info("extension for application/x-gzip= "+
-                       getExtension("application/x-gzip"));
+    log.info("mime for .HTM= " + get(".HTM"));
+    log.info("extension for application/x-tar= " + getExtension("application/x-tar"));
+    log.info("extension for application/x-gzip= " + getExtension("application/x-gzip"));
   }
 
   /**
    * get a mime type from an extension
+   *
    * @param extension the extension
    * @return the mime type
    */
-  public static String get(String extension){
-    if (!loaded)
-    {
+  public static String get(String extension) {
+    if (!loaded) {
       init();
     }
     if (extension == null) return "";
 
     String ext = extension.toLowerCase();
-    if (! ext.startsWith(".")){
+    if (!ext.startsWith(".")) {
       ext = "." + ext;
     }
 
     return "" + extensionMime.get(ext);
-
   }
 
   /**
    * get an extension form a mime type
+   *
    * @param mimeType the mime type
    * @return the extension
    */
-  public static String getExtension(String mimeType){
-    if (!loaded)
-    {
+  public static String getExtension(String mimeType) {
+    if (!loaded) {
       init();
     }
     if (mimeType == null) return UNKNOWN_EXTENSION;
@@ -95,14 +86,10 @@ public class MimeType {
     if ("null".equals(extension)) extension = UNKNOWN_EXTENSION;
 
     return extension;
-
   }
 
-  /**
-   * loads the cross references
-   */
-  private static void init()
-  {
+  /** loads the cross references */
+  private static void init() {
     extensionMime.put(".aif", "audio/x-aiff"); // Binary
     extensionMime.put(".aifc", "audio/x-aiff"); // Binary
     extensionMime.put(".aiff", "audio/x-aiff"); // Binary

@@ -1,24 +1,21 @@
-/**********************************************************************************
- * $URL$
- * $Id$
- ***********************************************************************************
+/**
+ * ******************************************************************************** $URL$ $Id$
+ * **********************************************************************************
  *
- * Copyright (c) 2003, 2004, 2005, 2006, 2007, 2008 The Sakai Foundation
+ * <p>Copyright (c) 2003, 2004, 2005, 2006, 2007, 2008 The Sakai Foundation
  *
- * Licensed under the Educational Community License, Version 2.0 (the "License");
- * you may not use this file except in compliance with the License.
- * You may obtain a copy of the License at
+ * <p>Licensed under the Educational Community License, Version 2.0 (the "License"); you may not use
+ * this file except in compliance with the License. You may obtain a copy of the License at
  *
- *       http://www.opensource.org/licenses/ECL-2.0
+ * <p>http://www.opensource.org/licenses/ECL-2.0
  *
- * Unless required by applicable law or agreed to in writing, software
- * distributed under the License is distributed on an "AS IS" BASIS,
- * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
- * See the License for the specific language governing permissions and
+ * <p>Unless required by applicable law or agreed to in writing, software distributed under the
+ * License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either
+ * express or implied. See the License for the specific language governing permissions and
  * limitations under the License.
  *
- **********************************************************************************/
-
+ * <p>********************************************************************************
+ */
 package org.sakaiproject.provider.authzGroup;
 
 import java.io.FileInputStream;
@@ -28,444 +25,360 @@ import java.util.HashSet;
 import java.util.Iterator;
 import java.util.Map;
 import java.util.Properties;
-
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
-
 import org.sakaiproject.authz.api.GroupProvider;
 
 /**
- * <p>
  * Sample of a GroupProvider. Shows how to handle compound ids (connected with a '+').
- * </p>
- * <p>
- * To use, set an authzGroup's external id to one of the following:
+ *
+ * <p>To use, set an authzGroup's external id to one of the following:
+ *
  * <ul>
- * <li>sakai.access</li>
- * <li>sakai.maintain</li>
- * <li>sakai.access+sakai.maintain</li>
+ *   <li>sakai.access
+ *   <li>sakai.maintain
+ *   <li>sakai.access+sakai.maintain
  * </ul>
- * </p>
- * <p>
- * You should also have a user directory provider that recognizes the users:
+ *
+ * <p>You should also have a user directory provider that recognizes the users:
+ *
  * <ul>
- * <li>user1</li>
- * <li>user</li>
- * <li>user3</li>
+ *   <li>user1
+ *   <li>user
+ *   <li>user3
  * </ul>
+ *
  * The SampleUserDirectoryProvider does this.
- * </p>
  */
 @Slf4j
-public class SampleGroupProvider implements GroupProvider
-{
+public class SampleGroupProvider implements GroupProvider {
 
-	/**********************************************************************************************************************************************************************************************************************************************************
-	 * Dependencies and their setter methods
-	 *********************************************************************************************************************************************************************************************************************************************************/
+  /**
+   * ********************************************************************************************************************************************************************************************************************************************************
+   * Dependencies and their setter methods
+   * *******************************************************************************************************************************************************************************************************************************************************
+   */
 
-	/** Configuration: the full file path to the external user grants file (optional). */
-	protected String m_xFile = null;
+  /** Configuration: the full file path to the external user grants file (optional). */
+  protected String m_xFile = null;
 
-	/**
-	 * Dependency - set the full file path to the optional external user grants file.
-	 * 
-	 * @param value
-	 *        The full file path to the external user grants file.
-	 */
-	public void setXFile(String value)
-	{
-		m_xFile = value;
-	}
+  /**
+   * Dependency - set the full file path to the optional external user grants file.
+   *
+   * @param value The full file path to the external user grants file.
+   */
+  public void setXFile(String value) {
+    m_xFile = value;
+  }
 
-	/** The external id for the "course" group. */
-	protected String m_courseExternalId = "2006,FALL,SMPL,001,001";
+  /** The external id for the "course" group. */
+  protected String m_courseExternalId = "2006,FALL,SMPL,001,001";
 
-	/**
-	 * Dependency - set the external id for the "course" group.
-	 * 
-	 * @param value
-	 *        The external id for the "course" site.
-	 */
-	public void setCourseExternalId(String value)
-	{
-		m_courseExternalId = value;
-	}
+  /**
+   * Dependency - set the external id for the "course" group.
+   *
+   * @param value The external id for the "course" site.
+   */
+  public void setCourseExternalId(String value) {
+    m_courseExternalId = value;
+  }
 
-	/** how many students in the "course" group. */
-	protected int m_courseStudents = 22;
+  /** how many students in the "course" group. */
+  protected int m_courseStudents = 22;
 
-	/**
-	 * Set how many students in the "course" group
-	 * 
-	 * @param count
-	 *        How many students in the "course" group
-	 */
-	public void setCourseStudents(String count)
-	{
-		m_courseStudents = Integer.parseInt(count);
-	}
+  /**
+   * Set how many students in the "course" group
+   *
+   * @param count How many students in the "course" group
+   */
+  public void setCourseStudents(String count) {
+    m_courseStudents = Integer.parseInt(count);
+  }
 
-	/**********************************************************************************************************************************************************************************************************************************************************
-	 * Init and Destroy
-	 *********************************************************************************************************************************************************************************************************************************************************/
+  /**
+   * ********************************************************************************************************************************************************************************************************************************************************
+   * Init and Destroy
+   * *******************************************************************************************************************************************************************************************************************************************************
+   */
 
-	/**
-	 * Final initialization, once all dependencies are set.
-	 */
-	public void init()
-	{
-		try
-		{
-			// users: 1 is 'a', 2 is both, 3 is 'm'
-			m_usersa = new HashSet<String>();
-			m_usersa.add("user1");
-			m_usersa.add("user2");
+  /** Final initialization, once all dependencies are set. */
+  public void init() {
+    try {
+      // users: 1 is 'a', 2 is both, 3 is 'm'
+      m_usersa = new HashSet<String>();
+      m_usersa.add("user1");
+      m_usersa.add("user2");
 
-			m_usersm = new HashSet<String>();
-			m_usersm.add("user2");
-			m_usersm.add("user3");
-			
-			// the instructor and ta and some students
-			m_usersc = new HashSet<String>();
-			if ((m_courseStudents > 0) && (m_courseExternalId != null))
-			{
-				m_usersc.add("instructor");
-				m_usersc.add("ta");
+      m_usersm = new HashSet<String>();
+      m_usersm.add("user2");
+      m_usersm.add("user3");
 
-				for (int i = 1; i <= m_courseStudents; i++)
-				{
-					m_usersc.add("student" + i);
-				}
-			}
+      // the instructor and ta and some students
+      m_usersc = new HashSet<String>();
+      if ((m_courseStudents > 0) && (m_courseExternalId != null)) {
+        m_usersc.add("instructor");
+        m_usersc.add("ta");
 
-			log.info("init()");
-		}
-		catch (Exception t)
-		{
-			log.warn("init(): ", t);
-		}
-	}
+        for (int i = 1; i <= m_courseStudents; i++) {
+          m_usersc.add("student" + i);
+        }
+      }
 
-	/**
-	 * Cleanup before shutting down.
-	 */
-	public void destroy()
-	{
-		log.info("destroy()");
-	}
+      log.info("init()");
+    } catch (Exception t) {
+      log.warn("init(): ", t);
+    }
+  }
 
-	/**********************************************************************************************************************************************************************************************************************************************************
-	 * GroupProvider implementation
-	 *********************************************************************************************************************************************************************************************************************************************************/
+  /** Cleanup before shutting down. */
+  public void destroy() {
+    log.info("destroy()");
+  }
 
-	/** A collection of user ids. */
-	protected HashSet<String> m_usersa = null;
+  /**
+   * ********************************************************************************************************************************************************************************************************************************************************
+   * GroupProvider implementation
+   * *******************************************************************************************************************************************************************************************************************************************************
+   */
 
-	protected HashSet<String> m_usersm = null;
+  /** A collection of user ids. */
+  protected HashSet<String> m_usersa = null;
 
-	protected Properties m_usersx = null;
-	
-	protected HashSet<String> m_usersc = null;
+  protected HashSet<String> m_usersm = null;
 
-	/**
-	 * Construct.
-	 */
-	public SampleGroupProvider()
-	{
-	}
+  protected Properties m_usersx = null;
 
-	/**
-	 * {@inheritDoc}
-	 */
-	public String getRole(String id, String user)
-	{
-		update();
+  protected HashSet<String> m_usersc = null;
 
-		String rv = null;
+  /** Construct. */
+  public SampleGroupProvider() {}
 
-		// process compound id, and prefer "maintain" to "access" if there's a choice
-		String[] ids = unpackId(id);
-		for (int i = 0; i < ids.length; i++)
-		{
-			// if the user is in the list for the 'a' group
-			if ((m_usersa.contains(user)) && ("sakai.access".equals(ids[i])))
-			{
-				// give the "access" role, if "maintain" not already found
-				if (!("maintain".equals(rv)))
-				{
-					rv = "access";
-				}
-			}
+  /** {@inheritDoc} */
+  public String getRole(String id, String user) {
+    update();
 
-			// if the user is in the list for the 'm' group
-			if ((m_usersm.contains(user)) && ("sakai.maintain".equals(ids[i])))
-			{
-				// give the "maintain" role
-				rv = "maintain";
-			}
+    String rv = null;
 
-			if ((m_usersx.contains(user)) && ("sakai.x".equals(ids[i])))
-			{
-				// give whatever's in the x role, if "maintain" not already found
-				if (!("maintain".equals(rv)))
-				{
-					rv = m_usersx.getProperty(user);
-				}
-			}
-			
-			if ((m_usersc.contains(user)) && (m_courseExternalId.equals(ids[i])))
-			{
-				if ("instructor".equals(user))
-				{
-					rv = "Instructor";
-				}
-				else if ("ta".equals(user))
-				{
-					rv = "Teaching Assistant";
-				}
-				else
-				{
-					rv = "Student";
-				}
-			}
-		}
+    // process compound id, and prefer "maintain" to "access" if there's a choice
+    String[] ids = unpackId(id);
+    for (int i = 0; i < ids.length; i++) {
+      // if the user is in the list for the 'a' group
+      if ((m_usersa.contains(user)) && ("sakai.access".equals(ids[i]))) {
+        // give the "access" role, if "maintain" not already found
+        if (!("maintain".equals(rv))) {
+          rv = "access";
+        }
+      }
 
-		return rv;
-	}
+      // if the user is in the list for the 'm' group
+      if ((m_usersm.contains(user)) && ("sakai.maintain".equals(ids[i]))) {
+        // give the "maintain" role
+        rv = "maintain";
+      }
 
-	/**
-	 * {@inheritDoc}
-	 */
-	public Map<String, String> getUserRolesForGroup(String id)
-	{
-		update();
+      if ((m_usersx.contains(user)) && ("sakai.x".equals(ids[i]))) {
+        // give whatever's in the x role, if "maintain" not already found
+        if (!("maintain".equals(rv))) {
+          rv = m_usersx.getProperty(user);
+        }
+      }
 
-		Map<String, String> rv = new HashMap<String, String>();
+      if ((m_usersc.contains(user)) && (m_courseExternalId.equals(ids[i]))) {
+        if ("instructor".equals(user)) {
+          rv = "Instructor";
+        } else if ("ta".equals(user)) {
+          rv = "Teaching Assistant";
+        } else {
+          rv = "Student";
+        }
+      }
+    }
 
-		// responds properly to a null id - with an empty map
-		if (id == null) return rv;
+    return rv;
+  }
 
-		// process compound id, and prefer "maintain" to "access" if there's a choice
-		String[] ids = unpackId(id);
-		for (int i = 0; i < ids.length; i++)
-		{
-			if ("sakai.access".equals(ids[i]))
-			{
-				// put each user in the map as "access", unless they are already there (as maintain perhaps)
-				for (Iterator<String> it = m_usersa.iterator(); it.hasNext();)
-				{
-					String userId = (String) it.next();
-					if (!("maintain".equals(rv.get(userId))))
-					{
-						rv.put(userId, "access");
-					}
-				}
-			}
+  /** {@inheritDoc} */
+  public Map<String, String> getUserRolesForGroup(String id) {
+    update();
 
-			if ("sakai.maintain".equals(ids[i]))
-			{
-				// put each user in the map as "maintain", even if they are there (as access perhaps)
-				for (Iterator<String> it = m_usersm.iterator(); it.hasNext();)
-				{
-					String userId = (String) it.next();
-					rv.put(userId, "maintain");
-				}
-			}
+    Map<String, String> rv = new HashMap<String, String>();
 
-			if ("sakai.x".equals(ids[i]))
-			{
-				// put each user in the map as whatever they are in x, unless they are already there (as maintain perhaps)
-				for (Iterator it = m_usersx.keySet().iterator(); it.hasNext();)
-				{
-					String userId = (String) it.next();
-					if (!("maintain".equals(rv.get(userId))))
-					{
-						rv.put(userId, m_usersx.getProperty(userId));
-					}
-				}
-			}
-			
-			if ((m_courseExternalId != null) && (m_courseExternalId.equals(ids[i])))
-			{
-				for (Iterator<String> it = m_usersc.iterator(); it.hasNext();)
-				{
-					String userId = (String) it.next();
-					if ("instructor".equals(userId))
-					{
-						rv.put(userId, "Instructor");
-					}
-					else if ("ta".equals(userId))
-					{
-						rv.put(userId, "Teaching Assistant");
-					}
-					else
-					{
-						rv.put(userId, "Student");
-					}
-				}
-			}
-		}
+    // responds properly to a null id - with an empty map
+    if (id == null) return rv;
 
-		return rv;
-	}
+    // process compound id, and prefer "maintain" to "access" if there's a choice
+    String[] ids = unpackId(id);
+    for (int i = 0; i < ids.length; i++) {
+      if ("sakai.access".equals(ids[i])) {
+        // put each user in the map as "access", unless they are already there (as maintain perhaps)
+        for (Iterator<String> it = m_usersa.iterator(); it.hasNext(); ) {
+          String userId = (String) it.next();
+          if (!("maintain".equals(rv.get(userId)))) {
+            rv.put(userId, "access");
+          }
+        }
+      }
 
-	/**
-	 * {@inheritDoc}
-	 */
-	public Map<String, String> getGroupRolesForUser(String userId)
-	{
-		update();
+      if ("sakai.maintain".equals(ids[i])) {
+        // put each user in the map as "maintain", even if they are there (as access perhaps)
+        for (Iterator<String> it = m_usersm.iterator(); it.hasNext(); ) {
+          String userId = (String) it.next();
+          rv.put(userId, "maintain");
+        }
+      }
 
-		Map<String, String> rv = new HashMap<>();
+      if ("sakai.x".equals(ids[i])) {
+        // put each user in the map as whatever they are in x, unless they are already there (as
+        // maintain perhaps)
+        for (Iterator it = m_usersx.keySet().iterator(); it.hasNext(); ) {
+          String userId = (String) it.next();
+          if (!("maintain".equals(rv.get(userId)))) {
+            rv.put(userId, m_usersx.getProperty(userId));
+          }
+        }
+      }
 
-		if (m_usersa.contains(userId))
-		{
-			rv.put("sakai.access", "access");
-		}
+      if ((m_courseExternalId != null) && (m_courseExternalId.equals(ids[i]))) {
+        for (Iterator<String> it = m_usersc.iterator(); it.hasNext(); ) {
+          String userId = (String) it.next();
+          if ("instructor".equals(userId)) {
+            rv.put(userId, "Instructor");
+          } else if ("ta".equals(userId)) {
+            rv.put(userId, "Teaching Assistant");
+          } else {
+            rv.put(userId, "Student");
+          }
+        }
+      }
+    }
 
-		if (m_usersm.contains(userId))
-		{
-			rv.put("sakai.maintain", "maintain");
-		}
+    return rv;
+  }
 
-		if (m_usersx.keySet().contains(userId))
-		{
-			rv.put("sakai.x", m_usersx.getProperty(userId));
-		}
-		
-		if (m_usersc.contains(userId))
-		{
-			if ("instructor".equals(userId))
-			{
-				rv.put(m_courseExternalId, "Instructor");
-			}
-			else if ("ta".equals(userId))
-			{
-				rv.put(m_courseExternalId, "Teaching Assistant");
-			}
-			else
-			{
-				rv.put(m_courseExternalId, "Student");
-			}
-		}
+  /** {@inheritDoc} */
+  public Map<String, String> getGroupRolesForUser(String userId) {
+    update();
 
-		return rv;
-	}
+    Map<String, String> rv = new HashMap<>();
 
-	// This signature was added to the interface to support speedup of displaying the list of available rosters,
-	// but implemented this method signature only for the implementations currently in use.
-	// Some implementations -- including this one -- do not implement this method signature.
-	// This signature was added here merely to complete the maven build (it ignores the added parameter).
-	// You must edit to specify processing if you actually use this class.
-	public Map getGroupRolesForUser(String userId, String acadEid) {
-		return getGroupRolesForUser(userId);
-	}
+    if (m_usersa.contains(userId)) {
+      rv.put("sakai.access", "access");
+    }
 
-	/**
-	 * {@inheritDoc}
-	 */
-	public String packId(String[] ids)
-	{
-		if(ids == null || ids.length == 0)
-		{
-			return null;
-		}
-		
-		if(ids.length == 1)
-		{
-			return ids[0];
-		}
-		
-		StringBuilder sb = new StringBuilder();
-		for(int i=0; i<ids.length; i++)
-		{
-			sb.append(ids[i]);
-			if(i < ids.length - 1)
-			{
-				sb.append("+");
-			}
-		}
-		return sb.toString();
-	}
+    if (m_usersm.contains(userId)) {
+      rv.put("sakai.maintain", "maintain");
+    }
 
-	/**
-	 * {@inheritDoc}
-	 */
-	public String[] unpackId(String id)
-	{
-		String[] rv = null;
+    if (m_usersx.keySet().contains(userId)) {
+      rv.put("sakai.x", m_usersx.getProperty(userId));
+    }
 
-		// if there is not a '+' return just the id
-		int pos = id.indexOf('+');
-		if (pos == -1)
-		{
-			rv = new String[1];
-			rv[0] = id;
-		}
+    if (m_usersc.contains(userId)) {
+      if ("instructor".equals(userId)) {
+        rv.put(m_courseExternalId, "Instructor");
+      } else if ("ta".equals(userId)) {
+        rv.put(m_courseExternalId, "Teaching Assistant");
+      } else {
+        rv.put(m_courseExternalId, "Student");
+      }
+    }
 
-		// otherwise split by the '+'
-		else
-		{
-			rv = StringUtils.split(id, "+");
-		}
+    return rv;
+  }
 
-		return rv;
-	}
+  // This signature was added to the interface to support speedup of displaying the list of
+  // available rosters,
+  // but implemented this method signature only for the implementations currently in use.
+  // Some implementations -- including this one -- do not implement this method signature.
+  // This signature was added here merely to complete the maven build (it ignores the added
+  // parameter).
+  // You must edit to specify processing if you actually use this class.
+  public Map getGroupRolesForUser(String userId, String acadEid) {
+    return getGroupRolesForUser(userId);
+  }
 
-	/**
-	 * {@inheritDoc}
-	 */
-	public String preferredRole(String one, String other)
-	{
-		// maintain and Instructor first
-		if ("maintain".equals(one) || ("maintain".equals(other))) return "maintain";
+  /** {@inheritDoc} */
+  public String packId(String[] ids) {
+    if (ids == null || ids.length == 0) {
+      return null;
+    }
 
-		if ("Instructor".equals(one) || ("Instructor".equals(other))) return "Instructor";
+    if (ids.length == 1) {
+      return ids[0];
+    }
 
-		// ta next
-		if ("Teaching Assistant".equals(one) || ("Teaching Assistant".equals(other))) return "Teaching Assistant";
+    StringBuilder sb = new StringBuilder();
+    for (int i = 0; i < ids.length; i++) {
+      sb.append(ids[i]);
+      if (i < ids.length - 1) {
+        sb.append("+");
+      }
+    }
+    return sb.toString();
+  }
 
-		// access and Student next
-		if ("access".equals(one) || ("access".equals(other))) return "access";
-		
-		if ("Student".equals(one) || ("Student".equals(other))) return "Student";
+  /** {@inheritDoc} */
+  public String[] unpackId(String id) {
+    String[] rv = null;
 
-		// something we don't know, so we just return the latest role found
-		return one;
-	}
+    // if there is not a '+' return just the id
+    int pos = id.indexOf('+');
+    if (pos == -1) {
+      rv = new String[1];
+      rv[0] = id;
+    }
 
-	protected void update()
-	{
-		m_usersx = new Properties();
+    // otherwise split by the '+'
+    else {
+      rv = StringUtils.split(id, "+");
+    }
 
-		if (m_xFile != null)
-		{
-			FileInputStream fis = null;
-			try
-			{
-				fis = new FileInputStream(m_xFile);
-				m_usersx.load(fis);
-			}
-			catch (Exception e)
-			{
-				log.warn("update: reading users.properties file: " + m_xFile + " : " + e);
-			}
-			finally
-			{
-				if (fis != null)
-				{
-					try {
-						fis.close();
-					} catch (IOException e) {
-						log.error(e.getMessage(), e);
-					}
-				}
-			}
-		}
-	}
+    return rv;
+  }
 
-	public boolean groupExists(String arg0) {
-		return true;
-	}
+  /** {@inheritDoc} */
+  public String preferredRole(String one, String other) {
+    // maintain and Instructor first
+    if ("maintain".equals(one) || ("maintain".equals(other))) return "maintain";
+
+    if ("Instructor".equals(one) || ("Instructor".equals(other))) return "Instructor";
+
+    // ta next
+    if ("Teaching Assistant".equals(one) || ("Teaching Assistant".equals(other)))
+      return "Teaching Assistant";
+
+    // access and Student next
+    if ("access".equals(one) || ("access".equals(other))) return "access";
+
+    if ("Student".equals(one) || ("Student".equals(other))) return "Student";
+
+    // something we don't know, so we just return the latest role found
+    return one;
+  }
+
+  protected void update() {
+    m_usersx = new Properties();
+
+    if (m_xFile != null) {
+      FileInputStream fis = null;
+      try {
+        fis = new FileInputStream(m_xFile);
+        m_usersx.load(fis);
+      } catch (Exception e) {
+        log.warn("update: reading users.properties file: " + m_xFile + " : " + e);
+      } finally {
+        if (fis != null) {
+          try {
+            fis.close();
+          } catch (IOException e) {
+            log.error(e.getMessage(), e);
+          }
+        }
+      }
+    }
+  }
+
+  public boolean groupExists(String arg0) {
+    return true;
+  }
 }

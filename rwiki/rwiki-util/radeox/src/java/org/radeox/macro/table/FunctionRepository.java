@@ -26,48 +26,39 @@ package org.radeox.macro.table;
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
-
 import org.radeox.macro.PluginRepository;
 import org.radeox.macro.Repository;
 
 /**
  * Repository for functions
- * 
+ *
  * @author Stephan J. Schmidt
- * @version $Id: FunctionRepository.java 7707 2006-04-12 17:30:19Z
- *          ian@caret.cam.ac.uk $
+ * @version $Id: FunctionRepository.java 7707 2006-04-12 17:30:19Z ian@caret.cam.ac.uk $
  */
+public class FunctionRepository extends PluginRepository {
+  protected static Repository instance;
 
-public class FunctionRepository extends PluginRepository
-{
-	protected static Repository instance;
+  protected List loaders;
 
-	protected List loaders;
+  public static synchronized Repository getInstance() {
+    if (null == instance) {
+      instance = new FunctionRepository();
+    }
+    return instance;
+  }
 
-	public synchronized static Repository getInstance()
-	{
-		if (null == instance)
-		{
-			instance = new FunctionRepository();
-		}
-		return instance;
-	}
+  private void load() {
+    Iterator iterator = loaders.iterator();
+    while (iterator.hasNext()) {
+      FunctionLoader loader = (FunctionLoader) iterator.next();
+      loader.loadPlugins(this);
+    }
+  }
 
-	private void load()
-	{
-		Iterator iterator = loaders.iterator();
-		while (iterator.hasNext())
-		{
-			FunctionLoader loader = (FunctionLoader) iterator.next();
-			loader.loadPlugins(this);
-		}
-	}
+  private FunctionRepository() {
+    loaders = new ArrayList();
+    loaders.add(new FunctionLoader());
 
-	private FunctionRepository()
-	{
-		loaders = new ArrayList();
-		loaders.add(new FunctionLoader());
-
-		load();
-	}
+    load();
+  }
 }

@@ -1,26 +1,21 @@
-/**********************************************************************************
- * $URL$
- * $Id$
- ***********************************************************************************
+/**
+ * ******************************************************************************** $URL$ $Id$
+ * **********************************************************************************
  *
- * Copyright (c) 2004, 2005, 2006, 2008 The Sakai Foundation
+ * <p>Copyright (c) 2004, 2005, 2006, 2008 The Sakai Foundation
  *
- * Licensed under the Educational Community License, Version 2.0 (the "License");
- * you may not use this file except in compliance with the License.
- * You may obtain a copy of the License at
+ * <p>Licensed under the Educational Community License, Version 2.0 (the "License"); you may not use
+ * this file except in compliance with the License. You may obtain a copy of the License at
  *
- *       http://www.opensource.org/licenses/ECL-2.0
+ * <p>http://www.opensource.org/licenses/ECL-2.0
  *
- * Unless required by applicable law or agreed to in writing, software
- * distributed under the License is distributed on an "AS IS" BASIS,
- * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
- * See the License for the specific language governing permissions and
+ * <p>Unless required by applicable law or agreed to in writing, software distributed under the
+ * License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either
+ * express or implied. See the License for the specific language governing permissions and
  * limitations under the License.
  *
- **********************************************************************************/
-
-
-
+ * <p>********************************************************************************
+ */
 package org.sakaiproject.tool.assessment.ui.bean.author;
 
 import java.io.Serializable;
@@ -28,20 +23,16 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Iterator;
 import java.util.List;
-
 import javax.faces.bean.ManagedBean;
 import javax.faces.bean.SessionScoped;
-import javax.faces.context.FacesContext;
-
 import lombok.extern.slf4j.Slf4j;
-
 import org.sakaiproject.tool.assessment.facade.AssessmentTemplateFacade;
 import org.sakaiproject.tool.assessment.services.assessment.AssessmentService;
 import org.sakaiproject.tool.assessment.util.BeanSort;
 
 /* For author: Template Index backing bean. */
 @Slf4j
-@ManagedBean(name="templateIndex")
+@ManagedBean(name = "templateIndex")
 @SessionScoped
 public class IndexBean implements Serializable {
   private static BeanSort bs;
@@ -49,25 +40,23 @@ public class IndexBean implements Serializable {
   private List sortTemplateList;
 
   /** Use serialVersionUID for interoperability. */
-  private final static long serialVersionUID = 7919219404875270127L;
+  private static final long serialVersionUID = 7919219404875270127L;
+
   private Collection templateNames;
   private Collection templateIds;
   private String assessmentTypeChoice;
   private String course_id;
   private String agent_id;
-  private String templateOrderBy= "templateName";
-  private boolean templateAscending= true;
+  private String templateOrderBy = "templateName";
+  private boolean templateAscending = true;
   private boolean automaticSubmissionEnabled = false;
 
-  /**
-   * Creates a new IndexBean object.
-   */
-  public IndexBean()
-  {
-//    if(assessmentTypeList == null)
-//    {
-//      assessmentTypeList = new ArrayList();
-//    }
+  /** Creates a new IndexBean object. */
+  public IndexBean() {
+    //    if(assessmentTypeList == null)
+    //    {
+    //      assessmentTypeList = new ArrayList();
+    //    }
   }
 
   /**
@@ -75,33 +64,29 @@ public class IndexBean implements Serializable {
    *
    * @return DOCUMENTATION PENDING
    */
-  public Collection getTemplateList()
-  {
+  public Collection getTemplateList() {
 
-    try
-    {
+    try {
       AssessmentService delegate = new AssessmentService();
       List list = delegate.getBasicInfoOfAllActiveAssessmentTemplates("title");
-      //ArrayList list = delegate.getAllAssessmentTemplates();
+      // ArrayList list = delegate.getAllAssessmentTemplates();
       List templates = new ArrayList();
       Iterator iter = list.iterator();
-      while (iter.hasNext())
-      {
-        AssessmentTemplateFacade facade =
-          (AssessmentTemplateFacade) iter.next();
+      while (iter.hasNext()) {
+        AssessmentTemplateFacade facade = (AssessmentTemplateFacade) iter.next();
         TemplateBean bean = new TemplateBean();
         bean.setTemplateName(facade.getTitle());
         bean.setIdString(facade.getAssessmentBaseId().toString());
         bean.setLastModified(facade.getLastModifiedDate().toString());
         templates.add(bean);
       }
-     this.templateList = templates;
+      this.templateList = templates;
     } catch (Exception e) {
       log.error(e.getMessage(), e);
       templateList = new ArrayList();
-      }
+    }
 
-     return this.templateList;
+    return this.templateList;
   }
 
   /**
@@ -109,14 +94,12 @@ public class IndexBean implements Serializable {
    *
    * @param templateList DOCUMENTATION PENDING
    */
-  public void setTemplateList(Collection templateList)
-  {
+  public void setTemplateList(Collection templateList) {
     this.templateList = templateList;
   }
 
-  public List getSortTemplateList()
-  {
-   return this.sortTemplateList;
+  public List getSortTemplateList() {
+    return this.sortTemplateList;
   }
 
   /**
@@ -124,8 +107,7 @@ public class IndexBean implements Serializable {
    *
    * @param templateList DOCUMENTATION PENDING
    */
-  public void setSortTemplateList(List sortTemplateList)
-  {
+  public void setSortTemplateList(List sortTemplateList) {
     this.sortTemplateList = sortTemplateList;
   }
 
@@ -134,10 +116,8 @@ public class IndexBean implements Serializable {
    *
    * @return DOCUMENTATION PENDING
    */
-  public Collection getTemplateNames()
-  {
-    if(templateNames == null)
-    {
+  public Collection getTemplateNames() {
+    if (templateNames == null) {
       getTemplateList();
     }
 
@@ -149,8 +129,7 @@ public class IndexBean implements Serializable {
    *
    * @param names DOCUMENTATION PENDING
    */
-  public void setTemplateNames(Collection names)
-  {
+  public void setTemplateNames(Collection names) {
     templateNames = names;
   }
 
@@ -159,10 +138,8 @@ public class IndexBean implements Serializable {
    *
    * @return DOCUMENTATION PENDING
    */
-  public Collection getTemplateIds()
-  {
-    if(templateIds == null)
-    {
+  public Collection getTemplateIds() {
+    if (templateIds == null) {
       getTemplateList();
     }
 
@@ -174,8 +151,7 @@ public class IndexBean implements Serializable {
    *
    * @param ids DOCUMENTATION PENDING
    */
-  public void setTemplateIds(Collection ids)
-  {
+  public void setTemplateIds(Collection ids) {
     templateIds = ids;
   }
 
@@ -184,8 +160,7 @@ public class IndexBean implements Serializable {
    *
    * @return DOCUMENTATION PENDING
    */
-  public String getAssessmentTypeChoice()
-  {
+  public String getAssessmentTypeChoice() {
     return assessmentTypeChoice;
   }
 
@@ -194,8 +169,7 @@ public class IndexBean implements Serializable {
    *
    * @param typeChoice DOCUMENTATION PENDING
    */
-  public void setAssessmentTypeChoice(String typeChoice)
-  {
+  public void setAssessmentTypeChoice(String typeChoice) {
     assessmentTypeChoice = typeChoice;
   }
 
@@ -204,8 +178,7 @@ public class IndexBean implements Serializable {
    *
    * @return DOCUMENTATION PENDING
    */
-  public String getCourseId()
-  {
+  public String getCourseId() {
     return course_id;
   }
 
@@ -214,8 +187,7 @@ public class IndexBean implements Serializable {
    *
    * @param id DOCUMENTATION PENDING
    */
-  public void setCourseId(String id)
-  {
+  public void setCourseId(String id) {
     log.debug("Setting course id to " + id);
     course_id = id;
   }
@@ -225,8 +197,7 @@ public class IndexBean implements Serializable {
    *
    * @return DOCUMENTATION PENDING
    */
-  public String getAgentId()
-  {
+  public String getAgentId() {
     return agent_id;
   }
 
@@ -235,8 +206,7 @@ public class IndexBean implements Serializable {
    *
    * @param id DOCUMENTATION PENDING
    */
-  public void setAgentId(String id)
-  {
+  public void setAgentId(String id) {
     log.debug("Setting agent id to " + id);
     agent_id = id;
   }
@@ -249,38 +219,35 @@ public class IndexBean implements Serializable {
     this.templateOrderBy = templateOrderBy;
   }
 
-/**
+  /**
    * is Template table sorted in ascending order
+   *
    * @return true if it is
    */
-  public boolean isTemplateAscending()
-  {
+  public boolean isTemplateAscending() {
     return templateAscending;
   }
 
-  /**
-   *
-   * @param Ascending is template table sorted in ascending order
-   */
-  public void setTemplateAscending(boolean templateAscending)
-  {
+  /** @param Ascending is template table sorted in ascending order */
+  public void setTemplateAscending(boolean templateAscending) {
     this.templateAscending = templateAscending;
   }
 
   private String outcome;
-  public void setOutcome(String outcome){
-    this.outcome=outcome;
+
+  public void setOutcome(String outcome) {
+    this.outcome = outcome;
   }
-  public String getOutcome(){
+
+  public String getOutcome() {
     return outcome;
   }
 
-  public void setAutomaticSubmissionEnabled(boolean automaticSubmissionEnabled){
-	  this.automaticSubmissionEnabled = automaticSubmissionEnabled ;
+  public void setAutomaticSubmissionEnabled(boolean automaticSubmissionEnabled) {
+    this.automaticSubmissionEnabled = automaticSubmissionEnabled;
   }
 
-  public boolean getAutomaticSubmissionEnabled(){
-	  return automaticSubmissionEnabled;
+  public boolean getAutomaticSubmissionEnabled() {
+    return automaticSubmissionEnabled;
   }
-  
 }

@@ -1,39 +1,34 @@
-/**********************************************************************************
- * $URL$
- * $Id$
- ***********************************************************************************
+/**
+ * ******************************************************************************** $URL$ $Id$
+ * **********************************************************************************
  *
- * Copyright (c) 2003, 2004, 2005, 2006, 2007, 2008, 2009 The Sakai Foundation
+ * <p>Copyright (c) 2003, 2004, 2005, 2006, 2007, 2008, 2009 The Sakai Foundation
  *
- * Licensed under the Educational Community License, Version 2.0 (the "License");
- * you may not use this file except in compliance with the License.
- * You may obtain a copy of the License at
+ * <p>Licensed under the Educational Community License, Version 2.0 (the "License"); you may not use
+ * this file except in compliance with the License. You may obtain a copy of the License at
  *
- *       http://www.opensource.org/licenses/ECL-2.0
+ * <p>http://www.opensource.org/licenses/ECL-2.0
  *
- * Unless required by applicable law or agreed to in writing, software
- * distributed under the License is distributed on an "AS IS" BASIS,
- * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
- * See the License for the specific language governing permissions and
+ * <p>Unless required by applicable law or agreed to in writing, software distributed under the
+ * License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either
+ * express or implied. See the License for the specific language governing permissions and
  * limitations under the License.
  *
- **********************************************************************************/
-
-
-
+ * <p>********************************************************************************
+ */
 package org.sakaiproject.tool.assessment.qti.asi;
 
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
-
 import javax.xml.parsers.DocumentBuilder;
 import javax.xml.parsers.DocumentBuilderFactory;
 import javax.xml.parsers.ParserConfigurationException;
-
-import org.apache.commons.text.StringEscapeUtils;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.text.StringEscapeUtils;
+import org.sakaiproject.tool.assessment.qti.constants.QTIConstantStrings;
+import org.sakaiproject.tool.assessment.qti.util.XmlStringBuffer;
 import org.w3c.dom.CharacterData;
 import org.w3c.dom.Comment;
 import org.w3c.dom.DOMException;
@@ -44,28 +39,22 @@ import org.w3c.dom.NodeList;
 import org.w3c.dom.Text;
 import org.xml.sax.SAXException;
 
-import org.sakaiproject.tool.assessment.qti.constants.QTIConstantStrings;
-import org.sakaiproject.tool.assessment.qti.util.XmlStringBuffer;
-
 /**
- * <p>Copyright: Copyright (c) 2004</p>
- * <p>Organization: Sakai Project</p>
+ * Copyright: Copyright (c) 2004
+ *
+ * <p>Organization: Sakai Project
+ *
  * @author rshastri
  * @author Ed Smiley esmiley@stanford.edu
  * @version $Id$
  */
 @Slf4j
- public abstract class ASIBaseClass
-  extends XmlStringBuffer
-{
+public abstract class ASIBaseClass extends XmlStringBuffer {
   private static final long serialVersionUID = 5670937321581940933L;
   private String idString;
 
-  /**
-   * Creates a new ASIBaseClass object.
-   */
-  protected ASIBaseClass()
-  {
+  /** Creates a new ASIBaseClass object. */
+  protected ASIBaseClass() {
     super();
   }
 
@@ -74,8 +63,7 @@ import org.sakaiproject.tool.assessment.qti.util.XmlStringBuffer;
    *
    * @param xml XML string
    */
-  protected ASIBaseClass(String xml)
-  {
+  protected ASIBaseClass(String xml) {
     super(xml);
   }
 
@@ -84,13 +72,13 @@ import org.sakaiproject.tool.assessment.qti.util.XmlStringBuffer;
    *
    * @param document Document
    */
-  protected ASIBaseClass(Document document)
-  {
+  protected ASIBaseClass(Document document) {
     super(document);
   }
 
   /**
    * extract string for tag
+   *
    * @param tagName name of tag
    * @return a String
    * @throws ParserConfigurationException
@@ -99,11 +87,8 @@ import org.sakaiproject.tool.assessment.qti.util.XmlStringBuffer;
    * @throws DOMException
    */
   protected String extractString(String tagName)
-    throws ParserConfigurationException, SAXException, IOException,
-      DOMException
-  {
-    if(log.isDebugEnabled())
-    {
+      throws ParserConfigurationException, SAXException, IOException, DOMException {
+    if (log.isDebugEnabled()) {
       log.debug("extractString(String " + tagName + ")");
     }
 
@@ -115,27 +100,23 @@ import org.sakaiproject.tool.assessment.qti.util.XmlStringBuffer;
     description = title;
 
     int size = nodes.getLength();
-    for(int i = 0; i < size; i++)
-    {
+    for (int i = 0; i < size; i++) {
       Element node = (Element) nodes.item(i);
       node.setAttribute(QTIConstantStrings.IDENT, this.getIdString());
     }
 
-
     return this.stringValue();
   }
 
-
   /**
-   * Simple wrapper over commons lang util method, but we may add additional
-   * logic in the future for special QTI export purposes.
+   * Simple wrapper over commons lang util method, but we may add additional logic in the future for
+   * special QTI export purposes.
+   *
    * @param s
-   * @return escaped string e.g.
-   * < \u04D0rnesen & Jones > becomes &lt;&#1232;rnesen &amp; Jones &gt;
+   * @return escaped string e.g. < \u04D0rnesen & Jones > becomes &lt;&#1232;rnesen &amp; Jones &gt;
    */
-  public static String escapeXml(String s)
-  {
-    if (s==null) return "";
+  public static String escapeXml(String s) {
+    if (s == null) return "";
     return StringEscapeUtils.escapeXml10(s);
   }
 
@@ -143,13 +124,10 @@ import org.sakaiproject.tool.assessment.qti.util.XmlStringBuffer;
    * DOCUMENTATION PENDING
    *
    * @param xpath DOCUMENTATION PENDING
-   *
    * @return DOCUMENTATION PENDING
    */
-  protected String getFieldentry(String xpath)
-  {
-    if(log.isDebugEnabled())
-    {
+  protected String getFieldentry(String xpath) {
+    if (log.isDebugEnabled()) {
       log.debug("getFieldentry(String " + xpath + ")");
     }
 
@@ -157,34 +135,25 @@ import org.sakaiproject.tool.assessment.qti.util.XmlStringBuffer;
     int no = 0;
 
     List metadataList;
-    try
-    {
+    try {
       metadataList = this.selectNodes(xpath);
       no = metadataList.size();
 
-      if(metadataList.size() > 0)
-      {
+      if (metadataList.size() > 0) {
         Document document = this.getDocument();
         Element fieldentry = (Element) metadataList.get(0);
-        CharacterData fieldentryText =
-          (CharacterData) fieldentry.getFirstChild();
+        CharacterData fieldentryText = (CharacterData) fieldentry.getFirstChild();
 
         Integer getTime = null;
-        if(
-          (fieldentryText != null) && (fieldentryText.getNodeValue() != null) &&
-            (fieldentryText.getNodeValue().trim().length() > 0))
-        {
+        if ((fieldentryText != null)
+            && (fieldentryText.getNodeValue() != null)
+            && (fieldentryText.getNodeValue().trim().length() > 0)) {
           val = fieldentryText.getNodeValue();
         }
       }
-    }
-    catch(DOMException ex)
-    {
+    } catch (DOMException ex) {
       log.error(ex.getMessage(), ex);
-    }
-
-    catch(Exception ex)
-    {
+    } catch (Exception ex) {
       log.error(ex.getMessage(), ex);
     }
 
@@ -197,9 +166,8 @@ import org.sakaiproject.tool.assessment.qti.util.XmlStringBuffer;
    * @param xpath
    * @param setValue
    */
-  protected void setFieldentry(String xpath, String value)
-  {
-	setFieldentry(xpath, value, false);
+  protected void setFieldentry(String xpath, String value) {
+    setFieldentry(xpath, value, false);
   }
   /**
    * Set field entry.
@@ -208,133 +176,95 @@ import org.sakaiproject.tool.assessment.qti.util.XmlStringBuffer;
    * @param setValue
    * @param noEscapeXML
    */
-  protected void setFieldentry(String xpath, String value, boolean noEscapeXML)
-  {
-	String setValue = null;
-	
-	if (noEscapeXML) {  
+  protected void setFieldentry(String xpath, String value, boolean noEscapeXML) {
+    String setValue = null;
+
+    if (noEscapeXML) {
       setValue = value;
-	}
-	else {
-	  setValue = escapeXml(value);
-	}
-	
-    if(log.isDebugEnabled())
-    {
+    } else {
+      setValue = escapeXml(value);
+    }
+
+    if (log.isDebugEnabled()) {
       log.debug("setFieldentry(String " + xpath + ", String " + setValue + ")");
     }
 
     List metadataList;
-    try
-    {
+    try {
       metadataList = this.selectNodes(xpath);
       int no = metadataList.size();
       String val = null;
 
-      if(metadataList.size() > 0)
-      {
+      if (metadataList.size() > 0) {
         Document document = this.getDocument();
         Element fieldentry = (Element) metadataList.get(0);
-        CharacterData fieldentryText =
-          (CharacterData) fieldentry.getFirstChild();
+        CharacterData fieldentryText = (CharacterData) fieldentry.getFirstChild();
 
         Integer getTime = null;
-        if(
-          (fieldentryText != null) && (fieldentryText.getNodeValue() != null) &&
-            (fieldentryText.getNodeValue().trim().length() > 0))
-        {
+        if ((fieldentryText != null)
+            && (fieldentryText.getNodeValue() != null)
+            && (fieldentryText.getNodeValue().trim().length() > 0)) {
           val = fieldentryText.getNodeValue();
         }
 
-        if(setValue != null)
-        {
-          if(fieldentryText == null)
-          {
-            Text newElementText =
-            	fieldentry.getOwnerDocument().createTextNode(setValue);
+        if (setValue != null) {
+          if (fieldentryText == null) {
+            Text newElementText = fieldentry.getOwnerDocument().createTextNode(setValue);
 
             fieldentry.appendChild(newElementText);
             fieldentryText = (CharacterData) fieldentry.getFirstChild();
-          }
-          else
-          {
+          } else {
             fieldentryText.setNodeValue(setValue);
           }
         }
       }
-    }
-    catch(ParserConfigurationException e)
-    {
+    } catch (ParserConfigurationException e) {
       log.error(e.getMessage(), e);
-    }
-    catch(SAXException e)
-    {
+    } catch (SAXException e) {
       log.error(e.getMessage(), e);
-    }
-    catch(IOException e)
-    {
+    } catch (IOException e) {
       log.error(e.getMessage(), e);
     }
   }
 
   /**
-   *
-   *
    * @param xpath
    * @param fieldlabel
    */
-  protected void createFieldentry(String xpath, String fieldlabel)
-  {
-    if(log.isDebugEnabled())
-    {
-      log.debug(
-        "createFieldentry(String " + xpath + ", String " + fieldlabel + ")");
+  protected void createFieldentry(String xpath, String fieldlabel) {
+    if (log.isDebugEnabled()) {
+      log.debug("createFieldentry(String " + xpath + ", String " + fieldlabel + ")");
     }
 
-    try
-    {
+    try {
       List qtimetadataNodes = this.selectNodes(xpath);
-      if(qtimetadataNodes.size() > 0)
-      {
+      if (qtimetadataNodes.size() > 0) {
         Node qtimetadataNode = (Node) qtimetadataNodes.get(0);
         DocumentBuilderFactory dbf = DocumentBuilderFactory.newInstance();
         DocumentBuilder db = dbf.newDocumentBuilder();
         Document newDocument = db.newDocument();
 
-        Element qtimetadataField =
-          newDocument.createElement(QTIConstantStrings.QTIMETADATAFIELD);
-        Element fieldlabelElement =
-          newDocument.createElement(QTIConstantStrings.FIELDLABEL);
-        Element fieldentryElement =
-          newDocument.createElement(QTIConstantStrings.FIELDENTRY);
+        Element qtimetadataField = newDocument.createElement(QTIConstantStrings.QTIMETADATAFIELD);
+        Element fieldlabelElement = newDocument.createElement(QTIConstantStrings.FIELDLABEL);
+        Element fieldentryElement = newDocument.createElement(QTIConstantStrings.FIELDENTRY);
 
-        Text fieldlabelText =
-          newDocument.createTextNode(QTIConstantStrings.FIELDLABEL);
+        Text fieldlabelText = newDocument.createTextNode(QTIConstantStrings.FIELDLABEL);
         fieldlabelText.setNodeValue(fieldlabel);
         fieldlabelElement.appendChild(fieldlabelText);
 
-        Text fieldentryText =
-          newDocument.createTextNode(QTIConstantStrings.FIELDENTRY);
+        Text fieldentryText = newDocument.createTextNode(QTIConstantStrings.FIELDENTRY);
         fieldentryElement.appendChild(fieldentryText);
 
-        Node importedFLE =
-          qtimetadataField.getOwnerDocument().importNode(
-            fieldlabelElement, true);
-        Node importedFEE =
-          qtimetadataField.getOwnerDocument().importNode(
-            fieldentryElement, true);
+        Node importedFLE = qtimetadataField.getOwnerDocument().importNode(fieldlabelElement, true);
+        Node importedFEE = qtimetadataField.getOwnerDocument().importNode(fieldentryElement, true);
         qtimetadataField.appendChild(importedFLE);
         qtimetadataField.appendChild(importedFEE);
-        Node importedField =
-          qtimetadataNode.getOwnerDocument().importNode(qtimetadataField, true);
+        Node importedField = qtimetadataNode.getOwnerDocument().importNode(qtimetadataField, true);
         qtimetadataNode.appendChild(importedField);
       }
-    }
-    catch(ParserConfigurationException pce) {
-    	log.error("Exception thrown from createFieldentry()" + pce.getMessage(), pce);
-    }
-    catch(Exception ex)
-    {
+    } catch (ParserConfigurationException pce) {
+      log.error("Exception thrown from createFieldentry()" + pce.getMessage(), pce);
+    } catch (Exception ex) {
       log.error(ex.getMessage(), ex);
     }
   }
@@ -343,20 +273,14 @@ import org.sakaiproject.tool.assessment.qti.util.XmlStringBuffer;
    * Methods shared by Assessment and Section only
    *
    * @param basePath
-   *
    * @return
    */
   /**
-   *
-   *
    * @param basePath
-   *
    * @return
    */
-  protected List getAllSections(String basePath)
-  {
-    if(log.isDebugEnabled())
-    {
+  protected List getAllSections(String basePath) {
+    if (log.isDebugEnabled()) {
       log.debug("getAllSections(String " + basePath + ")");
     }
 
@@ -364,8 +288,7 @@ import org.sakaiproject.tool.assessment.qti.util.XmlStringBuffer;
     List nodes = this.selectNodes(xpath);
     List clonedList = new ArrayList();
     int size = nodes.size();
-    for(int i = 0; i < size; i++)
-    {
+    for (int i = 0; i < size; i++) {
       Node clonedNode = ((Node) nodes.get(i)).cloneNode(true);
       clonedList.add(clonedNode);
     }
@@ -373,15 +296,9 @@ import org.sakaiproject.tool.assessment.qti.util.XmlStringBuffer;
     return clonedList;
   }
 
-  /**
-   *
-   *
-   * @param basePath
-   */
-  protected void removeSections(String basePath)
-  {
-    if(log.isDebugEnabled())
-    {
+  /** @param basePath */
+  protected void removeSections(String basePath) {
+    if (log.isDebugEnabled()) {
       log.debug("removeSections(String " + basePath + ")");
     }
 
@@ -390,14 +307,10 @@ import org.sakaiproject.tool.assessment.qti.util.XmlStringBuffer;
   }
 
   /**
-   *
-   *
-   * @param basePath
-   * not used for now, commenting it out
-   *
+   * @param basePath not used for now, commenting it out
    * @return
    */
-  
+
   /*
   protected ArrayList selectSections(String basePath)
   {
@@ -438,16 +351,13 @@ import org.sakaiproject.tool.assessment.qti.util.XmlStringBuffer;
 
     return sections;
   }
-  
+
   */
 
   /**
-   *
-   *
    * @param basePath
    * @param selectElement
-   *
-   * not used, commenting it out for now
+   *     <p>not used, commenting it out for now
    * @return
    */
   /*
@@ -483,19 +393,13 @@ import org.sakaiproject.tool.assessment.qti.util.XmlStringBuffer;
   */
 
   /**
-   *
-   *
    * @param basePath
    * @param selectNumber
-   *
    * @return
    */
-  protected List getNumOfSections(String basePath, int selectNumber)
-  {
-    if(log.isDebugEnabled())
-    {
-      log.debug(
-        "getNumOfSections(String " + basePath + ", int " + selectNumber + ")");
+  protected List getNumOfSections(String basePath, int selectNumber) {
+    if (log.isDebugEnabled()) {
+      log.debug("getNumOfSections(String " + basePath + ", int " + selectNumber + ")");
     }
 
     List list = new ArrayList();
@@ -504,18 +408,15 @@ import org.sakaiproject.tool.assessment.qti.util.XmlStringBuffer;
     long seed = System.currentTimeMillis();
     int allItemSize = allSections.size();
     Random random = new Random(seed);
-    while(list.size() < selectNumber)
-    {
+    while (list.size() < selectNumber) {
       int randomNum = random.nextInt(allItemSize);
       Object item = allSections.get(randomNum);
-      if(! list.contains(item))
-      {
+      if (!list.contains(item)) {
         list.add(item);
       }
     }
 
-    for(int i = 0; i < selectNumber; i++)
-    {
+    for (int i = 0; i < selectNumber; i++) {
       Node clonedNode = ((Node) list.get(i)).cloneNode(true);
       clonedList.add(clonedNode);
     }
@@ -523,119 +424,114 @@ import org.sakaiproject.tool.assessment.qti.util.XmlStringBuffer;
     return clonedList;
   }
 
-//  /**
-//   *
-//   *
-//   * @param basePath
-//   * @param sections
-//   */
-//  protected void orderSections(String basePath, ArrayList sections, int qtiVersion)
-//  {
-//    if(log.isDebugEnabled())
-//    {
-//      log.debug(
-//        "orderSections(String " + basePath + ", ArrayList " + sections + ")");
-//    }
-//
-//    try
-//    {
-//      String xpath =
-//        basePath + "/" + QTIConstantStrings.SELECTION_ORDERING + "/";
-//      String orderingXPath = xpath + QTIConstantStrings.ORDER;
-//      List orderNodes = this.selectNodes(orderingXPath);
-//      if((orderNodes != null) && (orderNodes.size() > 0))
-//      {
-//        Element order = (Element) orderNodes.get(0);
-//        String orderType = order.getAttribute(QTIConstantStrings.ORDER_TYPE);
-//        if("Random".equalsIgnoreCase(orderType))
-//        {
-//          //Randomly order items.
-//          long seed = System.currentTimeMillis();
-//          Random rand = new Random(seed);
-//          int size = sections.size();
-//          for(int i = 0; i < size; i++)
-//          {
-//            int randomNum = rand.nextInt(size);
-//            Object temp = sections.get(i);
-//            sections.set(i, sections.get(randomNum));
-//            sections.set(randomNum, temp);
-//          }
-//        }
-//      }
-//    }
-//    catch(Exception ex)
-//    {
-//      log.error(ex.getMessage(), ex);
-//    }
-//
-//    addSections(basePath, sections, qtiVersion);
-//  }
+  //  /**
+  //   *
+  //   *
+  //   * @param basePath
+  //   * @param sections
+  //   */
+  //  protected void orderSections(String basePath, ArrayList sections, int qtiVersion)
+  //  {
+  //    if(log.isDebugEnabled())
+  //    {
+  //      log.debug(
+  //        "orderSections(String " + basePath + ", ArrayList " + sections + ")");
+  //    }
+  //
+  //    try
+  //    {
+  //      String xpath =
+  //        basePath + "/" + QTIConstantStrings.SELECTION_ORDERING + "/";
+  //      String orderingXPath = xpath + QTIConstantStrings.ORDER;
+  //      List orderNodes = this.selectNodes(orderingXPath);
+  //      if((orderNodes != null) && (orderNodes.size() > 0))
+  //      {
+  //        Element order = (Element) orderNodes.get(0);
+  //        String orderType = order.getAttribute(QTIConstantStrings.ORDER_TYPE);
+  //        if("Random".equalsIgnoreCase(orderType))
+  //        {
+  //          //Randomly order items.
+  //          long seed = System.currentTimeMillis();
+  //          Random rand = new Random(seed);
+  //          int size = sections.size();
+  //          for(int i = 0; i < size; i++)
+  //          {
+  //            int randomNum = rand.nextInt(size);
+  //            Object temp = sections.get(i);
+  //            sections.set(i, sections.get(randomNum));
+  //            sections.set(randomNum, temp);
+  //          }
+  //        }
+  //      }
+  //    }
+  //    catch(Exception ex)
+  //    {
+  //      log.error(ex.getMessage(), ex);
+  //    }
+  //
+  //    addSections(basePath, sections, qtiVersion);
+  //  }
 
-//  /**
-//   *
-//   *
-//   * @param basePath
-//   * @param sections
-//   */
-//  protected void addSections(String basePath, ArrayList sections, int qtiVersion)
-//  {
-//    if(log.isDebugEnabled())
-//    {
-//      log.debug(
-//        "addSections(String " + basePath + ", ArrayList " + sections + ")");
-//    }
-//
-//    try
-//    {
-//      String xpath = basePath;
-//      for(int i = 0; i < sections.size(); i++)
-//      {
-//        Element sectionElement = (Element) sections.get(i);
-//        Document sectionDoc = XmlUtil.createDocument();
-//        Node newNode = sectionDoc.importNode(sectionElement, true);
-//        sectionDoc.appendChild(newNode);
-//        Section section = new Section(sectionDoc, qtiVersion);
-//
-//        //Shuffle Section if specified within Item.
-//        section.selectAndOrder();
-//        sectionElement = (Element) section.getDocument().getFirstChild();
-//
-//        this.addElement(xpath, sectionElement);
-//      }
-//    }
-//    catch(ParserConfigurationException e)
-//    {
-//      log.error(e.getMessage(), e);
-//    }
-//    catch(SAXException e)
-//    {
-//      log.error(e.getMessage(), e);
-//    }
-//    catch(IOException e)
-//    {
-//      log.error(e.getMessage(), e);
-//    }
-//  }
+  //  /**
+  //   *
+  //   *
+  //   * @param basePath
+  //   * @param sections
+  //   */
+  //  protected void addSections(String basePath, ArrayList sections, int qtiVersion)
+  //  {
+  //    if(log.isDebugEnabled())
+  //    {
+  //      log.debug(
+  //        "addSections(String " + basePath + ", ArrayList " + sections + ")");
+  //    }
+  //
+  //    try
+  //    {
+  //      String xpath = basePath;
+  //      for(int i = 0; i < sections.size(); i++)
+  //      {
+  //        Element sectionElement = (Element) sections.get(i);
+  //        Document sectionDoc = XmlUtil.createDocument();
+  //        Node newNode = sectionDoc.importNode(sectionElement, true);
+  //        sectionDoc.appendChild(newNode);
+  //        Section section = new Section(sectionDoc, qtiVersion);
+  //
+  //        //Shuffle Section if specified within Item.
+  //        section.selectAndOrder();
+  //        sectionElement = (Element) section.getDocument().getFirstChild();
+  //
+  //        this.addElement(xpath, sectionElement);
+  //      }
+  //    }
+  //    catch(ParserConfigurationException e)
+  //    {
+  //      log.error(e.getMessage(), e);
+  //    }
+  //    catch(SAXException e)
+  //    {
+  //      log.error(e.getMessage(), e);
+  //    }
+  //    catch(IOException e)
+  //    {
+  //      log.error(e.getMessage(), e);
+  //    }
+  //  }
 
-  protected void wrappingMattext()
-  {
+  protected void wrappingMattext() {
     log.debug("wrappingMattext()");
 
-    try
-    {
-      NodeList list =
-        this.getDocument().getElementsByTagName(QTIConstantStrings.MATTEXT);
+    try {
+      NodeList list = this.getDocument().getElementsByTagName(QTIConstantStrings.MATTEXT);
       int size = list.getLength();
-      for(int i = 0; i < size; i++)
-      {
+      for (int i = 0; i < size; i++) {
         Node node = list.item(i);
         Node childNode = node.getFirstChild();
-        if((childNode != null) && childNode instanceof CharacterData)
-        {
+        if ((childNode != null) && childNode instanceof CharacterData) {
           CharacterData cdi = (CharacterData) childNode;
           String data = cdi.getData();
 
-          //modify this string;
+          // modify this string;
           DocumentBuilderFactory dbf = DocumentBuilderFactory.newInstance();
           DocumentBuilder db = dbf.newDocumentBuilder();
           Document doc = db.newDocument();
@@ -644,28 +540,20 @@ import org.sakaiproject.tool.assessment.qti.util.XmlStringBuffer;
           cdi.setData("");
         }
       }
-    }
-    catch(ParserConfigurationException e)
-    {
+    } catch (ParserConfigurationException e) {
       log.error(e.getMessage(), e);
-    }
-    catch(SAXException e)
-    {
+    } catch (SAXException e) {
       log.error(e.getMessage(), e);
-    }
-    catch(IOException e)
-    {
+    } catch (IOException e) {
       log.error(e.getMessage(), e);
     }
   }
-  public String getIdString()
-  {
+
+  public String getIdString() {
     return idString;
   }
-  public void setIdString(String idString)
-  {
+
+  public void setIdString(String idString) {
     this.idString = idString;
   }
 }
-
-

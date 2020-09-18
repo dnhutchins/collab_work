@@ -1,26 +1,21 @@
 /**
  * Copyright (c) 2003-2017 The Apereo Foundation
  *
- * Licensed under the Educational Community License, Version 2.0 (the "License");
- * you may not use this file except in compliance with the License.
- * You may obtain a copy of the License at
+ * <p>Licensed under the Educational Community License, Version 2.0 (the "License"); you may not use
+ * this file except in compliance with the License. You may obtain a copy of the License at
  *
- *             http://opensource.org/licenses/ecl2
+ * <p>http://opensource.org/licenses/ecl2
  *
- * Unless required by applicable law or agreed to in writing, software
- * distributed under the License is distributed on an "AS IS" BASIS,
- * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
- * See the License for the specific language governing permissions and
+ * <p>Unless required by applicable law or agreed to in writing, software distributed under the
+ * License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either
+ * express or implied. See the License for the specific language governing permissions and
  * limitations under the License.
  */
-
-
 package org.sakaiproject.chat2.model.impl;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-
 import org.sakaiproject.chat2.model.ChatChannel;
 import org.sakaiproject.chat2.model.ChatManager;
 import org.sakaiproject.entitybroker.EntityReference;
@@ -36,230 +31,243 @@ import org.sakaiproject.entitybroker.entityprovider.search.Search;
 import org.sakaiproject.exception.PermissionException;
 
 @SuppressWarnings("deprecation")
-public class ChatChannelEntityProvider implements CoreEntityProvider, AutoRegisterEntityProvider, RESTful,
-	Describeable, CollectionResolvable, ActionsExecutable {
+public class ChatChannelEntityProvider
+    implements CoreEntityProvider,
+        AutoRegisterEntityProvider,
+        RESTful,
+        Describeable,
+        CollectionResolvable,
+        ActionsExecutable {
 
-	private ChatManager chatManager;
-	  
-	public final static String ENTITY_PREFIX = "chat-channel";
-	
-	public class SimpleChatChannel {
+  private ChatManager chatManager;
 
-		/** The channel id **/
-		private String id;
-		
-		/** The channel's tool placement **/
-		private String placement;
-		
-		/** The channel context (typically site ID) **/
-		private String context;
-		
-		/** Channel title **/
-		private String title;
-		
-		/** Channel description **/
-		private String description;
-		
-		/** True if this is the default channel for this context **/
-		private boolean defaultForContext;
-		
-		public SimpleChatChannel()
-		{
-		}
-		
-		public SimpleChatChannel(ChatChannel channel)
-		{
-			this.id = channel.getId();
-			this.placement = channel.getPlacement();
-			this.context = channel.getContext();
-			this.title = channel.getTitle();
-			this.description = channel.getDescription();
-			this.defaultForContext = false;
-		}
-		
-		public String getId() {
-			return id;
-		}
-		public void setPlacement(String placement) {
-			this.placement = placement;
-		}
-		public String getPlacement() {
-			return placement;
-		}
-		public void setContext(String context) {
-			this.context = context;
-		}
-		public String getContext() {
-			return context;
-		}
-		public void setTitle(String title) {
-			this.title = title;
-		}
-		public String getTitle() {
-			return title;
-		}
-		public void setDescription(String description) {
-			this.description = description;
-		}
-		public String getDescription() {
-			return description;
-		}
+  public static final String ENTITY_PREFIX = "chat-channel";
 
-		public void setDefaultForContext(boolean defaultForContext) {
-			this.defaultForContext = defaultForContext;
-		}
+  public class SimpleChatChannel {
 
-		public boolean isDefaultForContext() {
-			return defaultForContext;
-		}
+    /** The channel id * */
+    private String id;
 
-	}
-	
-	public boolean entityExists(String id) {
+    /** The channel's tool placement * */
+    private String placement;
 
-		if (id == null) {
-			return false;
-		}
-		
-		if ("".equals(id))
-			return false;
-		
-		return (chatManager.getChatChannel(id) != null);
-	}
+    /** The channel context (typically site ID) * */
+    private String context;
 
-	public Object getEntity(EntityReference ref) {
+    /** Channel title * */
+    private String title;
 
-		String id = ref.getId();
-		
-		if (id == null || "".equals(id)) {
-		         return new SimpleChatChannel();
-		}
-		  
-		ChatChannel channel = chatManager.getChatChannel(id);
+    /** Channel description * */
+    private String description;
 
-		if (channel == null) {
-			throw new IllegalArgumentException("Channel not found");
-		}
-		
-		if (!chatManager.getCanReadMessage(channel)) {
-			throw new SecurityException("You do not have permission to access this chat channel");
-		}
-		
-		return new SimpleChatChannel(channel);
-	}
+    /** True if this is the default channel for this context * */
+    private boolean defaultForContext;
 
-	public Object getSampleEntity() {
-		return new SimpleChatChannel();
-	}
+    public SimpleChatChannel() {}
 
-	public String getEntityPrefix() {
-		return ENTITY_PREFIX;
-	}
+    public SimpleChatChannel(ChatChannel channel) {
+      this.id = channel.getId();
+      this.placement = channel.getPlacement();
+      this.context = channel.getContext();
+      this.title = channel.getTitle();
+      this.description = channel.getDescription();
+      this.defaultForContext = false;
+    }
 
-	public ChatManager getChatManager() {
-		return chatManager;
-	}
-	
-	public void setChatManager(ChatManager chatManager) {
-		this.chatManager = chatManager;
-	}
+    public String getId() {
+      return id;
+    }
 
-	public String[] getHandledOutputFormats() {
-	    return new String[] { Formats.HTML, Formats.XML, Formats.JSON, Formats.FORM };
-	}
+    public void setPlacement(String placement) {
+      this.placement = placement;
+    }
 
-	public String[] getHandledInputFormats() {
-	    return new String[] { Formats.HTML, Formats.XML, Formats.JSON, Formats.FORM };
-	}
+    public String getPlacement() {
+      return placement;
+    }
 
-	public List<SimpleChatChannel> getEntities(EntityReference ref, Search search) {
+    public void setContext(String context) {
+      this.context = context;
+    }
 
-		List<SimpleChatChannel> channels = new ArrayList<SimpleChatChannel>();
-		
-		Restriction locRes = search.getRestrictionByProperty(CollectionResolvable.SEARCH_LOCATION_REFERENCE);
-		
-        if (locRes != null) {
-        	String location = locRes.getStringValue();
-        	String context = new EntityReference(location).getId();
-            
-        	ChatChannel defaultChannel = getChatManager().getDefaultChannel(context, null);
-        	
-			List<ChatChannel> contextChannels = getChatManager().getContextChannels(context, true);
-		
-			for (ChatChannel c : contextChannels) {
-	        	if (getChatManager().getCanReadMessage(c)) {
-	        		SimpleChatChannel sc = new SimpleChatChannel(c);
-	        		if (defaultChannel != null && sc.getId().equals(defaultChannel.getId())) {
-	        			sc.setDefaultForContext(true);
-	        		}
-	        		channels.add(sc);
-	        	}
-			}
+    public String getContext() {
+      return context;
+    }
+
+    public void setTitle(String title) {
+      this.title = title;
+    }
+
+    public String getTitle() {
+      return title;
+    }
+
+    public void setDescription(String description) {
+      this.description = description;
+    }
+
+    public String getDescription() {
+      return description;
+    }
+
+    public void setDefaultForContext(boolean defaultForContext) {
+      this.defaultForContext = defaultForContext;
+    }
+
+    public boolean isDefaultForContext() {
+      return defaultForContext;
+    }
+  }
+
+  public boolean entityExists(String id) {
+
+    if (id == null) {
+      return false;
+    }
+
+    if ("".equals(id)) return false;
+
+    return (chatManager.getChatChannel(id) != null);
+  }
+
+  public Object getEntity(EntityReference ref) {
+
+    String id = ref.getId();
+
+    if (id == null || "".equals(id)) {
+      return new SimpleChatChannel();
+    }
+
+    ChatChannel channel = chatManager.getChatChannel(id);
+
+    if (channel == null) {
+      throw new IllegalArgumentException("Channel not found");
+    }
+
+    if (!chatManager.getCanReadMessage(channel)) {
+      throw new SecurityException("You do not have permission to access this chat channel");
+    }
+
+    return new SimpleChatChannel(channel);
+  }
+
+  public Object getSampleEntity() {
+    return new SimpleChatChannel();
+  }
+
+  public String getEntityPrefix() {
+    return ENTITY_PREFIX;
+  }
+
+  public ChatManager getChatManager() {
+    return chatManager;
+  }
+
+  public void setChatManager(ChatManager chatManager) {
+    this.chatManager = chatManager;
+  }
+
+  public String[] getHandledOutputFormats() {
+    return new String[] {Formats.HTML, Formats.XML, Formats.JSON, Formats.FORM};
+  }
+
+  public String[] getHandledInputFormats() {
+    return new String[] {Formats.HTML, Formats.XML, Formats.JSON, Formats.FORM};
+  }
+
+  public List<SimpleChatChannel> getEntities(EntityReference ref, Search search) {
+
+    List<SimpleChatChannel> channels = new ArrayList<SimpleChatChannel>();
+
+    Restriction locRes =
+        search.getRestrictionByProperty(CollectionResolvable.SEARCH_LOCATION_REFERENCE);
+
+    if (locRes != null) {
+      String location = locRes.getStringValue();
+      String context = new EntityReference(location).getId();
+
+      ChatChannel defaultChannel = getChatManager().getDefaultChannel(context, null);
+
+      List<ChatChannel> contextChannels = getChatManager().getContextChannels(context, true);
+
+      for (ChatChannel c : contextChannels) {
+        if (getChatManager().getCanReadMessage(c)) {
+          SimpleChatChannel sc = new SimpleChatChannel(c);
+          if (defaultChannel != null && sc.getId().equals(defaultChannel.getId())) {
+            sc.setDefaultForContext(true);
+          }
+          channels.add(sc);
         }
-        
-		return channels;
-	}
+      }
+    }
 
-	
-	/**
-	 * Create a new chat channel for a given context
-	 * @return the id of the new channel 
-	 */
-	public String createEntity(EntityReference ref, Object entity,
-			Map<String, Object> params) {
+    return channels;
+  }
 
-		SimpleChatChannel newchannel = (SimpleChatChannel) entity;
-		
-		ChatChannel channel = null;
-		
-		try {
-			channel = chatManager.createNewChannel(newchannel.context, newchannel.title, newchannel.defaultForContext, true, null);
-			channel.setDescription(newchannel.description);
-			chatManager.updateChannel(channel, false);
-		} catch (PermissionException e) {
-			throw new SecurityException("You do not have permission to create a chat channel in the given context (" + 
-					newchannel.context + ")");
-		}
-		
-		return channel.getId();
-	}
+  /**
+   * Create a new chat channel for a given context
+   *
+   * @return the id of the new channel
+   */
+  public String createEntity(EntityReference ref, Object entity, Map<String, Object> params) {
 
-	public void updateEntity(EntityReference ref, Object entity,
-			Map<String, Object> params) {
+    SimpleChatChannel newchannel = (SimpleChatChannel) entity;
 
-		String channelId = ref.getId();	
-		SimpleChatChannel updchannel = (SimpleChatChannel) entity;
+    ChatChannel channel = null;
 
-		ChatChannel channel = chatManager.getChatChannel(channelId);
-		
-		if (channel == null) {
-			throw new IllegalStateException("The specified chat channel (" + channelId + ") does not exist");
-		}
-		
-		channel.setTitle(updchannel.getTitle());
-		channel.setDescription(updchannel.getDescription());
-		try {
-			chatManager.updateChannel(channel, true);
-		} catch (PermissionException e) {
-			throw new SecurityException("You do not have permission to update this channel");
-		}
-	}
+    try {
+      channel =
+          chatManager.createNewChannel(
+              newchannel.context, newchannel.title, newchannel.defaultForContext, true, null);
+      channel.setDescription(newchannel.description);
+      chatManager.updateChannel(channel, false);
+    } catch (PermissionException e) {
+      throw new SecurityException(
+          "You do not have permission to create a chat channel in the given context ("
+              + newchannel.context
+              + ")");
+    }
 
-	public void deleteEntity(EntityReference ref, Map<String, Object> params) {
+    return channel.getId();
+  }
 
-		String channelId = ref.getId();
-		ChatChannel channel = chatManager.getChatChannel(channelId);
-		
-		if (channel == null) {
-			throw new IllegalStateException("The specified chat channel (" + channelId + ") does not exist");
-		}
-		
-		try {
-			chatManager.deleteChannel(channel);
-		} catch (PermissionException e) {
-			throw new SecurityException("You do not have permission to delete this channel");
-		}
-		
-		return;
-	}
+  public void updateEntity(EntityReference ref, Object entity, Map<String, Object> params) {
+
+    String channelId = ref.getId();
+    SimpleChatChannel updchannel = (SimpleChatChannel) entity;
+
+    ChatChannel channel = chatManager.getChatChannel(channelId);
+
+    if (channel == null) {
+      throw new IllegalStateException(
+          "The specified chat channel (" + channelId + ") does not exist");
+    }
+
+    channel.setTitle(updchannel.getTitle());
+    channel.setDescription(updchannel.getDescription());
+    try {
+      chatManager.updateChannel(channel, true);
+    } catch (PermissionException e) {
+      throw new SecurityException("You do not have permission to update this channel");
+    }
+  }
+
+  public void deleteEntity(EntityReference ref, Map<String, Object> params) {
+
+    String channelId = ref.getId();
+    ChatChannel channel = chatManager.getChatChannel(channelId);
+
+    if (channel == null) {
+      throw new IllegalStateException(
+          "The specified chat channel (" + channelId + ") does not exist");
+    }
+
+    try {
+      chatManager.deleteChannel(channel);
+    } catch (PermissionException e) {
+      throw new SecurityException("You do not have permission to delete this channel");
+    }
+
+    return;
+  }
 }

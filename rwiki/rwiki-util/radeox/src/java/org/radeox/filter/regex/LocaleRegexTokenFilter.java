@@ -25,7 +25,6 @@ package org.radeox.filter.regex;
 
 import java.util.Locale;
 import java.util.ResourceBundle;
-
 import lombok.extern.slf4j.Slf4j;
 import org.radeox.api.engine.context.InitialRenderContext;
 import org.radeox.api.engine.context.RenderContext;
@@ -33,51 +32,42 @@ import org.radeox.api.engine.context.RenderContext;
 /*
  * Filter that extends RegexTokenFilter but reads regular expressions from a
  * locale @author stephan @team sonicteam
- * 
+ *
  * @version $Id: LocaleRegexTokenFilter.java 7707 2006-04-12 17:30:19Z
  *          ian@caret.cam.ac.uk $
  */
 @Slf4j
-public abstract class LocaleRegexTokenFilter extends RegexTokenFilter
-{
-	protected ResourceBundle inputMessages;
+public abstract class LocaleRegexTokenFilter extends RegexTokenFilter {
+  protected ResourceBundle inputMessages;
 
-	protected ResourceBundle outputMessages;
+  protected ResourceBundle outputMessages;
 
-	protected boolean isSingleLine()
-	{
-		return false;
-	}
+  protected boolean isSingleLine() {
+    return false;
+  }
 
-	protected ResourceBundle getInputBundle()
-	{
-		Locale inputLocale = (Locale) initialContext
-				.get(RenderContext.INPUT_LOCALE);
-		String inputName = (String) initialContext
-				.get(RenderContext.INPUT_BUNDLE_NAME);
-		return ResourceBundle.getBundle(inputName, inputLocale);
-	}
+  protected ResourceBundle getInputBundle() {
+    Locale inputLocale = (Locale) initialContext.get(RenderContext.INPUT_LOCALE);
+    String inputName = (String) initialContext.get(RenderContext.INPUT_BUNDLE_NAME);
+    return ResourceBundle.getBundle(inputName, inputLocale);
+  }
 
-	protected ResourceBundle getOutputBundle()
-	{
-		Locale outputLocale = (Locale) initialContext
-				.get(RenderContext.OUTPUT_LOCALE);
-		String outputName = (String) initialContext
-				.get(RenderContext.OUTPUT_BUNDLE_NAME);
-		return ResourceBundle.getBundle(outputName, outputLocale);
-	}
+  protected ResourceBundle getOutputBundle() {
+    Locale outputLocale = (Locale) initialContext.get(RenderContext.OUTPUT_LOCALE);
+    String outputName = (String) initialContext.get(RenderContext.OUTPUT_BUNDLE_NAME);
+    return ResourceBundle.getBundle(outputName, outputLocale);
+  }
 
-	public void setInitialContext(InitialRenderContext context)
-	{
-		super.setInitialContext(context);
-		clearRegex();
+  public void setInitialContext(InitialRenderContext context) {
+    super.setInitialContext(context);
+    clearRegex();
 
-		outputMessages = getOutputBundle();
-		inputMessages = getInputBundle();
-		String match = inputMessages.getString(getLocaleKey() + ".match");
-		addRegex(match, "", isSingleLine() ? RegexReplaceFilter.SINGLELINE
-				: RegexReplaceFilter.MULTILINE);
-	}
+    outputMessages = getOutputBundle();
+    inputMessages = getInputBundle();
+    String match = inputMessages.getString(getLocaleKey() + ".match");
+    addRegex(
+        match, "", isSingleLine() ? RegexReplaceFilter.SINGLELINE : RegexReplaceFilter.MULTILINE);
+  }
 
-	protected abstract String getLocaleKey();
+  protected abstract String getLocaleKey();
 }

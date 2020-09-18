@@ -1,37 +1,30 @@
-/**********************************************************************************
- * $URL$
- * $Id$
- ***********************************************************************************
+/**
+ * ******************************************************************************** $URL$ $Id$
+ * **********************************************************************************
  *
- * Copyright (c) 2004, 2005, 2006, 2008 The Sakai Foundation
+ * <p>Copyright (c) 2004, 2005, 2006, 2008 The Sakai Foundation
  *
- * Licensed under the Educational Community License, Version 2.0 (the "License");
- * you may not use this file except in compliance with the License.
- * You may obtain a copy of the License at
+ * <p>Licensed under the Educational Community License, Version 2.0 (the "License"); you may not use
+ * this file except in compliance with the License. You may obtain a copy of the License at
  *
- *       http://www.opensource.org/licenses/ECL-2.0
+ * <p>http://www.opensource.org/licenses/ECL-2.0
  *
- * Unless required by applicable law or agreed to in writing, software
- * distributed under the License is distributed on an "AS IS" BASIS,
- * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
- * See the License for the specific language governing permissions and
+ * <p>Unless required by applicable law or agreed to in writing, software distributed under the
+ * License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either
+ * express or implied. See the License for the specific language governing permissions and
  * limitations under the License.
  *
- **********************************************************************************/
+ * <p>********************************************************************************
+ */
 package org.sakaiproject.tool.assessment.ui.listener.author;
 
 import java.util.List;
-
-import javax.faces.component.UIComponent;
 import javax.faces.component.UISelectItem;
-import javax.faces.component.UISelectItems;
 import javax.faces.component.UISelectOne;
 import javax.faces.event.AbortProcessingException;
 import javax.faces.event.ValueChangeEvent;
 import javax.faces.event.ValueChangeListener;
-
 import lombok.extern.slf4j.Slf4j;
-
 import org.sakaiproject.component.cover.ComponentManager;
 import org.sakaiproject.rubrics.logic.RubricsConstants;
 import org.sakaiproject.rubrics.logic.RubricsService;
@@ -39,8 +32,10 @@ import org.sakaiproject.tool.assessment.ui.bean.author.ItemAuthorBean;
 import org.sakaiproject.tool.assessment.ui.listener.util.ContextUtil;
 
 /**
- * <p>Title: Samigo</p>
- * <p>Description: Sakai Assessment Manager</p>
+ * Title: Samigo
+ *
+ * <p>Description: Sakai Assessment Manager
+ *
  * @version $Id$
  */
 @Slf4j
@@ -50,6 +45,7 @@ public class StartInsertItemListener implements ValueChangeListener {
 
   /**
    * Standard process action method.
+   *
    * @param ae ValueChangeEvent
    * @throws AbortProcessingException
    */
@@ -58,14 +54,14 @@ public class StartInsertItemListener implements ValueChangeListener {
 
     String olditemtype = (String) ae.getOldValue();
     log.debug("StartInsertItemListener olditemtype ." + olditemtype);
-    String selectedvalue= (String) ae.getNewValue();
+    String selectedvalue = (String) ae.getNewValue();
     log.debug("StartInsertItemListener selecteevalue." + selectedvalue);
     String newitemtype = null;
     String insertItemPosition = null;
     String insertToSection = null;
 
     // only set itemtype when the value has indeed changed.
-    if ((selectedvalue!=null) && (!selectedvalue.equals("")) ) {
+    if ((selectedvalue != null) && (!selectedvalue.equals(""))) {
       String[] strArray = selectedvalue.split(",");
 
       try {
@@ -81,18 +77,19 @@ public class StartInsertItemListener implements ValueChangeListener {
         // we use loop to keep this flexible
         for (int i = 0; i < children.size(); i++) {
           if (children.get(i) instanceof UISelectItem) {
-              UISelectItem selectItem = (UISelectItem) children.get(i);
-              log.debug("selectItem.getItemValue()="+selectItem.getItemValue());
-              String itemValue =  (String) selectItem.getItemValue();
-              log.debug("itemValue ="+ itemValue);
-              String[] insertArray = itemValue.split(",");
-              // add in p#,q#
-              insertToSection = insertArray[1].trim();
+            UISelectItem selectItem = (UISelectItem) children.get(i);
+            log.debug("selectItem.getItemValue()=" + selectItem.getItemValue());
+            String itemValue = (String) selectItem.getItemValue();
+            log.debug("itemValue =" + itemValue);
+            String[] insertArray = itemValue.split(",");
+            // add in p#,q#
+            insertToSection = insertArray[1].trim();
 
-              break;
+            break;
           }
-          if (ContextUtil.lookupParam("itemSequence") != null && !ContextUtil.lookupParam("itemSequence").trim().equals("")) {
-        	insertItemPosition = ContextUtil.lookupParam("itemSequence");
+          if (ContextUtil.lookupParam("itemSequence") != null
+              && !ContextUtil.lookupParam("itemSequence").trim().equals("")) {
+            insertItemPosition = ContextUtil.lookupParam("itemSequence");
           }
         }
       } catch (Exception ex) {
@@ -103,20 +100,20 @@ public class StartInsertItemListener implements ValueChangeListener {
       itemauthorbean.setInsertToSection(insertToSection);
       itemauthorbean.setInsertPosition(insertItemPosition);
       itemauthorbean.setInsertType(newitemtype);
-      itemauthorbean.setItemNo(String.valueOf(Integer.parseInt(insertItemPosition) +1));
-      // clean up before new question SAK-6506  
+      itemauthorbean.setItemNo(String.valueOf(Integer.parseInt(insertItemPosition) + 1));
+      // clean up before new question SAK-6506
       itemauthorbean.setAttachmentList(null);
       itemauthorbean.setTagsList(null);
       itemauthorbean.setResourceHash(null);
       itemauthorbean.setItemId("");
-      itemauthorbean.setRbcsToken(rubricsService.generateJsonWebToken(RubricsConstants.RBCS_TOOL_SAMIGO));
+      itemauthorbean.setRbcsToken(
+          rubricsService.generateJsonWebToken(RubricsConstants.RBCS_TOOL_SAMIGO));
       itemauthorbean.setRubricStateDetails("");
 
       StartCreateItemListener listener = new StartCreateItemListener();
       if (!listener.startCreateItem(itemauthorbean)) {
         throw new RuntimeException("failed to startCreatItem.");
       }
-
     }
   }
 }

@@ -1,54 +1,49 @@
-/**********************************************************************************
-* $URL$
-* $Id$
-***********************************************************************************
-*
- * Copyright (c) 2005, 2006, 2008 The Sakai Foundation
+/**
+ * ******************************************************************************** $URL$ $Id$
+ * **********************************************************************************
  *
- * Licensed under the Educational Community License, Version 2.0 (the "License");
- * you may not use this file except in compliance with the License.
- * You may obtain a copy of the License at
+ * <p>Copyright (c) 2005, 2006, 2008 The Sakai Foundation
  *
- *       http://www.opensource.org/licenses/ECL-2.0
+ * <p>Licensed under the Educational Community License, Version 2.0 (the "License"); you may not use
+ * this file except in compliance with the License. You may obtain a copy of the License at
  *
- * Unless required by applicable law or agreed to in writing, software
- * distributed under the License is distributed on an "AS IS" BASIS,
- * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
- * See the License for the specific language governing permissions and
+ * <p>http://www.opensource.org/licenses/ECL-2.0
+ *
+ * <p>Unless required by applicable law or agreed to in writing, software distributed under the
+ * License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either
+ * express or implied. See the License for the specific language governing permissions and
  * limitations under the License.
-*
-**********************************************************************************/
+ *
+ * <p>********************************************************************************
+ */
 package org.sakaiproject.tool.assessment.jsf;
 
 import java.io.Serializable;
 import java.util.ArrayList;
-
 import javax.faces.bean.ManagedBean;
 import javax.faces.bean.SessionScoped;
 
-@ManagedBean(name="testlinks")
+@ManagedBean(name = "testlinks")
 @SessionScoped
 public class TestLinksBean implements Serializable {
-  public TestLinksBean()
-  {
-    String[] actions = { "select", "author", "template" };
+  public TestLinksBean() {
+    String[] actions = {"select", "author", "template"};
     links = new ArrayList();
-    for (int i = 0; i < actions.length; i++)
-    {
+    for (int i = 0; i < actions.length; i++) {
       TestLink link = new TestLink();
       link.setAction(actions[i]);
       link.setText("Link to " + actions[i]);
       links.add(link);
     }
-
   }
+
   private ArrayList links;
-  public ArrayList getLinks()
-  {
+
+  public ArrayList getLinks() {
     return links;
   }
-  public void setLinks(ArrayList links)
-  {
+
+  public void setLinks(ArrayList links) {
     this.links = links;
   }
 }

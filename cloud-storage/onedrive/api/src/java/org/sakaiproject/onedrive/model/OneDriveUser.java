@@ -11,23 +11,21 @@ import lombok.NoArgsConstructor;
 
 @Entity
 @Table(name = "ONEDRIVE_USER")
-@Data @NoArgsConstructor
+@Data
+@NoArgsConstructor
 @JsonIgnoreProperties(ignoreUnknown = true)
 public class OneDriveUser {
 
-    @Id
-    @JsonProperty("id")
-    private String oneDriveUserId;
+  @Id
+  @JsonProperty("id")
+  private String oneDriveUserId;
 
-    private String sakaiUserId;
+  private String sakaiUserId;
 
-    @Lob
-    private String token;
+  @Lob private String token;
 
-    @Lob
-    private String refreshToken;
-    
-    @JsonProperty("userPrincipalName")
-    private String oneDriveName;
+  @Lob private String refreshToken;
 
+  @JsonProperty("userPrincipalName")
+  private String oneDriveName;
 }

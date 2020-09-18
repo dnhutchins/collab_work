@@ -1,37 +1,30 @@
-/**********************************************************************************
- * $URL$
- * $Id$
- ***********************************************************************************
+/**
+ * ******************************************************************************** $URL$ $Id$
+ * **********************************************************************************
  *
- * Copyright (c) 2003, 2004, 2005, 2006, 2007, 2008 The Sakai Foundation
+ * <p>Copyright (c) 2003, 2004, 2005, 2006, 2007, 2008 The Sakai Foundation
  *
- * Licensed under the Educational Community License, Version 2.0 (the "License");
- * you may not use this file except in compliance with the License.
- * You may obtain a copy of the License at
+ * <p>Licensed under the Educational Community License, Version 2.0 (the "License"); you may not use
+ * this file except in compliance with the License. You may obtain a copy of the License at
  *
- *       http://www.opensource.org/licenses/ECL-2.0
+ * <p>http://www.opensource.org/licenses/ECL-2.0
  *
- * Unless required by applicable law or agreed to in writing, software
- * distributed under the License is distributed on an "AS IS" BASIS,
- * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
- * See the License for the specific language governing permissions and
+ * <p>Unless required by applicable law or agreed to in writing, software distributed under the
+ * License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either
+ * express or implied. See the License for the specific language governing permissions and
  * limitations under the License.
  *
- **********************************************************************************/
-
-
+ * <p>********************************************************************************
+ */
 package org.sakaiproject.tool.podcasts;
 
 import java.io.IOException;
-
 import javax.servlet.ServletException;
 import javax.servlet.http.HttpServlet;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
-
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.codec.binary.Base64;
-
 import org.sakaiproject.api.app.podcasts.PodfeedService;
 import org.sakaiproject.component.cover.ComponentManager;
 import org.sakaiproject.content.cover.ContentHostingService;
@@ -46,257 +39,218 @@ import org.sakaiproject.util.IdPwEvidence;
 
 @Slf4j
 public class RSSPodfeedServlet extends HttpServlet {
-	/** Used to set the MIME type of the response back to the client **/
-	private static final String RESPONSE_MIME_TYPE = "application/xml; charset=UTF-8";
+  /** Used to set the MIME type of the response back to the client * */
+  private static final String RESPONSE_MIME_TYPE = "application/xml; charset=UTF-8";
 
-	/** Used to track the event of generating a public feed **/
-	private final String EVENT_PUBLIC_FEED = "podcast.read.public";
-	
-	/** Used to track the event of generating a private feed **/
-	private final String EVENT_PRIVATE_FEED = "podcast.read.site";
-	
-	/** FUTURE DEVELOPMENT: set to pass in feed type as a parameter with name 'type' **/ 
-	private static final String FEED_TYPE = "type";
+  /** Used to track the event of generating a public feed * */
+  private final String EVENT_PUBLIC_FEED = "podcast.read.public";
 
-	private PodfeedService podfeedService;
+  /** Used to track the event of generating a private feed * */
+  private final String EVENT_PRIVATE_FEED = "podcast.read.site";
 
-	/**
-	 * The doGet method of the servlet. <br>
-	 * 
-	 * This method is called when a form has its tag value method equals to get.
-	 * 
-	 * @param request
-	 *            the request send by the client to the server
-	 * @param response
-	 *            the response send by the server to the client
-	 * @throws ServletException
-	 *             if an error occurred
-	 * @throws IOException
-	 *             if an error occurred
-	 */
-	public void doGet(final HttpServletRequest request,
-			final HttpServletResponse response) throws ServletException,
-			IOException {
+  /** FUTURE DEVELOPMENT: set to pass in feed type as a parameter with name 'type' * */
+  private static final String FEED_TYPE = "type";
 
-		// get requested URL in attempt to extract siteId
-		String reqURL = request.getPathInfo();
-		String siteId;
+  private PodfeedService podfeedService;
 
-		if (reqURL != null) {
-			siteId = reqURL.substring(reqURL.lastIndexOf("/") + 1);
-		} 
-		else {
-			// could not get it from request URL, try URI
-			reqURL = request.getRequestURI();
+  /**
+   * The doGet method of the servlet. <br>
+   * This method is called when a form has its tag value method equals to get.
+   *
+   * @param request the request send by the client to the server
+   * @param response the response send by the server to the client
+   * @throws ServletException if an error occurred
+   * @throws IOException if an error occurred
+   */
+  public void doGet(final HttpServletRequest request, final HttpServletResponse response)
+      throws ServletException, IOException {
 
-			siteId = reqURL.substring(1, reqURL.lastIndexOf("/"));
-		}
+    // get requested URL in attempt to extract siteId
+    String reqURL = request.getPathInfo();
+    String siteId;
 
-		log.debug("Podcast feed requested for site: " + siteId);
+    if (reqURL != null) {
+      siteId = reqURL.substring(reqURL.lastIndexOf("/") + 1);
+    } else {
+      // could not get it from request URL, try URI
+      reqURL = request.getRequestURI();
 
-		// get podcast folder id to determine if public/private
-		final String podcastsCollection = podfeedService.retrievePodcastFolderId(siteId);
+      siteId = reqURL.substring(1, reqURL.lastIndexOf("/"));
+    }
 
-		// if error finding podcast folder id, will return null, so return
-		// Internal Server Error message back to client
-		if (podcastsCollection == null) {
-			response.setStatus(HttpServletResponse.SC_INTERNAL_SERVER_ERROR);
+    log.debug("Podcast feed requested for site: " + siteId);
 
-			return;
-		}
+    // get podcast folder id to determine if public/private
+    final String podcastsCollection = podfeedService.retrievePodcastFolderId(siteId);
 
-		// Determine if resource if public/private ("default" - public)
-		final boolean pubView = ContentHostingService
-				.isPubView(podcastsCollection);
+    // if error finding podcast folder id, will return null, so return
+    // Internal Server Error message back to client
+    if (podcastsCollection == null) {
+      response.setStatus(HttpServletResponse.SC_INTERNAL_SERVER_ERROR);
 
-		if (!pubView) {
+      return;
+    }
 
-			// if private, was username/password sent with request?
-			final Evidence e = getBasicAuthEvidence(request);
+    // Determine if resource if public/private ("default" - public)
+    final boolean pubView = ContentHostingService.isPubView(podcastsCollection);
 
-			if ((e != null)) {
+    if (!pubView) {
 
-				// authenticate
-				try {
-					log.info("Authenticating " + e);
-					final Authentication a = AuthenticationManager
-							.authenticate(e);
+      // if private, was username/password sent with request?
+      final Evidence e = getBasicAuthEvidence(request);
 
-					if (!UsageSessionService.login(a, request)) {
-						// login failed, so ask for auth again
-						sendErrorResponse(response);
-							
-						return;
-					}
-				}
-				catch (final Exception exc) {
-					// something went wrong, so ask for auth again
-					sendErrorResponse(response);
-						
-					return;
-				}
-			}
-			else {
-				// user name missing, so can't authenticate, so ask for auth
-				sendErrorResponse(response);
+      if ((e != null)) {
 
-				return;
-			}
-			
-			// Authenticated, but are they members of the site
-			// accomplished by doing a check on read access to podcast folder
-			if (!podfeedService.allowAccess(podcastsCollection)) {
-				// check to access denied error
-				response.sendError(403);
-			}
-		}
-		
-		response.setContentType(RESPONSE_MIME_TYPE);
+        // authenticate
+        try {
+          log.info("Authenticating " + e);
+          final Authentication a = AuthenticationManager.authenticate(e);
 
-		// generates actual feed, 2nd parameter for future to allow different
-		// feed types currently only rss_2.0 is generated
-		final String podcastFeed = podfeedService.generatePodcastRSS(siteId,
-				request.getParameter(FEED_TYPE));
+          if (!UsageSessionService.login(a, request)) {
+            // login failed, so ask for auth again
+            sendErrorResponse(response);
 
-		// if problem getting feed, null will be returned so return
-		// Internal Server Error to client
-		if (podcastFeed == null || podcastFeed.equals("")) {
-			response.setStatus(HttpServletResponse.SC_INTERNAL_SERVER_ERROR);
-		} 
-		else {
-			response.getWriter().write(podcastFeed);
+            return;
+          }
+        } catch (final Exception exc) {
+          // something went wrong, so ask for auth again
+          sendErrorResponse(response);
 
-			// add entry for event tracking
-			Event event = null;
-			if (pubView) {
-				event = EventTrackingService.newEvent(EVENT_PUBLIC_FEED, podcastsCollection, false, NotificationService.NOTI_NONE);
-			}
-			else {
-				event = EventTrackingService.newEvent(EVENT_PRIVATE_FEED, podcastsCollection, false, NotificationService.NOTI_NONE);
-			}
-			EventTrackingService.post(event);
+          return;
+        }
+      } else {
+        // user name missing, so can't authenticate, so ask for auth
+        sendErrorResponse(response);
 
+        return;
+      }
 
-		}
+      // Authenticated, but are they members of the site
+      // accomplished by doing a check on read access to podcast folder
+      if (!podfeedService.allowAccess(podcastsCollection)) {
+        // check to access denied error
+        response.sendError(403);
+      }
+    }
 
-	}
+    response.setContentType(RESPONSE_MIME_TYPE);
 
-	/**
-	 * The doPost method of the servlet. <br>
-	 * 
-	 * This method is called when a form has its tag value method equals to
-	 * post.
-	 * 
-	 * @param request
-	 *            the request send by the client to the server
-	 * @param response
-	 *            the response send by the server to the client
-	 * @throws ServletException
-	 *             if an error occurred
-	 * @throws IOException
-	 *             if an error occurred
-	 */
-	public void doPost(final HttpServletRequest request,
-			final HttpServletResponse response) throws ServletException,
-			IOException {
+    // generates actual feed, 2nd parameter for future to allow different
+    // feed types currently only rss_2.0 is generated
+    final String podcastFeed =
+        podfeedService.generatePodcastRSS(siteId, request.getParameter(FEED_TYPE));
 
-		doGet(request, response);
-	}
+    // if problem getting feed, null will be returned so return
+    // Internal Server Error to client
+    if (podcastFeed == null || podcastFeed.equals("")) {
+      response.setStatus(HttpServletResponse.SC_INTERNAL_SERVER_ERROR);
+    } else {
+      response.getWriter().write(podcastFeed);
 
-	/**
-	 * Initialization of the servlet. <br>
-	 * 
-	 * @throws ServletException
-	 *             if an error occure
-	 */
-	public void init() throws ServletException {
-		log.debug(this + ": RSSPodfeedServlet.init()");
+      // add entry for event tracking
+      Event event = null;
+      if (pubView) {
+        event =
+            EventTrackingService.newEvent(
+                EVENT_PUBLIC_FEED, podcastsCollection, false, NotificationService.NOTI_NONE);
+      } else {
+        event =
+            EventTrackingService.newEvent(
+                EVENT_PRIVATE_FEED, podcastsCollection, false, NotificationService.NOTI_NONE);
+      }
+      EventTrackingService.post(event);
+    }
+  }
 
-		podfeedService = (PodfeedService) ComponentManager
-				.get("org.sakaiproject.api.app.podcasts.PodfeedService");
+  /**
+   * The doPost method of the servlet. <br>
+   * This method is called when a form has its tag value method equals to post.
+   *
+   * @param request the request send by the client to the server
+   * @param response the response send by the server to the client
+   * @throws ServletException if an error occurred
+   * @throws IOException if an error occurred
+   */
+  public void doPost(final HttpServletRequest request, final HttpServletResponse response)
+      throws ServletException, IOException {
 
-		if (podfeedService == null)
-			throw new ServletException(new IllegalStateException(
-					"podfeedService == null"));
-	}
+    doGet(request, response);
+  }
 
-	/**
-	 * @param podfeedService
-	 *            The podfeedService to set.
-	 */
-	public void setPodfeedService(final PodfeedService podfeedService) {
-		this.podfeedService = podfeedService;
-	}
+  /**
+   * Initialization of the servlet. <br>
+   *
+   * @throws ServletException if an error occure
+   */
+  public void init() throws ServletException {
+    log.debug(this + ": RSSPodfeedServlet.init()");
 
-	/**
-	 * Extracts auth information if it exists in the HTTP headers
-	 * 
-	 * @param request
-	 * 			The HttpRequest object to be searched
-	 * 
-	 * @return IdPwEvidence
-	 * 			Contains the auth information if found in request headers or null if not found
-	 */
-	private IdPwEvidence getBasicAuthEvidence(final HttpServletRequest request) {
+    podfeedService =
+        (PodfeedService) ComponentManager.get("org.sakaiproject.api.app.podcasts.PodfeedService");
 
-		Base64 base64Encoder = new Base64();
-		
-		final String header = request.getHeader("Authorization");
-		String[] elements = null;
+    if (podfeedService == null)
+      throw new ServletException(new IllegalStateException("podfeedService == null"));
+  }
 
-		log.debug("Authorization: " + header);
+  /** @param podfeedService The podfeedService to set. */
+  public void setPodfeedService(final PodfeedService podfeedService) {
+    this.podfeedService = podfeedService;
+  }
 
-		if (header != null)
-			elements = header.split(" ");
+  /**
+   * Extracts auth information if it exists in the HTTP headers
+   *
+   * @param request The HttpRequest object to be searched
+   * @return IdPwEvidence Contains the auth information if found in request headers or null if not
+   *     found
+   */
+  private IdPwEvidence getBasicAuthEvidence(final HttpServletRequest request) {
 
-		if (elements != null && elements.length >= 2) {
+    Base64 base64Encoder = new Base64();
 
-			final String type = elements[0];
-			final String hash = elements[1];
+    final String header = request.getHeader("Authorization");
+    String[] elements = null;
 
-			log.debug("type: " + type + " hash: " + hash);
+    log.debug("Authorization: " + header);
 
-			final String[] credential = (new String(base64Encoder.decode(hash.getBytes())))
-					.split(":");
+    if (header != null) elements = header.split(" ");
 
-			log.debug("credential: " + credential);
+    if (elements != null && elements.length >= 2) {
 
-			if (credential != null && credential.length >= 2) {
-				final String eid = credential[0];
-				final String password = credential[1];
+      final String type = elements[0];
+      final String hash = elements[1];
 
-				log.debug("eid: " + eid + " password: ********");
+      log.debug("type: " + type + " hash: " + hash);
 
-				if ((eid.length() == 0) || (password.length() == 0)) {
-					return null;
-				}
+      final String[] credential = (new String(base64Encoder.decode(hash.getBytes()))).split(":");
 
-				return new IdPwEvidence(eid, password, request.getRemoteAddr());
+      log.debug("credential: " + credential);
 
-			}
+      if (credential != null && credential.length >= 2) {
+        final String eid = credential[0];
+        final String password = credential[1];
 
-		}
+        log.debug("eid: " + eid + " password: ********");
 
-		return null;
+        if ((eid.length() == 0) || (password.length() == 0)) {
+          return null;
+        }
 
-	}
+        return new IdPwEvidence(eid, password, request.getRemoteAddr());
+      }
+    }
 
-	/**
-	 * If missing or invalid username/password given, return HTTP 401 to request
-	 * authentication.
-	 * 
-	 * @param response
-	 * 			The Response object so we can set headers
-	 * 
-	 * @throws IOException
-	 * 			Throw this exception back if there was a problem setting the headers
-	 */
-	private void sendErrorResponse(final HttpServletResponse response) throws IOException {
-		response.setHeader("WWW-Authenticate",
-				HttpServletRequest.BASIC_AUTH
-						+ " realm=\"Podcaster\"");
-		response.sendError(401);
-		
-	}
+    return null;
+  }
 
+  /**
+   * If missing or invalid username/password given, return HTTP 401 to request authentication.
+   *
+   * @param response The Response object so we can set headers
+   * @throws IOException Throw this exception back if there was a problem setting the headers
+   */
+  private void sendErrorResponse(final HttpServletResponse response) throws IOException {
+    response.setHeader("WWW-Authenticate", HttpServletRequest.BASIC_AUTH + " realm=\"Podcaster\"");
+    response.sendError(401);
+  }
 }

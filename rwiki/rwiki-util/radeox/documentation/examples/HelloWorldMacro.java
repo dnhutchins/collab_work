@@ -24,19 +24,18 @@
 // cut:start-1
 package examples;
 
+import java.io.IOException;
+import java.io.Writer;
 import org.radeox.macro.BaseMacro;
 import org.radeox.macro.parameter.MacroParameter;
 
-import java.io.IOException;
-import java.io.Writer;
-
 public class HelloWorldMacro extends BaseMacro {
   public void execute(Writer writer, MacroParameter params)
-    throws IllegalArgumentException, IOException {
+      throws IllegalArgumentException, IOException {
     writer.write("hello world");
   }
 
-// cut:end-1
+  // cut:end-1
 
   public String getName() {
     return "hello";

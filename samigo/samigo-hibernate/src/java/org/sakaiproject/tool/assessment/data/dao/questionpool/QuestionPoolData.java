@@ -1,34 +1,28 @@
-/**********************************************************************************
- * $URL$
- * $Id$
- ***********************************************************************************
+/**
+ * ******************************************************************************** $URL$ $Id$
+ * **********************************************************************************
  *
- * Copyright (c) 2004, 2005, 2006, 2007, 2008, 2009 The Sakai Foundation
+ * <p>Copyright (c) 2004, 2005, 2006, 2007, 2008, 2009 The Sakai Foundation
  *
- * Licensed under the Educational Community License, Version 2.0 (the "License");
- * you may not use this file except in compliance with the License.
- * You may obtain a copy of the License at
+ * <p>Licensed under the Educational Community License, Version 2.0 (the "License"); you may not use
+ * this file except in compliance with the License. You may obtain a copy of the License at
  *
- *       http://www.opensource.org/licenses/ECL-2.0
+ * <p>http://www.opensource.org/licenses/ECL-2.0
  *
- * Unless required by applicable law or agreed to in writing, software
- * distributed under the License is distributed on an "AS IS" BASIS,
- * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
- * See the License for the specific language governing permissions and
+ * <p>Unless required by applicable law or agreed to in writing, software distributed under the
+ * License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either
+ * express or implied. See the License for the specific language governing permissions and
  * limitations under the License.
  *
- **********************************************************************************/
-
-
+ * <p>********************************************************************************
+ */
 package org.sakaiproject.tool.assessment.data.dao.questionpool;
+
 import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Date;
-import java.util.Iterator;
-import java.util.HashSet;
 import java.util.Set;
-
 import org.sakaiproject.tool.assessment.data.ifc.questionpool.QuestionPoolDataIfc;
 import org.sakaiproject.tool.assessment.data.ifc.questionpool.QuestionPoolItemIfc;
 import org.sakaiproject.tool.assessment.data.ifc.shared.AgentDataIfc;
@@ -40,14 +34,13 @@ import org.sakaiproject.tool.assessment.data.ifc.shared.TypeIfc;
  * @author $author$
  * @version $Id$
  */
-public class QuestionPoolData
-    implements Serializable, QuestionPoolDataIfc, Cloneable
-{
+public class QuestionPoolData implements Serializable, QuestionPoolDataIfc, Cloneable {
   /** Use serialVersionUID for interoperability. */
   private static final long serialVersionUID = 9180085666292824370L;
-  public static final Long ACCESS_DENIED =   Long.valueOf(30);
-  public static final Long READ_ONLY =   Long.valueOf(31);
-  public static final Long READ_COPY =   Long.valueOf(32);
+
+  public static final Long ACCESS_DENIED = Long.valueOf(30);
+  public static final Long READ_ONLY = Long.valueOf(31);
+  public static final Long READ_COPY = Long.valueOf(32);
   public static final Long READ_WRITE = Long.valueOf(33);
   public static final Long ADMIN = Long.valueOf(34);
   public static final Long DEFAULT_TYPEID = Long.valueOf(0);
@@ -79,101 +72,86 @@ public class QuestionPoolData
 
   private Long subPoolSize;
 
-  public QuestionPoolData(){
-  }
+  public QuestionPoolData() {}
   /**
-   * This is a cheap object created for holding just the Id & title. This is
-   * used by the pulldown list in authoring when we only need the Id & title
-   * and nothing else. This object is not used for persistence.
+   * This is a cheap object created for holding just the Id & title. This is used by the pulldown
+   * list in authoring when we only need the Id & title and nothing else. This object is not used
+   * for persistence.
+   *
    * @param poolId
    * @param title
    */
-  public QuestionPoolData(Long poolId, String title){
-    this.questionPoolId= poolId;
+  public QuestionPoolData(Long poolId, String title) {
+    this.questionPoolId = poolId;
     this.title = title;
   }
 
-    public QuestionPoolData(Long poolId, String title, Long parentPoolId){
-    this.questionPoolId= poolId;
-    this.parentPoolId=parentPoolId;
+  public QuestionPoolData(Long poolId, String title, Long parentPoolId) {
+    this.questionPoolId = poolId;
+    this.parentPoolId = parentPoolId;
     this.title = title;
   }
 
-
-  public Long getQuestionPoolId()
-  {
+  public Long getQuestionPoolId() {
     return questionPoolId;
   }
 
-  public void setQuestionPoolId(Long questionPoolId)
-  {
+  public void setQuestionPoolId(Long questionPoolId) {
     this.questionPoolId = questionPoolId;
   }
 
-  public String getTitle()
-  {
+  public String getTitle() {
     return title;
   }
 
-  public void setTitle(String title)
-  {
+  public void setTitle(String title) {
     this.title = title;
   }
 
-  public String getDescription()
-  {
+  public String getDescription() {
     return description;
   }
 
-  public void setDescription(String description)
-  {
+  public void setDescription(String description) {
     this.description = description;
   }
 
   // added to faciliate Hibernate POJO requirement, parentPool is not part of the orginal
   // QuestionPoolProperties. Will see if I can make it part of it later  - daisyf on 8/25/04
-  public Long getParentPoolId()
-  {
+  public Long getParentPoolId() {
     return parentPoolId;
   }
 
   // added to faciliate Hibernate POJO requirement - daisyf on 8/25/04
-  public void setParentPoolId(Long parentPoolId)
-  {
+  public void setParentPoolId(Long parentPoolId) {
     this.parentPoolId = parentPoolId;
   }
 
   // added to faciliate Hibernate POJO requirement - daisyf on 8/25/04
-  public String getOwnerId()
-  {
+  public String getOwnerId() {
     return ownerId;
   }
 
   // added to faciliate Hibernate POJO requirement - daisyf on 8/25/04
-  public void setOwnerId(String ownerId)
-  {
+  public void setOwnerId(String ownerId) {
     this.ownerId = ownerId;
   }
 
-  public AgentDataIfc getOwner()
-  {
+  public AgentDataIfc getOwner() {
     return owner;
   }
 
   // added to faciliate Hibernate POJO requirement - daisyf on 8/25/04
-  public void setOwner(AgentDataIfc owner)
-  {
+  public void setOwner(AgentDataIfc owner) {
     this.owner = owner;
   }
-
 
   /**
    * DOCUMENTATION PENDING
    *
    * @return DOCUMENTATION PENDING
    */
-  public Date getDateCreated()
-  {
+  public Date getDateCreated() {
     return dateCreated;
   }
 
@@ -182,8 +160,7 @@ public class QuestionPoolData
    *
    * @param dateCreated DOCUMENTATION PENDING
    */
-  public void setDateCreated(Date dateCreated)
-  {
+  public void setDateCreated(Date dateCreated) {
     this.dateCreated = dateCreated;
   }
 
@@ -192,8 +169,7 @@ public class QuestionPoolData
    *
    * @return DOCUMENTATION PENDING
    */
-  public Date getLastModified()
-  {
+  public Date getLastModified() {
     return lastModified;
   }
 
@@ -202,28 +178,23 @@ public class QuestionPoolData
    *
    * @param lastModified DOCUMENTATION PENDING
    */
-  public void setLastModified(Date lastModified)
-  {
+  public void setLastModified(Date lastModified) {
     this.lastModified = lastModified;
   }
 
-  public String getLastModifiedById()
-  {
+  public String getLastModifiedById() {
     return lastModifiedById;
   }
 
-  public void setLastModifiedById(String lastModifiedById)
-  {
+  public void setLastModifiedById(String lastModifiedById) {
     this.lastModifiedById = lastModifiedById;
   }
 
-  public AgentDataIfc getLastModifiedBy()
-  {
+  public AgentDataIfc getLastModifiedBy() {
     return lastModifiedBy;
   }
 
-  public void setLastModifiedBy(AgentDataIfc lastModifiedBy)
-  {
+  public void setLastModifiedBy(AgentDataIfc lastModifiedBy) {
     this.lastModifiedBy = lastModifiedBy;
   }
 
@@ -234,25 +205,21 @@ public class QuestionPoolData
    */
 
   // added to faciliate Hibernate POJO requirement - daisyf on 8/25/04
-  public Long getAccessTypeId()
-  {
+  public Long getAccessTypeId() {
     return this.accessTypeId;
   }
 
   // added to faciliate Hibernate POJO requirement, also for getting the Type without
   // making a trip to the DB - daisyf on 8/25/04
-  public void setAccessTypeId(Long accessTypeId)
-  {
+  public void setAccessTypeId(Long accessTypeId) {
     this.accessTypeId = accessTypeId;
   }
 
-  public TypeIfc getAccessType()
-  {
+  public TypeIfc getAccessType() {
     return this.accessType;
   }
 
-  public void setAccessType(TypeIfc accessType)
-  {
+  public void setAccessType(TypeIfc accessType) {
     this.accessType = accessType;
   }
 
@@ -261,8 +228,7 @@ public class QuestionPoolData
    *
    * @return DOCUMENTATION PENDING
    */
-  public String getObjectives()
-  {
+  public String getObjectives() {
     return objectives;
   }
 
@@ -271,8 +237,7 @@ public class QuestionPoolData
    *
    * @param objectives DOCUMENTATION PENDING
    */
-  public void setObjectives(String objectives)
-  {
+  public void setObjectives(String objectives) {
     this.objectives = objectives;
   }
 
@@ -281,8 +246,7 @@ public class QuestionPoolData
    *
    * @return DOCUMENTATION PENDING
    */
-  public String getKeywords()
-  {
+  public String getKeywords() {
     return keywords;
   }
 
@@ -291,8 +255,7 @@ public class QuestionPoolData
    *
    * @param newKeywords DOCUMENTATION PENDING
    */
-  public void setKeywords(String keywords)
-  {
+  public void setKeywords(String keywords) {
     this.keywords = keywords;
   }
 
@@ -301,8 +264,7 @@ public class QuestionPoolData
    *
    * @return DOCUMENTATION PENDING
    */
-  public String getRubric()
-  {
+  public String getRubric() {
     return rubric;
   }
 
@@ -311,31 +273,26 @@ public class QuestionPoolData
    *
    * @param rubric DOCUMENTATION PENDING
    */
-  public void setRubric(String rubric)
-  {
+  public void setRubric(String rubric) {
     this.rubric = rubric;
   }
 
   // added to faciliate Hibernate POJO requirement - daisyf on 8/25/04
-  public Long getTypeId()
-  {
+  public Long getTypeId() {
     return typeId;
   }
 
   // added to faciliate Hibernate POJO requirement, also for getting the Type
   // without making a trip to the DB - daisyf on 8/25/04
-  public void setTypeId(Long typeId)
-  {
+  public void setTypeId(Long typeId) {
     this.typeId = typeId;
   }
 
-  public TypeIfc getType()
-  {
+  public TypeIfc getType() {
     return this.type;
   }
 
-  public void setType(TypeIfc type)
-  {
+  public void setType(TypeIfc type) {
     this.type = type;
   }
 
@@ -344,8 +301,7 @@ public class QuestionPoolData
    *
    * @return DOCUMENTATION PENDING
    */
-  public Long getIntellectualPropertyId()
-  {
+  public Long getIntellectualPropertyId() {
     return intellectualPropertyId;
   }
 
@@ -354,14 +310,12 @@ public class QuestionPoolData
    *
    * @param intellectualProperty DOCUMENTATION PENDING
    */
-  public void setIntellectualPropertyId(Long intellectualPropertyId)
-  {
+  public void setIntellectualPropertyId(Long intellectualPropertyId) {
     this.intellectualPropertyId = intellectualPropertyId;
   }
 
-  public void setIntellectualProperty(String intellectualProperty)
-  {
-      setIntellectualPropertyId(new Long(intellectualProperty));
+  public void setIntellectualProperty(String intellectualProperty) {
+    setIntellectualPropertyId(new Long(intellectualProperty));
   }
 
   /**
@@ -369,8 +323,7 @@ public class QuestionPoolData
    *
    * @return DOCUMENTATION PENDING
    */
-  public String getOrganizationName()
-  {
+  public String getOrganizationName() {
     return organizationName;
   }
 
@@ -379,26 +332,21 @@ public class QuestionPoolData
    *
    * @param organizationName DOCUMENTATION PENDING
    */
-  public void setOrganizationName(String organizationName)
-  {
+  public void setOrganizationName(String organizationName) {
     this.organizationName = organizationName;
   }
 
-
   // added to faciliate Hibernate POJO requirement - daisyf on 8/25/04
-  public Set getQuestionPoolItems()
-  {
+  public Set getQuestionPoolItems() {
     return questionPoolItems;
   }
 
-
   // added to faciliate Hibernate POJO requirement - daisyf on 8/25/04
-  public void setQuestionPoolItems(Set questionPoolItems)
-  {
+  public void setQuestionPoolItems(Set questionPoolItems) {
     this.questionPoolItems = questionPoolItems;
   }
 
-  public void addQuestionPoolItem(QuestionPoolItemIfc questionPoolItem){
+  public void addQuestionPoolItem(QuestionPoolItemIfc questionPoolItem) {
     questionPoolItems.add(questionPoolItem);
   }
 
@@ -407,8 +355,7 @@ public class QuestionPoolData
    *
    * @return an ArrayList of org.sakaiproject.tool.assessment.data.dao.ItemData
    */
-  public Collection getQuestions()
-  {
+  public Collection getQuestions() {
     return items;
   }
 
@@ -417,30 +364,26 @@ public class QuestionPoolData
    *
    * @param newItems DOCUMENTATION PENDING
    */
-  public void setQuestions(Collection items)
-  {
-      this.items = items;
+  public void setQuestions(Collection items) {
+    this.items = items;
   }
 
   // for JSF, sigh - daisyf
-  public Integer getQuestionSize()
-  {
-    return   Integer.valueOf(items.size());
+  public Integer getQuestionSize() {
+    return Integer.valueOf(items.size());
   }
 
   // for JSF, sigh - daisyf
-  public void setSubPoolSize(Long subPoolSize)
-  {
+  public void setSubPoolSize(Long subPoolSize) {
     this.subPoolSize = subPoolSize;
   }
 
   // for JSF, sigh - daisyf
-  public Long getSubPoolSize()
-  {
+  public Long getSubPoolSize() {
     return subPoolSize;
   }
 
-  public Object clone(){
+  public Object clone() {
     QuestionPoolData newQ = new QuestionPoolData();
     newQ.setQuestionPoolId(questionPoolId);
     newQ.setTitle(title);
@@ -461,12 +404,11 @@ public class QuestionPoolData
     newQ.setType(type);
     newQ.setIntellectualPropertyId(intellectualPropertyId);
     newQ.setOrganizationName(organizationName);
-    
+
     return newQ;
   }
-  
-  public Integer getQuestionPoolItemSize()
-  {
-	  return  Integer.valueOf(questionPoolItems.size());
+
+  public Integer getQuestionPoolItemSize() {
+    return Integer.valueOf(questionPoolItems.size());
   }
 }

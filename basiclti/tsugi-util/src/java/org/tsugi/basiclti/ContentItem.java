@@ -19,14 +19,14 @@
 
 package org.tsugi.basiclti;
 
+import static org.tsugi.basiclti.BasicLTIUtil.getArray;
+import static org.tsugi.basiclti.BasicLTIUtil.getString;
+
+import java.net.URLEncoder;
 import java.util.Enumeration;
 import java.util.Iterator;
 import java.util.Properties;
-
-import java.net.URLEncoder;
-
 import javax.servlet.http.HttpServletRequest;
-
 import net.oauth.OAuthAccessor;
 import net.oauth.OAuthConsumer;
 import net.oauth.OAuthMessage;
@@ -34,16 +34,11 @@ import net.oauth.OAuthValidator;
 import net.oauth.SimpleOAuthValidator;
 import net.oauth.server.OAuthServlet;
 import net.oauth.signature.OAuthSignatureMethod;
-
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.text.StringEscapeUtils;
-
 import org.json.simple.JSONArray;
 import org.json.simple.JSONObject;
 import org.json.simple.JSONValue;
-
-import static org.tsugi.basiclti.BasicLTIUtil.getArray;
-import static org.tsugi.basiclti.BasicLTIUtil.getString;
 
 /* {
 	"@context": "http:\/\/purl.imsglobal.org\/ctx\/lti\/v1\/ContentItem",
@@ -63,230 +58,208 @@ import static org.tsugi.basiclti.BasicLTIUtil.getString;
 
 public class ContentItem {
 
-	public static final String ACCEPT_MEDIA_TYPES = "accept_media_types";
-	public static String MEDIA_LTILINKITEM = "application/vnd.ims.lti.v1.ltilink";
-	public static String MEDIA_ALL = "*/*";
+  public static final String ACCEPT_MEDIA_TYPES = "accept_media_types";
+  public static String MEDIA_LTILINKITEM = "application/vnd.ims.lti.v1.ltilink";
+  public static String MEDIA_ALL = "*/*";
 
-	public static String ACCEPT_MULTIPLE = "accept_multiple";
+  public static String ACCEPT_MULTIPLE = "accept_multiple";
 
-	// http://www.iana.org/assignments/media-types/media-types.xhtml
-	public static final String MEDIA_CC_1_1 = "application/vnd.ims.imsccv1p1";
-	public static final String MEDIA_CC_1_2 = "application/vnd.ims.imsccv1p2";
-	public static final String MEDIA_CC_1_3 = "application/vnd.ims.imsccv1p3";
-	public static final String MEDIA_CC = MEDIA_CC_1_3+","+MEDIA_CC_1_2+","+MEDIA_CC_1_3;
+  // http://www.iana.org/assignments/media-types/media-types.xhtml
+  public static final String MEDIA_CC_1_1 = "application/vnd.ims.imsccv1p1";
+  public static final String MEDIA_CC_1_2 = "application/vnd.ims.imsccv1p2";
+  public static final String MEDIA_CC_1_3 = "application/vnd.ims.imsccv1p3";
+  public static final String MEDIA_CC = MEDIA_CC_1_3 + "," + MEDIA_CC_1_2 + "," + MEDIA_CC_1_3;
 
-	public static final String TYPE_LTILINKITEM = "LtiLinkItem";
-	public static final String TYPE_LTILINK_OLD = "LtiLink";
-	public static final String TYPE_CONTENTITEM = "ContentItem";
-	public static final String TYPE_FILEITEM = "FileItem";
-	public static final String TYPE_IMPORTITEM = "ImportItem";
+  public static final String TYPE_LTILINKITEM = "LtiLinkItem";
+  public static final String TYPE_LTILINK_OLD = "LtiLink";
+  public static final String TYPE_CONTENTITEM = "ContentItem";
+  public static final String TYPE_FILEITEM = "FileItem";
+  public static final String TYPE_IMPORTITEM = "ImportItem";
 
-	public static final String TITLE = "title";
-	public static final String TEXT = "text";
-	public static final String URL = "url";
-	public static final String LINEITEM = "lineItem";
-	public static final String CUSTOM = "custom";
-	public static final String ICON = "icon";
-	public static final String CONTENT_ITEMS = "content_items";
-	public static final String NO_CONTENT_ITEMS = "Missing content_items= parameter from ContentItem return";
-	public static final String BAD_CONTENT_MESSAGE = "CONTENT_ITEMS is wrong type ";
-	public static final String NO_DATA_MESSAGE = "Missing data= parameter from ContentItem return";
-	public static final String NO_GRAPH_MESSAGE = "A content_item must include a @graph";
-	public static final String BAD_DATA_MESSAGE = "data= parameter is wrong type ";
+  public static final String TITLE = "title";
+  public static final String TEXT = "text";
+  public static final String URL = "url";
+  public static final String LINEITEM = "lineItem";
+  public static final String CUSTOM = "custom";
+  public static final String ICON = "icon";
+  public static final String CONTENT_ITEMS = "content_items";
+  public static final String NO_CONTENT_ITEMS =
+      "Missing content_items= parameter from ContentItem return";
+  public static final String BAD_CONTENT_MESSAGE = "CONTENT_ITEMS is wrong type ";
+  public static final String NO_DATA_MESSAGE = "Missing data= parameter from ContentItem return";
+  public static final String NO_GRAPH_MESSAGE = "A content_item must include a @graph";
+  public static final String BAD_DATA_MESSAGE = "data= parameter is wrong type ";
 
-	HttpServletRequest servletRequest = null;
+  HttpServletRequest servletRequest = null;
 
-	private JSONObject contentItem = null;
+  private JSONObject contentItem = null;
 
-	private JSONArray graph = null;
+  private JSONArray graph = null;
 
-	private Properties dataProps = new Properties();
+  private Properties dataProps = new Properties();
 
-	private String errorMessage = null;
+  private String errorMessage = null;
 
-	private String base_string = null;
+  private String base_string = null;
 
-	/**
-	 * We check for the fields essential for the class to operate here.
-	 */
-	public ContentItem(HttpServletRequest req)
-	{
-		this.servletRequest = req;
+  /** We check for the fields essential for the class to operate here. */
+  public ContentItem(HttpServletRequest req) {
+    this.servletRequest = req;
 
-		String contentItems = req.getParameter(CONTENT_ITEMS);
-		if ( StringUtils.isEmpty(contentItems) ) {
-			throw new java.lang.RuntimeException(NO_CONTENT_ITEMS);
-		}
+    String contentItems = req.getParameter(CONTENT_ITEMS);
+    if (StringUtils.isEmpty(contentItems)) {
+      throw new java.lang.RuntimeException(NO_CONTENT_ITEMS);
+    }
 
-		Object cit = JSONValue.parse(contentItems);
-		if ( cit != null && cit instanceof JSONObject ) {
-			contentItem = (JSONObject) cit;
-		} else {
-			throw new java.lang.RuntimeException(BAD_CONTENT_MESSAGE + cit.getClass().getName());
-		}
+    Object cit = JSONValue.parse(contentItems);
+    if (cit != null && cit instanceof JSONObject) {
+      contentItem = (JSONObject) cit;
+    } else {
+      throw new java.lang.RuntimeException(BAD_CONTENT_MESSAGE + cit.getClass().getName());
+    }
 
-		String returnedData = req.getParameter("data");
-		if ( StringUtils.isEmpty(returnedData) ) {
-			throw new java.lang.RuntimeException(NO_DATA_MESSAGE);
-		}
+    String returnedData = req.getParameter("data");
+    if (StringUtils.isEmpty(returnedData)) {
+      throw new java.lang.RuntimeException(NO_DATA_MESSAGE);
+    }
 
-		returnedData = StringEscapeUtils.unescapeJson(returnedData);
+    returnedData = StringEscapeUtils.unescapeJson(returnedData);
 
-		Object dat = JSONValue.parse(returnedData);
-		JSONObject dataJson = null;
-		if ( dat != null && dat instanceof JSONObject ) {
-			dataJson = (JSONObject) dat;
-		} else {
-			throw new java.lang.RuntimeException("data= parameter is wrong type "+dat.getClass().getName());
-		}
+    Object dat = JSONValue.parse(returnedData);
+    JSONObject dataJson = null;
+    if (dat != null && dat instanceof JSONObject) {
+      dataJson = (JSONObject) dat;
+    } else {
+      throw new java.lang.RuntimeException(
+          "data= parameter is wrong type " + dat.getClass().getName());
+    }
 
-		Iterator it = dataJson.keySet().iterator();
-		while (it.hasNext()) {
-			String key = (String) it.next();
-			Object value = dataJson.get(key);
-			if ( value == null || ! (value instanceof String) ) continue;
-			dataProps.setProperty(key, (String) value);
-		}
+    Iterator it = dataJson.keySet().iterator();
+    while (it.hasNext()) {
+      String key = (String) it.next();
+      Object value = dataJson.get(key);
+      if (value == null || !(value instanceof String)) continue;
+      dataProps.setProperty(key, (String) value);
+    }
 
-		graph = getArray(contentItem,BasicLTIConstants.GRAPH);
-		if ( graph == null ) {
-			throw new java.lang.RuntimeException(NO_GRAPH_MESSAGE);
-		}
-	}
+    graph = getArray(contentItem, BasicLTIConstants.GRAPH);
+    if (graph == null) {
+      throw new java.lang.RuntimeException(NO_GRAPH_MESSAGE);
+    }
+  }
 
-	/**
-	 * Validate the incoming request
-	 *
-	 * @param URL The URL of the incoming request.  If this in null, the URL is taken
-	 * from the request object.  Sometimes the request object can be misleading when 
-	 * sitting behind a load balancer or some kind of proxy.
-	 */
-	public boolean validate(String oauth_consumer_key, String oauth_secret, String URL)
-	{
-		String req_oauth_consumer_key = servletRequest.getParameter("oauth_consumer_key");
-		if ( req_oauth_consumer_key == null || req_oauth_consumer_key.length() < 1 ) {
-			errorMessage = "Missing oauth_consumer_key from incoming request";
-			return true;
-		}
-		if ( ! req_oauth_consumer_key.equals(oauth_consumer_key) ) {
-			errorMessage = "Mis-match of oauth_consumer_key from incoming request";
-			return false;
-		}
+  /**
+   * Validate the incoming request
+   *
+   * @param URL The URL of the incoming request. If this in null, the URL is taken from the request
+   *     object. Sometimes the request object can be misleading when sitting behind a load balancer
+   *     or some kind of proxy.
+   */
+  public boolean validate(String oauth_consumer_key, String oauth_secret, String URL) {
+    String req_oauth_consumer_key = servletRequest.getParameter("oauth_consumer_key");
+    if (req_oauth_consumer_key == null || req_oauth_consumer_key.length() < 1) {
+      errorMessage = "Missing oauth_consumer_key from incoming request";
+      return true;
+    }
+    if (!req_oauth_consumer_key.equals(oauth_consumer_key)) {
+      errorMessage = "Mis-match of oauth_consumer_key from incoming request";
+      return false;
+    }
 
-		// A URL of null is OK
-		OAuthMessage oam = OAuthServlet.getMessage(servletRequest, URL);
-		OAuthValidator oav = new SimpleOAuthValidator();
-		OAuthConsumer cons = new OAuthConsumer("about:blank#OAuth+CallBack+NotUsed", oauth_consumer_key,oauth_secret, null);
+    // A URL of null is OK
+    OAuthMessage oam = OAuthServlet.getMessage(servletRequest, URL);
+    OAuthValidator oav = new SimpleOAuthValidator();
+    OAuthConsumer cons =
+        new OAuthConsumer(
+            "about:blank#OAuth+CallBack+NotUsed", oauth_consumer_key, oauth_secret, null);
 
-		OAuthAccessor acc = new OAuthAccessor(cons);
-		base_string = null;
-		try {
-			base_string = OAuthSignatureMethod.getBaseString(oam);
-		} catch (Exception e) {
-			base_string = null;
-		}
+    OAuthAccessor acc = new OAuthAccessor(cons);
+    base_string = null;
+    try {
+      base_string = OAuthSignatureMethod.getBaseString(oam);
+    } catch (Exception e) {
+      base_string = null;
+    }
 
-		try {
-			oav.validateMessage(oam, acc);
-		} catch (Exception e) {
-			errorMessage = e.getLocalizedMessage();
-			return false;
-		}
-		return true;
-	}
+    try {
+      oav.validateMessage(oam, acc);
+    } catch (Exception e) {
+      errorMessage = e.getLocalizedMessage();
+      return false;
+    }
+    return true;
+  }
 
-	/**
-	 * Return a string
-	 */
-	public String toString()
-	{
-		return contentItem.toString();
-	}
+  /** Return a string */
+  public String toString() {
+    return contentItem.toString();
+  }
 
-	/**
-	 * Retrieve the parsed tool_proxy
-	 */
-	public JSONObject getContentItem()
-	{
-		return contentItem;
-	}
+  /** Retrieve the parsed tool_proxy */
+  public JSONObject getContentItem() {
+    return contentItem;
+  }
 
-	/**
-	 * Retrieve the @graph from the content item
-	 */
-	public JSONArray getGraph()
-	{
-		return graph;
-	}
+  /** Retrieve the @graph from the content item */
+  public JSONArray getGraph() {
+    return graph;
+  }
 
-	/**
-	 * Retrieve a particular type from the graph
-	 * 
-	 * @param String messageType - Which item type you are looking for
-	 */
-	public JSONObject getItemOfType(String itemType)
-	{
-		for ( Object i : graph ) {
-			if ( ! (i instanceof JSONObject) ) continue;
-			JSONObject item = (JSONObject) i;
-			String type = getString(item, BasicLTIConstants.TYPE);
-			if ( type == null ) continue;
-			if ( type.equals(itemType) ) return item;
-		}
-		return null;
-	}
+  /**
+   * Retrieve a particular type from the graph
+   *
+   * @param String messageType - Which item type you are looking for
+   */
+  public JSONObject getItemOfType(String itemType) {
+    for (Object i : graph) {
+      if (!(i instanceof JSONObject)) continue;
+      JSONObject item = (JSONObject) i;
+      String type = getString(item, BasicLTIConstants.TYPE);
+      if (type == null) continue;
+      if (type.equals(itemType)) return item;
+    }
+    return null;
+  }
 
-	/**
-	 * Get the data properties from the incoming request
-	 */
-	public Properties getDataProperties()
-	{
-		return dataProps;
-	}
+  /** Get the data properties from the incoming request */
+  public Properties getDataProperties() {
+    return dataProps;
+  }
 
-	/**
-	 * Return the base string
-	 */
-	public String getBaseString()
-	{
-		return base_string;
-	}
+  /** Return the base string */
+  public String getBaseString() {
+    return base_string;
+  }
 
-	/**
-	 * Return the error message
-	 */
-	public String getErrorMessage()
-	{
-		return errorMessage;
-	}
+  /** Return the error message */
+  public String getErrorMessage() {
+    return errorMessage;
+  }
 
-	/**
-	 * Build up a ContentItem launch URL from a base url, return url and extra data
-	 */
-	public static String buildLaunch(String contentLaunch, String contentReturn, Properties contentData)
-	{
-		StringBuffer sb = new StringBuffer(contentLaunch);
-		if ( contentLaunch.indexOf("?") > 1 ) {
-			sb.append("&");
-		} else {
-			sb.append("?");
-		}
-		sb.append("contentReturn=");
-		sb.append(URLEncoder.encode(contentReturn));
-		if ( contentData == null ) return sb.toString();
+  /** Build up a ContentItem launch URL from a base url, return url and extra data */
+  public static String buildLaunch(
+      String contentLaunch, String contentReturn, Properties contentData) {
+    StringBuffer sb = new StringBuffer(contentLaunch);
+    if (contentLaunch.indexOf("?") > 1) {
+      sb.append("&");
+    } else {
+      sb.append("?");
+    }
+    sb.append("contentReturn=");
+    sb.append(URLEncoder.encode(contentReturn));
+    if (contentData == null) return sb.toString();
 
-		Enumeration en = contentData.keys();
-		while (en.hasMoreElements()) {
-			String key = (String) en.nextElement();
-			String value = contentData.getProperty(key);
-			if ( value == null ) continue;
+    Enumeration en = contentData.keys();
+    while (en.hasMoreElements()) {
+      String key = (String) en.nextElement();
+      String value = contentData.getProperty(key);
+      if (value == null) continue;
 
-			sb.append("&");
-			sb.append(URLEncoder.encode(key));
-			sb.append("=");
-			sb.append(URLEncoder.encode(value));
-		}
-		return sb.toString();
-	}
-
+      sb.append("&");
+      sb.append(URLEncoder.encode(key));
+      sb.append("=");
+      sb.append(URLEncoder.encode(value));
+    }
+    return sb.toString();
+  }
 }

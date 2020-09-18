@@ -57,14 +57,11 @@
 
 package org.apache.commons.jrcs.rcs;
 
-import lombok.extern.slf4j.Slf4j;
-import junit.framework.TestCase;
-
 import java.io.InputStream;
+import junit.framework.TestCase;
+import lombok.extern.slf4j.Slf4j;
 
-/**
- * @author Matt Quail (matt_quail AT yahoo DOT com)
- */
+/** @author Matt Quail (matt_quail AT yahoo DOT com) */
 @Slf4j
 public class ParsingTest extends TestCase {
 
@@ -72,12 +69,8 @@ public class ParsingTest extends TestCase {
     super(testName);
   }
 
-  /**
-   * Test to check that all the parser
-   */
-  public void testIDCHAR()
-    throws Exception
-  {
+  /** Test to check that all the parser */
+  public void testIDCHAR() throws Exception {
     InputStream is = getClass().getResourceAsStream("idchar.testfile");
     log.info("\n\n basedir=" + System.getProperty("basedir"));
     assertNotNull(is);

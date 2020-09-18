@@ -1,23 +1,20 @@
 /**
  * Copyright (c) 2008-2012 The Sakai Foundation
  *
- * Licensed under the Educational Community License, Version 2.0 (the "License");
- * you may not use this file except in compliance with the License.
- * You may obtain a copy of the License at
+ * <p>Licensed under the Educational Community License, Version 2.0 (the "License"); you may not use
+ * this file except in compliance with the License. You may obtain a copy of the License at
  *
- *             http://www.osedu.org/licenses/ECL-2.0
+ * <p>http://www.osedu.org/licenses/ECL-2.0
  *
- * Unless required by applicable law or agreed to in writing, software
- * distributed under the License is distributed on an "AS IS" BASIS,
- * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
- * See the License for the specific language governing permissions and
+ * <p>Unless required by applicable law or agreed to in writing, software distributed under the
+ * License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either
+ * express or implied. See the License for the specific language governing permissions and
  * limitations under the License.
  */
 package org.sakaiproject.profile2.tool.pages.panels;
 
 import java.util.ArrayList;
 import java.util.List;
-
 import lombok.extern.slf4j.Slf4j;
 import org.apache.wicket.AttributeModifier;
 import org.apache.wicket.Component;
@@ -36,7 +33,6 @@ import org.apache.wicket.model.PropertyModel;
 import org.apache.wicket.model.ResourceModel;
 import org.apache.wicket.model.StringResourceModel;
 import org.apache.wicket.spring.injection.annot.SpringBean;
-
 import org.sakaiproject.api.common.edu.person.SakaiPerson;
 import org.sakaiproject.profile2.logic.ProfileLogic;
 import org.sakaiproject.profile2.logic.ProfileWallLogic;
@@ -45,355 +41,363 @@ import org.sakaiproject.profile2.model.CompanyProfile;
 import org.sakaiproject.profile2.model.UserProfile;
 import org.sakaiproject.profile2.util.ProfileConstants;
 
-/**
- * Panel for displaying and editing business profile data.
- */
+/** Panel for displaying and editing business profile data. */
 @Slf4j
 public class MyBusinessEdit extends Panel {
 
-	private static final long serialVersionUID = 1L;
-	private AjaxTabbedPanel companyProfileTabs;
-	private List<CompanyProfile> companyProfilesToAdd = null;
-	private List<CompanyProfile> companyProfilesToRemove = null;
-	private enum TabDisplay { START, END }
-	
-	@SpringBean(name="org.sakaiproject.profile2.logic.SakaiProxy")
-	private SakaiProxy sakaiProxy;
-	
-	@SpringBean(name="org.sakaiproject.profile2.logic.ProfileLogic")
-	private ProfileLogic profileLogic;
-	
-	@SpringBean(name="org.sakaiproject.profile2.logic.ProfileWallLogic")
-	private ProfileWallLogic wallLogic;
-	
-	public MyBusinessEdit(final String id, final UserProfile userProfile) {
-		this(id, userProfile, new ArrayList<CompanyProfile>(),
-				new ArrayList<CompanyProfile>(), TabDisplay.START);
-	}
-		
-	public MyBusinessEdit(final String id, final UserProfile userProfile,
-			List<CompanyProfile> companyProfilesToAdd,
-			List<CompanyProfile> companyProfilesToRemove,
-			TabDisplay tabDisplay) {
+  private static final long serialVersionUID = 1L;
+  private AjaxTabbedPanel companyProfileTabs;
+  private List<CompanyProfile> companyProfilesToAdd = null;
+  private List<CompanyProfile> companyProfilesToRemove = null;
 
-		super(id);
+  private enum TabDisplay {
+    START,
+    END
+  }
 
-		log.debug("MyBusinessEdit()");
+  @SpringBean(name = "org.sakaiproject.profile2.logic.SakaiProxy")
+  private SakaiProxy sakaiProxy;
 
-		this.companyProfilesToAdd = companyProfilesToAdd;
-		this.companyProfilesToRemove = companyProfilesToRemove;
+  @SpringBean(name = "org.sakaiproject.profile2.logic.ProfileLogic")
+  private ProfileLogic profileLogic;
 
-		// heading
-		add(new Label("heading", new ResourceModel("heading.business.edit")));
+  @SpringBean(name = "org.sakaiproject.profile2.logic.ProfileWallLogic")
+  private ProfileWallLogic wallLogic;
 
-		// setup form
-		Form form = new Form("form", new Model(userProfile));
-		form.setOutputMarkupId(true);
+  public MyBusinessEdit(final String id, final UserProfile userProfile) {
+    this(
+        id,
+        userProfile,
+        new ArrayList<CompanyProfile>(),
+        new ArrayList<CompanyProfile>(),
+        TabDisplay.START);
+  }
 
-		// form submit feedback
-		final Label formFeedback = new Label("formFeedback");
-		formFeedback.setOutputMarkupPlaceholderTag(true);
-		form.add(formFeedback);
+  public MyBusinessEdit(
+      final String id,
+      final UserProfile userProfile,
+      List<CompanyProfile> companyProfilesToAdd,
+      List<CompanyProfile> companyProfilesToRemove,
+      TabDisplay tabDisplay) {
 
-		// add warning message if superUser and not editing own profile
-		Label editWarning = new Label("editWarning");
-		editWarning.setVisible(false);
-		if (sakaiProxy.isSuperUserAndProxiedToUser(
-				userProfile.getUserUuid())) {
-			editWarning.setDefaultModel(new StringResourceModel(
-					"text.edit.other.warning", null, new Object[] { userProfile
-							.getDisplayName() }));
-			editWarning.setEscapeModelStrings(false);
-			editWarning.setVisible(true);
-		}
-		form.add(editWarning);
+    super(id);
 
-		// business biography
-		WebMarkupContainer businessBiographyContainer = new WebMarkupContainer(
-				"businessBiographyContainer");
-		businessBiographyContainer.add(new Label("businessBiographyLabel",
-				new ResourceModel("profile.business.bio")));
-		TextArea businessBiography = new TextArea(
-				"businessBiography", new PropertyModel<String>(userProfile,
-						"businessBiography"));
-		businessBiography.setMarkupId("businessbioinput");
-		businessBiography.setOutputMarkupId(true);
-		//businessBiography.setEditorConfig(CKEditorConfig.createCkConfig());
-		businessBiographyContainer.add(businessBiography);
-		form.add(businessBiographyContainer);
+    log.debug("MyBusinessEdit()");
 
-		// company profiles
-		WebMarkupContainer companyProfileEditsContainer = createCompanyProfileEditsContainer(userProfile, tabDisplay);
-		form.add(companyProfileEditsContainer);
+    this.companyProfilesToAdd = companyProfilesToAdd;
+    this.companyProfilesToRemove = companyProfilesToRemove;
 
-		AjaxFallbackButton addCompanyProfileButton = createAddCompanyProfileButton(
-				id, userProfile, form, formFeedback);
-		form.add(addCompanyProfileButton);
+    // heading
+    add(new Label("heading", new ResourceModel("heading.business.edit")));
 
-		AjaxFallbackButton removeCompanyProfileButton = createRemoveCompanyProfileButton(
-				id, userProfile, form);
-		form.add(removeCompanyProfileButton);
+    // setup form
+    Form form = new Form("form", new Model(userProfile));
+    form.setOutputMarkupId(true);
 
-		AjaxFallbackButton submitButton = createSaveChangesButton(id,
-				userProfile, form, formFeedback);
-		//submitButton.add(new CKEditorTextArea.CKEditorAjaxSubmitModifier());
-		form.add(submitButton);
+    // form submit feedback
+    final Label formFeedback = new Label("formFeedback");
+    formFeedback.setOutputMarkupPlaceholderTag(true);
+    form.add(formFeedback);
 
-		AjaxFallbackButton cancelButton = createCancelChangesButton(id,
-				userProfile, form);
-		form.add(cancelButton);
+    // add warning message if superUser and not editing own profile
+    Label editWarning = new Label("editWarning");
+    editWarning.setVisible(false);
+    if (sakaiProxy.isSuperUserAndProxiedToUser(userProfile.getUserUuid())) {
+      editWarning.setDefaultModel(
+          new StringResourceModel(
+              "text.edit.other.warning", null, new Object[] {userProfile.getDisplayName()}));
+      editWarning.setEscapeModelStrings(false);
+      editWarning.setVisible(true);
+    }
+    form.add(editWarning);
 
-		add(form);
-	}
+    // business biography
+    WebMarkupContainer businessBiographyContainer =
+        new WebMarkupContainer("businessBiographyContainer");
+    businessBiographyContainer.add(
+        new Label("businessBiographyLabel", new ResourceModel("profile.business.bio")));
+    TextArea businessBiography =
+        new TextArea(
+            "businessBiography", new PropertyModel<String>(userProfile, "businessBiography"));
+    businessBiography.setMarkupId("businessbioinput");
+    businessBiography.setOutputMarkupId(true);
+    // businessBiography.setEditorConfig(CKEditorConfig.createCkConfig());
+    businessBiographyContainer.add(businessBiography);
+    form.add(businessBiographyContainer);
 
-	private AjaxFallbackButton createCancelChangesButton(final String id,
-			final UserProfile userProfile, Form form) {
-		AjaxFallbackButton cancelButton = new AjaxFallbackButton("cancel",
-				new ResourceModel("button.cancel"), form) {
-			private static final long serialVersionUID = 1L;
+    // company profiles
+    WebMarkupContainer companyProfileEditsContainer =
+        createCompanyProfileEditsContainer(userProfile, tabDisplay);
+    form.add(companyProfileEditsContainer);
 
-			protected void onSubmit(AjaxRequestTarget target, Form form) {
+    AjaxFallbackButton addCompanyProfileButton =
+        createAddCompanyProfileButton(id, userProfile, form, formFeedback);
+    form.add(addCompanyProfileButton);
 
-				// undo any changes in progress
-				for (CompanyProfile profile : companyProfilesToAdd) {
-					userProfile.removeCompanyProfile(profile);
-				}
+    AjaxFallbackButton removeCompanyProfileButton =
+        createRemoveCompanyProfileButton(id, userProfile, form);
+    form.add(removeCompanyProfileButton);
 
-				for (CompanyProfile profile : companyProfilesToRemove) {
-					userProfile.addCompanyProfile(profile);
-				}
+    AjaxFallbackButton submitButton = createSaveChangesButton(id, userProfile, form, formFeedback);
+    // submitButton.add(new CKEditorTextArea.CKEditorAjaxSubmitModifier());
+    form.add(submitButton);
 
-				Component newPanel = new MyBusinessDisplay(id, userProfile);
-				newPanel.setOutputMarkupId(true);
-				MyBusinessEdit.this.replaceWith(newPanel);
-				if (target != null) {
-					target.add(newPanel);
-					target.appendJavaScript("setMainFrameHeight(window.name);");
-				}
+    AjaxFallbackButton cancelButton = createCancelChangesButton(id, userProfile, form);
+    form.add(cancelButton);
 
-			}
-		};
-		cancelButton.setDefaultFormProcessing(false);
-		return cancelButton;
-	}
+    add(form);
+  }
 
-	private AjaxFallbackButton createSaveChangesButton(final String id,
-			final UserProfile userProfile, Form form, final Label formFeedback) {
-		AjaxFallbackButton submitButton = new AjaxFallbackButton("submit",
-				new ResourceModel("button.save.changes"), form) {
-			private static final long serialVersionUID = 1L;
+  private AjaxFallbackButton createCancelChangesButton(
+      final String id, final UserProfile userProfile, Form form) {
+    AjaxFallbackButton cancelButton =
+        new AjaxFallbackButton("cancel", new ResourceModel("button.cancel"), form) {
+          private static final long serialVersionUID = 1L;
 
-			protected void onSubmit(AjaxRequestTarget target, Form form) {
+          protected void onSubmit(AjaxRequestTarget target, Form form) {
 
-				if (save(form)) {
+            // undo any changes in progress
+            for (CompanyProfile profile : companyProfilesToAdd) {
+              userProfile.removeCompanyProfile(profile);
+            }
 
-					// post update event
-					sakaiProxy.postEvent(
-							ProfileConstants.EVENT_PROFILE_BUSINESS_UPDATE,
-							"/profile/" + userProfile.getUserUuid(), true);
+            for (CompanyProfile profile : companyProfilesToRemove) {
+              userProfile.addCompanyProfile(profile);
+            }
 
-					//post to wall if enabled
-					if (true == sakaiProxy.isWallEnabledGlobally() && false == sakaiProxy.isSuperUserAndProxiedToUser(userProfile.getUserUuid())) {
-						wallLogic.addNewEventToWall(ProfileConstants.EVENT_PROFILE_BUSINESS_UPDATE, sakaiProxy.getCurrentUserId());
-					}
-					
-					// repaint panel
-					Component newPanel = new MyBusinessDisplay(id, userProfile);
-					newPanel.setOutputMarkupId(true);
-					MyBusinessEdit.this.replaceWith(newPanel);
-					if (target != null) {
-						target.add(newPanel);
-						// resize iframe
-						target
-								.appendJavaScript("setMainFrameHeight(window.name);");
-					}
+            Component newPanel = new MyBusinessDisplay(id, userProfile);
+            newPanel.setOutputMarkupId(true);
+            MyBusinessEdit.this.replaceWith(newPanel);
+            if (target != null) {
+              target.add(newPanel);
+              target.appendJavaScript("setMainFrameHeight(window.name);");
+            }
+          }
+        };
+    cancelButton.setDefaultFormProcessing(false);
+    return cancelButton;
+  }
 
-				} else {
-					formFeedback.setDefaultModel(new ResourceModel(
-							"error.profile.save.business.failed"));
-					formFeedback.add(new AttributeModifier("class", true,
-							new Model<String>("save-failed-error")));
-					target.add(formFeedback);
-				}
-			}
-		};
-		return submitButton;
-	}
+  private AjaxFallbackButton createSaveChangesButton(
+      final String id, final UserProfile userProfile, Form form, final Label formFeedback) {
+    AjaxFallbackButton submitButton =
+        new AjaxFallbackButton("submit", new ResourceModel("button.save.changes"), form) {
+          private static final long serialVersionUID = 1L;
 
-	private AjaxFallbackButton createRemoveCompanyProfileButton(
-			final String id, final UserProfile userProfile, Form form) {
-		AjaxFallbackButton removeCompanyProfileButton = new AjaxFallbackButton(
-				"removeCompanyProfileButton", new ResourceModel(
-						"button.business.remove.profile"), form) {
+          protected void onSubmit(AjaxRequestTarget target, Form form) {
 
-			private static final long serialVersionUID = 1L;
+            if (save(form)) {
 
-			@Override
-			protected void onSubmit(AjaxRequestTarget target, Form<?> form) {
+              // post update event
+              sakaiProxy.postEvent(
+                  ProfileConstants.EVENT_PROFILE_BUSINESS_UPDATE,
+                  "/profile/" + userProfile.getUserUuid(),
+                  true);
 
-				// if there's nothing to remove
-				if (-1 == companyProfileTabs.getSelectedTab()) {
-					return;
-				}
-				
-				CompanyProfile companyProfileToRemove = userProfile
-						.getCompanyProfiles().get(
-								companyProfileTabs.getSelectedTab());
+              // post to wall if enabled
+              if (true == sakaiProxy.isWallEnabledGlobally()
+                  && false == sakaiProxy.isSuperUserAndProxiedToUser(userProfile.getUserUuid())) {
+                wallLogic.addNewEventToWall(
+                    ProfileConstants.EVENT_PROFILE_BUSINESS_UPDATE, sakaiProxy.getCurrentUserId());
+              }
 
-				userProfile.removeCompanyProfile(companyProfileToRemove);
+              // repaint panel
+              Component newPanel = new MyBusinessDisplay(id, userProfile);
+              newPanel.setOutputMarkupId(true);
+              MyBusinessEdit.this.replaceWith(newPanel);
+              if (target != null) {
+                target.add(newPanel);
+                // resize iframe
+                target.appendJavaScript("setMainFrameHeight(window.name);");
+              }
 
-				// this check is in case it's been added but never saved
-				if (companyProfilesToAdd.contains(companyProfileToRemove)) {
-					companyProfilesToAdd.remove(companyProfileToRemove);
-				} else {
-					companyProfilesToRemove.add(companyProfileToRemove);
-				}
+            } else {
+              formFeedback.setDefaultModel(new ResourceModel("error.profile.save.business.failed"));
+              formFeedback.add(
+                  new AttributeModifier("class", true, new Model<String>("save-failed-error")));
+              target.add(formFeedback);
+            }
+          }
+        };
+    return submitButton;
+  }
 
-				Component newPanel = new MyBusinessEdit(id, userProfile,
-						companyProfilesToAdd, companyProfilesToRemove,
-						TabDisplay.START);
+  private AjaxFallbackButton createRemoveCompanyProfileButton(
+      final String id, final UserProfile userProfile, Form form) {
+    AjaxFallbackButton removeCompanyProfileButton =
+        new AjaxFallbackButton(
+            "removeCompanyProfileButton",
+            new ResourceModel("button.business.remove.profile"),
+            form) {
 
-				newPanel.setOutputMarkupId(true);
-				MyBusinessEdit.this.replaceWith(newPanel);
+          private static final long serialVersionUID = 1L;
 
-				if (target != null) {
-					target.add(newPanel);
-					target.appendJavaScript("setMainFrameHeight(window.name);");
-				}
-			}
-		};
-		return removeCompanyProfileButton;
-	}
+          @Override
+          protected void onSubmit(AjaxRequestTarget target, Form<?> form) {
 
-	private AjaxFallbackButton createAddCompanyProfileButton(final String id,
-			final UserProfile userProfile, Form form, final Label formFeedback) {
-		AjaxFallbackButton addCompanyProfileButton = new AjaxFallbackButton(
-				"addCompanyProfileButton", new ResourceModel(
-						"button.business.add.profile"), form) {
+            // if there's nothing to remove
+            if (-1 == companyProfileTabs.getSelectedTab()) {
+              return;
+            }
 
-			private static final long serialVersionUID = 1L;
+            CompanyProfile companyProfileToRemove =
+                userProfile.getCompanyProfiles().get(companyProfileTabs.getSelectedTab());
 
-			@Override
-			protected void onSubmit(AjaxRequestTarget target, Form<?> form) {
+            userProfile.removeCompanyProfile(companyProfileToRemove);
 
-				CompanyProfile companyProfileToAdd = new CompanyProfile(
-						userProfile.getUserUuid(), "", "", "");
-				companyProfilesToAdd.add(companyProfileToAdd);
-				userProfile.addCompanyProfile(companyProfileToAdd);
+            // this check is in case it's been added but never saved
+            if (companyProfilesToAdd.contains(companyProfileToRemove)) {
+              companyProfilesToAdd.remove(companyProfileToRemove);
+            } else {
+              companyProfilesToRemove.add(companyProfileToRemove);
+            }
 
-				Component newPanel = new MyBusinessEdit(id, userProfile,
-						companyProfilesToAdd, companyProfilesToRemove,
-						TabDisplay.END);
-				newPanel.setOutputMarkupId(true);
-				MyBusinessEdit.this.replaceWith(newPanel);
+            Component newPanel =
+                new MyBusinessEdit(
+                    id,
+                    userProfile,
+                    companyProfilesToAdd,
+                    companyProfilesToRemove,
+                    TabDisplay.START);
 
-				if (target != null) {
-					target.add(newPanel);
-					// resize iframe
-					target
-							.prependJavaScript("setMainFrameHeight(window.name);");
-				}
-			}
-		};
-		return addCompanyProfileButton;
-	}
-	
-	// creates the company profile edit container
-	private WebMarkupContainer createCompanyProfileEditsContainer(
-			final UserProfile userProfile, TabDisplay tabDisplay) {
+            newPanel.setOutputMarkupId(true);
+            MyBusinessEdit.this.replaceWith(newPanel);
 
-		WebMarkupContainer companyProfilesContainer = new WebMarkupContainer(
-				"companyProfilesContainer");
+            if (target != null) {
+              target.add(newPanel);
+              target.appendJavaScript("setMainFrameHeight(window.name);");
+            }
+          }
+        };
+    return removeCompanyProfileButton;
+  }
 
-		companyProfilesContainer.add(new Label("companyProfilesLabel",
-				new ResourceModel("profile.business.company.profiles")));
+  private AjaxFallbackButton createAddCompanyProfileButton(
+      final String id, final UserProfile userProfile, Form form, final Label formFeedback) {
+    AjaxFallbackButton addCompanyProfileButton =
+        new AjaxFallbackButton(
+            "addCompanyProfileButton", new ResourceModel("button.business.add.profile"), form) {
 
-		List<ITab> tabs = new ArrayList<ITab>();
-		if (null != userProfile.getCompanyProfiles()) {
+          private static final long serialVersionUID = 1L;
 
-			for (final CompanyProfile companyProfile : userProfile
-					.getCompanyProfiles()) {
+          @Override
+          protected void onSubmit(AjaxRequestTarget target, Form<?> form) {
 
-				tabs.add(new AbstractTab(new ResourceModel("profile.business.company.profile")) {
+            CompanyProfile companyProfileToAdd =
+                new CompanyProfile(userProfile.getUserUuid(), "", "", "");
+            companyProfilesToAdd.add(companyProfileToAdd);
+            userProfile.addCompanyProfile(companyProfileToAdd);
 
-					private static final long serialVersionUID = 1L;
+            Component newPanel =
+                new MyBusinessEdit(
+                    id, userProfile, companyProfilesToAdd, companyProfilesToRemove, TabDisplay.END);
+            newPanel.setOutputMarkupId(true);
+            MyBusinessEdit.this.replaceWith(newPanel);
 
-					@Override
-					public Panel getPanel(String panelId) {
+            if (target != null) {
+              target.add(newPanel);
+              // resize iframe
+              target.prependJavaScript("setMainFrameHeight(window.name);");
+            }
+          }
+        };
+    return addCompanyProfileButton;
+  }
 
-						return new CompanyProfileEdit(panelId, companyProfile);
-					}
+  // creates the company profile edit container
+  private WebMarkupContainer createCompanyProfileEditsContainer(
+      final UserProfile userProfile, TabDisplay tabDisplay) {
 
-				});
-			}
-		}
+    WebMarkupContainer companyProfilesContainer =
+        new WebMarkupContainer("companyProfilesContainer");
 
-		companyProfileTabs = new AjaxTabbedPanel("companyProfiles", tabs);
-		companyProfilesContainer.add(companyProfileTabs);
+    companyProfilesContainer.add(
+        new Label("companyProfilesLabel", new ResourceModel("profile.business.company.profiles")));
 
-		if (tabs.size() > 0) {
-			switch (tabDisplay) {
-			case START:
-				companyProfileTabs.setSelectedTab(0);
-				break;
-			case END:
-				companyProfileTabs.setSelectedTab(tabs.size() - 1);
-			}
-		} else {
-			companyProfilesContainer.setVisible(false);
-		}
+    List<ITab> tabs = new ArrayList<ITab>();
+    if (null != userProfile.getCompanyProfiles()) {
 
-		return companyProfilesContainer;
-	}
-	
-	// called when the form is to be saved
-	private boolean save(Form form) {
+      for (final CompanyProfile companyProfile : userProfile.getCompanyProfiles()) {
 
-		// get the backing model
-		UserProfile userProfile = (UserProfile) form.getModelObject();
+        tabs.add(
+            new AbstractTab(new ResourceModel("profile.business.company.profile")) {
 
-		String userId = userProfile.getUserUuid();
-		SakaiPerson sakaiPerson = sakaiProxy.getSakaiPerson(userId);
+              private static final long serialVersionUID = 1L;
 
-		sakaiPerson.setBusinessBiography(userProfile.getBusinessBiography());
+              @Override
+              public Panel getPanel(String panelId) {
 
-		// add new company profiles
-		for (CompanyProfile companyProfile : companyProfilesToAdd) {
-			if (!profileLogic.addNewCompanyProfile(companyProfile)) {
-				
-				log.info("Couldn't add CompanyProfile for: " + userId);
-				return false;
-			}
-		}
-		
-		// save company profiles
-		for (CompanyProfile companyProfile : userProfile.getCompanyProfiles()) {
+                return new CompanyProfileEdit(panelId, companyProfile);
+              }
+            });
+      }
+    }
 
-			if (!profileLogic.updateCompanyProfile(companyProfile)) {
-				
-				log.info("Couldn't save CompanyProfile for: " + userId);
-				return false;
-			}
-		}
+    companyProfileTabs = new AjaxTabbedPanel("companyProfiles", tabs);
+    companyProfilesContainer.add(companyProfileTabs);
 
-		// remove any company profile marked for deletion
-		for (CompanyProfile companyProfile : companyProfilesToRemove) {
-			
-			if (!profileLogic.removeCompanyProfile(userId,
-					companyProfile.getId())) {
-				
-				log.info("Couldn't delete CompanyProfile for: " + userId);
-				return false;
-			}
-		}
+    if (tabs.size() > 0) {
+      switch (tabDisplay) {
+        case START:
+          companyProfileTabs.setSelectedTab(0);
+          break;
+        case END:
+          companyProfileTabs.setSelectedTab(tabs.size() - 1);
+      }
+    } else {
+      companyProfilesContainer.setVisible(false);
+    }
 
-		// update SakaiPerson
-		if (profileLogic.saveUserProfile(sakaiPerson)) {
-			log.info("Saved SakaiPerson for: " + userId);
-			return true;
-		} else {
-			log.info("Couldn't save SakaiPerson for: " + userId);
-			return false;
-		}
-	}
+    return companyProfilesContainer;
+  }
+
+  // called when the form is to be saved
+  private boolean save(Form form) {
+
+    // get the backing model
+    UserProfile userProfile = (UserProfile) form.getModelObject();
+
+    String userId = userProfile.getUserUuid();
+    SakaiPerson sakaiPerson = sakaiProxy.getSakaiPerson(userId);
+
+    sakaiPerson.setBusinessBiography(userProfile.getBusinessBiography());
+
+    // add new company profiles
+    for (CompanyProfile companyProfile : companyProfilesToAdd) {
+      if (!profileLogic.addNewCompanyProfile(companyProfile)) {
+
+        log.info("Couldn't add CompanyProfile for: " + userId);
+        return false;
+      }
+    }
+
+    // save company profiles
+    for (CompanyProfile companyProfile : userProfile.getCompanyProfiles()) {
+
+      if (!profileLogic.updateCompanyProfile(companyProfile)) {
+
+        log.info("Couldn't save CompanyProfile for: " + userId);
+        return false;
+      }
+    }
+
+    // remove any company profile marked for deletion
+    for (CompanyProfile companyProfile : companyProfilesToRemove) {
+
+      if (!profileLogic.removeCompanyProfile(userId, companyProfile.getId())) {
+
+        log.info("Couldn't delete CompanyProfile for: " + userId);
+        return false;
+      }
+    }
+
+    // update SakaiPerson
+    if (profileLogic.saveUserProfile(sakaiPerson)) {
+      log.info("Saved SakaiPerson for: " + userId);
+      return true;
+    } else {
+      log.info("Couldn't save SakaiPerson for: " + userId);
+      return false;
+    }
+  }
 }

@@ -1,24 +1,21 @@
-/**********************************************************************************
- * $URL$
- * $Id$
- ***********************************************************************************
+/**
+ * ******************************************************************************** $URL$ $Id$
+ * **********************************************************************************
  *
- * Copyright (c) 2004, 2005, 2006, 2008, 2009 The Sakai Foundation
+ * <p>Copyright (c) 2004, 2005, 2006, 2008, 2009 The Sakai Foundation
  *
- * Licensed under the Educational Community License, Version 2.0 (the "License");
- * you may not use this file except in compliance with the License.
- * You may obtain a copy of the License at
+ * <p>Licensed under the Educational Community License, Version 2.0 (the "License"); you may not use
+ * this file except in compliance with the License. You may obtain a copy of the License at
  *
- *       http://www.opensource.org/licenses/ECL-2.0
+ * <p>http://www.opensource.org/licenses/ECL-2.0
  *
- * Unless required by applicable law or agreed to in writing, software
- * distributed under the License is distributed on an "AS IS" BASIS,
- * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
- * See the License for the specific language governing permissions and
+ * <p>Unless required by applicable law or agreed to in writing, software distributed under the
+ * License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either
+ * express or implied. See the License for the specific language governing permissions and
  * limitations under the License.
  *
- **********************************************************************************/
-
+ * <p>********************************************************************************
+ */
 package org.sakaiproject.tool.assessment.ui.bean.author;
 
 import java.io.Serializable;
@@ -28,10 +25,8 @@ import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.Map;
-
 import javax.faces.bean.ManagedBean;
 import javax.faces.bean.SessionScoped;
-
 import lombok.extern.slf4j.Slf4j;
 import org.sakaiproject.component.cover.ServerConfigurationService;
 import org.sakaiproject.samigo.util.SamigoConstants;
@@ -41,19 +36,15 @@ import org.sakaiproject.tool.assessment.shared.api.assessment.SecureDeliveryServ
 import org.sakaiproject.tool.assessment.ui.bean.authz.AuthorizationBean;
 import org.sakaiproject.tool.assessment.ui.listener.util.ContextUtil;
 
-/**
- * <p> For author: Template editor backing bean
- * </p>
- *
- */
+/** For author: Template editor backing bean */
 @Slf4j
-@ManagedBean(name="template")
+@ManagedBean(name = "template")
 @SessionScoped
- public class TemplateBean implements Serializable {
+public class TemplateBean implements Serializable {
   private static final long serialVersionUID = 7526471155622776147L;
   private Map values = new HashMap();
   private String newName;
-  private String templateName;  
+  private String templateName;
   private String templateDescription;
   private String itemAccessType = "2";
   private String displayChunking = "1";
@@ -64,7 +55,8 @@ import org.sakaiproject.tool.assessment.ui.listener.util.ContextUtil;
   private String submissionModel = "1";
   private String submissionNumber;
   private String lateHandling = "2";
-  private String instructorNotification = String.valueOf(SamigoConstants.NOTI_PREF_INSTRUCTOR_EMAIL_DEFAULT);
+  private String instructorNotification =
+      String.valueOf(SamigoConstants.NOTI_PREF_INSTRUCTOR_EMAIL_DEFAULT);
   private Boolean automaticSubmission = Boolean.FALSE;
   private String autoSave = "1";
   private String feedbackType = "1";
@@ -90,12 +82,9 @@ import org.sakaiproject.tool.assessment.ui.listener.util.ContextUtil;
   private String lastModifiedBy;
   private Date modifiedDate;
   private String outcome;
-  
-  /**
-   * This just sets some defaults.
-   */
-  public TemplateBean()
-  {
+
+  /** This just sets some defaults. */
+  public TemplateBean() {
     // Set correct defaults
     values.put("assessmentAuthor_isInstructorEditable", Boolean.TRUE);
     values.put("description_isInstructorEditable", Boolean.TRUE);
@@ -113,12 +102,13 @@ import org.sakaiproject.tool.assessment.ui.listener.util.ContextUtil;
     values.put("honorpledge_isInstructorEditable", Boolean.TRUE);
   }
 
-    public void setOutcome(String outcome){
-	this.outcome=outcome;
-    }
-    public String getOutcome(){
-	return outcome;
-    }
+  public void setOutcome(String outcome) {
+    this.outcome = outcome;
+  }
+
+  public String getOutcome() {
+    return outcome;
+  }
 
   /**
    * set value
@@ -126,8 +116,7 @@ import org.sakaiproject.tool.assessment.ui.listener.util.ContextUtil;
    * @param key
    * @param value
    */
-  public void setValue(String key, Object value)
-  {
+  public void setValue(String key, Object value) {
     values.put(key, value);
   }
 
@@ -135,13 +124,10 @@ import org.sakaiproject.tool.assessment.ui.listener.util.ContextUtil;
    * get value
    *
    * @param key
-   *
    * @return
    */
-  public Object getValue(String key)
-  {
-    if (values.get(key) == null)
-    {
+  public Object getValue(String key) {
+    if (values.get(key) == null) {
       return Boolean.FALSE;
     }
 
@@ -153,8 +139,7 @@ import org.sakaiproject.tool.assessment.ui.listener.util.ContextUtil;
    *
    * @param newMap
    */
-  public void setValueMap(Map newMap)
-  {
+  public void setValueMap(Map newMap) {
     values = newMap;
   }
 
@@ -163,8 +148,7 @@ import org.sakaiproject.tool.assessment.ui.listener.util.ContextUtil;
    *
    * @return
    */
-  public Map getValueMap()
-  {
+  public Map getValueMap() {
     return values;
   }
 
@@ -174,8 +158,7 @@ import org.sakaiproject.tool.assessment.ui.listener.util.ContextUtil;
    * @param key
    * @param value
    */
-  public void setFeedbackType(String key, Object value)
-  {
+  public void setFeedbackType(String key, Object value) {
     values.put(key, value);
   }
 
@@ -183,50 +166,40 @@ import org.sakaiproject.tool.assessment.ui.listener.util.ContextUtil;
    * feedback tye
    *
    * @param key
-   *
    * @return
    */
-  public String getFeedbackType(String value)
-  {
-    if (value == null || value.trim().equals(""))
-      return "2";
+  public String getFeedbackType(String value) {
+    if (value == null || value.trim().equals("")) return "2";
     return feedbackType;
   }
 
- /*
-   * feedback Authoring
-   *
-   * @param key
-   * @param value
-   
-  public void setFeedbackAuthoring(String key, Object value)
-  {
-      values.put(key,value);
-  }
- */
+  /*
+    * feedback Authoring
+    *
+    * @param key
+    * @param value
 
-  /**
-   * feedback Authoring
-   *
-   * @param key
-   *
-   * @return
-   
-  public String getFeedbackAuthoring(String value)
-  { 
-    if (value == null || value.trim().equals(""))
-      return "2";
-    return feedbackAuthoring;
-   
-  }
+   public void setFeedbackAuthoring(String key, Object value)
+   {
+       values.put(key,value);
+   }
   */
 
   /**
+   * feedback Authoring
+   *
+   * @param key
+   * @return public String getFeedbackAuthoring(String value) { if (value == null ||
+   *     value.trim().equals("")) return "2"; return feedbackAuthoring;
+   *     <p>}
+   */
+
+  /**
    * set feedback type map
+   *
    * @param newMap
    */
-  public void setFeedbackTypeMap(String newType)
-  {
+  public void setFeedbackTypeMap(String newType) {
     feedbackType = newType;
   }
 
@@ -235,39 +208,30 @@ import org.sakaiproject.tool.assessment.ui.listener.util.ContextUtil;
    *
    * @return
    */
-  public Map getFeedbackTypeMap()
-  {
+  public Map getFeedbackTypeMap() {
     return feedbackTypes;
   }
 
   /**
    * set feedback authoring map
+   *
    * @param newMap
-   
-  public void setFeedbackAuthoringMap(String newAuthoring)
-  {
-    feedbackAuthoring = newAuthoring;
-  }
-  */
+   *     <p>public void setFeedbackAuthoringMap(String newAuthoring) { feedbackAuthoring =
+   *     newAuthoring; }
+   */
 
   /**
    * get feedback authoring mape
    *
-   * @return
-   
-  public HashMap getFeedbackAuthoringMap()
-  {
-    return feedbackAuthorings;
-  }
-  */
+   * @return public HashMap getFeedbackAuthoringMap() { return feedbackAuthorings; }
+   */
 
   /**
    * template name
    *
    * @param newName the name
    */
-  public void setNewName(String newName)
-  {
+  public void setNewName(String newName) {
     this.newName = newName;
   }
 
@@ -276,8 +240,7 @@ import org.sakaiproject.tool.assessment.ui.listener.util.ContextUtil;
    *
    * @return the name
    */
-  public String getNewName()
-  {
+  public String getNewName() {
     return checker(newName, "");
   }
 
@@ -286,8 +249,7 @@ import org.sakaiproject.tool.assessment.ui.listener.util.ContextUtil;
    *
    * @param newName the name
    */
-  public void setTemplateName(String newName)
-  {
+  public void setTemplateName(String newName) {
     templateName = newName;
   }
 
@@ -296,8 +258,7 @@ import org.sakaiproject.tool.assessment.ui.listener.util.ContextUtil;
    *
    * @return the name
    */
-  public String getTemplateName()
-  {
+  public String getTemplateName() {
     return checker(templateName, "");
   }
 
@@ -306,8 +267,7 @@ import org.sakaiproject.tool.assessment.ui.listener.util.ContextUtil;
    *
    * @param newDescription description
    */
-  public void setTemplateDescription(String newDescription)
-  {
+  public void setTemplateDescription(String newDescription) {
     templateDescription = newDescription;
   }
 
@@ -316,8 +276,7 @@ import org.sakaiproject.tool.assessment.ui.listener.util.ContextUtil;
    *
    * @return description
    */
-  public String getTemplateDescription()
-  {
+  public String getTemplateDescription() {
     return checker(templateDescription, "");
   }
 
@@ -326,8 +285,7 @@ import org.sakaiproject.tool.assessment.ui.listener.util.ContextUtil;
    *
    * @param newItemAccessType item access type
    */
-  public void setItemAccessType(String newItemAccessType)
-  {
+  public void setItemAccessType(String newItemAccessType) {
     itemAccessType = newItemAccessType;
   }
 
@@ -336,10 +294,8 @@ import org.sakaiproject.tool.assessment.ui.listener.util.ContextUtil;
    *
    * @return item access type
    */
-  public String getItemAccessType()
-  {
-    if (itemAccessType == null || itemAccessType.trim().equals("") ||
-        itemAccessType.equals("0"))
+  public String getItemAccessType() {
+    if (itemAccessType == null || itemAccessType.trim().equals("") || itemAccessType.equals("0"))
       return "2";
     return itemAccessType;
   }
@@ -349,8 +305,7 @@ import org.sakaiproject.tool.assessment.ui.listener.util.ContextUtil;
    *
    * @param newQuestionNumbering
    */
-  public void setQuestionNumbering(String newQuestionNumbering)
-  {
+  public void setQuestionNumbering(String newQuestionNumbering) {
     questionNumbering = newQuestionNumbering;
   }
 
@@ -359,21 +314,18 @@ import org.sakaiproject.tool.assessment.ui.listener.util.ContextUtil;
    *
    * @return
    */
-  public String getQuestionNumbering()
-  {
-    if ("0".equals(questionNumbering))
-      return "1";
+  public String getQuestionNumbering() {
+    if ("0".equals(questionNumbering)) return "1";
     return checker(questionNumbering, "1");
   }
-  
+
   /**
    * displayScoreDuringAssessments
    *
    * @param displayScoreDuringAssessments
    */
-  public void setDisplayScoreDuringAssessments(String displayScoreDuringAssessments)
-  {
-	  displayScoreDuringAssessments = displayScoreDuringAssessments;
+  public void setDisplayScoreDuringAssessments(String displayScoreDuringAssessments) {
+    displayScoreDuringAssessments = displayScoreDuringAssessments;
   }
 
   /**
@@ -381,20 +333,17 @@ import org.sakaiproject.tool.assessment.ui.listener.util.ContextUtil;
    *
    * @return
    */
-  public String getDisplayScoreDuringAssessments()
-  {
-    if ("0".equals(displayScoreDuringAssessments))
-      return "1";
+  public String getDisplayScoreDuringAssessments() {
+    if ("0".equals(displayScoreDuringAssessments)) return "1";
     return checker(displayScoreDuringAssessments, "1");
   }
-  
+
   /**
    * numbering
    *
    * @param newDisplayChunking
    */
-  public void setDisplayChunking(String newDisplayChunking)
-  {
+  public void setDisplayChunking(String newDisplayChunking) {
     displayChunking = newDisplayChunking;
   }
 
@@ -403,21 +352,18 @@ import org.sakaiproject.tool.assessment.ui.listener.util.ContextUtil;
    *
    * @return
    */
-  public String getDisplayChunking()
-  {
-    if (displayChunking == null || displayChunking.trim().equals("")
-        || displayChunking.equals("0"))
+  public String getDisplayChunking() {
+    if (displayChunking == null || displayChunking.trim().equals("") || displayChunking.equals("0"))
       return "1";
     return displayChunking;
   }
-  
+
   /**
    * submission model
    *
    * @param newSubmissionModel submission model
    */
-  public void setMarkForReview(Boolean newMarkForReview)
-  {
+  public void setMarkForReview(Boolean newMarkForReview) {
     markForReview = newMarkForReview;
   }
 
@@ -426,22 +372,24 @@ import org.sakaiproject.tool.assessment.ui.listener.util.ContextUtil;
    *
    * @return submission model
    */
-  public Boolean getMarkForReview()
-  {
+  public Boolean getMarkForReview() {
     return markForReview;
   }
 
-  public boolean isHonorPledge() { return honorPledge; }
+  public boolean isHonorPledge() {
+    return honorPledge;
+  }
 
-  public void setHonorPledge(boolean honorPledge) { this.honorPledge = honorPledge; }
+  public void setHonorPledge(boolean honorPledge) {
+    this.honorPledge = honorPledge;
+  }
 
   /**
    * submission model
    *
    * @param newSubmissionModel submission model
    */
-  public void setSubmissionModel(String newSubmissionModel)
-  {
+  public void setSubmissionModel(String newSubmissionModel) {
     submissionModel = newSubmissionModel;
   }
 
@@ -450,8 +398,7 @@ import org.sakaiproject.tool.assessment.ui.listener.util.ContextUtil;
    *
    * @return submission model
    */
-  public String getSubmissionModel()
-  {
+  public String getSubmissionModel() {
     return submissionModel;
   }
 
@@ -460,8 +407,7 @@ import org.sakaiproject.tool.assessment.ui.listener.util.ContextUtil;
    *
    * @param newSubmissionNumber submission number
    */
-  public void setSubmissionNumber(String newSubmissionNumber)
-  {
+  public void setSubmissionNumber(String newSubmissionNumber) {
     submissionNumber = newSubmissionNumber;
   }
 
@@ -470,19 +416,17 @@ import org.sakaiproject.tool.assessment.ui.listener.util.ContextUtil;
    *
    * @return submission number
    */
-  public String getSubmissionNumber()
-  {
+  public String getSubmissionNumber() {
     return submissionNumber;
   }
 
   /**
    * automaticSubmission
    *
-   * @param newAutomaticSubmission  3
+   * @param newAutomaticSubmission 3
    */
-  public void setAutomaticSubmission(Boolean newAutomaticSubmission)
-  {
-	  automaticSubmission = newAutomaticSubmission;
+  public void setAutomaticSubmission(Boolean newAutomaticSubmission) {
+    automaticSubmission = newAutomaticSubmission;
   }
 
   /**
@@ -490,18 +434,16 @@ import org.sakaiproject.tool.assessment.ui.listener.util.ContextUtil;
    *
    * @return
    */
-  public Boolean getAutomaticSubmission()
-  {
+  public Boolean getAutomaticSubmission() {
     return automaticSubmission;
   }
 
   /**
    * autosave
    *
-   * @param newAutoSave  3
+   * @param newAutoSave 3
    */
-  public void setAutoSave(String newAutoSave)
-  {
+  public void setAutoSave(String newAutoSave) {
     autoSave = newAutoSave;
   }
 
@@ -510,10 +452,8 @@ import org.sakaiproject.tool.assessment.ui.listener.util.ContextUtil;
    *
    * @return
    */
-  public String getAutoSave()
-  {
-    if ("0".equals(autoSave))
-      return "1";
+  public String getAutoSave() {
+    if ("0".equals(autoSave)) return "1";
     return checker(autoSave, "1");
   }
 
@@ -522,8 +462,7 @@ import org.sakaiproject.tool.assessment.ui.listener.util.ContextUtil;
    *
    * @param newLateHandling late handling
    */
-  public void setLateHandling(String newLateHandling)
-  {
+  public void setLateHandling(String newLateHandling) {
     lateHandling = newLateHandling;
   }
 
@@ -532,10 +471,8 @@ import org.sakaiproject.tool.assessment.ui.listener.util.ContextUtil;
    *
    * @return laqte handling
    */
-  public String getLateHandling()
-  {
-    if ("0".equals(lateHandling))
-    {
+  public String getLateHandling() {
+    if ("0".equals(lateHandling)) {
       return "2";
     }
     return checker(lateHandling, "2");
@@ -545,9 +482,8 @@ import org.sakaiproject.tool.assessment.ui.listener.util.ContextUtil;
    * Submission Emails
    *
    * @param newInstructorNotification submission emails
-     */
-  public void setInstructorNotification(String newInstructorNotification)
-  {
+   */
+  public void setInstructorNotification(String newInstructorNotification) {
     instructorNotification = newInstructorNotification;
   }
 
@@ -555,49 +491,34 @@ import org.sakaiproject.tool.assessment.ui.listener.util.ContextUtil;
    * submission emails
    *
    * @return submission emails
-     */
-  public String getInstructorNotification()
-  {
-    if ("0".equals(instructorNotification))
-    {
+   */
+  public String getInstructorNotification() {
+    if ("0".equals(instructorNotification)) {
       return String.valueOf(SamigoConstants.NOTI_PREF_INSTRUCTOR_EMAIL_DEFAULT);
     }
-    return checker(instructorNotification, String.valueOf(SamigoConstants.NOTI_PREF_INSTRUCTOR_EMAIL_DEFAULT));
+    return checker(
+        instructorNotification, String.valueOf(SamigoConstants.NOTI_PREF_INSTRUCTOR_EMAIL_DEFAULT));
   }
 
   // Feedback
-  public void setFeedbackType(String newFeedbackType)
-  {
+  public void setFeedbackType(String newFeedbackType) {
     feedbackType = newFeedbackType;
   }
 
-  /**
-   *
-   *
-   * @return feedback type
-   */
-  public String getFeedbackType()
-  {
-    if ("0".equals(feedbackType))
-      return "1";
+  /** @return feedback type */
+  public String getFeedbackType() {
+    if ("0".equals(feedbackType)) return "1";
     return checker(feedbackType, "1");
   }
 
   // FeedAuthoring
-  public void setFeedbackAuthoring(String newFeedbackAuthoring)
-  {
+  public void setFeedbackAuthoring(String newFeedbackAuthoring) {
     feedbackAuthoring = newFeedbackAuthoring;
   }
 
-  /**
-   *
-   *
-   * @return feedback authoring
-   */
-  public String getFeedbackAuthoring()
-  {
-    if ("0".equals(feedbackAuthoring))
-      return "1";
+  /** @return feedback authoring */
+  public String getFeedbackAuthoring() {
+    if ("0".equals(feedbackAuthoring)) return "1";
     return checker(feedbackAuthoring, "1");
   }
 
@@ -606,8 +527,7 @@ import org.sakaiproject.tool.assessment.ui.listener.util.ContextUtil;
    *
    * @param newComponent
    */
-  public void setFeedbackComponent_QuestionText(Boolean newComponent)
-  {
+  public void setFeedbackComponent_QuestionText(Boolean newComponent) {
     feedbackComponent_QuestionText = newComponent;
   }
 
@@ -616,8 +536,7 @@ import org.sakaiproject.tool.assessment.ui.listener.util.ContextUtil;
    *
    * @return feedback component...
    */
-  public Boolean getFeedbackComponent_QuestionText()
-  {
+  public Boolean getFeedbackComponent_QuestionText() {
     return bchecker(feedbackComponent_QuestionText, true);
   }
 
@@ -626,8 +545,7 @@ import org.sakaiproject.tool.assessment.ui.listener.util.ContextUtil;
    *
    * @param newComponent feedback component...
    */
-  public void setFeedbackComponent_StudentResp(Boolean newComponent)
-  {
+  public void setFeedbackComponent_StudentResp(Boolean newComponent) {
     feedbackComponent_StudentResp = newComponent;
   }
 
@@ -636,8 +554,7 @@ import org.sakaiproject.tool.assessment.ui.listener.util.ContextUtil;
    *
    * @return feedback component...
    */
-  public Boolean getFeedbackComponent_StudentResp()
-  {
+  public Boolean getFeedbackComponent_StudentResp() {
     return bchecker(feedbackComponent_StudentResp, true);
   }
 
@@ -646,8 +563,7 @@ import org.sakaiproject.tool.assessment.ui.listener.util.ContextUtil;
    *
    * @param newComponent feedback component...
    */
-  public void setFeedbackComponent_CorrectResp(Boolean newComponent)
-  {
+  public void setFeedbackComponent_CorrectResp(Boolean newComponent) {
     feedbackComponent_CorrectResp = newComponent;
   }
 
@@ -656,8 +572,7 @@ import org.sakaiproject.tool.assessment.ui.listener.util.ContextUtil;
    *
    * @return feedback component...
    */
-  public Boolean getFeedbackComponent_CorrectResp()
-  {
+  public Boolean getFeedbackComponent_CorrectResp() {
     return bchecker(feedbackComponent_CorrectResp, true);
   }
 
@@ -666,8 +581,7 @@ import org.sakaiproject.tool.assessment.ui.listener.util.ContextUtil;
    *
    * @param newComponent feedback component...
    */
-  public void setFeedbackComponent_StudentScore(Boolean newComponent)
-  {
+  public void setFeedbackComponent_StudentScore(Boolean newComponent) {
     feedbackComponent_StudentScore = newComponent;
   }
 
@@ -676,18 +590,16 @@ import org.sakaiproject.tool.assessment.ui.listener.util.ContextUtil;
    *
    * @return feedback component...
    */
-  public Boolean getFeedbackComponent_StudentScore()
-  {
+  public Boolean getFeedbackComponent_StudentScore() {
     return bchecker(feedbackComponent_StudentScore, true);
   }
 
- /**
+  /**
    * feedback component...
    *
    * @param newComponent feedback component...
    */
-  public void setFeedbackComponent_StudentQuestionScore(Boolean newComponent)
-  {
+  public void setFeedbackComponent_StudentQuestionScore(Boolean newComponent) {
     feedbackComponent_StudentQuestionScore = newComponent;
   }
 
@@ -696,19 +608,16 @@ import org.sakaiproject.tool.assessment.ui.listener.util.ContextUtil;
    *
    * @return feedback component...
    */
-  public Boolean getFeedbackComponent_StudentQuestionScore()
-  {
+  public Boolean getFeedbackComponent_StudentQuestionScore() {
     return bchecker(feedbackComponent_StudentQuestionScore, true);
   }
-
 
   /**
    * feedback component...
    *
    * @param newComponent feedback component...
    */
-  public void setFeedbackComponent_QuestionLevel(Boolean newComponent)
-  {
+  public void setFeedbackComponent_QuestionLevel(Boolean newComponent) {
     feedbackComponent_QuestionLevel = newComponent;
   }
 
@@ -717,8 +626,7 @@ import org.sakaiproject.tool.assessment.ui.listener.util.ContextUtil;
    *
    * @return feedback component...
    */
-  public Boolean getFeedbackComponent_QuestionLevel()
-  {
+  public Boolean getFeedbackComponent_QuestionLevel() {
     return bchecker(feedbackComponent_QuestionLevel, true);
   }
 
@@ -727,8 +635,7 @@ import org.sakaiproject.tool.assessment.ui.listener.util.ContextUtil;
    *
    * @param newComponent feedback component...
    */
-  public void setFeedbackComponent_SelectionLevel(Boolean newComponent)
-  {
+  public void setFeedbackComponent_SelectionLevel(Boolean newComponent) {
     feedbackComponent_SelectionLevel = newComponent;
   }
 
@@ -737,8 +644,7 @@ import org.sakaiproject.tool.assessment.ui.listener.util.ContextUtil;
    *
    * @return feedback component...
    */
-  public Boolean getFeedbackComponent_SelectionLevel()
-  {
+  public Boolean getFeedbackComponent_SelectionLevel() {
     return bchecker(feedbackComponent_SelectionLevel, false);
   }
 
@@ -747,8 +653,7 @@ import org.sakaiproject.tool.assessment.ui.listener.util.ContextUtil;
    *
    * @param newComponent feedback component...
    */
-  public void setFeedbackComponent_GraderComments(Boolean newComponent)
-  {
+  public void setFeedbackComponent_GraderComments(Boolean newComponent) {
     feedbackComponent_GraderComments = newComponent;
   }
 
@@ -757,8 +662,7 @@ import org.sakaiproject.tool.assessment.ui.listener.util.ContextUtil;
    *
    * @return feedback component...
    */
-  public Boolean getFeedbackComponent_GraderComments()
-  {
+  public Boolean getFeedbackComponent_GraderComments() {
     return bchecker(feedbackComponent_GraderComments, true);
   }
 
@@ -767,8 +671,7 @@ import org.sakaiproject.tool.assessment.ui.listener.util.ContextUtil;
    *
    * @param newComponent feedback component...
    */
-  public void setFeedbackComponent_Statistics(Boolean newComponent)
-  {
+  public void setFeedbackComponent_Statistics(Boolean newComponent) {
     feedbackComponent_Statistics = newComponent;
   }
 
@@ -777,239 +680,187 @@ import org.sakaiproject.tool.assessment.ui.listener.util.ContextUtil;
    *
    * @return feedback component...
    */
-  public Boolean getFeedbackComponent_Statistics()
-  {
+  public Boolean getFeedbackComponent_Statistics() {
     return bchecker(feedbackComponent_Statistics, true);
   }
 
   /**
    * anonymous grading
+   *
    * @param newAnonymousGrading
    */
-  public void setAnonymousGrading(String newAnonymousGrading)
-  {
+  public void setAnonymousGrading(String newAnonymousGrading) {
     anonymousGrading = newAnonymousGrading;
   }
 
   /**
    * anonymous grading
+   *
    * @return
    */
-  public String getAnonymousGrading()
-  {
-    if ("0".equals(anonymousGrading))
-      return "1";
+  public String getAnonymousGrading() {
+    if ("0".equals(anonymousGrading)) return "1";
     return checker(anonymousGrading, "1");
   }
 
-  /**
-   *
-   *
-   * @param newToGradebook
-   */
-  public void setToGradebook(String newToGradebook)
-  {
+  /** @param newToGradebook */
+  public void setToGradebook(String newToGradebook) {
     toGradebook = newToGradebook;
   }
 
-  /**
-   *
-   *
-   * @return to what gradebook
-   */
-  public String getToGradebook()
-  {
-    if ("0".equals(toGradebook))
-      return "1";
+  /** @return to what gradebook */
+  public String getToGradebook() {
+    if ("0".equals(toGradebook)) return "1";
     return checker(toGradebook, "1");
   }
 
-  /**
-   *
-   *
-   * @param newRecordedScore
-   */
-  public void setRecordedScore(String newRecordedScore)
-  {
+  /** @param newRecordedScore */
+  public void setRecordedScore(String newRecordedScore) {
     recordedScore = newRecordedScore;
   }
 
-  /**
-   *
-   *
-   * @return the recorded score
-   */
-  public String getRecordedScore()
-  {
-    if ("0".equals(recordedScore))
-      return "1";
+  /** @return the recorded score */
+  public String getRecordedScore() {
+    if ("0".equals(recordedScore)) return "1";
     return checker(recordedScore, "1");
   }
 
   /**
    * encapsulates audio recording info
+   *
    * @return recording data
    */
-  public RecordingData getRecordingData()
-  {
+  public RecordingData getRecordingData() {
     return this.recordingData;
   }
 
   /**
    * encapsulates audio recording info
+   *
    * @param rd
    */
-  public void setRecordingData(RecordingData rd)
-  {
+  public void setRecordingData(RecordingData rd) {
     this.recordingData = rd;
   }
 
   /**
    * get id string
+   *
    * @return id
    */
-  public String getIdString()
-  {
+  public String getIdString() {
     return checker(this.idString, "0");
   }
 
   /**
    * set id string
+   *
    * @param idString
    */
-  public void setIdString(String idString)
-  {
+  public void setIdString(String idString) {
     this.idString = idString;
   }
 
-  /**
-   * Get created date
-   */
-  public String getCreatedDate()
-  {
+  /** Get created date */
+  public String getCreatedDate() {
     return checker(createdDate, "N/A");
   }
 
-  /**
-   * Set created date
-   */
-  public void setCreatedDate(String newDate)
-  {
+  /** Set created date */
+  public void setCreatedDate(String newDate) {
     createdDate = newDate;
   }
 
-  /**
-   * Get created by
-   */
-  public String getCreatedBy()
-  {
+  /** Get created by */
+  public String getCreatedBy() {
     return checker(createdBy, "N/A");
   }
 
-  /**
-   * Set created by
-   */
-  public void setCreatedBy(String agent)
-  {
+  /** Set created by */
+  public void setCreatedBy(String agent) {
     createdBy = agent;
   }
 
-  /**
-   * Get last modified date
-   */
-  public String getLastModified()
-  {
+  /** Get last modified date */
+  public String getLastModified() {
     return checker(lastModified, "N/A");
   }
 
-    public Date getModifiedDate(){
+  public Date getModifiedDate() {
 
-        DateFormat dateFm = new SimpleDateFormat("yyyy-MM-dd hh:ss:mm.SSS");
-       	try{
-         modifiedDate=dateFm.parse(getLastModified());
-	}
-	catch(ParseException e){
-	    log.error(e.getMessage(), e);
-       }
-    return modifiedDate;
-
+    DateFormat dateFm = new SimpleDateFormat("yyyy-MM-dd hh:ss:mm.SSS");
+    try {
+      modifiedDate = dateFm.parse(getLastModified());
+    } catch (ParseException e) {
+      log.error(e.getMessage(), e);
     }
+    return modifiedDate;
+  }
 
-  /**
-   * Set last modified date
-   */
-  public void setLastModified(String newDate)
-  {
+  /** Set last modified date */
+  public void setLastModified(String newDate) {
     lastModified = newDate;
   }
 
-  /**
-   * Get last modified by
-   */
-  public String getLastModifiedBy()
-  {
+  /** Get last modified by */
+  public String getLastModifiedBy() {
     return checker(lastModifiedBy, "N/A");
   }
 
-  /**
-   * Set last modified by
-   */
-  public void setLastModifiedBy(String agent)
-  {
+  /** Set last modified by */
+  public void setLastModifiedBy(String agent) {
     lastModifiedBy = agent;
   }
 
-  private String checker(String mytest, String mydefault)
-  {
-    if (mytest == null || mytest.trim().equals(""))
-      return mydefault;
+  private String checker(String mytest, String mydefault) {
+    if (mytest == null || mytest.trim().equals("")) return mydefault;
     return mytest;
   }
 
-  private Boolean bchecker(Boolean mytest, boolean mydefault)
-  {
-    if (mytest == null)
-      return Boolean.valueOf(mydefault);
+  private Boolean bchecker(Boolean mytest, boolean mydefault) {
+    if (mytest == null) return Boolean.valueOf(mydefault);
     return mytest;
   }
 
   private String typeId;
-  public void setTypeId(String typeId)
-  {
+
+  public void setTypeId(String typeId) {
     this.typeId = typeId;
   }
 
-  public String getTypeId()
-  {
+  public String getTypeId() {
     return typeId;
   }
-  
+
   protected String groups[] = {"Group 1", "Group 2", "Group 3"};
   protected String selectedGroups[] = new String[0];
 
   public String[] getGroups() {
-	  return groups;
+    return groups;
   }
 
   public void setGroups(String[] groups) {
-	  this.groups = groups;
+    this.groups = groups;
   }
 
   public String[] getSelectedGroups() {
-	  return selectedGroups;
+    return selectedGroups;
   }
 
   public void setSelectedGroups(String[] selectedGroups) {
-	  this.selectedGroups = selectedGroups;
+    this.selectedGroups = selectedGroups;
   }
-  
+
   public boolean getShowAssessmentTypes() {
-	  AuthorizationBean authorizationBean = (AuthorizationBean) ContextUtil.lookupBean("authorization");
-	  return authorizationBean.isSuperUser() || ServerConfigurationService.getBoolean("samigo.showAssessmentTypes", false);
+    AuthorizationBean authorizationBean =
+        (AuthorizationBean) ContextUtil.lookupBean("authorization");
+    return authorizationBean.isSuperUser()
+        || ServerConfigurationService.getBoolean("samigo.showAssessmentTypes", false);
   }
 
   public boolean isSecureDeliveryAvailable() {
-	  SecureDeliveryServiceAPI secureDeliveryService = SamigoApiFactory.getInstance().getSecureDeliveryServiceAPI(); 
-	  return secureDeliveryService.isSecureDeliveryAvaliable();
+    SecureDeliveryServiceAPI secureDeliveryService =
+        SamigoApiFactory.getInstance().getSecureDeliveryServiceAPI();
+    return secureDeliveryService.isSecureDeliveryAvaliable();
   }
 }

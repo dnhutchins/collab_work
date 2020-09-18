@@ -1,26 +1,22 @@
 /**
  * Copyright (c) 2015 Apereo Foundation
  *
- * Licensed under the Educational Community License, Version 2.0 (the "License");
- * you may not use this file except in compliance with the License.
- * You may obtain a copy of the License at
+ * <p>Licensed under the Educational Community License, Version 2.0 (the "License"); you may not use
+ * this file except in compliance with the License. You may obtain a copy of the License at
  *
- *             http://opensource.org/licenses/ecl2
+ * <p>http://opensource.org/licenses/ecl2
  *
- * Unless required by applicable law or agreed to in writing, software
- * distributed under the License is distributed on an "AS IS" BASIS,
- * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
- * See the License for the specific language governing permissions and
+ * <p>Unless required by applicable law or agreed to in writing, software distributed under the
+ * License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either
+ * express or implied. See the License for the specific language governing permissions and
  * limitations under the License.
  */
 package org.sakaiproject.component.app.scheduler.jobs.coursepublish;
 
 import lombok.extern.slf4j.Slf4j;
-
 import org.quartz.JobExecutionContext;
 import org.quartz.JobExecutionException;
 import org.quartz.StatefulJob;
-
 import org.sakaiproject.component.api.ServerConfigurationService;
 import org.sakaiproject.coursemanagement.api.CourseSitePublishService;
 import org.sakaiproject.tool.api.Session;
@@ -29,190 +25,226 @@ import org.sakaiproject.user.api.User;
 import org.sakaiproject.user.api.UserDirectoryService;
 import org.sakaiproject.user.api.UserNotDefinedException;
 
-
-/**
- * quartz job to remove course sites after a specified period of time.
- */
+/** quartz job to remove course sites after a specified period of time. */
 @Slf4j
 public class CourseSitePublishJob implements StatefulJob {
 
-   // sakai.properties
-   public final static String PROPERTY_COURSE_SITE_PUBLISH_USER                             = "course_site_publish_service.user";
-   public final static String PROPERTY_COURSE_SITE_PUBLISH_NUM_DAYS_BEFORE_TERM_STARTS      = "course_site_publish_service.num_days_before_term_starts";
+  // sakai.properties
+  public static final String PROPERTY_COURSE_SITE_PUBLISH_USER = "course_site_publish_service.user";
+  public static final String PROPERTY_COURSE_SITE_PUBLISH_NUM_DAYS_BEFORE_TERM_STARTS =
+      "course_site_publish_service.num_days_before_term_starts";
 
-   // default values for the sakai.properties
-   public final static String DEFAULT_VALUE_COURSE_SITE_PUBLISH_USER                        = "admin";
-   public final static int DEFAULT_VALUE_COURSE_SITE_PUBLISH_NUM_DAYS_BEFORE_TERM_STARTS = 14;
+  // default values for the sakai.properties
+  public static final String DEFAULT_VALUE_COURSE_SITE_PUBLISH_USER = "admin";
+  public static final int DEFAULT_VALUE_COURSE_SITE_PUBLISH_NUM_DAYS_BEFORE_TERM_STARTS = 14;
 
-   // sakai services
-   private CourseSitePublishService   courseSitePublishService;
-   private ServerConfigurationService serverConfigurationService;
-   private SessionManager sessionManager;
-   private UserDirectoryService userDirectoryService;
+  // sakai services
+  private CourseSitePublishService courseSitePublishService;
+  private ServerConfigurationService serverConfigurationService;
+  private SessionManager sessionManager;
+  private UserDirectoryService userDirectoryService;
 
-   // data members
-   private User user;                      // sakai user who will be used when running this job
-   private int numDaysBeforeTermStarts;    // number of days before a term starts when course sites will be published and made available to students enrolled in the course.
+  // data members
+  private User user; // sakai user who will be used when running this job
+  private int
+      numDaysBeforeTermStarts; // number of days before a term starts when course sites will be
+  // published and made available to students enrolled in the course.
 
+  /** default constructor. */
+  public CourseSitePublishJob() {
+    // no code necessary
+  }
 
+  /** called by the spring framework. */
+  public void destroy() {
+    log.info("destroy()");
 
-   /**
-    * default constructor.
-    */
-   public CourseSitePublishJob() {
-      // no code necessary
-	}
+    // no code necessary
+  }
 
-   /**
-    * called by the spring framework.
-    */
-   public void destroy() {
-      log.info("destroy()");
+  /**
+   * called by the spring framework after this class has been instantiated, this method reads in the
+   * following values from sakai.properties:
+   *
+   * <ol>
+   *   <li>course_site_publish_service.user
+   *   <li>course_site_publish_service.num_days_before_term_starts
+   * </ol>
+   */
+  public void init() {
 
-      // no code necessary
-   }
+    log.debug("init()");
 
-   /**
-    * called by the spring framework after this class has been instantiated, this method reads in the following values from sakai.properties:
-    * <ol>
-    *    <li>course_site_publish_service.user                    </li>
-    *    <li>course_site_publish_service.num_days_before_term_starts</li>
-    * </ol>
-    */
-   public void init() {
+    // get the number of days after a term ends after which course sites that have expired will be
+    // removed
+    try {
+      numDaysBeforeTermStarts =
+          serverConfigurationService.getInt(
+              PROPERTY_COURSE_SITE_PUBLISH_NUM_DAYS_BEFORE_TERM_STARTS,
+              DEFAULT_VALUE_COURSE_SITE_PUBLISH_NUM_DAYS_BEFORE_TERM_STARTS);
+    } catch (NumberFormatException ex) {
+      log.error(
+          "The value specified for numDaysBeforeTermStarts in sakai.properties, "
+              + PROPERTY_COURSE_SITE_PUBLISH_NUM_DAYS_BEFORE_TERM_STARTS
+              + ", is not valid.  A default value of "
+              + DEFAULT_VALUE_COURSE_SITE_PUBLISH_NUM_DAYS_BEFORE_TERM_STARTS
+              + " will be used instead.");
+      numDaysBeforeTermStarts = DEFAULT_VALUE_COURSE_SITE_PUBLISH_NUM_DAYS_BEFORE_TERM_STARTS;
+    }
+    if (numDaysBeforeTermStarts < 0) {
+      log.error(
+          "The value specified for numDaysBeforeTermStartsString in sakai.properties, "
+              + PROPERTY_COURSE_SITE_PUBLISH_NUM_DAYS_BEFORE_TERM_STARTS
+              + ", is not valid.  A default value of "
+              + DEFAULT_VALUE_COURSE_SITE_PUBLISH_NUM_DAYS_BEFORE_TERM_STARTS
+              + " will be used instead.");
+      numDaysBeforeTermStarts = DEFAULT_VALUE_COURSE_SITE_PUBLISH_NUM_DAYS_BEFORE_TERM_STARTS;
+    }
 
-      log.debug("init()");
+    // get the user which will be used to run the quartz job
+    String userId =
+        serverConfigurationService.getString(
+            PROPERTY_COURSE_SITE_PUBLISH_USER, DEFAULT_VALUE_COURSE_SITE_PUBLISH_USER);
+    try {
+      user = userDirectoryService.getUser(userId);
+    } catch (UserNotDefinedException ex) {
+      user = null;
+      log.error(
+          "The user with eid "
+              + userId
+              + " was not found.  The course site publish job has been aborted.");
+    }
+  }
 
-      // get the number of days after a term ends after which course sites that have expired will be removed
-      try{
-         numDaysBeforeTermStarts= serverConfigurationService.getInt(PROPERTY_COURSE_SITE_PUBLISH_NUM_DAYS_BEFORE_TERM_STARTS, DEFAULT_VALUE_COURSE_SITE_PUBLISH_NUM_DAYS_BEFORE_TERM_STARTS);
-         } catch (NumberFormatException ex) {
-            log.error("The value specified for numDaysBeforeTermStarts in sakai.properties, " + PROPERTY_COURSE_SITE_PUBLISH_NUM_DAYS_BEFORE_TERM_STARTS + ", is not valid.  A default value of " + DEFAULT_VALUE_COURSE_SITE_PUBLISH_NUM_DAYS_BEFORE_TERM_STARTS + " will be used instead.");
-            numDaysBeforeTermStarts = DEFAULT_VALUE_COURSE_SITE_PUBLISH_NUM_DAYS_BEFORE_TERM_STARTS;
-         }
-      if (numDaysBeforeTermStarts < 0) {
-         log.error("The value specified for numDaysBeforeTermStartsString in sakai.properties, " + PROPERTY_COURSE_SITE_PUBLISH_NUM_DAYS_BEFORE_TERM_STARTS + ", is not valid.  A default value of " + DEFAULT_VALUE_COURSE_SITE_PUBLISH_NUM_DAYS_BEFORE_TERM_STARTS + " will be used instead.");
-         numDaysBeforeTermStarts = DEFAULT_VALUE_COURSE_SITE_PUBLISH_NUM_DAYS_BEFORE_TERM_STARTS;
+  /**
+   * implement the quartz job interface, which is called by the scheduler when a trigger associated
+   * with the job fires. this quartz job removes course sites that are more than a specified number
+   * of terms old.
+   */
+  public void execute(JobExecutionContext context) throws JobExecutionException {
+    synchronized (this) {
+      log.info("execute()");
+
+      if (user == null) {
+        log.error(
+            "The scheduled job to remove course sites can not be run with an invalid user.  No courses were published.");
+      } else {
+        try {
+          // switch the current user to the one specified to run the quartz job
+          Session sakaiSesson = sessionManager.getCurrentSession();
+          sakaiSesson.setUserId(user.getId());
+
+          int numSitesPublished =
+              courseSitePublishService.publishCourseSites(numDaysBeforeTermStarts);
+          log.info(numSitesPublished + " course sites were published.");
+        } catch (Exception ex) {
+          log.error(ex.getMessage());
+        }
       }
+    }
+  }
 
+  /**
+   * returns the instance of the SiteRemovalService injected by the spring framework specified in
+   * the components.xml file via IoC. <br>
+   * <br>
+   *
+   * @return the instance of the SiteRemovalService injected by the spring framework specified in
+   *     the components.xml file via IoC.
+   */
+  public CourseSitePublishService getCourseSitePublishService() {
+    return courseSitePublishService;
+  }
 
-   // get the user which will be used to run the quartz job
-      String userId = serverConfigurationService.getString(PROPERTY_COURSE_SITE_PUBLISH_USER,DEFAULT_VALUE_COURSE_SITE_PUBLISH_USER);
-      try {
-         user = userDirectoryService.getUser(userId);
-      } catch (UserNotDefinedException ex) {
-         user = null;
-         log.error("The user with eid " + userId + " was not found.  The course site publish job has been aborted.");
-      }
-	}
+  /**
+   * called by the spring framework to initialize the courseSitePublishService data member specified
+   * in the components.xml file via IoC. <br>
+   * <br>
+   *
+   * @param courseSitePublishService the implementation of the SiteRemovalService interface provided
+   *     by the spring framework.
+   */
+  public void setCourseSitePublishService(CourseSitePublishService courseSitePublishService) {
+    this.courseSitePublishService = courseSitePublishService;
+  }
 
-   /**
-    * implement the quartz job interface, which is called by the scheduler when a trigger associated with the job fires.
-    * this quartz job removes course sites that are more than a specified number of terms old.
-    */
-   public void execute(JobExecutionContext context) throws JobExecutionException {
-      synchronized (this) {
-         log.info("execute()");
+  /**
+   * returns the instance of the ServerConfigurationService injected by the spring framework
+   * specified in the components.xml file via IoC. <br>
+   * <br>
+   *
+   * @return the instance of the ServerConfigurationService injected by the spring framework
+   *     specified in the components.xml file via IoC.
+   */
+  public ServerConfigurationService getServerConfigurationService() {
+    return serverConfigurationService;
+  }
 
-         if (user == null) {
-            log.error("The scheduled job to remove course sites can not be run with an invalid user.  No courses were published.");
-         } else {
-            try {
-               // switch the current user to the one specified to run the quartz job
-               Session sakaiSesson = sessionManager.getCurrentSession();
-               sakaiSesson.setUserId(user.getId());
+  /**
+   * called by the spring framework to initialize the serverConfigurationService data member
+   * specified in the components.xml file via IoC. <br>
+   * <br>
+   *
+   * @param serverConfigurationService the implementation of the ServerConfigurationService
+   *     interface provided by the spring framework.
+   */
+  public void setServerConfigurationService(ServerConfigurationService serverConfigurationService) {
+    this.serverConfigurationService = serverConfigurationService;
+  }
 
-               int numSitesPublished = courseSitePublishService.publishCourseSites(numDaysBeforeTermStarts);
-               log.info(numSitesPublished + " course sites were published.");
-            } catch (Exception ex) {
-               log.error(ex.getMessage());
-            }
-         }
-      }
-   }
+  /**
+   * returns the instance of the SessionManager injected by the spring framework specified in the
+   * components.xml file via IoC. <br>
+   * <br>
+   *
+   * @return the instance of the SessionManager injected by the spring framework specified in the
+   *     components.xml file via IoC.
+   */
+  public SessionManager getSessionManager() {
+    return sessionManager;
+  }
 
-   /**
-    * returns the instance of the SiteRemovalService injected by the spring framework specified in the components.xml file via IoC.
-    * <br/><br/>
-    * @return the instance of the SiteRemovalService injected by the spring framework specified in the components.xml file via IoC.
-    */
-   public CourseSitePublishService getCourseSitePublishService() {
-      return courseSitePublishService;
-   }
+  /**
+   * called by the spring framework to initialize the sessionManager data member specified in the
+   * components.xml file via IoC. <br>
+   * <br>
+   *
+   * @param sessionManager the implementation of the SessionManager interface provided by the spring
+   *     framework.
+   */
+  public void setSessionManager(SessionManager sessionManager) {
+    this.sessionManager = sessionManager;
+  }
 
-   /**
-    * called by the spring framework to initialize the courseSitePublishService data member specified in the components.xml file via IoC.
-    * <br/><br/>
-    * @param courseSitePublishService   the implementation of the SiteRemovalService interface provided by the spring framework.
-    */
-   public void setCourseSitePublishService(CourseSitePublishService courseSitePublishService) {
-      this.courseSitePublishService = courseSitePublishService;
-   }
+  /** @return the user which will be used to run the quartz job. */
+  public User getUser() {
+    return user;
+  }
 
-   /**
-    * returns the instance of the ServerConfigurationService injected by the spring framework specified in the components.xml file via IoC.
-    * <br/><br/>
-    * @return the instance of the ServerConfigurationService injected by the spring framework specified in the components.xml file via IoC.
-    */
-   public ServerConfigurationService getServerConfigurationService() {
-      return serverConfigurationService;
-   }
+  /** sets the user which will be used to run the quartz job. */
+  public void setUser() {}
 
-   /**
-    * called by the spring framework to initialize the serverConfigurationService data member specified in the components.xml file via IoC.
-    * <br/><br/>
-    * @param serverConfigurationService   the implementation of the ServerConfigurationService interface provided by the spring framework.
-    */
-   public void setServerConfigurationService(ServerConfigurationService serverConfigurationService) {
-      this.serverConfigurationService = serverConfigurationService;
-   }
+  /**
+   * returns the instance of the UserDirectoryService injected by the spring framework specified in
+   * the components.xml file via IoC. <br>
+   * <br>
+   *
+   * @return the instance of the UserDirectoryService injected by the spring framework specified in
+   *     the components.xml file via IoC.
+   */
+  public UserDirectoryService getUserDirectoryService() {
+    return userDirectoryService;
+  }
 
-   /**
-    * returns the instance of the SessionManager injected by the spring framework specified in the components.xml file via IoC.
-    * <br/><br/>
-    * @return the instance of the SessionManager injected by the spring framework specified in the components.xml file via IoC.
-    */
-   public SessionManager getSessionManager() {
-      return sessionManager;
-   }
-
-   /**
-    * called by the spring framework to initialize the sessionManager data member specified in the components.xml file via IoC.
-    * <br/><br/>
-    * @param sessionManager   the implementation of the SessionManager interface provided by the spring framework.
-    */
-   public void setSessionManager(SessionManager sessionManager) {
-      this.sessionManager = sessionManager;
-   }
-
-   /**
-    * @return the user which will be used to run the quartz job.
-    */
-   public User getUser() {
-      return user;
-   }
-
-   /**
-    * sets the user which will be used to run the quartz job.
-    */
-   public void setUser() {
-   }
-
-   /**
-    * returns the instance of the UserDirectoryService injected by the spring framework specified in the components.xml file via IoC.
-    * <br/><br/>
-    * @return the instance of the UserDirectoryService injected by the spring framework specified in the components.xml file via IoC.
-    */
-   public UserDirectoryService getUserDirectoryService() {
-      return userDirectoryService;
-   }
-
-   /**
-    * called by the spring framework to initialize the userDirectoryService data member specified in the components.xml file via IoC.
-    * <br/><br/>
-    * @param userDirectoryService   the implementation of the UserDirectoryService interface provided by the spring framework.
-    */
-   public void setUserDirectoryService(UserDirectoryService userDirectoryService) {
-      this.userDirectoryService = userDirectoryService;
-   }
+  /**
+   * called by the spring framework to initialize the userDirectoryService data member specified in
+   * the components.xml file via IoC. <br>
+   * <br>
+   *
+   * @param userDirectoryService the implementation of the UserDirectoryService interface provided
+   *     by the spring framework.
+   */
+  public void setUserDirectoryService(UserDirectoryService userDirectoryService) {
+    this.userDirectoryService = userDirectoryService;
+  }
 }

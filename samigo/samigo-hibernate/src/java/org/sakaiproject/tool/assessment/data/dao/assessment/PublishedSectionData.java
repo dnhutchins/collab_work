@@ -1,24 +1,21 @@
-/**********************************************************************************
- * $URL$
- * $Id$
- ***********************************************************************************
+/**
+ * ******************************************************************************** $URL$ $Id$
+ * **********************************************************************************
  *
- * Copyright (c) 2004, 2005, 2006, 2008, 2009 The Sakai Foundation
+ * <p>Copyright (c) 2004, 2005, 2006, 2008, 2009 The Sakai Foundation
  *
- * Licensed under the Educational Community License, Version 2.0 (the "License");
- * you may not use this file except in compliance with the License.
- * You may obtain a copy of the License at
+ * <p>Licensed under the Educational Community License, Version 2.0 (the "License"); you may not use
+ * this file except in compliance with the License. You may obtain a copy of the License at
  *
- *       http://www.opensource.org/licenses/ECL-2.0
+ * <p>http://www.opensource.org/licenses/ECL-2.0
  *
- * Unless required by applicable law or agreed to in writing, software
- * distributed under the License is distributed on an "AS IS" BASIS,
- * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
- * See the License for the specific language governing permissions and
+ * <p>Unless required by applicable law or agreed to in writing, software distributed under the
+ * License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either
+ * express or implied. See the License for the specific language governing permissions and
  * limitations under the License.
  *
- **********************************************************************************/
-
+ * <p>********************************************************************************
+ */
 package org.sakaiproject.tool.assessment.data.dao.assessment;
 
 import java.io.IOException;
@@ -30,20 +27,18 @@ import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Set;
-
 import org.sakaiproject.tool.assessment.data.ifc.assessment.AssessmentIfc;
 import org.sakaiproject.tool.assessment.data.ifc.assessment.ItemDataIfc;
 import org.sakaiproject.tool.assessment.data.ifc.assessment.SectionAttachmentIfc;
 import org.sakaiproject.tool.assessment.data.ifc.assessment.SectionDataIfc;
 import org.sakaiproject.tool.assessment.data.ifc.shared.TypeIfc;
 
-public class PublishedSectionData
-    implements java.io.Serializable, SectionDataIfc, Comparable{
+public class PublishedSectionData implements java.io.Serializable, SectionDataIfc, Comparable {
 
   private static final long serialVersionUID = 7526471155622776147L;
-  public static final Integer ACTIVE_STATUS =  Integer.valueOf(1);
-  public static final Integer INACTIVE_STATUS =  Integer.valueOf(0);
-  public static final Integer ANY_STATUS =   Integer.valueOf(2);
+  public static final Integer ACTIVE_STATUS = Integer.valueOf(1);
+  public static final Integer INACTIVE_STATUS = Integer.valueOf(0);
+  public static final Integer ANY_STATUS = Integer.valueOf(2);
 
   private Long id;
   private Long assessmentId;
@@ -65,11 +60,17 @@ public class PublishedSectionData
 
   public PublishedSectionData() {}
 
-  public PublishedSectionData(Integer duration, Integer sequence,
-                     String title, String description,
-                     Long typeId, Integer status,
-                     String createdBy, Date createdDate,
-                     String lastModifiedBy, Date lastModifiedDate){
+  public PublishedSectionData(
+      Integer duration,
+      Integer sequence,
+      String title,
+      String description,
+      Long typeId,
+      Integer status,
+      String createdBy,
+      Date createdDate,
+      String lastModifiedBy,
+      Date lastModifiedDate) {
     this.duration = duration;
     this.sequence = sequence;
     this.title = title;
@@ -80,7 +81,6 @@ public class PublishedSectionData
     this.createdDate = createdDate;
     this.lastModifiedBy = lastModifiedBy;
     this.lastModifiedDate = lastModifiedDate;
-
   }
 
   public Long getSectionId() {
@@ -99,22 +99,15 @@ public class PublishedSectionData
     this.assessmentId = assessmentId;
   }
 
-  public void setAssessment(AssessmentIfc assessment)
-  {
+  public void setAssessment(AssessmentIfc assessment) {
     this.assessment = assessment;
   }
 
-  public AssessmentIfc getAssessment()
-  {
-      return assessment;
+  public AssessmentIfc getAssessment() {
+    return assessment;
   }
 
-/**
-  public AssessmentDataIfc getAssessment()
-  {
-      return (AssessmentDataIfc)assessment;
-  }
-*/
+  /** public AssessmentDataIfc getAssessment() { return (AssessmentDataIfc)assessment; } */
   public Integer getDuration() {
     return this.duration;
   }
@@ -208,14 +201,13 @@ public class PublishedSectionData
   }
 
   public void setSectionMetaDataSet(Set param) {
-    this.sectionMetaDataSet= param;
+    this.sectionMetaDataSet = param;
     this.sectionMetaDataMap = getSectionMetaDataMap(sectionMetaDataSet);
-
   }
 
   public HashMap getSectionMetaDataMap(Set metaDataSet) {
     HashMap metaDataMap = new HashMap();
-    if (metaDataSet != null){
+    if (metaDataSet != null) {
       for (Iterator i = metaDataSet.iterator(); i.hasNext(); ) {
         PublishedSectionMetaData metaData = (PublishedSectionMetaData) i.next();
         metaDataMap.put(metaData.getLabel(), metaData.getEntry());
@@ -224,11 +216,10 @@ public class PublishedSectionData
     return metaDataMap;
   }
 
-
   public void addSectionMetaData(String label, String entry) {
-    if (this.sectionMetaDataSet== null) {
+    if (this.sectionMetaDataSet == null) {
       setSectionMetaDataSet(new HashSet());
-      this.sectionMetaDataMap= new HashMap();
+      this.sectionMetaDataMap = new HashMap();
     }
     this.sectionMetaDataMap.put(label, entry);
     this.sectionMetaDataSet.add(new PublishedSectionMetaData(this, label, entry));
@@ -236,28 +227,27 @@ public class PublishedSectionData
 
   public ArrayList getItemArray() {
     ArrayList list = new ArrayList();
-    if(itemSet == null) itemSet = new HashSet();
+    if (itemSet == null) itemSet = new HashSet();
     Iterator iter = itemSet.iterator();
-    while (iter.hasNext()){
+    while (iter.hasNext()) {
       list.add(iter.next());
     }
     return list;
   }
 
   public String getSectionMetaDataByLabel(String label) {
-    return (String)this.sectionMetaDataMap.get(label);
+    return (String) this.sectionMetaDataMap.get(label);
   }
 
   public ArrayList getItemArraySortedForGrading() {
-  // this returns all items, used for grading
+    // this returns all items, used for grading
     ArrayList list = getItemArray();
     Collections.sort(list);
     return list;
   }
 
   public void addItem(ItemDataIfc item) {
-    if (itemSet == null)
-      itemSet = new HashSet();
+    if (itemSet == null) itemSet = new HashSet();
     itemSet.add(item);
   }
 
@@ -265,13 +255,12 @@ public class PublishedSectionData
     out.defaultWriteObject();
   }
 
-  private void readObject(java.io.ObjectInputStream in) throws IOException,
-      ClassNotFoundException {
+  private void readObject(java.io.ObjectInputStream in) throws IOException, ClassNotFoundException {
     in.defaultReadObject();
   }
 
   public TypeIfc getType() {
-      /*
+    /*
     TypeFacadeQueriesAPI typeFacadeQueries = PersistenceService.getInstance().getTypeFacadeQueries();
     TypeIfc type = typeFacadeQueries.getTypeFacadeById(this.typeId);
     TypeD typeD = new TypeD(type.getAuthority(), type.getDomain(),
@@ -279,12 +268,12 @@ public class PublishedSectionData
     typeD.setTypeId(this.typeId);
     return typeD;
       */
-      return null;
+    return null;
   }
 
   public int compareTo(Object o) {
-      PublishedSectionData a = (PublishedSectionData)o;
-      return sequence.compareTo(a.sequence);
+    PublishedSectionData a = (PublishedSectionData) o;
+    return sequence.compareTo(a.sequence);
   }
 
   public Set getSectionAttachmentSet() {
@@ -297,14 +286,13 @@ public class PublishedSectionData
 
   public List getSectionAttachmentList() {
     ArrayList list = new ArrayList();
-    if (sectionAttachmentSet != null){
+    if (sectionAttachmentSet != null) {
       Iterator iter = sectionAttachmentSet.iterator();
-      while (iter.hasNext()){
-        SectionAttachmentIfc a = (SectionAttachmentIfc)iter.next();
+      while (iter.hasNext()) {
+        SectionAttachmentIfc a = (SectionAttachmentIfc) iter.next();
         list.add(a);
       }
     }
     return list;
   }
-
 }

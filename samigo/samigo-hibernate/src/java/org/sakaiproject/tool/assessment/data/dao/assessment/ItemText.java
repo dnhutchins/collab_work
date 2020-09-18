@@ -1,49 +1,44 @@
-/**********************************************************************************
- * $URL$
- * $Id$
- ***********************************************************************************
+/**
+ * ******************************************************************************** $URL$ $Id$
+ * **********************************************************************************
  *
- * Copyright (c) 2004, 2005, 2006, 2008 The Sakai Foundation
+ * <p>Copyright (c) 2004, 2005, 2006, 2008 The Sakai Foundation
  *
- * Licensed under the Educational Community License, Version 2.0 (the "License");
- * you may not use this file except in compliance with the License.
- * You may obtain a copy of the License at
+ * <p>Licensed under the Educational Community License, Version 2.0 (the "License"); you may not use
+ * this file except in compliance with the License. You may obtain a copy of the License at
  *
- *       http://www.opensource.org/licenses/ECL-2.0
+ * <p>http://www.opensource.org/licenses/ECL-2.0
  *
- * Unless required by applicable law or agreed to in writing, software
- * distributed under the License is distributed on an "AS IS" BASIS,
- * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
- * See the License for the specific language governing permissions and
+ * <p>Unless required by applicable law or agreed to in writing, software distributed under the
+ * License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either
+ * express or implied. See the License for the specific language governing permissions and
  * limitations under the License.
  *
- **********************************************************************************/
-
+ * <p>********************************************************************************
+ */
 package org.sakaiproject.tool.assessment.data.dao.assessment;
 
 import java.io.IOException;
 import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.Collections;
-import java.util.Iterator;
-import java.util.List;
-import java.util.Set;
-import java.util.Map;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.Iterator;
+import java.util.List;
+import java.util.Map;
 import java.util.ResourceBundle;
-
+import java.util.Set;
 import org.sakaiproject.tool.assessment.data.dao.shared.TypeD;
 import org.sakaiproject.tool.assessment.data.ifc.assessment.AnswerIfc;
-import org.sakaiproject.tool.assessment.data.ifc.assessment.ItemTextAttachmentIfc;
 import org.sakaiproject.tool.assessment.data.ifc.assessment.ItemDataIfc;
+import org.sakaiproject.tool.assessment.data.ifc.assessment.ItemTextAttachmentIfc;
 import org.sakaiproject.tool.assessment.data.ifc.assessment.ItemTextIfc;
 
-public class ItemText
-    implements Serializable, ItemTextIfc, Comparable<ItemTextIfc> {
+public class ItemText implements Serializable, ItemTextIfc, Comparable<ItemTextIfc> {
 
   static ResourceBundle rb =
-    ResourceBundle.getBundle("org.sakaiproject.tool.assessment.bundle.Messages");
+      ResourceBundle.getBundle("org.sakaiproject.tool.assessment.bundle.Messages");
 
   private static final long serialVersionUID = 7526471155622776147L;
 
@@ -55,7 +50,7 @@ public class ItemText
 
   private Set<ItemTextAttachmentIfc> itemTextAttachmentSet;
   private Integer requiredOptionsCount;
-  
+
   public ItemText() {}
 
   public ItemText(ItemData item, Long sequence, String text, Set<AnswerIfc> answerSet) {
@@ -109,8 +104,7 @@ public class ItemText
     out.defaultWriteObject();
   }
 
-  private void readObject(java.io.ObjectInputStream in) throws IOException,
-      ClassNotFoundException {
+  private void readObject(java.io.ObjectInputStream in) throws IOException, ClassNotFoundException {
     in.defaultReadObject();
   }
 
@@ -123,7 +117,7 @@ public class ItemText
   }
 
   public int compareTo(ItemTextIfc o) {
-      return sequence.compareTo(o.getSequence());
+    return sequence.compareTo(o.getSequence());
   }
 
   public List<AnswerIfc> getAnswerArraySorted() {
@@ -133,18 +127,18 @@ public class ItemText
   }
 
   /**
-   * This is used for displaying the enumerated answers, with a distractor option if necessary.
-   * If the question has a distractor, it should be presented once and only once, at the end of the list of choices. Ex:
-   * A. Option 1
-   * B. Option 2
-   * C. None of the above
+   * This is used for displaying the enumerated answers, with a distractor option if necessary. If
+   * the question has a distractor, it should be presented once and only once, at the end of the
+   * list of choices. Ex: A. Option 1 B. Option 2 C. None of the above
+   *
    * @return
    */
   public List<AnswerIfc> getAnswerArrayWithDistractorSorted() {
     List<AnswerIfc> answers = getAnswerArraySorted();
     List<ItemTextIfc> questions = item.getItemTextArray();
 
-    // If the number of questions differs from the number of answers, there's either distractors or questions with the same answer
+    // If the number of questions differs from the number of answers, there's either distractors or
+    // questions with the same answer
     if (questions.size() != answers.size()) {
       for (ItemTextIfc question : questions) {
 
@@ -157,7 +151,8 @@ public class ItemText
           }
         }
 
-        // There's at least one distractor; add the distractor answer to the end of the list for presentation purposes
+        // There's at least one distractor; add the distractor answer to the end of the list for
+        // presentation purposes
         if (isDistractor) {
           Answer distractor = new Answer();
           distractor.setId(new Long(0));
@@ -174,133 +169,128 @@ public class ItemText
 
     return answers;
   }
-  
-	public Set<ItemTextAttachmentIfc> getItemTextAttachmentSet() {
-		return itemTextAttachmentSet;
-	}
 
-	public List<ItemTextAttachmentIfc> getItemTextAttachmentList() {
-		return new ArrayList<ItemTextAttachmentIfc>(itemTextAttachmentSet);
-	}
+  public Set<ItemTextAttachmentIfc> getItemTextAttachmentSet() {
+    return itemTextAttachmentSet;
+  }
 
-	public void setItemTextAttachmentSet(Set<ItemTextAttachmentIfc> itemTextAttachmentSet) {
-		this.itemTextAttachmentSet = itemTextAttachmentSet;
-	}
+  public List<ItemTextAttachmentIfc> getItemTextAttachmentList() {
+    return new ArrayList<ItemTextAttachmentIfc>(itemTextAttachmentSet);
+  }
 
-    public Map<Long, ItemTextAttachmentIfc> getItemTextAttachmentMap() {
-        final Map<Long, ItemTextAttachmentIfc> map = new HashMap<>();
-        if ( this.itemTextAttachmentSet == null || this.itemTextAttachmentSet.isEmpty() ) {
-            return map;
-        }
-        for (ItemTextAttachmentIfc a : this.itemTextAttachmentSet) {
-            map.put(a.getAttachmentId(), a);
-        }
-        return map;
+  public void setItemTextAttachmentSet(Set<ItemTextAttachmentIfc> itemTextAttachmentSet) {
+    this.itemTextAttachmentSet = itemTextAttachmentSet;
+  }
+
+  public Map<Long, ItemTextAttachmentIfc> getItemTextAttachmentMap() {
+    final Map<Long, ItemTextAttachmentIfc> map = new HashMap<>();
+    if (this.itemTextAttachmentSet == null || this.itemTextAttachmentSet.isEmpty()) {
+      return map;
+    }
+    for (ItemTextAttachmentIfc a : this.itemTextAttachmentSet) {
+      map.put(a.getAttachmentId(), a);
+    }
+    return map;
+  }
+
+  public void addItemTextAttachment(ItemTextAttachmentIfc attachment) {
+    if (attachment == null) {
+      return;
+    }
+    if (this.itemTextAttachmentSet == null) {
+      this.itemTextAttachmentSet = new HashSet<>();
+    }
+    attachment.setItemText(this);
+    this.itemTextAttachmentSet.add(attachment);
+  }
+
+  public void addNewItemTextAttachment(ItemTextAttachmentIfc attachment) {
+    if (attachment == null) {
+      return;
+    }
+    if (this.itemTextAttachmentSet == null) {
+      this.itemTextAttachmentSet = new HashSet<>();
+    }
+    Long attachmentId = attachment.getAttachmentId();
+    if (attachmentId != null) {
+      // We need to recreate the list again because it is deleted with every edition,
+      // so we need to clear the id, and remove the previous attachments
+      // in this way, hibernate will insert the new ones and not try to update.
+      attachment.setAttachmentId(null);
+      removeItemTextAttachmentById(attachmentId);
+    }
+    attachment.setItemText(this);
+    this.itemTextAttachmentSet.add(attachment);
+  }
+
+  public void removeItemTextAttachmentById(Long attachmentId) {
+    if (attachmentId == null) {
+      return;
+    }
+    if (this.itemTextAttachmentSet == null || this.itemTextAttachmentSet.isEmpty()) {
+      return;
+    }
+    Iterator i = this.itemTextAttachmentSet.iterator();
+    while (i.hasNext()) {
+      final ItemTextAttachmentIfc a = (ItemTextAttachmentIfc) i.next();
+      if (attachmentId.equals(a.getAttachmentId())) {
+        i.remove();
+        a.setItemText(null);
+      }
+    }
+  }
+
+  public void removeItemTextAttachment(ItemTextAttachmentIfc attachment) {
+    if (attachment == null) {
+      return;
+    }
+    attachment.setItemText(null);
+    if (this.itemTextAttachmentSet == null || this.itemTextAttachmentSet.isEmpty()) {
+      return;
+    }
+    this.itemTextAttachmentSet.remove(attachment);
+  }
+
+  // for EMI - Attachments at Answer Level
+  public boolean getHasAttachment() {
+    if (itemTextAttachmentSet != null && itemTextAttachmentSet.size() > 0) return true;
+    else return false;
+  }
+
+  // This is an actual EMI Question Item
+  // (i.e. not Theme or Lead In Text or the complete Answer Options list)
+  public boolean isEmiQuestionItemText() {
+    return getSequence() > 0;
+  }
+
+  public Integer getRequiredOptionsCount() {
+    if (requiredOptionsCount == null) {
+      return Integer.valueOf(1);
     }
 
-    public void addItemTextAttachment(ItemTextAttachmentIfc attachment) {
-        if ( attachment == null ) {
-            return;
-        }
-        if ( this.itemTextAttachmentSet == null ) {
-            this.itemTextAttachmentSet = new HashSet<>();
-        }
-        attachment.setItemText(this);
-        this.itemTextAttachmentSet.add(attachment);
+    return requiredOptionsCount;
+  }
+
+  public void setRequiredOptionsCount(Integer requiredOptionsCount) {
+    this.requiredOptionsCount = requiredOptionsCount;
+  }
+
+  public String getEmiCorrectOptionLabels() {
+    if (!item.getTypeId().equals(TypeD.EXTENDED_MATCHING_ITEMS)) return null;
+    if (!this.isEmiQuestionItemText()) return null;
+    if (answerSet == null) return null;
+    String correctOptionLabels = "";
+    Iterator<AnswerIfc> iter = getAnswerArraySorted().iterator();
+    while (iter.hasNext()) {
+      AnswerIfc answer = iter.next();
+      if (answer.getIsCorrect()) {
+        correctOptionLabels += answer.getLabel();
+      }
     }
+    return correctOptionLabels;
+  }
 
-    public void addNewItemTextAttachment(ItemTextAttachmentIfc attachment) {
-        if ( attachment == null ) {
-            return;
-        }
-        if ( this.itemTextAttachmentSet == null ) {
-            this.itemTextAttachmentSet = new HashSet<>();
-        }
-        Long attachmentId = attachment.getAttachmentId();
-        if (attachmentId != null){
-            //We need to recreate the list again because it is deleted with every edition,
-            //so we need to clear the id, and remove the previous attachments
-            //in this way, hibernate will insert the new ones and not try to update.
-            attachment.setAttachmentId(null);
-            removeItemTextAttachmentById(attachmentId);
-        }
-            attachment.setItemText(this);
-            this.itemTextAttachmentSet.add(attachment);
-    }
-
-    public void removeItemTextAttachmentById(Long attachmentId) {
-        if ( attachmentId == null ) {
-            return;
-        }
-        if ( this.itemTextAttachmentSet == null || this.itemTextAttachmentSet.isEmpty() ) {
-            return;
-        }
-        Iterator i = this.itemTextAttachmentSet.iterator();
-        while ( i.hasNext() ) {
-            final ItemTextAttachmentIfc a = (ItemTextAttachmentIfc)i.next();
-            if ( attachmentId.equals(a.getAttachmentId()) ) {
-                i.remove();
-                a.setItemText(null);
-            }
-        }
-    }
-
-    public void removeItemTextAttachment(ItemTextAttachmentIfc attachment) {
-        if ( attachment == null ) {
-            return;
-        }
-        attachment.setItemText(null);
-        if ( this.itemTextAttachmentSet == null || this.itemTextAttachmentSet.isEmpty() ) {
-            return;
-        }
-        this.itemTextAttachmentSet.remove(attachment);
-    }
-
-
-
-
-	  // for EMI - Attachments at Answer Level
-	  public boolean getHasAttachment(){
-	    if (itemTextAttachmentSet != null && itemTextAttachmentSet.size() >0)
-	      return true;
-	    else
-	      return false;    
-	  }
-	
-	  //This is an actual EMI Question Item 
-	  //(i.e. not Theme or Lead In Text or the complete Answer Options list) 
-	  public boolean isEmiQuestionItemText() {
-		  return getSequence() > 0;
-	  }
-
-	public Integer getRequiredOptionsCount() {
-		if (requiredOptionsCount == null) {
-			return Integer.valueOf(1);
-		}
-		
-		return requiredOptionsCount;
-	}
-
-	public void setRequiredOptionsCount(Integer requiredOptionsCount) {
-		this.requiredOptionsCount = requiredOptionsCount;
-	}
-	
-	public String getEmiCorrectOptionLabels() {
-		if (!item.getTypeId().equals(TypeD.EXTENDED_MATCHING_ITEMS)) return null;
-		if (!this.isEmiQuestionItemText()) return null;
-		if (answerSet==null) return null;
-		String correctOptionLabels = "";
-		Iterator<AnswerIfc> iter = getAnswerArraySorted().iterator();
-		while (iter.hasNext()) {
-			AnswerIfc answer = iter.next();
-			if (answer.getIsCorrect()) {
-				correctOptionLabels += answer.getLabel();
-			}
-		}
-		return correctOptionLabels;	
-	}
-	
-	public String toString(){
-		return getText();
-	}
+  public String toString() {
+    return getText();
+  }
 }

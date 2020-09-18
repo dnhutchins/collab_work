@@ -1,37 +1,32 @@
-/**********************************************************************************
- * $URL$
- * $Id$
- ***********************************************************************************
+/**
+ * ******************************************************************************** $URL$ $Id$
+ * **********************************************************************************
  *
- * Copyright (c) 2004, 2005, 2006, 2008 The Sakai Foundation
+ * <p>Copyright (c) 2004, 2005, 2006, 2008 The Sakai Foundation
  *
- * Licensed under the Educational Community License, Version 2.0 (the "License");
- * you may not use this file except in compliance with the License.
- * You may obtain a copy of the License at
+ * <p>Licensed under the Educational Community License, Version 2.0 (the "License"); you may not use
+ * this file except in compliance with the License. You may obtain a copy of the License at
  *
- *       http://www.opensource.org/licenses/ECL-2.0
+ * <p>http://www.opensource.org/licenses/ECL-2.0
  *
- * Unless required by applicable law or agreed to in writing, software
- * distributed under the License is distributed on an "AS IS" BASIS,
- * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
- * See the License for the specific language governing permissions and
+ * <p>Unless required by applicable law or agreed to in writing, software distributed under the
+ * License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either
+ * express or implied. See the License for the specific language governing permissions and
  * limitations under the License.
  *
- **********************************************************************************/
-
+ * <p>********************************************************************************
+ */
 package org.sakaiproject.tool.assessment.data.dao.authz;
 
-import org.sakaiproject.tool.assessment.data.ifc.authz.AuthorizationIfc;
-import java.util.Date;
 import java.io.Serializable;
+import java.util.Date;
+import org.sakaiproject.tool.assessment.data.ifc.authz.AuthorizationIfc;
 
-public class AuthorizationData implements AuthorizationIfc, Serializable
-{
-  /**
-	 * 
-	 */
-	private static final long serialVersionUID = -1460106795359785530L;
-private String agentId;
+public class AuthorizationData implements AuthorizationIfc, Serializable {
+  /** */
+  private static final long serialVersionUID = -1460106795359785530L;
+
+  private String agentId;
   private String functionId;
   private String qualifierId;
   private Date effectiveDate;
@@ -43,13 +38,8 @@ private String agentId;
   private Long surrogateKey;
   private Integer lockId;
 
-
-  /**
-   * Creates a new AuthorizationBean object.
-   */
-  public AuthorizationData()
-  {
-  }
+  /** Creates a new AuthorizationBean object. */
+  public AuthorizationData() {}
 
   /**
    * Creates a new AuthorizationBean object.
@@ -62,10 +52,14 @@ private String agentId;
    * @param isExplicit DOCUMENTATION PENDING
    */
   public AuthorizationData(
-    String agentId, String functionId, String qualifierId,
-    Date effectiveDate, Date expirationDate,
-    String lastModifiedBy, Date lastModifiedDate, Boolean isExplicit)
-  {
+      String agentId,
+      String functionId,
+      String qualifierId,
+      Date effectiveDate,
+      Date expirationDate,
+      String lastModifiedBy,
+      Date lastModifiedDate,
+      Boolean isExplicit) {
     this.agentId = agentId;
     this.functionId = functionId;
     this.qualifierId = qualifierId;
@@ -76,83 +70,67 @@ private String agentId;
     this.isExplicit = isExplicit;
   }
 
-  public String getAgentIdString()
-  {
+  public String getAgentIdString() {
     return this.agentId;
   }
 
-  public void setAgentIdString(String id)
-  {
+  public void setAgentIdString(String id) {
     this.agentId = id;
   }
 
-  public String getFunctionId()
-  {
+  public String getFunctionId() {
     return this.functionId;
   }
 
-  public void setFunctionId(String id)
-  {
+  public void setFunctionId(String id) {
     this.functionId = id;
   }
 
-  public String getQualifierId()
-  {
+  public String getQualifierId() {
     return this.qualifierId;
   }
 
-  public void setQualifierId(String id)
-  {
+  public void setQualifierId(String id) {
     this.qualifierId = id;
   }
 
-  public Date getAuthorizationEffectiveDate()
-  {
+  public Date getAuthorizationEffectiveDate() {
     return this.effectiveDate;
   }
 
-  public void setAuthorizationEffectiveDate(Date cal)
-  {
+  public void setAuthorizationEffectiveDate(Date cal) {
     this.effectiveDate = cal;
   }
 
-  public Date getAuthorizationExpirationDate()
-  {
+  public Date getAuthorizationExpirationDate() {
     return this.expirationDate;
   }
 
-  public void setAuthorizationExpirationDate(Date cal)
-  {
+  public void setAuthorizationExpirationDate(Date cal) {
     this.expirationDate = cal;
   }
 
-  public String getLastModifiedBy()
-  {
+  public String getLastModifiedBy() {
     return this.lastModifiedBy;
   }
 
-  public void setLastModifiedBy(String id)
-  {
+  public void setLastModifiedBy(String id) {
     this.lastModifiedBy = id;
   }
 
-  public Date getLastModifiedDate()
-  {
+  public Date getLastModifiedDate() {
     return this.lastModifiedDate;
   }
 
-  public void setLastModifiedDate(Date cal)
-  {
+  public void setLastModifiedDate(Date cal) {
     this.lastModifiedDate = cal;
   }
 
-  public Boolean getIsExplicitBoolean()
-  {
+  public Boolean getIsExplicitBoolean() {
     return this.isExplicit;
   }
 
-  public void setIsExplicitBoolean(Boolean type)
-  {
+  public void setIsExplicitBoolean(Boolean type) {
     this.isExplicit = type;
   }
 
@@ -163,83 +141,61 @@ private String agentId;
     long nowMillis = (new Date()).getTime();
     boolean returnVal = false;
 
-    switch(effectiveVal + expirationVal)
-    {
+    switch (effectiveVal + expirationVal) {
       case 0: // both are null
         returnVal = true;
         break;
 
       case 1: // effectiveDate is not null
-        if(nowMillis > getAuthorizationEffectiveDate().getTime())
-          returnVal = true;
-        else
-          returnVal = false;
+        if (nowMillis > getAuthorizationEffectiveDate().getTime()) returnVal = true;
+        else returnVal = false;
         break;
 
       case 2: // expirationDate is not null
-        if(nowMillis < getAuthorizationExpirationDate().getTime())
-          returnVal = true;
-        else
-          returnVal = false;
+        if (nowMillis < getAuthorizationExpirationDate().getTime()) returnVal = true;
+        else returnVal = false;
         break;
 
       case 3: // both effectiveDate and expirationDate are not null
-        if((nowMillis > getAuthorizationEffectiveDate().getTime()) &&
-            (nowMillis < getAuthorizationExpirationDate().getTime()))
-          returnVal = true;
-        else
-          returnVal = false;
+        if ((nowMillis > getAuthorizationEffectiveDate().getTime())
+            && (nowMillis < getAuthorizationExpirationDate().getTime())) returnVal = true;
+        else returnVal = false;
         break;
     }
     return Boolean.valueOf(returnVal);
   }
 
-  /**
-   * @return Returns the lockId.
-   */
-  public final Integer getLockId()
-  {
+  /** @return Returns the lockId. */
+  public final Integer getLockId() {
     return lockId;
   }
-  /**
-   * @param lockId The lockId to set.
-   */
-  public final void setLockId(Integer lockId)
-  {
+  /** @param lockId The lockId to set. */
+  public final void setLockId(Integer lockId) {
     this.lockId = lockId;
   }
-  /**
-   * @return Returns the surrogateKey.
-   */
-  public final Long getSurrogateKey()
-  {
+  /** @return Returns the surrogateKey. */
+  public final Long getSurrogateKey() {
     return surrogateKey;
   }
-  /**
-   * @param surrogateKey The surrogateKey to set.
-   */
-  public final void setSurrogateKey(Long surrogateKey)
-  {
+  /** @param surrogateKey The surrogateKey to set. */
+  public final void setSurrogateKey(Long surrogateKey) {
     this.surrogateKey = surrogateKey;
   }
 
-  public boolean equals(Object authorization)
-  {
+  public boolean equals(Object authorization) {
     boolean returnValue = false;
-    if (this == authorization)
-      returnValue = true;
-    if (authorization != null && authorization.getClass()==this.getClass()){
+    if (this == authorization) returnValue = true;
+    if (authorization != null && authorization.getClass() == this.getClass()) {
       AuthorizationData a = (AuthorizationData) authorization;
       if ((this.getAgentIdString()).equals(a.getAgentIdString())
-         && (this.getFunctionId()).equals(a.getFunctionId())
-         && (this.getQualifierId()).equals(a.getQualifierId()))
-        returnValue = true;
+          && (this.getFunctionId()).equals(a.getFunctionId())
+          && (this.getQualifierId()).equals(a.getQualifierId())) returnValue = true;
     }
     return returnValue;
   }
 
-  public int hashCode()
-  {
-    return (this.getAgentIdString() + ":"+ this.getFunctionId() +":"+ this.getQualifierId()).hashCode();
+  public int hashCode() {
+    return (this.getAgentIdString() + ":" + this.getFunctionId() + ":" + this.getQualifierId())
+        .hashCode();
   }
 }

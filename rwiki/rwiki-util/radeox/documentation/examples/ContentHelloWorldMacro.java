@@ -21,22 +21,20 @@
  * --LICENSE NOTICE--
  */
 
-
 package examples;
-
-import org.radeox.macro.BaseMacro;
-import org.radeox.macro.parameter.MacroParameter;
 
 import java.io.IOException;
 import java.io.Writer;
+import org.radeox.macro.BaseMacro;
+import org.radeox.macro.parameter.MacroParameter;
 
 public class ContentHelloWorldMacro extends BaseMacro {
-// cut:start-1
+  // cut:start-1
   public void execute(Writer writer, MacroParameter params)
-    throws IllegalArgumentException, IOException {
+      throws IllegalArgumentException, IOException {
     writer.write("hello " + params.getContent());
   }
-// cut:end-1
+  // cut:end-1
 
   public String getName() {
     return "hello";

@@ -1,24 +1,21 @@
-/**********************************************************************************
- * $URL$
- * $Id$
- ***********************************************************************************
+/**
+ * ******************************************************************************** $URL$ $Id$
+ * **********************************************************************************
  *
- * Copyright (c) 2004, 2005, 2006, 2007, 2008, 2009 The Sakai Foundation
+ * <p>Copyright (c) 2004, 2005, 2006, 2007, 2008, 2009 The Sakai Foundation
  *
- * Licensed under the Educational Community License, Version 2.0 (the "License");
- * you may not use this file except in compliance with the License.
- * You may obtain a copy of the License at
+ * <p>Licensed under the Educational Community License, Version 2.0 (the "License"); you may not use
+ * this file except in compliance with the License. You may obtain a copy of the License at
  *
- *       http://www.opensource.org/licenses/ECL-2.0
+ * <p>http://www.opensource.org/licenses/ECL-2.0
  *
- * Unless required by applicable law or agreed to in writing, software
- * distributed under the License is distributed on an "AS IS" BASIS,
- * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
- * See the License for the specific language governing permissions and
+ * <p>Unless required by applicable law or agreed to in writing, software distributed under the
+ * License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either
+ * express or implied. See the License for the specific language governing permissions and
  * limitations under the License.
  *
- **********************************************************************************/
-
+ * <p>********************************************************************************
+ */
 package org.sakaiproject.tool.assessment.facade;
 
 import java.math.BigDecimal;
@@ -30,11 +27,9 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-
 import lombok.Getter;
 import lombok.Setter;
 import lombok.extern.slf4j.Slf4j;
-
 import org.sakaiproject.tool.assessment.data.dao.assessment.AssessmentData;
 import org.sakaiproject.tool.assessment.data.dao.assessment.PublishedMetaData;
 import org.sakaiproject.tool.assessment.data.ifc.assessment.AssessmentAccessControlIfc;
@@ -50,10 +45,9 @@ import org.sakaiproject.tool.assessment.services.assessment.PublishedAssessmentS
 
 @Slf4j
 public class PublishedAssessmentFacade
-    implements java.io.Serializable, PublishedAssessmentIfc, Cloneable
-{
+    implements java.io.Serializable, PublishedAssessmentIfc, Cloneable {
   private static final long serialVersionUID = 7526471155622776147L;
-  public static final Integer ACTIVE_STATUS =  Integer.valueOf(1);
+  public static final Integer ACTIVE_STATUS = Integer.valueOf(1);
   public static final Integer INACTIVE_STATUS = Integer.valueOf(0);
   public static final Integer ANY_STATUS = Integer.valueOf(2);
   private PublishedAssessmentIfc data;
@@ -112,127 +106,306 @@ public class PublishedAssessmentFacade
   private boolean selected;
   private Long categoryId;
 
-  public PublishedAssessmentFacade() {
-  }
+  public PublishedAssessmentFacade() {}
 
   // constructor for remove published assessment
-  public PublishedAssessmentFacade(Long id, String title, String createdBy){
-	  this.publishedAssessmentId = id;
-	  this.title = title;
-	  this.createdBy = createdBy;
+  public PublishedAssessmentFacade(Long id, String title, String createdBy) {
+    this.publishedAssessmentId = id;
+    this.title = title;
+    this.createdBy = createdBy;
   }
 
   // constructor that whole min. info, used for listing
-  public PublishedAssessmentFacade(Long id, String title, String releaseTo,
-                                 Date startDate, Date dueDate, Map releaseToGroups){
-	  this(id, title, releaseTo, startDate, dueDate, releaseToGroups, null, null);
-  }
-  
-  public PublishedAssessmentFacade(Long id, String title, String releaseTo,
-		  Date startDate, Date dueDate, Map releaseToGroups, Date lastModifiedDate, String lastModifiedBy){
-	  this(id, title, releaseTo, startDate, dueDate, null, null, releaseToGroups, lastModifiedDate, lastModifiedBy, null, null, null);
+  public PublishedAssessmentFacade(
+      Long id, String title, String releaseTo, Date startDate, Date dueDate, Map releaseToGroups) {
+    this(id, title, releaseTo, startDate, dueDate, releaseToGroups, null, null);
   }
 
-  public PublishedAssessmentFacade(Long id, String title, String releaseTo,
-		  Date startDate, Date dueDate, Integer status, Map releaseToGroups, Date lastModifiedDate, String lastModifiedBy){
-	  this(id, title, releaseTo, startDate, dueDate, null, status, releaseToGroups, lastModifiedDate, lastModifiedBy, null, null, null);
+  public PublishedAssessmentFacade(
+      Long id,
+      String title,
+      String releaseTo,
+      Date startDate,
+      Date dueDate,
+      Map releaseToGroups,
+      Date lastModifiedDate,
+      String lastModifiedBy) {
+    this(
+        id,
+        title,
+        releaseTo,
+        startDate,
+        dueDate,
+        null,
+        null,
+        releaseToGroups,
+        lastModifiedDate,
+        lastModifiedBy,
+        null,
+        null,
+        null);
   }
 
-  public PublishedAssessmentFacade(Long id, String title, String releaseTo,
-		  Date startDate, Date dueDate, Date retractDate, Integer status, Map releaseToGroups, 
-		  Date lastModifiedDate, String lastModifiedBy, Integer lateHandling,
-		  Boolean unlimitedSubmissions, Integer submissionsAllowed){
-	  this.publishedAssessmentId = id;
-	  this.title = title;
-	  this.releaseTo = releaseTo;
-	  this.startDate = startDate;
-	  this.dueDate = dueDate;
-	  this.retractDate = retractDate;
-	  this.status = status;
-	  this.lastModifiedDate = lastModifiedDate;
-	  this.lastModifiedBy = lastModifiedBy;
-	  this.releaseToGroups = releaseToGroups;
-	  this.lateHandling = lateHandling;
-	  this.unlimitedSubmissions = unlimitedSubmissions;
-	  this.submissionsAllowed = submissionsAllowed;
-          
-	  setGroupCount();
+  public PublishedAssessmentFacade(
+      Long id,
+      String title,
+      String releaseTo,
+      Date startDate,
+      Date dueDate,
+      Integer status,
+      Map releaseToGroups,
+      Date lastModifiedDate,
+      String lastModifiedBy) {
+    this(
+        id,
+        title,
+        releaseTo,
+        startDate,
+        dueDate,
+        null,
+        status,
+        releaseToGroups,
+        lastModifiedDate,
+        lastModifiedBy,
+        null,
+        null,
+        null);
+  }
+
+  public PublishedAssessmentFacade(
+      Long id,
+      String title,
+      String releaseTo,
+      Date startDate,
+      Date dueDate,
+      Date retractDate,
+      Integer status,
+      Map releaseToGroups,
+      Date lastModifiedDate,
+      String lastModifiedBy,
+      Integer lateHandling,
+      Boolean unlimitedSubmissions,
+      Integer submissionsAllowed) {
+    this.publishedAssessmentId = id;
+    this.title = title;
+    this.releaseTo = releaseTo;
+    this.startDate = startDate;
+    this.dueDate = dueDate;
+    this.retractDate = retractDate;
+    this.status = status;
+    this.lastModifiedDate = lastModifiedDate;
+    this.lastModifiedBy = lastModifiedBy;
+    this.releaseToGroups = releaseToGroups;
+    this.lateHandling = lateHandling;
+    this.unlimitedSubmissions = unlimitedSubmissions;
+    this.submissionsAllowed = submissionsAllowed;
+
+    setGroupCount();
   }
 
   // constructor that whole min. info, used for listing
-  public PublishedAssessmentFacade(Long id, String title, String releaseTo,
-                                 Date startDate, Date dueDate, Date retractDate,
-                                 Date feedbackDate, Integer feedbackDelivery, Integer feedbackComponentOption, Integer feedbackAuthoring,
-                                 Integer lateHandling, Boolean unlimitedSubmissions,
-                                 Integer submissionsAllowed, Date feedbackEndDate, Double feedbackScoreThreshold){
-    
-	  this(id, title, releaseTo, startDate, dueDate, retractDate, feedbackDate,
-			  feedbackDelivery, feedbackComponentOption, feedbackAuthoring, lateHandling, unlimitedSubmissions, submissionsAllowed, null, null, null, feedbackEndDate, feedbackScoreThreshold);  
-  }
-  
-  public PublishedAssessmentFacade(Long id, String title, String releaseTo,
-          Date startDate, Date dueDate, Date retractDate,
-          Date feedbackDate, Integer feedbackDelivery,  Integer feedbackComponentOption,Integer feedbackAuthoring,
-          Integer lateHandling, Boolean unlimitedSubmissions,
-          Integer submissionsAllowed, Integer scoringType, Date feedbackEndDate, Double feedbackScoreThreshold){
+  public PublishedAssessmentFacade(
+      Long id,
+      String title,
+      String releaseTo,
+      Date startDate,
+      Date dueDate,
+      Date retractDate,
+      Date feedbackDate,
+      Integer feedbackDelivery,
+      Integer feedbackComponentOption,
+      Integer feedbackAuthoring,
+      Integer lateHandling,
+      Boolean unlimitedSubmissions,
+      Integer submissionsAllowed,
+      Date feedbackEndDate,
+      Double feedbackScoreThreshold) {
 
-	  this(id, title, releaseTo, startDate, dueDate, retractDate, feedbackDate,
-			  feedbackDelivery, feedbackComponentOption, feedbackAuthoring, lateHandling, unlimitedSubmissions, submissionsAllowed, scoringType, null, null, feedbackEndDate, feedbackScoreThreshold);  
+    this(
+        id,
+        title,
+        releaseTo,
+        startDate,
+        dueDate,
+        retractDate,
+        feedbackDate,
+        feedbackDelivery,
+        feedbackComponentOption,
+        feedbackAuthoring,
+        lateHandling,
+        unlimitedSubmissions,
+        submissionsAllowed,
+        null,
+        null,
+        null,
+        feedbackEndDate,
+        feedbackScoreThreshold);
   }
-  
-  public PublishedAssessmentFacade(Long id, String title, String releaseTo,
-			Date startDate, Date dueDate, Date retractDate, Date feedbackDate,
-			Integer feedbackDelivery, Integer feedbackComponentOption, Integer feedbackAuthoring,
-			Integer lateHandling, Boolean unlimitedSubmissions,
-			Integer submissionsAllowed, Integer scoringType, Integer status, Date feedbackEndDate, Double feedbackScoreThreshold) {
-	  this(id, title, releaseTo, startDate, dueDate, retractDate, feedbackDate,
-			  feedbackDelivery,feedbackComponentOption, feedbackAuthoring, lateHandling, unlimitedSubmissions, submissionsAllowed, scoringType, status, null, feedbackEndDate, feedbackScoreThreshold);  
-	  
-  }
-  
-  public PublishedAssessmentFacade(Long id, String title, String releaseTo,
-			Date startDate, Date dueDate, Date retractDate, Date feedbackDate,
-			Integer feedbackDelivery,  Integer feedbackComponentOption,Integer feedbackAuthoring,
-			Integer lateHandling, Boolean unlimitedSubmissions,
-			Integer submissionsAllowed, Integer scoringType, Integer status, Date lastModifiedDate, Date feedbackEndDate, Double feedbackScoreThreshold) {
-	  this(id, title, releaseTo, startDate, dueDate, retractDate, feedbackDate,
-			  feedbackDelivery,feedbackComponentOption, feedbackAuthoring, lateHandling, unlimitedSubmissions, submissionsAllowed, scoringType, status, lastModifiedDate, null, feedbackEndDate, feedbackScoreThreshold);  
-	  
-  }
-  public PublishedAssessmentFacade(Long id, String title, String releaseTo,
-			Date startDate, Date dueDate, Date retractDate, Date feedbackDate,
-			Integer feedbackDelivery,  Integer feedbackComponentOption,Integer feedbackAuthoring,
-			Integer lateHandling, Boolean unlimitedSubmissions,
-			Integer submissionsAllowed, Integer scoringType, Integer status, Date lastModifiedDate, Integer timeLimit, Date feedbackEndDate, Double feedbackScoreThreshold) {
-		this.publishedAssessmentId = id;
-		this.title = title;
-		this.releaseTo = releaseTo;
-		this.startDate = startDate;
-		this.dueDate = dueDate;
-		this.retractDate = retractDate;
-		this.feedbackDelivery = feedbackDelivery; // =publishedFeedback.feedbackDelivery
-		this.feedbackComponentOption = feedbackComponentOption;
-		this.feedbackAuthoring = feedbackAuthoring; // =publishedFeedback.feedbackAuthoring
-		this.feedbackDate = feedbackDate;
-		this.lateHandling = lateHandling;
-		if (unlimitedSubmissions != null)
-			this.unlimitedSubmissions = unlimitedSubmissions;
-		else
-			this.unlimitedSubmissions = Boolean.TRUE;
-		if (submissionsAllowed == null)
-			this.submissionsAllowed = Integer.valueOf(0);
-		else
-			this.submissionsAllowed = submissionsAllowed;
-		this.scoringType = scoringType;
-		this.status = status;
-		this.lastModifiedDate = lastModifiedDate;
-	    this.timeLimit = timeLimit;
-	    this.feedbackEndDate = feedbackEndDate;
-	    this.feedbackScoreThreshold = feedbackScoreThreshold;
-	}
 
+  public PublishedAssessmentFacade(
+      Long id,
+      String title,
+      String releaseTo,
+      Date startDate,
+      Date dueDate,
+      Date retractDate,
+      Date feedbackDate,
+      Integer feedbackDelivery,
+      Integer feedbackComponentOption,
+      Integer feedbackAuthoring,
+      Integer lateHandling,
+      Boolean unlimitedSubmissions,
+      Integer submissionsAllowed,
+      Integer scoringType,
+      Date feedbackEndDate,
+      Double feedbackScoreThreshold) {
 
-  public PublishedAssessmentFacade(Long id, String title, AssessmentAccessControlIfc publishedAccessControl){
+    this(
+        id,
+        title,
+        releaseTo,
+        startDate,
+        dueDate,
+        retractDate,
+        feedbackDate,
+        feedbackDelivery,
+        feedbackComponentOption,
+        feedbackAuthoring,
+        lateHandling,
+        unlimitedSubmissions,
+        submissionsAllowed,
+        scoringType,
+        null,
+        null,
+        feedbackEndDate,
+        feedbackScoreThreshold);
+  }
+
+  public PublishedAssessmentFacade(
+      Long id,
+      String title,
+      String releaseTo,
+      Date startDate,
+      Date dueDate,
+      Date retractDate,
+      Date feedbackDate,
+      Integer feedbackDelivery,
+      Integer feedbackComponentOption,
+      Integer feedbackAuthoring,
+      Integer lateHandling,
+      Boolean unlimitedSubmissions,
+      Integer submissionsAllowed,
+      Integer scoringType,
+      Integer status,
+      Date feedbackEndDate,
+      Double feedbackScoreThreshold) {
+    this(
+        id,
+        title,
+        releaseTo,
+        startDate,
+        dueDate,
+        retractDate,
+        feedbackDate,
+        feedbackDelivery,
+        feedbackComponentOption,
+        feedbackAuthoring,
+        lateHandling,
+        unlimitedSubmissions,
+        submissionsAllowed,
+        scoringType,
+        status,
+        null,
+        feedbackEndDate,
+        feedbackScoreThreshold);
+  }
+
+  public PublishedAssessmentFacade(
+      Long id,
+      String title,
+      String releaseTo,
+      Date startDate,
+      Date dueDate,
+      Date retractDate,
+      Date feedbackDate,
+      Integer feedbackDelivery,
+      Integer feedbackComponentOption,
+      Integer feedbackAuthoring,
+      Integer lateHandling,
+      Boolean unlimitedSubmissions,
+      Integer submissionsAllowed,
+      Integer scoringType,
+      Integer status,
+      Date lastModifiedDate,
+      Date feedbackEndDate,
+      Double feedbackScoreThreshold) {
+    this(
+        id,
+        title,
+        releaseTo,
+        startDate,
+        dueDate,
+        retractDate,
+        feedbackDate,
+        feedbackDelivery,
+        feedbackComponentOption,
+        feedbackAuthoring,
+        lateHandling,
+        unlimitedSubmissions,
+        submissionsAllowed,
+        scoringType,
+        status,
+        lastModifiedDate,
+        null,
+        feedbackEndDate,
+        feedbackScoreThreshold);
+  }
+
+  public PublishedAssessmentFacade(
+      Long id,
+      String title,
+      String releaseTo,
+      Date startDate,
+      Date dueDate,
+      Date retractDate,
+      Date feedbackDate,
+      Integer feedbackDelivery,
+      Integer feedbackComponentOption,
+      Integer feedbackAuthoring,
+      Integer lateHandling,
+      Boolean unlimitedSubmissions,
+      Integer submissionsAllowed,
+      Integer scoringType,
+      Integer status,
+      Date lastModifiedDate,
+      Integer timeLimit,
+      Date feedbackEndDate,
+      Double feedbackScoreThreshold) {
+    this.publishedAssessmentId = id;
+    this.title = title;
+    this.releaseTo = releaseTo;
+    this.startDate = startDate;
+    this.dueDate = dueDate;
+    this.retractDate = retractDate;
+    this.feedbackDelivery = feedbackDelivery; // =publishedFeedback.feedbackDelivery
+    this.feedbackComponentOption = feedbackComponentOption;
+    this.feedbackAuthoring = feedbackAuthoring; // =publishedFeedback.feedbackAuthoring
+    this.feedbackDate = feedbackDate;
+    this.lateHandling = lateHandling;
+    if (unlimitedSubmissions != null) this.unlimitedSubmissions = unlimitedSubmissions;
+    else this.unlimitedSubmissions = Boolean.TRUE;
+    if (submissionsAllowed == null) this.submissionsAllowed = Integer.valueOf(0);
+    else this.submissionsAllowed = submissionsAllowed;
+    this.scoringType = scoringType;
+    this.status = status;
+    this.lastModifiedDate = lastModifiedDate;
+    this.timeLimit = timeLimit;
+    this.feedbackEndDate = feedbackEndDate;
+    this.feedbackScoreThreshold = feedbackScoreThreshold;
+  }
+
+  public PublishedAssessmentFacade(
+      Long id, String title, AssessmentAccessControlIfc publishedAccessControl) {
     this.publishedAssessmentId = id;
     this.title = title;
     this.publishedAccessControl = publishedAccessControl;
@@ -240,29 +413,28 @@ public class PublishedAssessmentFacade
 
   public PublishedAssessmentFacade(PublishedAssessmentIfc data, Boolean loadSection) {
     setProperties(data);
-    if (loadSection.equals(Boolean.TRUE))
-      this.publishedSectionSet = data.getSectionSet();
+    if (loadSection.equals(Boolean.TRUE)) this.publishedSectionSet = data.getSectionSet();
   }
 
   public PublishedAssessmentFacade(PublishedAssessmentIfc data) {
     setProperties(data);
     this.publishedSectionSet = data.getSectionSet();
   }
-  
+
   public PublishedAssessmentFacade(PublishedAssessmentIfc data, Map releaseToGroups) {
     setProperties(data);
     this.publishedSectionSet = data.getSectionSet();
     this.releaseToGroups = releaseToGroups;
   }
-  
+
   public PublishedAssessmentFacade(AssessmentIfc data) {
     this((PublishedAssessmentIfc) data);
   }
 
-  private void setProperties(PublishedAssessmentIfc data){
+  private void setProperties(PublishedAssessmentIfc data) {
     this.data = data;
     this.publishedAssessmentId = data.getPublishedAssessmentId();
-    this.assessmentId= data.getAssessmentId();
+    this.assessmentId = data.getAssessmentId();
     this.title = data.getTitle();
     this.description = data.getDescription();
     this.comments = data.getComments();
@@ -278,13 +450,12 @@ public class PublishedAssessmentFacade
     this.publishedAccessControl = data.getAssessmentAccessControl();
     this.publishedFeedback = data.getAssessmentFeedback();
     this.publishedEvaluationModel = data.getEvaluationModel();
-    this.publishedMetaDataMap = data.getAssessmentMetaDataMap(
-        this.publishedMetaDataSet);
+    this.publishedMetaDataMap = data.getAssessmentMetaDataMap(this.publishedMetaDataSet);
     this.publishedSecuredIPAddressSet = data.getSecuredIPAddressSet();
     this.publishedAssessmentAttachmentSet = data.getAssessmentAttachmentSet();
   }
 
-  public Long getPublishedAssessmentId(){
+  public Long getPublishedAssessmentId() {
     return publishedAssessmentId;
   }
 
@@ -294,7 +465,7 @@ public class PublishedAssessmentFacade
   }
 
   // assessment returns is AssessmentFacade
-  public AssessmentIfc getAssessment(){
+  public AssessmentIfc getAssessment() {
     return assessment;
   }
 
@@ -303,11 +474,11 @@ public class PublishedAssessmentFacade
     this.assessment = (AssessmentFacade) assessment;
     AssessmentData d = (AssessmentData) this.assessment.getData();
     this.data.setAssessmentId(d.getAssessmentBaseId());
-    //this.data.setAssessment(d);
+    // this.data.setAssessment(d);
   }
 
   // override the following method from AssessmentData
-  public Long getAssessmentId(){
+  public Long getAssessmentId() {
     return assessmentId;
   }
 
@@ -329,24 +500,21 @@ public class PublishedAssessmentFacade
     return isTemplate;
   }
 
-  public void setIsTemplate(Boolean isTemplate) {
-  }
+  public void setIsTemplate(Boolean isTemplate) {}
 
   // published assessment don't have parent
   public Long getParentId() {
     return null;
   }
 
-  public void setParentId(Long parentId) {
-  }
+  public void setParentId(Long parentId) {}
 
   // published assessment don't have a template
   public Long getAssessmentTemplateId() {
     return null;
   }
 
-  public void setAssessmentTemplateId(Long assessmentTemplateId) {
-  }
+  public void setAssessmentTemplateId(Long assessmentTemplateId) {}
 
   public String getTitle() {
     return title;
@@ -445,7 +613,7 @@ public class PublishedAssessmentFacade
   }
 
   public void setLastModifiedBy(String lastModifiedBy) {
-    this.lastModifiedBy =lastModifiedBy;
+    this.lastModifiedBy = lastModifiedBy;
     this.data.setLastModifiedBy(lastModifiedBy);
   }
 
@@ -462,8 +630,7 @@ public class PublishedAssessmentFacade
     return publishedAccessControl;
   }
 
-  public void setAssessmentAccessControl(AssessmentAccessControlIfc
-                                  publishedAccessControl) {
+  public void setAssessmentAccessControl(AssessmentAccessControlIfc publishedAccessControl) {
     this.publishedAccessControl = publishedAccessControl;
     this.data.setAssessmentAccessControl(publishedAccessControl);
   }
@@ -497,7 +664,7 @@ public class PublishedAssessmentFacade
 
   public HashMap getAssessmentMetaDataMap(Set publishedMetaDataSet) {
     HashMap publishedMetaDataMap = new HashMap();
-    if (publishedMetaDataSet !=null){
+    if (publishedMetaDataSet != null) {
       for (Iterator i = publishedMetaDataSet.iterator(); i.hasNext(); ) {
         PublishedMetaData publishedMetaData = (PublishedMetaData) i.next();
         publishedMetaDataMap.put(publishedMetaData.getLabel(), publishedMetaData.getEntry());
@@ -508,7 +675,7 @@ public class PublishedAssessmentFacade
 
   public HashMap getAssessmentMetaDataMap() {
     HashMap publishedMetaDataMap = new HashMap();
-    if (this.publishedMetaDataSet !=null){
+    if (this.publishedMetaDataSet != null) {
       for (Iterator i = this.publishedMetaDataSet.iterator(); i.hasNext(); ) {
         PublishedMetaData publishedMetaData = (PublishedMetaData) i.next();
         publishedMetaDataMap.put(publishedMetaData.getLabel(), publishedMetaData.getEntry());
@@ -518,23 +685,21 @@ public class PublishedAssessmentFacade
   }
 
   public String getAssessmentMetaDataByLabel(String label) {
-    return (String)publishedMetaDataMap.get(label);
+    return (String) publishedMetaDataMap.get(label);
   }
 
   public void addAssessmentMetaData(String label, String entry) {
-	this.publishedMetaDataMap = getAssessmentMetaDataMap();	  
-    if (this.publishedMetaDataMap.get(label)!=null){
+    this.publishedMetaDataMap = getAssessmentMetaDataMap();
+    if (this.publishedMetaDataMap.get(label) != null) {
       // just update
       Iterator iter = this.publishedMetaDataSet.iterator();
-      while (iter.hasNext()){
+      while (iter.hasNext()) {
         PublishedMetaData metadata = (PublishedMetaData) iter.next();
-        if (metadata.getLabel().equals(label))
-          metadata.setEntry(entry);
+        if (metadata.getLabel().equals(label)) metadata.setEntry(entry);
       }
-    }
-    else{ // add
+    } else { // add
       PublishedMetaData metadata = null;
-      if (entry!=null && !("").equals(entry.trim())){
+      if (entry != null && !("").equals(entry.trim())) {
         metadata = new PublishedMetaData(this.data, label, entry);
         this.publishedMetaDataSet.add(metadata);
       }
@@ -546,18 +711,12 @@ public class PublishedAssessmentFacade
     addAssessmentMetaData(label, entry);
   }
 
-/** not tested this method -daisy 11/16/04
-  public void removeAssessmentMetaDataByLabel(String label) {
-    HashSet set = new HashSet();
-    Iterator iter = this.publishedMetaDataSet.iterator();
-    while (iter.hasNext()){
-      PublishedMetaData metadata = (PublishedMetaData) iter.next();
-      if (!metadata.getLabel().equals(label))
-        set.add(metadata);
-    }
-    setAssessmentMetaDataSet(set);
-  }
-*/
+  /**
+   * not tested this method -daisy 11/16/04 public void removeAssessmentMetaDataByLabel(String
+   * label) { HashSet set = new HashSet(); Iterator iter = this.publishedMetaDataSet.iterator();
+   * while (iter.hasNext()){ PublishedMetaData metadata = (PublishedMetaData) iter.next(); if
+   * (!metadata.getLabel().equals(label)) set.add(metadata); } setAssessmentMetaDataSet(set); }
+   */
   public Set getSectionSet() {
     return publishedSectionSet;
   }
@@ -572,7 +731,7 @@ public class PublishedAssessmentFacade
   }
 
   public void setSecuredIPAddressSet(Set publishedSecuredIPAddressSet) {
-    this.publishedSecuredIPAddressSet =  publishedSecuredIPAddressSet;
+    this.publishedSecuredIPAddressSet = publishedSecuredIPAddressSet;
     this.data.setSecuredIPAddressSet(publishedSecuredIPAddressSet);
   }
 
@@ -587,7 +746,7 @@ public class PublishedAssessmentFacade
   public ArrayList getSectionArray() {
     ArrayList list = new ArrayList();
     Iterator iter = publishedSectionSet.iterator();
-    while (iter.hasNext()){
+    while (iter.hasNext()) {
       list.add(iter.next());
     }
     return list;
@@ -604,30 +763,30 @@ public class PublishedAssessmentFacade
   }
 
   public Date getStartDate() {
-	  //Check access control if this is null
-	  if (this.startDate == null && this.publishedAccessControl != null) {
-		  return this.publishedAccessControl.getStartDate();
-	  }
+    // Check access control if this is null
+    if (this.startDate == null && this.publishedAccessControl != null) {
+      return this.publishedAccessControl.getStartDate();
+    }
 
-	  return this.startDate;
+    return this.startDate;
   }
-  
+
   public void setStartDate(Date date) {
-	  	  this.startDate = date;
-	}
+    this.startDate = date;
+  }
 
   public Date getDueDate() {
-	  //Check access control if this is null
-	  if (this.dueDate == null && this.publishedAccessControl != null) {
-		  return this.publishedAccessControl.getDueDate();
-	  }
-	  return this.dueDate;
+    // Check access control if this is null
+    if (this.dueDate == null && this.publishedAccessControl != null) {
+      return this.publishedAccessControl.getDueDate();
+    }
+    return this.dueDate;
   }
-  
+
   public void setDueDate(Date date) {
-	  	  this.dueDate = date;
-	    }
-  
+    this.dueDate = date;
+  }
+
   public int getSubmissionSize() {
     return this.submissionSize;
   }
@@ -636,20 +795,16 @@ public class PublishedAssessmentFacade
     this.submissionSize = size;
   }
 
-  public SectionDataIfc getSection(Long sequence){
+  public SectionDataIfc getSection(Long sequence) {
     ArrayList list = getSectionArraySorted();
-    if (list == null)
-      return null;
-    else
-      return (SectionDataIfc) list.get(sequence.intValue()-1);
+    if (list == null) return null;
+    else return (SectionDataIfc) list.get(sequence.intValue() - 1);
   }
 
-  public SectionDataIfc getDefaultSection(){
+  public SectionDataIfc getDefaultSection() {
     ArrayList list = getSectionArraySorted();
-    if (list == null)
-      return null;
-    else
-      return (SectionDataIfc) list.get(0);
+    if (list == null) return null;
+    else return (SectionDataIfc) list.get(0);
   }
 
   public Integer getLateHandling() {
@@ -660,46 +815,40 @@ public class PublishedAssessmentFacade
     return this.unlimitedSubmissions;
   }
 
-  public Integer getSubmissionsAllowed()
-  {
+  public Integer getSubmissionsAllowed() {
     return submissionsAllowed;
   }
-  
-  public Integer getScoringType()
-  {
+
+  public Integer getScoringType() {
     return scoringType;
   }
 
   public Date getRetractDate() {
-	  //Check access control if this is null
-	  if (this.retractDate == null && this.publishedAccessControl != null) {
-		  return this.publishedAccessControl.getRetractDate();
-	  }
+    // Check access control if this is null
+    if (this.retractDate == null && this.publishedAccessControl != null) {
+      return this.publishedAccessControl.getRetractDate();
+    }
 
-	  return this.retractDate;
+    return this.retractDate;
   }
-  
+
   public void setRetractDate(Date date) {
-	  	  this.retractDate = date;
-	    }
-  
-  public Integer getFeedbackDelivery()
-  {
+    this.retractDate = date;
+  }
+
+  public Integer getFeedbackDelivery() {
     return feedbackDelivery;
   }
 
-  public Integer getFeedbackComponentOption()
-  {
+  public Integer getFeedbackComponentOption() {
     return feedbackComponentOption;
   }
-  
-  public void setFeedbackComponentOption(Integer feedbackComponentOption)
-  {
+
+  public void setFeedbackComponentOption(Integer feedbackComponentOption) {
     this.feedbackComponentOption = feedbackComponentOption;
   }
-  
- public Integer getFeedbackAuthoring()
-  {
+
+  public Integer getFeedbackAuthoring() {
     return feedbackAuthoring;
   }
 
@@ -707,64 +856,63 @@ public class PublishedAssessmentFacade
     return this.feedbackDate;
   }
 
-  public void setOwnerSite(String ownerSiteName){
+  public void setOwnerSite(String ownerSiteName) {
     this.ownerSiteName = ownerSiteName;
   }
 
-  public String getOwnerSite(){
+  public String getOwnerSite() {
     PublishedAssessmentService service = new PublishedAssessmentService();
     String ownerSiteId = service.getPublishedAssessmentOwner(this.publishedAssessmentId);
-    log.debug("**** ownerSiteId="+ownerSiteId);
+    log.debug("**** ownerSiteId=" + ownerSiteId);
     this.ownerSiteName = AgentFacade.getSiteName(ownerSiteId);
     return this.ownerSiteName;
   }
 
-  public String getOwnerSiteId(){
+  public String getOwnerSiteId() {
     PublishedAssessmentService service = new PublishedAssessmentService();
     return service.getPublishedAssessmentOwner(this.publishedAssessmentId);
   }
 
-  public Double getTotalScore(){
+  public Double getTotalScore() {
     BigDecimal total = BigDecimal.valueOf(0);
     Iterator iter = this.publishedSectionSet.iterator();
-    while (iter.hasNext()){
+    while (iter.hasNext()) {
       SectionDataIfc s = (SectionDataIfc) iter.next();
       List<ItemDataIfc> list = s.getItemArray();
       Iterator iter2 = null;
-      if ((s.getSectionMetaDataByLabel(SectionDataIfc.AUTHOR_TYPE)!=null) && (s.getSectionMetaDataByLabel(SectionDataIfc.AUTHOR_TYPE
-).equals(SectionDataIfc.RANDOM_DRAW_FROM_QUESTIONPOOL.toString())))
-{
+      if ((s.getSectionMetaDataByLabel(SectionDataIfc.AUTHOR_TYPE) != null)
+          && (s.getSectionMetaDataByLabel(SectionDataIfc.AUTHOR_TYPE)
+              .equals(SectionDataIfc.RANDOM_DRAW_FROM_QUESTIONPOOL.toString()))) {
         ArrayList randomsample = new ArrayList();
-        Integer numberToBeDrawn= Integer.valueOf(0);
-        if (s.getSectionMetaDataByLabel(SectionDataIfc.NUM_QUESTIONS_DRAWN) !=null ) {
-          numberToBeDrawn= new Integer(s.getSectionMetaDataByLabel(SectionDataIfc.NUM_QUESTIONS_DRAWN));
+        Integer numberToBeDrawn = Integer.valueOf(0);
+        if (s.getSectionMetaDataByLabel(SectionDataIfc.NUM_QUESTIONS_DRAWN) != null) {
+          numberToBeDrawn =
+              new Integer(s.getSectionMetaDataByLabel(SectionDataIfc.NUM_QUESTIONS_DRAWN));
         }
 
         int samplesize = numberToBeDrawn.intValue();
-        for (int i=0; i<samplesize; i++){
+        for (int i = 0; i < samplesize; i++) {
           randomsample.add(list.get(i));
         }
         iter2 = randomsample.iterator();
-      }
-      else {
+      } else {
         iter2 = list.iterator();
       }
 
-      while (iter2.hasNext()){
-        ItemDataIfc item = (ItemDataIfc)iter2.next();
+      while (iter2.hasNext()) {
+        ItemDataIfc item = (ItemDataIfc) iter2.next();
         if (!item.getIsExtraCredit()) {
           total = total.add(BigDecimal.valueOf(item.getScore()));
         }
       }
     }
-    return  Double.valueOf(total.doubleValue());
+    return Double.valueOf(total.doubleValue());
   }
 
-  public PublishedAssessmentFacade clonePublishedAssessment(){
-    try{
-      return (PublishedAssessmentFacade)this.clone();
-    }
-    catch(CloneNotSupportedException e){ 
+  public PublishedAssessmentFacade clonePublishedAssessment() {
+    try {
+      return (PublishedAssessmentFacade) this.clone();
+    } catch (CloneNotSupportedException e) {
       log.warn(e.getMessage());
       return null;
     }
@@ -781,10 +929,10 @@ public class PublishedAssessmentFacade
 
   public List getAssessmentAttachmentList() {
     ArrayList list = new ArrayList();
-    if (publishedAssessmentAttachmentSet != null){
+    if (publishedAssessmentAttachmentSet != null) {
       Iterator iter = publishedAssessmentAttachmentSet.iterator();
-      while (iter.hasNext()){
-        AssessmentAttachmentIfc a = (AssessmentAttachmentIfc)iter.next();
+      while (iter.hasNext()) {
+        AssessmentAttachmentIfc a = (AssessmentAttachmentIfc) iter.next();
         list.add(a);
       }
     }
@@ -792,105 +940,105 @@ public class PublishedAssessmentFacade
   }
 
   public String getHasMetaDataForQuestions() {
-	    return (String)this.publishedMetaDataMap.get(HASMETADATAFORQUESTIONS);
+    return (String) this.publishedMetaDataMap.get(HASMETADATAFORQUESTIONS);
   }
 
   public Map getReleaseToGroups() {
-	    return this.releaseToGroups;
+    return this.releaseToGroups;
   }
-  
+
   public boolean getHasAssessmentGradingData() {
-	  return hasAssessmentGradingData;
+    return hasAssessmentGradingData;
   }
 
   public void setHasAssessmentGradingData(boolean hasAssessmentGradingData) {
-	  this.hasAssessmentGradingData = hasAssessmentGradingData;
+    this.hasAssessmentGradingData = hasAssessmentGradingData;
   }
-  
+
   public void setGroupCount() {
-      if (releaseToGroups != null) {
-          groupCount = releaseToGroups.size();
-      }
-      else {
-          groupCount = 0;
-      }
+    if (releaseToGroups != null) {
+      groupCount = releaseToGroups.size();
+    } else {
+      groupCount = 0;
+    }
   }
-  
+
   public int getGroupCount() {
-      return groupCount;
+    return groupCount;
   }
 
   public int getInProgressCount() {
-	  return inProgressCount;
+    return inProgressCount;
   }
 
   public void setInProgressCount(int inProgressCount) {
-	  this.inProgressCount = inProgressCount;
+    this.inProgressCount = inProgressCount;
   }
-  
+
   public int getSubmittedCount() {
-	  return submittedCount;
+    return submittedCount;
   }
 
   public void setSubmittedCount(int submittedCount) {
-	  this.submittedCount = submittedCount;
+    this.submittedCount = submittedCount;
   }
-  
+
   public int getEnrolledStudentCount() {
-	  return enrolledStudentCount;
+    return enrolledStudentCount;
   }
 
   public void setEnrolledStudentCount(int enrolledStudentCount) {
-	  this.enrolledStudentCount = enrolledStudentCount;
+    this.enrolledStudentCount = enrolledStudentCount;
   }
+
   public Date getLastNeedResubmitDate() {
-	  return this.lastNeedResubmitDate;
+    return this.lastNeedResubmitDate;
   }
 
   public void setLastNeedResubmitDate(Date lastNeedResubmitDate) {
-	  this.lastNeedResubmitDate = lastNeedResubmitDate;
-	  this.data.setLastNeedResubmitDate(lastNeedResubmitDate);
+    this.lastNeedResubmitDate = lastNeedResubmitDate;
+    this.data.setLastNeedResubmitDate(lastNeedResubmitDate);
   }
-  
-  public Integer getTimeLimit() {
-	  //Check access control if this is null
-	  if (this.timeLimit == null && this.publishedAccessControl != null) {
-		  return this.publishedAccessControl.getTimeLimit();
-	  }
 
-	  return this.timeLimit;
+  public Integer getTimeLimit() {
+    // Check access control if this is null
+    if (this.timeLimit == null && this.publishedAccessControl != null) {
+      return this.publishedAccessControl.getTimeLimit();
+    }
+
+    return this.timeLimit;
   }
 
   public void setTimeLimit(Integer timeLimit) {
-	  this.timeLimit = timeLimit;
+    this.timeLimit = timeLimit;
   }
-  
+
   public boolean getActiveStatus() {
-	  return activeStatus;
+    return activeStatus;
   }
 
   public void setActiveStatus(boolean activeStatus) {
-	  this.activeStatus = activeStatus;
-  } 
-  
+    this.activeStatus = activeStatus;
+  }
+
   public String getLastModifiedDateForDisplay() {
-	  return lastModifiedDateForDisplay;
+    return lastModifiedDateForDisplay;
   }
 
   public void setLastModifiedDateForDisplay(String lastModifiedDateForDisplay) {
-	  this.lastModifiedDateForDisplay = lastModifiedDateForDisplay;
+    this.lastModifiedDateForDisplay = lastModifiedDateForDisplay;
   }
 
   public void setLateHandling(Integer lateHandling) {
-	  this.lateHandling = lateHandling;
+    this.lateHandling = lateHandling;
   }
 
   public boolean isSelected() {
-	  return this.selected;
+    return this.selected;
   }
 
   public void setSelected(boolean selected) {
-	  this.selected = selected;
+    this.selected = selected;
   }
 
   public Long getCategoryId() {

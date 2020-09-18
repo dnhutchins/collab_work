@@ -26,7 +26,6 @@ package org.radeox.example;
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
-
 import lombok.extern.slf4j.Slf4j;
 import org.radeox.api.engine.RenderEngine;
 import org.radeox.api.engine.context.RenderContext;
@@ -35,38 +34,31 @@ import org.radeox.engine.context.BaseRenderContext;
 
 /*
  * Interactive example how to use EngineManager @author Stephan J. Schmidt
- * 
+ *
  * @version $Id: InteractiveExample.java 7707 2006-04-12 17:30:19Z
  *          ian@caret.cam.ac.uk $
  */
 @Slf4j
-public class InteractiveExample
-{
-	public static void main(String[] args)
-	{
-		log.info("Radeox 0.8");
-		log.info("Copyright (c) 2003 Stephan J. Schmidt, Matthias L. Jugel. "
-						+ "\nAll Rights Reserved.");
-		log.info("See License Agreement for terms and conditions of use.");
+public class InteractiveExample {
+  public static void main(String[] args) {
+    log.info("Radeox 0.8");
+    log.info(
+        "Copyright (c) 2003 Stephan J. Schmidt, Matthias L. Jugel. " + "\nAll Rights Reserved.");
+    log.info("See License Agreement for terms and conditions of use.");
 
-		RenderEngine engine = new BaseRenderEngine();
+    RenderEngine engine = new BaseRenderEngine();
 
-		BufferedReader reader = new BufferedReader(new InputStreamReader(
-				System.in));
-		RenderContext context = new BaseRenderContext();
-		String line;
-		try
-		{
-			log.info("> ");
-			while ((line = reader.readLine()) != null)
-			{
-				log.info(engine.render(line, context));
-				log.info("> ");
-			}
-		}
-		catch (IOException e)
-		{
-			log.error(e.getMessage(), e);
-		}
-	}
+    BufferedReader reader = new BufferedReader(new InputStreamReader(System.in));
+    RenderContext context = new BaseRenderContext();
+    String line;
+    try {
+      log.info("> ");
+      while ((line = reader.readLine()) != null) {
+        log.info(engine.render(line, context));
+        log.info("> ");
+      }
+    } catch (IOException e) {
+      log.error(e.getMessage(), e);
+    }
+  }
 }

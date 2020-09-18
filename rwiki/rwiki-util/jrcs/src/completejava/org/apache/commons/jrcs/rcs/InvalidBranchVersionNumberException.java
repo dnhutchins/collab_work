@@ -58,31 +58,22 @@
 package org.apache.commons.jrcs.rcs;
 
 /**
- * Thrown if the version number given for a branch node is invalid.
- * Branch version numbers must be of the form (x.y)+, tha is, they
- * must have an even number of version digits, and an odd number of
- * dots.
- * This class is NOT thread safe.
+ * Thrown if the version number given for a branch node is invalid. Branch version numbers must be
+ * of the form (x.y)+, tha is, they must have an even number of version digits, and an odd number of
+ * dots. This class is NOT thread safe.
  *
  * @author <a href="mailto:juanco@suigeneris.org">Juanco Anez</a>
  * @version $Id$
  */
-public class InvalidBranchVersionNumberException
-        extends InvalidVersionNumberException
-{
+public class InvalidBranchVersionNumberException extends InvalidVersionNumberException {
 
-    public InvalidBranchVersionNumberException()
-    {
-    }
+  public InvalidBranchVersionNumberException() {}
 
-    public InvalidBranchVersionNumberException(String v)
-    {
-        super(v);
-    }
+  public InvalidBranchVersionNumberException(String v) {
+    super(v);
+  }
 
-    public InvalidBranchVersionNumberException(Version v)
-    {
-        super(v);
-    }
-
+  public InvalidBranchVersionNumberException(Version v) {
+    super(v);
+  }
 }

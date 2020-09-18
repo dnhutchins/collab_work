@@ -23,13 +23,11 @@
 
 package examples;
 
-import org.radeox.engine.BaseRenderEngine;
 import org.radeox.api.engine.WikiRenderEngine;
+import org.radeox.engine.BaseRenderEngine;
 
 // cut:start-1
-public class MyWikiRenderEngine
-    extends BaseRenderEngine
-    implements WikiRenderEngine {
+public class MyWikiRenderEngine extends BaseRenderEngine implements WikiRenderEngine {
 
   public boolean exists(String name) {
     // make a lookup in your wiki if the page exists
@@ -42,9 +40,7 @@ public class MyWikiRenderEngine
     return true;
   }
 
-  public void appendLink(StringBuffer buffer,
-                         String name,
-                         String view) {
+  public void appendLink(StringBuffer buffer, String name, String view) {
     buffer.append("<a href=\"/show?wiki=");
     buffer.append(name);
     buffer.append("\">");
@@ -52,10 +48,7 @@ public class MyWikiRenderEngine
     buffer.append("</a>");
   }
 
-  public void appendLink(StringBuffer buffer,
-                         String name,
-                         String view,
-                         String anchor) {
+  public void appendLink(StringBuffer buffer, String name, String view, String anchor) {
     buffer.append("<a href=\"/show?wiki=");
     buffer.append(name);
     buffer.append("#");
@@ -65,9 +58,7 @@ public class MyWikiRenderEngine
     buffer.append("</a>");
   }
 
-  public void appendCreateLink(StringBuffer buffer,
-                               String name,
-                               String view) {
+  public void appendCreateLink(StringBuffer buffer, String name, String view) {
     buffer.append(name);
     buffer.append("<a href=\"/create?wiki=");
     buffer.append(name);

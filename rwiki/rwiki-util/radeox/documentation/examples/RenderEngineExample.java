@@ -23,6 +23,7 @@
 
 package examples;
 
+import java.util.Locale;
 import junit.framework.Test;
 import junit.framework.TestSuite;
 import org.radeox.api.engine.RenderEngine;
@@ -32,15 +33,12 @@ import org.radeox.engine.BaseRenderEngine;
 import org.radeox.engine.context.BaseInitialRenderContext;
 import org.radeox.engine.context.BaseRenderContext;
 
-import java.util.Locale;
-
 /**
  * Example which shows howto use Radeox with PicoContainer
  *
  * @author Stephan J. Schmidt
  * @version $Id$
  */
-
 public class RenderEngineExample extends RadeoxTestSupport {
 
   public RenderEngineExample(String name) {
@@ -56,31 +54,25 @@ public class RenderEngineExample extends RadeoxTestSupport {
   }
 
   public void testRender() {
-// cut:start-2
+    // cut:start-2
     RenderContext context = new BaseRenderContext();
     RenderEngine engine = new BaseRenderEngine();
     String result = engine.render("__Radeox__", context);
-// cut:end-2
+    // cut:end-2
     assertEquals("Rendered correctly.", "<b class=\"bold\">Radeox</b>", result);
-
   }
 
-//  public String getName() {
-//     return super.getName().substring(4).replaceAll("([A-Z])", " $1").toLowerCase();
-//  }
+  //  public String getName() {
+  //     return super.getName().substring(4).replaceAll("([A-Z])", " $1").toLowerCase();
+  //  }
 
   public void testRenderWithContext() {
-// cut:start-1
-    InitialRenderContext initialContext =
-        new BaseInitialRenderContext();
-    initialContext.set(RenderContext.INPUT_LOCALE,
-                       new Locale("mywiki", "mywiki"));
-    RenderEngine engineWithContext =
-      new BaseRenderEngine(initialContext);
-    String result = engineWithContext.render(
-        "__Radeox__",
-        new BaseRenderContext());
-// cut:end-1
+    // cut:start-1
+    InitialRenderContext initialContext = new BaseInitialRenderContext();
+    initialContext.set(RenderContext.INPUT_LOCALE, new Locale("mywiki", "mywiki"));
+    RenderEngine engineWithContext = new BaseRenderEngine(initialContext);
+    String result = engineWithContext.render("__Radeox__", new BaseRenderContext());
+    // cut:end-1
     assertEquals("Rendered with context.", "<b class=\"bold\">Radeox</b>", result);
   }
 }

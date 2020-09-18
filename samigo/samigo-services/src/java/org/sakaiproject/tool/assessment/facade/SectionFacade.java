@@ -1,24 +1,21 @@
-/**********************************************************************************
- * $URL$
- * $Id$
- ***********************************************************************************
+/**
+ * ******************************************************************************** $URL$ $Id$
+ * **********************************************************************************
  *
- * Copyright (c) 2004, 2005, 2006, 2008 The Sakai Foundation
+ * <p>Copyright (c) 2004, 2005, 2006, 2008 The Sakai Foundation
  *
- * Licensed under the Educational Community License, Version 2.0 (the "License");
- * you may not use this file except in compliance with the License.
- * You may obtain a copy of the License at
+ * <p>Licensed under the Educational Community License, Version 2.0 (the "License"); you may not use
+ * this file except in compliance with the License. You may obtain a copy of the License at
  *
- *       http://www.opensource.org/licenses/ECL-2.0
+ * <p>http://www.opensource.org/licenses/ECL-2.0
  *
- * Unless required by applicable law or agreed to in writing, software
- * distributed under the License is distributed on an "AS IS" BASIS,
- * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
- * See the License for the specific language governing permissions and
+ * <p>Unless required by applicable law or agreed to in writing, software distributed under the
+ * License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either
+ * express or implied. See the License for the specific language governing permissions and
  * limitations under the License.
  *
- **********************************************************************************/
-
+ * <p>********************************************************************************
+ */
 package org.sakaiproject.tool.assessment.facade;
 
 import java.io.Serializable;
@@ -30,11 +27,9 @@ import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Set;
-
 import org.osid.assessment.AssessmentException;
 import org.osid.assessment.Section;
 import org.osid.shared.Type;
-
 import org.sakaiproject.tool.assessment.data.dao.assessment.AssessmentData;
 import org.sakaiproject.tool.assessment.data.dao.assessment.SectionData;
 import org.sakaiproject.tool.assessment.data.dao.assessment.SectionMetaData;
@@ -74,55 +69,50 @@ public class SectionFacade implements Serializable, SectionDataIfc, Comparable {
   protected String lastModifiedBy;
   protected Date lastModifiedDate;
   protected Set itemSet;
-  protected Set metaDataSet= new HashSet();
-  protected HashMap metaDataMap= new HashMap();
+  protected Set metaDataSet = new HashSet();
+  protected HashMap metaDataMap = new HashMap();
   protected Set itemFacadeSet;
   protected Set sectionAttachmentSet;
 
-  /** SectionFacade is the class that is exposed to developer
-   *  It contains some of the useful methods specified in
-   *  org.osid.assessment.Section and it implements
-   *  org.sakaiproject.tool.assessment.ifc.
-   *  When new methods is added to osid api, this code is still workable.
-   *  If signature in any of the osid methods that we mirrored changes,
-   *  we only need to modify those particular methods.
-   *  - daisyf
+  /**
+   * SectionFacade is the class that is exposed to developer It contains some of the useful methods
+   * specified in org.osid.assessment.Section and it implements
+   * org.sakaiproject.tool.assessment.ifc. When new methods is added to osid api, this code is still
+   * workable. If signature in any of the osid methods that we mirrored changes, we only need to
+   * modify those particular methods. - daisyf
    */
-
-  public SectionFacade(){
-  // need to hook SectionFacade.data to SectionData, our POJO for Hibernate
-  // persistence
-   this.data = new SectionData();
-   SectionImpl sectionImpl = new SectionImpl(); //<-- place holder
-   section = (Section)sectionImpl;
-   try {
-     section.updateData(this.data);
-   }
-   catch (AssessmentException ex) {
-     throw new DataFacadeException(ex.getMessage());
-   }
+  public SectionFacade() {
+    // need to hook SectionFacade.data to SectionData, our POJO for Hibernate
+    // persistence
+    this.data = new SectionData();
+    SectionImpl sectionImpl = new SectionImpl(); // <-- place holder
+    section = (Section) sectionImpl;
+    try {
+      section.updateData(this.data);
+    } catch (AssessmentException ex) {
+      throw new DataFacadeException(ex.getMessage());
+    }
   }
 
   /**
-   * This is a very important constructor. Please make sure that you have
-   * set all the properties (declared above as private) of SectionFacade using
-   * the "data" supplied. "data" is a org.osid.assessment.Section properties
-   * and I use it to store info about an section.
+   * This is a very important constructor. Please make sure that you have set all the properties
+   * (declared above as private) of SectionFacade using the "data" supplied. "data" is a
+   * org.osid.assessment.Section properties and I use it to store info about an section.
+   *
    * @param data
    */
-  public SectionFacade(SectionDataIfc data){
+  public SectionFacade(SectionDataIfc data) {
     this.data = data;
     SectionImpl sectionImpl = new SectionImpl(); // place holder
-    section = (Section)sectionImpl;
+    section = (Section) sectionImpl;
     try {
       section.updateData(this.data);
-    }
-    catch (AssessmentException ex) {
+    } catch (AssessmentException ex) {
       throw new DataFacadeException(ex.getMessage());
     }
     this.id = getId();
     this.description = getDescription();
-    this.assessmentId= getAssessmentId();
+    this.assessmentId = getAssessmentId();
     this.sectionType = getSectionType();
     this.sequence = getSequence();
     this.duration = getDuration();
@@ -135,7 +125,7 @@ public class SectionFacade implements Serializable, SectionDataIfc, Comparable {
     this.itemSet = getItemSet();
     this.metaDataSet = getSectionMetaDataSet();
     this.metaDataMap = getSectionMetaDataMap(this.metaDataSet);
-    this.sectionAttachmentSet = getSectionAttachmentSet(); 
+    this.sectionAttachmentSet = getSectionAttachmentSet();
   }
 
   // the following method's signature has a one to one relationship to
@@ -144,57 +134,62 @@ public class SectionFacade implements Serializable, SectionDataIfc, Comparable {
 
   /**
    * Get the Id for this SectionFacade.
+   *
    * @return org.osid.shared.Id
    */
-  org.osid.shared.Id getId(){
+  org.osid.shared.Id getId() {
     try {
       this.data = (SectionDataIfc) section.getData();
-    }
-    catch (AssessmentException ex) {
+    } catch (AssessmentException ex) {
       throw new DataFacadeException(ex.getMessage());
     }
 
-    SectionFacadeQueriesAPI sectionFacadeQueries = PersistenceService.getInstance().getSectionFacadeQueries();
+    SectionFacadeQueriesAPI sectionFacadeQueries =
+        PersistenceService.getInstance().getSectionFacadeQueries();
     return sectionFacadeQueries.getId(this.data.getSectionId());
   }
 
   /**
    * Get the Type for this SectionFacade.
+   *
    * @return org.osid.shared.Type
    */
   Type getSectionType() {
     try {
       this.data = (SectionDataIfc) section.getData();
-    }
-    catch (AssessmentException ex) {
+    } catch (AssessmentException ex) {
       throw new DataFacadeException(ex.getMessage());
     }
-    TypeFacadeQueriesAPI typeFacadeQueries = PersistenceService.getInstance().getTypeFacadeQueries();
+    TypeFacadeQueriesAPI typeFacadeQueries =
+        PersistenceService.getInstance().getTypeFacadeQueries();
     return typeFacadeQueries.getTypeById(this.data.getTypeId());
   }
 
   /**
    * Get the data for this SectionFacade.
+   *
    * @return SectionDataIfc
    */
-  public SectionDataIfc getData(){
+  public SectionDataIfc getData() {
     return this.data;
   }
 
   /**
    * Call setDate() to update data in SectionFacade
+   *
    * @param data
    */
   public void updateData(SectionDataIfc data) {
-      setData(data);
+    setData(data);
   }
 
   /**
    * Set data for SectionFacade
+   *
    * @param data
    */
   public void setData(SectionDataIfc data) {
-      this.data = data;
+    this.data = data;
   }
 
   // the following methods implements
@@ -202,8 +197,7 @@ public class SectionFacade implements Serializable, SectionDataIfc, Comparable {
   public Long getSectionId() throws DataFacadeException {
     try {
       this.data = (SectionDataIfc) section.getData();
-    }
-    catch (AssessmentException ex) {
+    } catch (AssessmentException ex) {
       throw new DataFacadeException(ex.getMessage());
     }
     return this.data.getSectionId();
@@ -211,6 +205,7 @@ public class SectionFacade implements Serializable, SectionDataIfc, Comparable {
 
   /**
    * Set sectionId for SectionFacade
+   *
    * @param sectionId
    */
   public void setSectionId(Long sectionId) {
@@ -221,8 +216,7 @@ public class SectionFacade implements Serializable, SectionDataIfc, Comparable {
   public Long getAssessmentId() throws DataFacadeException {
     try {
       this.data = (SectionDataIfc) section.getData();
-    }
-    catch (AssessmentException ex) {
+    } catch (AssessmentException ex) {
       throw new DataFacadeException(ex.getMessage());
     }
     return this.data.getAssessmentId();
@@ -230,20 +224,19 @@ public class SectionFacade implements Serializable, SectionDataIfc, Comparable {
 
   /**
    * Set sectionId for SectionFacade
+   *
    * @param sectionId
    */
   public void setAssessmentId(Long assessmentId) {
-      this.assessmentId = assessmentId;
+    this.assessmentId = assessmentId;
     this.data.setAssessmentId(assessmentId);
   }
-
 
   // expect a return of AssessmentFacade from this method
   public AssessmentIfc getAssessment() throws DataFacadeException {
     try {
       this.data = (SectionDataIfc) section.getData();
-    }
-    catch (AssessmentException ex) {
+    } catch (AssessmentException ex) {
       throw new DataFacadeException(ex.getMessage());
     }
     return new AssessmentFacade(this.data.getAssessment());
@@ -251,23 +244,23 @@ public class SectionFacade implements Serializable, SectionDataIfc, Comparable {
 
   // section is AssessmentFacade not AssessmentData
   public void setAssessment(AssessmentIfc assessment) {
-    this.assessment = (AssessmentFacade)assessment;
+    this.assessment = (AssessmentFacade) assessment;
     AssessmentData d = (AssessmentData) ((AssessmentFacade) this.assessment).getData();
     this.data.setAssessment(d);
   }
 
   public Integer getDuration() throws DataFacadeException {
-  try {
-    this.data = (SectionDataIfc) section.getData();
-  }
-  catch (AssessmentException ex) {
-    throw new DataFacadeException(ex.getMessage());
-  }
-   return this.data.getDuration();
+    try {
+      this.data = (SectionDataIfc) section.getData();
+    } catch (AssessmentException ex) {
+      throw new DataFacadeException(ex.getMessage());
+    }
+    return this.data.getDuration();
   }
 
   /**
    * Set duration for SectionFacade
+   *
    * @param duration
    */
   public void setDuration(Integer duration) {
@@ -276,13 +269,12 @@ public class SectionFacade implements Serializable, SectionDataIfc, Comparable {
   }
 
   public Integer getSequence() throws DataFacadeException {
-  try {
-    this.data = (SectionDataIfc) section.getData();
-  }
-  catch (AssessmentException ex) {
-    throw new DataFacadeException(ex.getMessage());
-  }
-   return this.data.getSequence();
+    try {
+      this.data = (SectionDataIfc) section.getData();
+    } catch (AssessmentException ex) {
+      throw new DataFacadeException(ex.getMessage());
+    }
+    return this.data.getSequence();
   }
 
   public void setSequence(Integer sequence) {
@@ -293,17 +285,16 @@ public class SectionFacade implements Serializable, SectionDataIfc, Comparable {
   public String getTitle() throws DataFacadeException {
     try {
       this.data = (SectionDataIfc) section.getData();
-    }
-    catch (AssessmentException ex) {
+    } catch (AssessmentException ex) {
       throw new DataFacadeException(ex.getMessage());
     }
     return this.data.getTitle();
   }
 
   /**
-   * Set instruction for SectionFacade
-   * e.g. "Match the following sentences", "In the score between 1-5, specify
-   * your preference"
+   * Set instruction for SectionFacade e.g. "Match the following sentences", "In the score between
+   * 1-5, specify your preference"
+   *
    * @param instruction
    */
   public void setTitle(String title) {
@@ -314,8 +305,7 @@ public class SectionFacade implements Serializable, SectionDataIfc, Comparable {
   public String getDescription() throws DataFacadeException {
     try {
       this.data = (SectionDataIfc) section.getData();
-    }
-    catch (AssessmentException ex) {
+    } catch (AssessmentException ex) {
       throw new DataFacadeException(ex.getMessage());
     }
     return this.data.getDescription();
@@ -323,27 +313,27 @@ public class SectionFacade implements Serializable, SectionDataIfc, Comparable {
 
   /**
    * Set description for SectionFacade
+   *
    * @param description
    */
   public void setDescription(String description) {
-      this.description = description;
+    this.description = description;
     this.data.setDescription(description);
   }
 
   public Long getTypeId() throws DataFacadeException {
     try {
       this.data = (SectionDataIfc) section.getData();
-    }
-    catch (AssessmentException ex) {
+    } catch (AssessmentException ex) {
       throw new DataFacadeException(ex.getMessage());
     }
     return this.data.getTypeId();
   }
 
   /**
-   * Set TypeId for SectionType. This property is used to indicate question type.
-   * e.g. 1 = Multiple Choice, 2 = Multiple Correct. Please check out
-   * ddl/02_TypeData.sql and table "type".
+   * Set TypeId for SectionType. This property is used to indicate question type. e.g. 1 = Multiple
+   * Choice, 2 = Multiple Correct. Please check out ddl/02_TypeData.sql and table "type".
+   *
    * @param typeId
    */
   public void setTypeId(Long typeId) {
@@ -353,14 +343,14 @@ public class SectionFacade implements Serializable, SectionDataIfc, Comparable {
 
   /**
    * Get status of SectionFacade. 1 = active, 0 = inactive
+   *
    * @return
    * @throws DataFacadeException
    */
   public Integer getStatus() throws DataFacadeException {
     try {
       this.data = (SectionDataIfc) section.getData();
-    }
-    catch (AssessmentException ex) {
+    } catch (AssessmentException ex) {
       throw new DataFacadeException(ex.getMessage());
     }
     return this.data.getStatus();
@@ -368,6 +358,7 @@ public class SectionFacade implements Serializable, SectionDataIfc, Comparable {
 
   /**
    * Set status for SectionFacade. 1 = active, 0 = inactive
+   *
    * @param status
    */
   public void setStatus(Integer status) {
@@ -376,24 +367,25 @@ public class SectionFacade implements Serializable, SectionDataIfc, Comparable {
   }
 
   /**
-   * Get createdBy for SectionFacade. This represents the agentId of the person
-   * who created the record
+   * Get createdBy for SectionFacade. This represents the agentId of the person who created the
+   * record
+   *
    * @return
    * @throws DataFacadeException
    */
   public String getCreatedBy() throws DataFacadeException {
     try {
       this.data = (SectionDataIfc) section.getData();
-    }
-    catch (AssessmentException ex) {
+    } catch (AssessmentException ex) {
       throw new DataFacadeException(ex.getMessage());
     }
     return this.data.getCreatedBy();
   }
 
   /**
-   * Set createdBy for SectionFacade. This represents the agentId of the person
-   * who created the record
+   * Set createdBy for SectionFacade. This represents the agentId of the person who created the
+   * record
+   *
    * @param createdBy
    */
   public void setCreatedBy(String createdBy) {
@@ -401,17 +393,16 @@ public class SectionFacade implements Serializable, SectionDataIfc, Comparable {
     this.data.setCreatedBy(createdBy);
   }
 
-
   /**
    * Get the creation date of SectionFacade.
+   *
    * @return
    * @throws DataFacadeException
    */
   public Date getCreatedDate() throws DataFacadeException {
     try {
       this.data = (SectionDataIfc) section.getData();
-    }
-    catch (AssessmentException ex) {
+    } catch (AssessmentException ex) {
       throw new DataFacadeException(ex.getMessage());
     }
     return this.data.getCreatedDate();
@@ -419,6 +410,7 @@ public class SectionFacade implements Serializable, SectionDataIfc, Comparable {
 
   /**
    * Set the creation date of SectionFacade
+   *
    * @param createdDate
    */
   public void setCreatedDate(Date createdDate) {
@@ -428,14 +420,14 @@ public class SectionFacade implements Serializable, SectionDataIfc, Comparable {
 
   /**
    * Get the agentId of the person who last modified SectionFacade
+   *
    * @return
    * @throws DataFacadeException
    */
   public String getLastModifiedBy() throws DataFacadeException {
     try {
       this.data = (SectionDataIfc) section.getData();
-    }
-    catch (AssessmentException ex) {
+    } catch (AssessmentException ex) {
       throw new DataFacadeException(ex.getMessage());
     }
     return this.data.getLastModifiedBy();
@@ -443,6 +435,7 @@ public class SectionFacade implements Serializable, SectionDataIfc, Comparable {
 
   /**
    * set the agentId of the person who last modified sectionFacade
+   *
    * @param lastModifiedBy
    */
   public void setLastModifiedBy(String lastModifiedBy) {
@@ -452,14 +445,14 @@ public class SectionFacade implements Serializable, SectionDataIfc, Comparable {
 
   /**
    * Get the date when SectionFacade where last modified By
+   *
    * @return
    * @throws DataFacadeException
    */
   public Date getLastModifiedDate() throws DataFacadeException {
     try {
       this.data = (SectionDataIfc) section.getData();
-    }
-    catch (AssessmentException ex) {
+    } catch (AssessmentException ex) {
       throw new DataFacadeException(ex.getMessage());
     }
     return this.data.getLastModifiedDate();
@@ -467,6 +460,7 @@ public class SectionFacade implements Serializable, SectionDataIfc, Comparable {
 
   /**
    * Set the last modified date
+   *
    * @param lastModifiedBy
    */
   public void setLastModifiedDate(Date lastModifiedDate) {
@@ -476,6 +470,7 @@ public class SectionFacade implements Serializable, SectionDataIfc, Comparable {
 
   /**
    * Get section text set (question text set) from SectionFacade.data
+   *
    * @return
    * @throws DataFacadeException
    */
@@ -485,13 +480,12 @@ public class SectionFacade implements Serializable, SectionDataIfc, Comparable {
       this.data = (SectionDataIfc) section.getData();
       Set set = this.data.getItemSet();
       Iterator iter = set.iterator();
-      while (iter.hasNext()){
-        ItemFacade itemFacade = new ItemFacade((ItemDataIfc)iter.next());
+      while (iter.hasNext()) {
+        ItemFacade itemFacade = new ItemFacade((ItemDataIfc) iter.next());
         this.itemFacadeSet.add(itemFacade);
       }
-      //this.sectionSet = data.getSectionSet();
-    }
-    catch (AssessmentException ex) {
+      // this.sectionSet = data.getSectionSet();
+    } catch (AssessmentException ex) {
       throw new DataFacadeException(ex.getMessage());
     }
     return this.itemFacadeSet;
@@ -500,8 +494,7 @@ public class SectionFacade implements Serializable, SectionDataIfc, Comparable {
   public Set getItemSet() throws DataFacadeException {
     try {
       this.data = (SectionDataIfc) section.getData();
-    }
-    catch (AssessmentException ex) {
+    } catch (AssessmentException ex) {
       throw new DataFacadeException(ex.getMessage());
     }
     return this.data.getItemSet();
@@ -509,6 +502,7 @@ public class SectionFacade implements Serializable, SectionDataIfc, Comparable {
 
   /**
    * Set section text (question text) in SectionFacade.data
+   *
    * @param sectionTextSet
    */
   public void setItemSet(Set itemSet) {
@@ -519,8 +513,7 @@ public class SectionFacade implements Serializable, SectionDataIfc, Comparable {
   public Set getSectionMetaDataSet() throws DataFacadeException {
     try {
       this.data = (SectionDataIfc) section.getData();
-    }
-    catch (AssessmentException ex) {
+    } catch (AssessmentException ex) {
       throw new DataFacadeException(ex.getMessage());
     }
     return this.data.getSectionMetaDataSet();
@@ -528,6 +521,7 @@ public class SectionFacade implements Serializable, SectionDataIfc, Comparable {
 
   /**
    * Set section metadata in SectionFacade.data
+   *
    * @param metaDataSet
    */
   public void setSectionMetaDataSet(Set metaDataSet) {
@@ -537,9 +531,9 @@ public class SectionFacade implements Serializable, SectionDataIfc, Comparable {
 
   public HashMap getSectionMetaDataMap(Set metaDataSet) {
     HashMap metaDataMap = new HashMap();
-    if (metaDataSet !=null){
+    if (metaDataSet != null) {
       for (Iterator i = metaDataSet.iterator(); i.hasNext(); ) {
-    	SectionMetaDataIfc sectionMetaData = (SectionMetaDataIfc) i.next();
+        SectionMetaDataIfc sectionMetaData = (SectionMetaDataIfc) i.next();
         metaDataMap.put(sectionMetaData.getLabel(), sectionMetaData.getEntry());
       }
     }
@@ -559,11 +553,12 @@ public class SectionFacade implements Serializable, SectionDataIfc, Comparable {
   }
 
   public String getSectionMetaDataByLabel(String label) {
-    return (String)this.metaDataMap.get(label);
+    return (String) this.metaDataMap.get(label);
   }
 
   /**
    * Add a Meta Data to SectionFacade
+   *
    * @param label
    * @param entry
    */
@@ -573,18 +568,18 @@ public class SectionFacade implements Serializable, SectionDataIfc, Comparable {
       this.metaDataMap = new HashMap();
     }
 
-    if (this.metaDataMap.get(label)!=null){
+    if (this.metaDataMap.get(label) != null) {
       // just update
       Iterator iter = this.metaDataSet.iterator();
-      while (iter.hasNext()){
-    	  SectionMetaDataIfc metadata = (SectionMetaDataIfc) iter.next();
-        if (metadata.getLabel().equals(label))
-          metadata.setEntry(entry);
+      while (iter.hasNext()) {
+        SectionMetaDataIfc metadata = (SectionMetaDataIfc) iter.next();
+        if (metadata.getLabel().equals(label)) metadata.setEntry(entry);
       }
-    }
-    else {
+    } else {
       this.metaDataMap.put(label, entry);
-      this.data.getSectionMetaDataSet().add(new SectionMetaData((SectionDataIfc)this.data, label, entry));
+      this.data
+          .getSectionMetaDataSet()
+          .add(new SectionMetaData((SectionDataIfc) this.data, label, entry));
       this.metaDataSet = this.data.getSectionMetaDataSet();
     }
   }
@@ -596,27 +591,25 @@ public class SectionFacade implements Serializable, SectionDataIfc, Comparable {
   public TypeFacade getSectionTypeFacade() {
     try {
       this.data = (SectionDataIfc) section.getData();
-    }
-    catch (AssessmentException ex) {
+    } catch (AssessmentException ex) {
       throw new DataFacadeException(ex.getMessage());
     }
-    TypeFacadeQueriesAPI typeFacadeQueries = PersistenceService.getInstance().getTypeFacadeQueries();
+    TypeFacadeQueriesAPI typeFacadeQueries =
+        PersistenceService.getInstance().getTypeFacadeQueries();
     return typeFacadeQueries.getTypeFacadeById(this.data.getTypeId());
   }
 
   public ArrayList getItemArray() {
     ArrayList list = new ArrayList();
     Iterator iter = itemSet.iterator();
-    while (iter.hasNext()){
+    while (iter.hasNext()) {
       list.add(iter.next());
     }
     return list;
   }
 
-
-
   public ArrayList getItemArraySortedForGrading() {
-  // placeholder for now, need to have it 'cuz they are in ifc.
+    // placeholder for now, need to have it 'cuz they are in ifc.
     ArrayList list = getItemArray();
     Collections.sort(list);
     return list;
@@ -629,22 +622,21 @@ public class SectionFacade implements Serializable, SectionDataIfc, Comparable {
   }
 
   public ArrayList getItemArraySortedWithRandom(long seed) {
-  // placeholder for now, need to have it 'cuz they are in ifc.
+    // placeholder for now, need to have it 'cuz they are in ifc.
     ArrayList list = getItemArray();
     Collections.sort(list);
     return list;
   }
 
   public int compareTo(Object o) {
-      SectionFacade a = (SectionFacade)o;
-      return sequence.compareTo(a.sequence);
+    SectionFacade a = (SectionFacade) o;
+    return sequence.compareTo(a.sequence);
   }
 
   public Set getSectionAttachmentSet() throws DataFacadeException {
     try {
       this.data = (SectionDataIfc) section.getData();
-    }
-    catch (AssessmentException ex) {
+    } catch (AssessmentException ex) {
       throw new DataFacadeException(ex.getMessage());
     }
     return this.data.getSectionAttachmentSet();
@@ -657,14 +649,13 @@ public class SectionFacade implements Serializable, SectionDataIfc, Comparable {
 
   public List getSectionAttachmentList() {
     ArrayList list = new ArrayList();
-    if (sectionAttachmentSet != null){
+    if (sectionAttachmentSet != null) {
       Iterator iter = sectionAttachmentSet.iterator();
-      while (iter.hasNext()){
-        SectionAttachmentIfc a = (SectionAttachmentIfc)iter.next();
+      while (iter.hasNext()) {
+        SectionAttachmentIfc a = (SectionAttachmentIfc) iter.next();
         list.add(a);
       }
     }
     return list;
   }
-
 }

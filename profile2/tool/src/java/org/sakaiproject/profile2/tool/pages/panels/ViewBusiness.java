@@ -1,23 +1,20 @@
 /**
  * Copyright (c) 2008-2012 The Sakai Foundation
  *
- * Licensed under the Educational Community License, Version 2.0 (the "License");
- * you may not use this file except in compliance with the License.
- * You may obtain a copy of the License at
+ * <p>Licensed under the Educational Community License, Version 2.0 (the "License"); you may not use
+ * this file except in compliance with the License. You may obtain a copy of the License at
  *
- *             http://www.osedu.org/licenses/ECL-2.0
+ * <p>http://www.osedu.org/licenses/ECL-2.0
  *
- * Unless required by applicable law or agreed to in writing, software
- * distributed under the License is distributed on an "AS IS" BASIS,
- * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
- * See the License for the specific language governing permissions and
+ * <p>Unless required by applicable law or agreed to in writing, software distributed under the
+ * License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either
+ * express or implied. See the License for the specific language governing permissions and
  * limitations under the License.
  */
 package org.sakaiproject.profile2.tool.pages.panels;
 
 import java.util.ArrayList;
 import java.util.List;
-
 import org.apache.commons.lang3.StringUtils;
 import org.apache.wicket.extensions.ajax.markup.html.tabs.AjaxTabbedPanel;
 import org.apache.wicket.extensions.markup.html.tabs.AbstractTab;
@@ -31,91 +28,87 @@ import org.sakaiproject.api.common.edu.person.SakaiPerson;
 import org.sakaiproject.profile2.logic.ProfileLogic;
 import org.sakaiproject.profile2.model.CompanyProfile;
 
-/**
- * Panel for displaying business profile information.
- */
+/** Panel for displaying business profile information. */
 public class ViewBusiness extends Panel {
 
-	private static final long serialVersionUID = 1L;
-	private int visibleFieldCount_business = 0;
-	
-	@SpringBean(name="org.sakaiproject.profile2.logic.ProfileLogic")
-	private ProfileLogic profileLogic;
-	
-	public ViewBusiness(String id, String userUuid, SakaiPerson sakaiPerson,
-			boolean isBusinessInfoAllowed) {
+  private static final long serialVersionUID = 1L;
+  private int visibleFieldCount_business = 0;
 
-		super(id);
+  @SpringBean(name = "org.sakaiproject.profile2.logic.ProfileLogic")
+  private ProfileLogic profileLogic;
 
-		WebMarkupContainer businessInfoContainer = new WebMarkupContainer(
-				"mainSectionContainer_business");
-		businessInfoContainer.setOutputMarkupId(true);
-		businessInfoContainer.add(new Label("mainSectionHeading_business",
-				new ResourceModel("heading.business")));
-		add(businessInfoContainer);
+  public ViewBusiness(
+      String id, String userUuid, SakaiPerson sakaiPerson, boolean isBusinessInfoAllowed) {
 
-		WebMarkupContainer businessBiographyContainer = new WebMarkupContainer(
-				"businessBiographyContainer");
+    super(id);
 
-		businessBiographyContainer.add(new Label("businessBiographyLabel",
-				new ResourceModel("profile.business.bio")));
-		businessBiographyContainer.add(new Label("businessBiography",
-				sakaiPerson.getBusinessBiography()));
+    WebMarkupContainer businessInfoContainer =
+        new WebMarkupContainer("mainSectionContainer_business");
+    businessInfoContainer.setOutputMarkupId(true);
+    businessInfoContainer.add(
+        new Label("mainSectionHeading_business", new ResourceModel("heading.business")));
+    add(businessInfoContainer);
 
-		businessInfoContainer.add(businessBiographyContainer);
+    WebMarkupContainer businessBiographyContainer =
+        new WebMarkupContainer("businessBiographyContainer");
 
-		if (StringUtils.isBlank(sakaiPerson.getBusinessBiography())) {
-			businessBiographyContainer.setVisible(false);
-		} else {
-			visibleFieldCount_business++;
-		}
+    businessBiographyContainer.add(
+        new Label("businessBiographyLabel", new ResourceModel("profile.business.bio")));
+    businessBiographyContainer.add(
+        new Label("businessBiography", sakaiPerson.getBusinessBiography()));
 
-		WebMarkupContainer companyProfilesContainer = new WebMarkupContainer(
-				"companyProfilesContainer");
+    businessInfoContainer.add(businessBiographyContainer);
 
-		companyProfilesContainer.add(new Label("companyProfilesLabel",
-				new ResourceModel("profile.business.company.profiles")));
+    if (StringUtils.isBlank(sakaiPerson.getBusinessBiography())) {
+      businessBiographyContainer.setVisible(false);
+    } else {
+      visibleFieldCount_business++;
+    }
 
-		List<CompanyProfile> companyProfiles = profileLogic.getCompanyProfiles(userUuid);
+    WebMarkupContainer companyProfilesContainer =
+        new WebMarkupContainer("companyProfilesContainer");
 
-		List<ITab> tabs = new ArrayList<ITab>();
-		if (null != companyProfiles) {
+    companyProfilesContainer.add(
+        new Label("companyProfilesLabel", new ResourceModel("profile.business.company.profiles")));
 
-			for (final CompanyProfile companyProfile : companyProfiles) {
+    List<CompanyProfile> companyProfiles = profileLogic.getCompanyProfiles(userUuid);
 
-				visibleFieldCount_business++;
+    List<ITab> tabs = new ArrayList<ITab>();
+    if (null != companyProfiles) {
 
-				tabs.add(new AbstractTab(new ResourceModel(
-						"profile.business.company.profile")) {
+      for (final CompanyProfile companyProfile : companyProfiles) {
 
-					private static final long serialVersionUID = 1L;
+        visibleFieldCount_business++;
 
-					@Override
-					public Panel getPanel(String panelId) {
+        tabs.add(
+            new AbstractTab(new ResourceModel("profile.business.company.profile")) {
 
-						return new CompanyProfileDisplay(panelId,
-								companyProfile);
-					}
+              private static final long serialVersionUID = 1L;
 
-				});
-			}
-		}
+              @Override
+              public Panel getPanel(String panelId) {
 
-		companyProfilesContainer.add(new AjaxTabbedPanel("companyProfiles", tabs));
-		businessInfoContainer.add(companyProfilesContainer);
+                return new CompanyProfileDisplay(panelId, companyProfile);
+              }
+            });
+      }
+    }
 
-		if (0 == tabs.size()) {
-			companyProfilesContainer.setVisible(false);
-		}
+    companyProfilesContainer.add(new AjaxTabbedPanel("companyProfiles", tabs));
+    businessInfoContainer.add(companyProfilesContainer);
 
-		// if nothing/not allowed, hide whole panel
-		if (visibleFieldCount_business == 0 || !isBusinessInfoAllowed) {
-			businessInfoContainer.setVisible(false);
-		}
-	}
+    if (0 == tabs.size()) {
+      companyProfilesContainer.setVisible(false);
+    }
 
-	public int getVisibleFieldCount() {
+    // if nothing/not allowed, hide whole panel
+    if (visibleFieldCount_business == 0 || !isBusinessInfoAllowed) {
+      businessInfoContainer.setVisible(false);
+    }
+  }
 
-		return visibleFieldCount_business;
-	}
+  public int getVisibleFieldCount() {
+
+    return visibleFieldCount_business;
+  }
 }

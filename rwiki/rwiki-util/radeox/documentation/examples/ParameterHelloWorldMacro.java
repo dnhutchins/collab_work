@@ -23,15 +23,14 @@
 
 package examples;
 
+import java.io.IOException;
+import java.io.Writer;
 import org.radeox.macro.BaseMacro;
 import org.radeox.macro.parameter.MacroParameter;
 
-import java.io.IOException;
-import java.io.Writer;
-
 public class ParameterHelloWorldMacro extends BaseMacro {
 
-// cut:start-1
+  // cut:start-1
   public void execute(Writer writer, MacroParameter params)
       throws IllegalArgumentException, IOException {
     if (params != null && params.getLength() == 1) {
@@ -39,11 +38,10 @@ public class ParameterHelloWorldMacro extends BaseMacro {
       writer.write(params.get("0"));
       writer.write("</b>");
     } else {
-      throw new IllegalArgumentException(
-         "Number of arguments does not match");
+      throw new IllegalArgumentException("Number of arguments does not match");
     }
   }
-// cut:end-1
+  // cut:end-1
 
   public String getName() {
     return "hello";

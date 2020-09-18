@@ -1,232 +1,239 @@
-/**********************************************************************************
- * $URL$
- * $Id$
- ***********************************************************************************
+/**
+ * ******************************************************************************** $URL$ $Id$
+ * **********************************************************************************
  *
- * Copyright (c) 2016 The Sakai Foundation
+ * <p>Copyright (c) 2016 The Sakai Foundation
  *
- * Licensed under the Educational Community License, Version 2.0 (the "License");
- * you may not use this file except in compliance with the License.
- * You may obtain a copy of the License at
+ * <p>Licensed under the Educational Community License, Version 2.0 (the "License"); you may not use
+ * this file except in compliance with the License. You may obtain a copy of the License at
  *
- *       http://www.opensource.org/licenses/ECL-2.0
+ * <p>http://www.opensource.org/licenses/ECL-2.0
  *
- * Unless required by applicable law or agreed to in writing, software
- * distributed under the License is distributed on an "AS IS" BASIS,
- * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
- * See the License for the specific language governing permissions and
+ * <p>Unless required by applicable law or agreed to in writing, software distributed under the
+ * License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either
+ * express or implied. See the License for the specific language governing permissions and
  * limitations under the License.
  *
- **********************************************************************************/
+ * <p>********************************************************************************
+ */
 package org.sakaiproject.tags.impl.job;
 
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.InputStream;
-
 import javax.xml.stream.XMLInputFactory;
 import javax.xml.stream.XMLStreamConstants;
 import javax.xml.stream.XMLStreamReader;
 import javax.xml.transform.Transformer;
 import javax.xml.transform.TransformerFactory;
-import javax.xml.transform.stax.StAXSource;
 import javax.xml.transform.dom.DOMResult;
-
+import javax.xml.transform.stax.StAXSource;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
-import org.apache.commons.logging.Log;
-import org.apache.commons.logging.LogFactory;
 import org.quartz.Job;
 import org.quartz.JobExecutionContext;
 import org.quartz.JobExecutionException;
-import org.w3c.dom.Node;
-import org.w3c.dom.Element;
-import org.w3c.dom.Document;
-
 import org.sakaiproject.component.api.ServerConfigurationService;
 import org.sakaiproject.email.api.EmailService;
+import org.w3c.dom.Document;
+import org.w3c.dom.Element;
+import org.w3c.dom.Node;
 
-/**
- * A quartz job to synchronize the TAGS with an
- * xml file available in sakai home.
- *
- *
- */
+/** A quartz job to synchronize the TAGS with an xml file available in sakai home. */
 @Slf4j
 public class TagsExportedXMLSyncJob extends TagSynchronizer implements Job {
 
-	private static final int VALID_ID_LENGTH = 36;
-	private String tagsPathToXml;
-	private String tagCollectionsPathToXml;
+  private static final int VALID_ID_LENGTH = 36;
+  private String tagsPathToXml;
+  private String tagCollectionsPathToXml;
 
-	private ServerConfigurationService serverConfigurationService;
-	private EmailService emailService;
+  private ServerConfigurationService serverConfigurationService;
+  private EmailService emailService;
 
-	private String collectionToUpdate=null;
-	private Boolean collectionToUpdateMoreThanOne=false;
+  private String collectionToUpdate = null;
+  private Boolean collectionToUpdateMoreThanOne = false;
 
+  /** {@inheritDoc} */
+  public InputStream getTagsXmlInputStream() {
+    tagsPathToXml =
+        serverConfigurationService.getSakaiHomePath()
+            + serverConfigurationService.getString("tags.fullxmltagsfile", "tags/fullxmltags.xml");
+    log.debug(tagsPathToXml);
+    File xmlFile = new File(tagsPathToXml);
+    InputStream targetStream = null;
+    try {
+      targetStream = new FileInputStream(xmlFile);
+    } catch (Exception e) {
+      log.warn("The Full Tags XML file can't be found in the specified route: " + tagsPathToXml);
+    }
 
-	/**
-	 * {@inheritDoc}
-	 */
-	public InputStream getTagsXmlInputStream() {
-		tagsPathToXml = serverConfigurationService.getSakaiHomePath() + serverConfigurationService.getString("tags.fullxmltagsfile","tags/fullxmltags.xml");
-		log.debug(tagsPathToXml);
-		File xmlFile = new File(tagsPathToXml);
-		InputStream targetStream = null;
-			try {
-				targetStream=new FileInputStream(xmlFile);
-			} catch (Exception e){
-				log.warn("The Full Tags XML file can't be found in the specified route: " + tagsPathToXml);
-			}
+    return targetStream;
+  }
 
-		return targetStream;
+  /** {@inheritDoc} */
+  public void execute(JobExecutionContext arg0) throws JobExecutionException {
 
+    syncAllTags();
+  }
 
-	}
+  public synchronized void syncAllTags() {
 
+    long start = System.currentTimeMillis();
 
-	/**
-	 * {@inheritDoc}
-	 */
-	public void execute(JobExecutionContext arg0) throws JobExecutionException {
+    if (log.isInfoEnabled()) {
+      log.info("Starting Full XML Tag Collection synchronization");
+    }
+    try {
+      XMLInputFactory factory = XMLInputFactory.newInstance();
+      XMLStreamReader xsr = factory.createXMLStreamReader(getTagsXmlInputStream());
+      xsr.next();
+      TransformerFactory tf = TransformerFactory.newInstance();
+      Transformer t = tf.newTransformer();
 
-		syncAllTags();
-	}
+      while (xsr.nextTag() == XMLStreamConstants.START_ELEMENT) {
+        DOMResult result = new DOMResult();
+        t.transform(new StAXSource(xsr), result);
 
+        Node nNode = result.getNode();
+        Element element = ((Document) nNode).getDocumentElement();
 
-	public synchronized void syncAllTags() {
+        String tagLabel = getString("tagLabel", element);
+        String tagId = getString("tagId", element);
+        String externalId = getString("externalId", element);
+        String description = getString("description", element);
+        long externalCreationDate = stringToLong(getString("externalCreationDate", element), 0L);
+        long lastUpdateDateInExternalSystem =
+            stringToLong(getString("lastUpdateDateInExternalSystem", element), 0L);
+        String externalHierarchyCode = getString("externalHierarchyCode", element);
+        String externalType = getString("externalType", element);
+        String alternativeLabels = getString("alternativeLabels", element);
+        String tagCollectionId = getString("tagCollectionId", element);
 
-		long start = System.currentTimeMillis();
+        if (collectionToUpdate != null && !collectionToUpdateMoreThanOne) {
+          if (!(collectionToUpdate.equals(tagCollectionId))) {
+            collectionToUpdateMoreThanOne = true;
+          }
+        } else {
+          collectionToUpdate = tagCollectionId;
+        }
+        String data = getString("data", element);
+        String parentId = getString("parentId", element);
 
-		if(log.isInfoEnabled()) {
-			log.info("Starting Full XML Tag Collection synchronization");
-		}
-		try{
-			XMLInputFactory factory = XMLInputFactory.newInstance();
-			XMLStreamReader xsr = factory.createXMLStreamReader(getTagsXmlInputStream());
-			xsr.next();
-			TransformerFactory tf = TransformerFactory.newInstance();
-			Transformer t = tf.newTransformer();
+        if (tagId != null && tagId.length() == VALID_ID_LENGTH) {
+          if (tagWithIdIsPresent(tagId)) {
+            updateLabelWithId(
+                tagId,
+                externalId,
+                tagCollectionId,
+                tagLabel,
+                description,
+                alternativeLabels,
+                externalCreationDate,
+                lastUpdateDateInExternalSystem,
+                parentId,
+                externalHierarchyCode,
+                externalType,
+                data);
+          } else {
+            updateOrCreateTagWithCollectionId(
+                externalId,
+                tagCollectionId,
+                tagLabel,
+                description,
+                alternativeLabels,
+                externalCreationDate,
+                lastUpdateDateInExternalSystem,
+                parentId,
+                externalHierarchyCode,
+                externalType,
+                data);
+          }
+        } else {
+          updateOrCreateTagWithCollectionId(
+              externalId,
+              tagCollectionId,
+              tagLabel,
+              description,
+              alternativeLabels,
+              externalCreationDate,
+              lastUpdateDateInExternalSystem,
+              parentId,
+              externalHierarchyCode,
+              externalType,
+              data);
+        }
+      }
 
-			while (xsr.nextTag() == XMLStreamConstants.START_ELEMENT) {
-				DOMResult result = new DOMResult();
-				t.transform(new StAXSource(xsr), result);
+      updateTagCollectionSynchronizationWithCollectionId(collectionToUpdate, 0L);
+      // We will delete the old ones when there is only one collectionID in the file.
+      if (collectionToUpdate != null && !collectionToUpdateMoreThanOne) {
+        deleteTagsOlderThanDateFromCollectionWithCollectionId(collectionToUpdate, start);
+      }
+      sendStatusMail(1, "");
+    } catch (Exception e) {
+      log.warn("Full Tags XML can't be processed", e);
+      sendStatusMail(2, e.getMessage());
+    }
 
-				Node nNode = result.getNode();
-				Element element = ((Document)nNode).getDocumentElement();
+    String collectionToUpdate = null;
+    Boolean collectionToUpdateMoreThanOne = false;
+    if (log.isInfoEnabled()) {
+      log.info(
+          "Finished Full XML Tags synchronization in "
+              + (System.currentTimeMillis() - start)
+              + " ms");
+    }
+  }
 
+  protected void sendStatusMail(int status, String extraInfo) {
 
-				String tagLabel =	getString("tagLabel",element);
-				String tagId = getString("tagId",element);
-				String externalId = getString("externalId",element);
-				String description = getString("description",element);
-				long externalCreationDate = stringToLong(getString("externalCreationDate",element),0L);
-				long lastUpdateDateInExternalSystem = stringToLong(getString("lastUpdateDateInExternalSystem",element),0L);
-				String externalHierarchyCode =getString("externalHierarchyCode",element);
-				String externalType = getString("externalType",element);
-				String alternativeLabels = getString("alternativeLabels",element);
-				String tagCollectionId =  getString("tagCollectionId",element);
+    String body;
+    String subject;
+    String from;
+    String emailAddr =
+        serverConfigurationService.getString(
+            "tags.import_job_email", serverConfigurationService.getString("portal.error.email"));
 
-				if (collectionToUpdate!=null && !collectionToUpdateMoreThanOne){
-					if (!(collectionToUpdate.equals(tagCollectionId))){
-						collectionToUpdateMoreThanOne=true;
-					}
-				}else{
-					collectionToUpdate=tagCollectionId;
-				}
-				String data =  getString("data",element);
-				String parentId = getString("parentId",element);
+    if (StringUtils.isNotBlank(emailAddr)) {
 
-				if (tagId !=null && tagId.length()==VALID_ID_LENGTH){
-					if (tagWithIdIsPresent(tagId)){
-					updateLabelWithId(tagId, externalId, tagCollectionId, tagLabel, description,
-							alternativeLabels, externalCreationDate, lastUpdateDateInExternalSystem, parentId,
-							externalHierarchyCode, externalType, data);
-					}else {
-						updateOrCreateTagWithCollectionId(externalId, tagCollectionId, tagLabel, description,
-								alternativeLabels, externalCreationDate, lastUpdateDateInExternalSystem, parentId,
-								externalHierarchyCode, externalType, data);
-					}
-				}else {
-					updateOrCreateTagWithCollectionId(externalId, tagCollectionId, tagLabel, description,
-							alternativeLabels, externalCreationDate, lastUpdateDateInExternalSystem, parentId,
-							externalHierarchyCode, externalType, data);
-				}
-			}
+      if (status == 1) {
+        body = "The Full Tag XML import job has been successful";
+        subject = "Full Tag XML import job success";
+      } else {
+        body =
+            "The Full Tag XML import jab had and error. look at the Sakai log for more information";
+        subject = "Full Tag XML import job error";
+      }
 
-			updateTagCollectionSynchronizationWithCollectionId(collectionToUpdate,0L);
-			//We will delete the old ones when there is only one collectionID in the file.
-			if (collectionToUpdate!=null && !collectionToUpdateMoreThanOne) {
-				deleteTagsOlderThanDateFromCollectionWithCollectionId(collectionToUpdate, start);
-			}
-			sendStatusMail(1,"");
-		}catch (Exception e){
-			log.warn("Full Tags XML can't be processed",e);
-			sendStatusMail(2,e.getMessage());
-		}
+      from = "no-reply@" + serverConfigurationService.getServerName();
 
-		String collectionToUpdate=null;
-		Boolean collectionToUpdateMoreThanOne=false;
-		if(log.isInfoEnabled()) {
-			log.info("Finished Full XML Tags synchronization in " + (System.currentTimeMillis() - start) + " ms");
-		}
-	}
+      if (emailService != null) {
+        emailService.send(from, emailAddr, subject, body + "\n" + extraInfo, emailAddr, null, null);
+      } else {
+        log.error("Could not send email, no emailService");
+      }
+    }
+  }
 
-	protected void sendStatusMail(int status,String extraInfo){
+  /** @param serverConfigurationService The ServerConfigurationService. */
+  public void setServerConfigurationService(ServerConfigurationService serverConfigurationService) {
+    this.serverConfigurationService = serverConfigurationService;
+  }
 
-		String body;
-		String subject;
-		String from;
-		String emailAddr= serverConfigurationService.getString("tags.import_job_email",serverConfigurationService.getString("portal.error.email"));
+  public void setEmailService(EmailService emailService) {
 
-		if (StringUtils.isNotBlank(emailAddr)) {
+    this.emailService = emailService;
+  }
 
-			if (status == 1){
-				body="The Full Tag XML import job has been successful";
-				subject = "Full Tag XML import job success";
-			}else{
-				body="The Full Tag XML import jab had and error. look at the Sakai log for more information";
-				subject = "Full Tag XML import job error";
-			}
+  public void init() {
+    if (log.isInfoEnabled()) {
+      log.info("init()");
+    }
+  }
 
-			from= "no-reply@" + serverConfigurationService.getServerName();
-
-
-			if (emailService != null) {
-				emailService.send(from, emailAddr, subject, body + "\n" + extraInfo, emailAddr, null, null);
-			} else {
-				log.error("Could not send email, no emailService");
-			}
-		}
-	}
-
-
-	/**
-	 * @param serverConfigurationService The ServerConfigurationService.
-	 */
-	public void setServerConfigurationService(ServerConfigurationService serverConfigurationService)
-	{
-		this.serverConfigurationService = serverConfigurationService;
-	}
-
-
-	public void setEmailService(EmailService emailService) {
-
-		this.emailService = emailService;
-
-	}
-
-	public void init() {
-		if(log.isInfoEnabled()) {
-			log.info("init()");
-		}
-	}
-
-	public void destroy() {
-		if(log.isInfoEnabled()) {
-			log.info("destroy()");
-		}
-	}
-
+  public void destroy() {
+    if (log.isInfoEnabled()) {
+      log.info("destroy()");
+    }
+  }
 }

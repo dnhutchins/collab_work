@@ -23,11 +23,10 @@
 
 package examples;
 
+import java.util.Locale;
 import org.radeox.api.engine.context.InitialRenderContext;
 import org.radeox.api.engine.context.RenderContext;
 import org.radeox.engine.context.BaseRenderContext;
-
-import java.util.Locale;
 
 /**
  * Example impementation for InitialRenderContext
@@ -37,9 +36,7 @@ import java.util.Locale;
  */
 
 // cut:start-1
-public class MyInitialRenderContext
-    extends BaseRenderContext
-    implements InitialRenderContext {
+public class MyInitialRenderContext extends BaseRenderContext implements InitialRenderContext {
 
   public MyInitialRenderContext() {
     Locale languageLocale = Locale.getDefault();

@@ -23,16 +23,15 @@
 
 package examples;
 
-import lombok.extern.slf4j.Slf4j;
+import java.io.*;
 import junit.framework.Test;
 import junit.framework.TestSuite;
+import lombok.extern.slf4j.Slf4j;
+import org.radeox.api.engine.context.InitialRenderContext;
+import org.radeox.engine.context.BaseInitialRenderContext;
 import org.radeox.macro.Macro;
 import org.radeox.macro.parameter.BaseMacroParameter;
 import org.radeox.macro.parameter.MacroParameter;
-import org.radeox.api.engine.context.InitialRenderContext;
-import org.radeox.engine.context.BaseInitialRenderContext;
-
-import java.io.*;
 
 /**
  * Example for a HelloWorldMacro
@@ -56,33 +55,33 @@ public class MacroExample extends RadeoxTestSupport {
     try {
       macro.execute(writer, new BaseMacroParameter());
     } catch (IllegalArgumentException e) {
-      log.error(e.getMessage(), e);  //To change body of catch statement use Options | File Templates.
+      log.error(
+          e.getMessage(), e); // To change body of catch statement use Options | File Templates.
     } catch (IOException e) {
       //
     }
     assertEquals("Hello world rendered", "hello world", writer.toString());
-
   }
 
-//  public void testGroovyMacro() {
-//    GroovyMacroCompiler compiler = new GroovyMacroCompiler();
-//    StringBuffer contentOfFile = new StringBuffer();
-//    try {
-//      BufferedReader br = new BufferedReader(
-//          new InputStreamReader(
-//              new FileInputStream("GroovyMacro.groovy")));
-//
-//      String line;
-//      while ((line = br.readLine()) != null) {
-//        contentOfFile.append(line);
-//      }
-//    } catch (IOException e) {
-//      log.error(e.getMessage(), e);
-//    }
-//    String content = contentOfFile.toString();
-//    Macro macro = compiler.compileMacro(content);
-//    assertNotNull("Groovy Macro did compile.", macro);
-//  }
+  //  public void testGroovyMacro() {
+  //    GroovyMacroCompiler compiler = new GroovyMacroCompiler();
+  //    StringBuffer contentOfFile = new StringBuffer();
+  //    try {
+  //      BufferedReader br = new BufferedReader(
+  //          new InputStreamReader(
+  //              new FileInputStream("GroovyMacro.groovy")));
+  //
+  //      String line;
+  //      while ((line = br.readLine()) != null) {
+  //        contentOfFile.append(line);
+  //      }
+  //    } catch (IOException e) {
+  //      log.error(e.getMessage(), e);
+  //    }
+  //    String content = contentOfFile.toString();
+  //    Macro macro = compiler.compileMacro(content);
+  //    assertNotNull("Groovy Macro did compile.", macro);
+  //  }
 
   public void testCompiledGroovyMacro() {
     Macro macro = new GroovyMacro();
@@ -92,11 +91,13 @@ public class MacroExample extends RadeoxTestSupport {
       MacroParameter params = new BaseMacroParameter();
       macro.execute(writer, params);
     } catch (IllegalArgumentException e) {
-      log.error(e.getMessage(), e);  //To change body of catch statement use Options | File Templates.
+      log.error(
+          e.getMessage(), e); // To change body of catch statement use Options | File Templates.
     } catch (IOException e) {
       //
     }
-    assertEquals("Hello world from Groovy is rendered", "Yipee ay ey, schweinebacke", writer.toString());
+    assertEquals(
+        "Hello world from Groovy is rendered", "Yipee ay ey, schweinebacke", writer.toString());
   }
 
   public void testRenderHelloWorldWithIntialRenderContext() {
@@ -109,12 +110,13 @@ public class MacroExample extends RadeoxTestSupport {
       macro.setInitialContext(context);
       macro.execute(writer, params);
     } catch (IllegalArgumentException e) {
-      log.error(e.getMessage(), e);  //To change body of catch statement use Options | File Templates.
+      log.error(
+          e.getMessage(), e); // To change body of catch statement use Options | File Templates.
     } catch (IOException e) {
       //
     }
-    assertEquals("Hello world with InitialRenderContext rendered", "hello stephan", writer.toString());
-
+    assertEquals(
+        "Hello world with InitialRenderContext rendered", "hello stephan", writer.toString());
   }
 
   public void testRenderHelloWorldWithParameter() {
@@ -125,12 +127,11 @@ public class MacroExample extends RadeoxTestSupport {
       params.setParams("stephan");
       macro.execute(writer, params);
     } catch (IllegalArgumentException e) {
-      log.error(e.getMessage(), e);  //To change body of catch statement use Options | File Templates.
+      log.error(
+          e.getMessage(), e); // To change body of catch statement use Options | File Templates.
     } catch (IOException e) {
       //
     }
     assertEquals("Hello world with parameter rendered", "Hello <b>stephan</b>", writer.toString());
-
   }
-
 }

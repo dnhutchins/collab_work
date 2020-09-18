@@ -23,11 +23,10 @@
 
 package examples;
 
+import java.io.IOException;
+import java.io.Writer;
 import org.radeox.api.engine.RenderEngine;
 import org.radeox.api.engine.context.RenderContext;
-
-import java.io.Writer;
-import java.io.IOException;
 
 /**
  * Example for a RenderEngine
@@ -39,16 +38,15 @@ import java.io.IOException;
 // cut:start-1
 public class MyRenderEngine implements RenderEngine {
   public String getName() {
-     return "my";
+    return "my";
   }
+
   public String render(String content, RenderContext context) {
-     return content.replace('X', 'Y'); 
+    return content.replace('X', 'Y');
   }
-// cut:end-1
+  // cut:end-1
 
   public void render(Writer out, String content, RenderContext context) throws IOException {
     out.write(render(content, context));
   }
 }
-
-

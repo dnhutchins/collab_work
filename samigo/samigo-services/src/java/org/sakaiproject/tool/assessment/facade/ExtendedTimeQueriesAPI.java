@@ -17,76 +17,66 @@
 
 package org.sakaiproject.tool.assessment.facade;
 
+import java.util.List;
 import org.sakaiproject.tool.assessment.data.dao.assessment.ExtendedTime;
 import org.sakaiproject.tool.assessment.data.ifc.assessment.AssessmentBaseIfc;
 import org.sakaiproject.tool.assessment.data.ifc.assessment.PublishedAssessmentIfc;
 
-import java.util.List;
-
-/**
- * @author Leonardo Canessa [lcanessa1 (at) udayton (dot) edu]
- */
+/** @author Leonardo Canessa [lcanessa1 (at) udayton (dot) edu] */
 public interface ExtendedTimeQueriesAPI {
-    // Hibernate Named Queries
-    String QUERY_GET_ENTRIES_FOR_ASSESSMENT = "getEntriesForAss";
-    String QUERY_GET_ENTRIES_FOR_PUBLISHED  = "getEntriesForPub";
-    String QUERY_GET_ENTRY_FOR_PUB_N_USER   = "getEntriesForPubNUser";
-    String QUERY_GET_ENTRY_FOR_PUB_N_GROUP  = "getEntriesForPubNGroup";
+  // Hibernate Named Queries
+  String QUERY_GET_ENTRIES_FOR_ASSESSMENT = "getEntriesForAss";
+  String QUERY_GET_ENTRIES_FOR_PUBLISHED = "getEntriesForPub";
+  String QUERY_GET_ENTRY_FOR_PUB_N_USER = "getEntriesForPubNUser";
+  String QUERY_GET_ENTRY_FOR_PUB_N_GROUP = "getEntriesForPubNGroup";
 
-    // Hibernate Object Fields
-    String ASSESSMENT_ID                    = "assessmentId";
-    String PUBLISHED_ID                     = "publishedId";
-    String USER_ID                          = "userId";
-    String GROUP                            = "groupId";
+  // Hibernate Object Fields
+  String ASSESSMENT_ID = "assessmentId";
+  String PUBLISHED_ID = "publishedId";
+  String USER_ID = "userId";
+  String GROUP = "groupId";
 
-    /**
-     *
-     * @param ass
-     * @return
-     */
-    List<ExtendedTime> getEntriesForAss(AssessmentBaseIfc ass);
+  /**
+   * @param ass
+   * @return
+   */
+  List<ExtendedTime> getEntriesForAss(AssessmentBaseIfc ass);
 
-    /**
-     *
-     * @param pub
-     * @return
-     */
-    List<ExtendedTime> getEntriesForPub(PublishedAssessmentIfc pub);
+  /**
+   * @param pub
+   * @return
+   */
+  List<ExtendedTime> getEntriesForPub(PublishedAssessmentIfc pub);
 
-    /**
-     *
-     * @param pub
-     * @param userId
-     * @return
-     */
-    ExtendedTime getEntryForPubAndUser(PublishedAssessmentIfc pub, String userId);
+  /**
+   * @param pub
+   * @param userId
+   * @return
+   */
+  ExtendedTime getEntryForPubAndUser(PublishedAssessmentIfc pub, String userId);
 
-    /**
-     *
-     * @param pub
-     * @param groupId
-     * @return
-     */
-    ExtendedTime getEntryForPubAndGroup(PublishedAssessmentIfc pub, String groupId);
+  /**
+   * @param pub
+   * @param groupId
+   * @return
+   */
+  ExtendedTime getEntryForPubAndGroup(PublishedAssessmentIfc pub, String groupId);
 
-    /**
-     *
-     * @param e
-     * @return
-     */
-    boolean updateEntry(ExtendedTime e);
+  /**
+   * @param e
+   * @return
+   */
+  boolean updateEntry(ExtendedTime e);
 
-    /**
-     *
-     * @param entries
-     * @return
-     */
-    void updateEntries(List<ExtendedTime> entries);
+  /**
+   * @param entries
+   * @return
+   */
+  void updateEntries(List<ExtendedTime> entries);
 
-    /**
-     *
-     * @param e
-     * @return
-     */
-    boolean deleteEntry(ExtendedTime e);
+  /**
+   * @param e
+   * @return
+   */
+  boolean deleteEntry(ExtendedTime e);
 }

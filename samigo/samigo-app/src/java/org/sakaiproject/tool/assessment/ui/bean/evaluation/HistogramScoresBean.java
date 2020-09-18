@@ -1,52 +1,48 @@
-/**********************************************************************************
- * $URL$
- * $Id$
- ***********************************************************************************
+/**
+ * ******************************************************************************** $URL$ $Id$
+ * **********************************************************************************
  *
- * Copyright (c) 2004, 2005, 2006, 2008 The Sakai Foundation
+ * <p>Copyright (c) 2004, 2005, 2006, 2008 The Sakai Foundation
  *
- * Licensed under the Educational Community License, Version 2.0 (the "License");
- * you may not use this file except in compliance with the License.
- * You may obtain a copy of the License at
+ * <p>Licensed under the Educational Community License, Version 2.0 (the "License"); you may not use
+ * this file except in compliance with the License. You may obtain a copy of the License at
  *
- *       http://www.opensource.org/licenses/ECL-2.0
+ * <p>http://www.opensource.org/licenses/ECL-2.0
  *
- * Unless required by applicable law or agreed to in writing, software
- * distributed under the License is distributed on an "AS IS" BASIS,
- * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
- * See the License for the specific language governing permissions and
+ * <p>Unless required by applicable law or agreed to in writing, software distributed under the
+ * License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either
+ * express or implied. See the License for the specific language governing permissions and
  * limitations under the License.
  *
- **********************************************************************************/
-
+ * <p>********************************************************************************
+ */
 package org.sakaiproject.tool.assessment.ui.bean.evaluation;
-import org.sakaiproject.tool.assessment.ui.bean.util.Validator;
 
 import java.io.Serializable;
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
-import java.util.ArrayList;
-import java.util.List;
-
 import javax.faces.bean.ManagedBean;
 import javax.faces.bean.SessionScoped;
 import javax.faces.model.SelectItem;
-
 import org.sakaiproject.tool.assessment.data.dao.assessment.PublishedSectionData;
 import org.sakaiproject.tool.assessment.data.ifc.assessment.EvaluationModelIfc;
 import org.sakaiproject.tool.assessment.data.ifc.assessment.SectionDataIfc;
+import org.sakaiproject.tool.assessment.ui.bean.util.Validator;
 import org.sakaiproject.tool.assessment.ui.listener.util.ContextUtil;
 
 /* For evaluation: Histogram Scores backing bean. */
-@ManagedBean(name="histogramScores")
+@ManagedBean(name = "histogramScores")
 @SessionScoped
 public class HistogramScoresBean implements Serializable {
   private String assessmentName;
 
   /** Use serialVersionUID for interoperability. */
-  private final static long serialVersionUID = 3465442692662950563L;
+  private static final long serialVersionUID = 3465442692662950563L;
+
   private String assessmentId;
   private String publishedId;
   private String itemId;
@@ -55,24 +51,24 @@ public class HistogramScoresBean implements Serializable {
   private String groupName;
   private String maxScore; // heighest score
   private String totalScore;
-  private String totalPossibleScore; //total possible score
+  private String totalPossibleScore; // total possible score
   private String adjustedScore;
   private String questionNumber;
   private String allSubmissions;
-  private String partNumber;//Note: this is sequence number
+  private String partNumber; // Note: this is sequence number
   private String mean;
   private String median;
   private String mode;
   private String standDev;
-  private String lowerQuartile; //medidan of lowest-median
-  private String upperQuartile; //median of median-highest
+  private String lowerQuartile; // medidan of lowest-median
+  private String upperQuartile; // median of median-highest
   private int interval; // number interval breaks down
-  private Collection<HistogramQuestionScoresBean> info; //HistogramQuestionScoresBean
+  private Collection<HistogramQuestionScoresBean> info; // HistogramQuestionScoresBean
   private Collection<HistogramQuestionScoresBean> partInfo;
-  private int[] numStudentCollection = {  };
-  private String[] rangeCollection = {  };
-  private int[] columnHeight = {  };
-  private int arrayLength; //length of array
+  private int[] numStudentCollection = {};
+  private String[] rangeCollection = {};
+  private int[] columnHeight = {};
+  private int arrayLength; // length of array
   private String range; // range of student Score lowest-highest
   private int numResponses;
   private String q1;
@@ -81,28 +77,22 @@ public class HistogramScoresBean implements Serializable {
   private String q4;
   private HistogramBarBean[] histogramBars;
   private HistogramQuestionScoresBean[] histogramQuestions;
-  private boolean randomType;   // true = has at least one random draw part
+  private boolean randomType; // true = has at least one random draw part
   private List<PublishedSectionData> assesmentParts = new ArrayList<PublishedSectionData>();
   private List<SelectItem> selectItemParts = new ArrayList<SelectItem>();
   private boolean showObjectivesColumn;
   private List<Entry<String, Double>> objectives;
   private List<Entry<String, Double>> keywords;
 
-
-  /**
-   * Creates a new HistogramScoresBean object.
-   */
-  public HistogramScoresBean()
-  {
-  }
+  /** Creates a new HistogramScoresBean object. */
+  public HistogramScoresBean() {}
 
   /**
    * number of responses
    *
    * @param pagent number of responses
    */
-  public void setAgent(String pagent)
-  {
+  public void setAgent(String pagent) {
     agent = pagent;
   }
 
@@ -111,8 +101,7 @@ public class HistogramScoresBean implements Serializable {
    *
    * @return agent
    */
-  public String getAgent()
-  {
+  public String getAgent() {
     return agent;
   }
 
@@ -121,8 +110,7 @@ public class HistogramScoresBean implements Serializable {
    *
    * @return assessment name
    */
-  public String getAssessmentName()
-  {
+  public String getAssessmentName() {
     return assessmentName;
   }
 
@@ -131,8 +119,7 @@ public class HistogramScoresBean implements Serializable {
    *
    * @param passessmentName assessment name
    */
-  public void setAssessmentName(String passessmentName)
-  {
+  public void setAssessmentName(String passessmentName) {
     assessmentName = passessmentName;
   }
 
@@ -141,20 +128,16 @@ public class HistogramScoresBean implements Serializable {
    *
    * @return the histogram quesions beans in an array
    */
-  public HistogramQuestionScoresBean[] getHistogramQuestions()
-  {
+  public HistogramQuestionScoresBean[] getHistogramQuestions() {
     return histogramQuestions;
   }
 
   /**
    * set histogram questions name
    *
-   *
    * @param phistogramQuestions HistogramQuestionScoresBean[]
    */
-  public void setHistogramQuestions(
-    HistogramQuestionScoresBean[] phistogramQuestions)
-  {
+  public void setHistogramQuestions(HistogramQuestionScoresBean[] phistogramQuestions) {
     histogramQuestions = phistogramQuestions;
   }
 
@@ -163,8 +146,7 @@ public class HistogramScoresBean implements Serializable {
    *
    * @return assessment id
    */
-  public String getAssessmentId()
-  {
+  public String getAssessmentId() {
     return assessmentId;
   }
 
@@ -173,45 +155,35 @@ public class HistogramScoresBean implements Serializable {
    *
    * @param passessmentId assessment id
    */
-  public void setAssessmentId(String passessmentId)
-  {
+  public void setAssessmentId(String passessmentId) {
     assessmentId = passessmentId;
   }
 
   /**
-* get published id
-*
-* @return the published id
-*/
-public String getPublishedId()
-{
-return publishedId;
-}
-
-/**
-* set published id
-*
-* @param passessmentId the id
-*/
-public void setPublishedId(String ppublishedId)
-{
-publishedId = ppublishedId;
-}
-
-
-  /**
-   * Get item id for QuestionScores.
+   * get published id
+   *
+   * @return the published id
    */
-  public String getItemId()
-  {
-    return itemId;
+  public String getPublishedId() {
+    return publishedId;
   }
 
   /**
-   * Set item id for QuestionScores.
+   * set published id
+   *
+   * @param passessmentId the id
    */
-  public void setItemId(String newId)
-  {
+  public void setPublishedId(String ppublishedId) {
+    publishedId = ppublishedId;
+  }
+
+  /** Get item id for QuestionScores. */
+  public String getItemId() {
+    return itemId;
+  }
+
+  /** Set item id for QuestionScores. */
+  public void setItemId(String newId) {
     itemId = newId;
   }
 
@@ -220,8 +192,7 @@ publishedId = ppublishedId;
    *
    * @return group name
    */
-  public String getGroupName()
-  {
+  public String getGroupName() {
     return groupName;
   }
 
@@ -230,18 +201,16 @@ publishedId = ppublishedId;
    *
    * @param pgroupName group name
    */
-  public void setGroupName(String pgroupName)
-  {
+  public void setGroupName(String pgroupName) {
     groupName = pgroupName;
   }
 
- /**
+  /**
    * hasNav
    *
    * @return hasNav
    */
-  public String getHasNav()
-  {
+  public String getHasNav() {
     return hasNav;
   }
 
@@ -250,20 +219,16 @@ publishedId = ppublishedId;
    *
    * @param hasNav
    */
-  public void setHasNav(String phasNav)
-  {
+  public void setHasNav(String phasNav) {
     hasNav = phasNav;
   }
 
-
-  public boolean getRandomType()
-  {
+  public boolean getRandomType() {
     return randomType;
   }
 
-  public void setRandomType(boolean param)
-  {
-    randomType= param;
+  public void setRandomType(boolean param) {
+    randomType = param;
   }
 
   /**
@@ -271,8 +236,7 @@ publishedId = ppublishedId;
    *
    * @return all submissions
    */
-  public String getAllSubmissions()
-  {
+  public String getAllSubmissions() {
     return allSubmissions;
   }
 
@@ -281,28 +245,25 @@ publishedId = ppublishedId;
    *
    * @param pallSubmissions all submissions
    */
-  public void setAllSubmissions(String pallSubmissions)
-  {
+  public void setAllSubmissions(String pallSubmissions) {
     allSubmissions = pallSubmissions;
   }
 
   /**
-   * range  info for bars
+   * range info for bars
    *
-   * @return range  info for bars
+   * @return range info for bars
    */
-  public String[] getRangeCollection()
-  {
+  public String[] getRangeCollection() {
     return rangeCollection;
   }
 
   /**
-   * range  info for bars
+   * range info for bars
    *
-   * @param prange range  info for bars
+   * @param prange range info for bars
    */
-  public void setRangeCollection(String[] prange)
-  {
+  public void setRangeCollection(String[] prange) {
     rangeCollection = prange;
   }
 
@@ -311,8 +272,7 @@ publishedId = ppublishedId;
    *
    * @return number of students for bars
    */
-  public int[] getNumStudentCollection()
-  {
+  public int[] getNumStudentCollection() {
     return numStudentCollection;
   }
 
@@ -321,8 +281,7 @@ publishedId = ppublishedId;
    *
    * @param pnumStudent number of students for bars
    */
-  public void setNumStudentCollection(int[] pnumStudent)
-  {
+  public void setNumStudentCollection(int[] pnumStudent) {
     numStudentCollection = pnumStudent;
   }
 
@@ -331,8 +290,7 @@ publishedId = ppublishedId;
    *
    * @return height of bars
    */
-  public int[] getColumnHeight()
-  {
+  public int[] getColumnHeight() {
     return columnHeight;
   }
 
@@ -341,8 +299,7 @@ publishedId = ppublishedId;
    *
    * @param pcolumnHeight height of bars
    */
-  public void setColumnHeight(int[] pcolumnHeight)
-  {
+  public void setColumnHeight(int[] pcolumnHeight) {
     columnHeight = pcolumnHeight;
   }
 
@@ -351,8 +308,7 @@ publishedId = ppublishedId;
    *
    * @return agent
    */
-  public int getArrayLength()
-  {
+  public int getArrayLength() {
     return arrayLength;
   }
 
@@ -361,8 +317,7 @@ publishedId = ppublishedId;
    *
    * @param parrayLength the lenght
    */
-  public void setArrayLength(int parrayLength)
-  {
+  public void setArrayLength(int parrayLength) {
     arrayLength = parrayLength;
   }
 
@@ -371,8 +326,7 @@ publishedId = ppublishedId;
    *
    * @return the interval
    */
-  public int getInterval()
-  {
+  public int getInterval() {
     return interval;
   }
 
@@ -381,8 +335,7 @@ publishedId = ppublishedId;
    *
    * @param pinterval the interval
    */
-  public void setInterval(int pinterval)
-  {
+  public void setInterval(int pinterval) {
     interval = pinterval;
   }
 
@@ -391,8 +344,7 @@ publishedId = ppublishedId;
    *
    * @return the info collection
    */
-  public Collection<HistogramQuestionScoresBean> getInfo()
-  {
+  public Collection<HistogramQuestionScoresBean> getInfo() {
     return info;
   }
 
@@ -401,9 +353,8 @@ publishedId = ppublishedId;
    *
    * @param pinfo the info
    */
-  public void setInfo(Collection<HistogramQuestionScoresBean> pinfo)
-  {
-      info = pinfo;
+  public void setInfo(Collection<HistogramQuestionScoresBean> pinfo) {
+    info = pinfo;
     filterInfo();
   }
 
@@ -412,8 +363,7 @@ publishedId = ppublishedId;
    *
    * @return the part info collection
    */
-  public Collection<HistogramQuestionScoresBean> getPartInfo()
-  {
+  public Collection<HistogramQuestionScoresBean> getPartInfo() {
     return partInfo;
   }
 
@@ -422,8 +372,7 @@ publishedId = ppublishedId;
    *
    * @return the score
    */
-  public String getMaxScore()
-  {
+  public String getMaxScore() {
     return maxScore;
   }
 
@@ -432,8 +381,7 @@ publishedId = ppublishedId;
    *
    * @param pmaxScore the max score
    */
-  public void setMaxScore(String pmaxScore)
-  {
+  public void setMaxScore(String pmaxScore) {
     maxScore = pmaxScore;
   }
 
@@ -442,8 +390,7 @@ publishedId = ppublishedId;
    *
    * @return the total score
    */
-  public String getTotalScore()
-  {
+  public String getTotalScore() {
     return totalScore;
   }
 
@@ -452,8 +399,7 @@ publishedId = ppublishedId;
    *
    * @param ptotalScore the total score
    */
-  public void setTotalScore(String ptotalScore)
-  {
+  public void setTotalScore(String ptotalScore) {
     totalScore = ptotalScore;
   }
 
@@ -462,33 +408,27 @@ publishedId = ppublishedId;
    *
    * @return the total possible score
    */
-  public String getTotalPossibleScore()
-  {
+  public String getTotalPossibleScore() {
     return totalPossibleScore;
   }
 
-
   public String getRoundedTotalPossibleScore() {
-   try {
+    try {
 
       String newscore = ContextUtil.getRoundedValue(totalPossibleScore, 2);
       return Validator.check(newscore, "N/A");
-    }
-    catch (Exception e) {
+    } catch (Exception e) {
       // encountered some weird number format/locale
       return Validator.check(totalPossibleScore, "0");
     }
-
   }
-
 
   /**
    * set the total possible score
    *
    * @param ptotalScore the total possible score
    */
-  public void setTotalPossibleScore(String ptotalScore)
-  {
+  public void setTotalPossibleScore(String ptotalScore) {
     totalPossibleScore = ptotalScore;
   }
 
@@ -497,8 +437,7 @@ publishedId = ppublishedId;
    *
    * @return the adjusted socre
    */
-  public String getAdjustedScore()
-  {
+  public String getAdjustedScore() {
     return adjustedScore;
   }
 
@@ -507,8 +446,7 @@ publishedId = ppublishedId;
    *
    * @param padjustedScore the adjusted score
    */
-  public void setAdjustedScore(String padjustedScore)
-  {
+  public void setAdjustedScore(String padjustedScore) {
     adjustedScore = padjustedScore;
   }
 
@@ -517,8 +455,7 @@ publishedId = ppublishedId;
    *
    * @return the question number
    */
-  public String getQuestionNumber()
-  {
+  public String getQuestionNumber() {
     return questionNumber;
   }
 
@@ -527,8 +464,7 @@ publishedId = ppublishedId;
    *
    * @param pquestionNumber the question number
    */
-  public void setQuestionNumber(String pquestionNumber)
-  {
+  public void setQuestionNumber(String pquestionNumber) {
     questionNumber = pquestionNumber;
   }
 
@@ -537,8 +473,7 @@ publishedId = ppublishedId;
    *
    * @return the part number
    */
-  public String getPartNumber()
-  {
+  public String getPartNumber() {
     return partNumber;
   }
 
@@ -547,8 +482,7 @@ publishedId = ppublishedId;
    *
    * @param ppartNumber the part number
    */
-  public void setPartNumber(String ppartNumber)
-  {
+  public void setPartNumber(String ppartNumber) {
     partNumber = ppartNumber;
     filterInfo();
   }
@@ -558,8 +492,7 @@ publishedId = ppublishedId;
    *
    * @return the mean
    */
-  public String getMean()
-  {
+  public String getMean() {
     return mean;
   }
 
@@ -568,8 +501,7 @@ publishedId = ppublishedId;
    *
    * @param pmean the mean
    */
-  public void setMean(String pmean)
-  {
+  public void setMean(String pmean) {
     mean = pmean;
   }
 
@@ -578,8 +510,7 @@ publishedId = ppublishedId;
    *
    * @return the median
    */
-  public String getMedian()
-  {
+  public String getMedian() {
     return median;
   }
 
@@ -588,8 +519,7 @@ publishedId = ppublishedId;
    *
    * @param pmedian the median
    */
-  public void setMedian(String pmedian)
-  {
+  public void setMedian(String pmedian) {
     median = pmedian;
   }
 
@@ -598,8 +528,7 @@ publishedId = ppublishedId;
    *
    * @return the mode
    */
-  public String getMode()
-  {
+  public String getMode() {
     return mode;
   }
 
@@ -608,8 +537,7 @@ publishedId = ppublishedId;
    *
    * @param pmode the mode
    */
-  public void setMode(String pmode)
-  {
+  public void setMode(String pmode) {
     mode = pmode;
   }
 
@@ -618,8 +546,7 @@ publishedId = ppublishedId;
    *
    * @return the standard deviation
    */
-  public String getStandDev()
-  {
+  public String getStandDev() {
     return standDev;
   }
 
@@ -628,8 +555,7 @@ publishedId = ppublishedId;
    *
    * @param pstandDev the standard deviation
    */
-  public void setStandDev(String pstandDev)
-  {
+  public void setStandDev(String pstandDev) {
     standDev = pstandDev;
   }
 
@@ -638,8 +564,7 @@ publishedId = ppublishedId;
    *
    * @return lower quartile
    */
-  public String getLowerQuartile()
-  {
+  public String getLowerQuartile() {
     return lowerQuartile;
   }
 
@@ -648,8 +573,7 @@ publishedId = ppublishedId;
    *
    * @param plowerQuartile lower quartile
    */
-  public void setLowerQuartile(String plowerQuartile)
-  {
+  public void setLowerQuartile(String plowerQuartile) {
     lowerQuartile = plowerQuartile;
   }
 
@@ -658,8 +582,7 @@ publishedId = ppublishedId;
    *
    * @return upper quartile
    */
-  public String getUpperQuartile()
-  {
+  public String getUpperQuartile() {
     return upperQuartile;
   }
 
@@ -668,8 +591,7 @@ publishedId = ppublishedId;
    *
    * @param pupperQuartile the upper quartile
    */
-  public void setUpperQuartile(String pupperQuartile)
-  {
+  public void setUpperQuartile(String pupperQuartile) {
     upperQuartile = pupperQuartile;
   }
 
@@ -678,8 +600,7 @@ publishedId = ppublishedId;
    *
    * @return the first quartile
    */
-  public String getQ1()
-  {
+  public String getQ1() {
     return q1;
   }
 
@@ -688,8 +609,7 @@ publishedId = ppublishedId;
    *
    * @param pq1 the first quartile
    */
-  public void setQ1(String pq1)
-  {
+  public void setQ1(String pq1) {
     q1 = pq1;
   }
 
@@ -698,8 +618,7 @@ publishedId = ppublishedId;
    *
    * @return the second quartile
    */
-  public String getQ2()
-  {
+  public String getQ2() {
     return q2;
   }
 
@@ -708,8 +627,7 @@ publishedId = ppublishedId;
    *
    * @param pq2 the second quartile
    */
-  public void setQ2(String pq2)
-  {
+  public void setQ2(String pq2) {
     q2 = pq2;
   }
 
@@ -718,8 +636,7 @@ publishedId = ppublishedId;
    *
    * @return the third quartile
    */
-  public String getQ3()
-  {
+  public String getQ3() {
     return q3;
   }
 
@@ -728,8 +645,7 @@ publishedId = ppublishedId;
    *
    * @param pq3 the third quartile
    */
-  public void setQ3(String pq3)
-  {
+  public void setQ3(String pq3) {
     q3 = pq3;
   }
 
@@ -738,8 +654,7 @@ publishedId = ppublishedId;
    *
    * @return the fourth quartile
    */
-  public String getQ4()
-  {
+  public String getQ4() {
     return q4;
   }
 
@@ -748,8 +663,7 @@ publishedId = ppublishedId;
    *
    * @param pq4 the fourth quartile
    */
-  public void setQ4(String pq4)
-  {
+  public void setQ4(String pq4) {
     q4 = pq4;
   }
 
@@ -758,8 +672,7 @@ publishedId = ppublishedId;
    *
    * @return range
    */
-  public String getRange()
-  {
+  public String getRange() {
     return range;
   }
 
@@ -768,8 +681,7 @@ publishedId = ppublishedId;
    *
    * @param prange range
    */
-  public void setRange(String prange)
-  {
+  public void setRange(String prange) {
     range = prange;
   }
 
@@ -778,8 +690,7 @@ publishedId = ppublishedId;
    *
    * @return number of responses
    */
-  public int getNumResponses()
-  {
+  public int getNumResponses() {
     return numResponses;
   }
 
@@ -788,12 +699,11 @@ publishedId = ppublishedId;
    *
    * @param pnumResponses number of responses
    */
-  public void setNumResponses(int pnumResponses)
-  {
+  public void setNumResponses(int pnumResponses) {
     numResponses = pnumResponses;
   }
 
-public String getHistogramChartOptions() {
+  public String getHistogramChartOptions() {
     String chartOptions = "[[";
     for (HistogramBarBean hb : getHistogramBars()) {
       chartOptions =
@@ -859,7 +769,7 @@ public String getHistogramChartOptions() {
             } else {
               lastVal = lastVal.concat(Character.toString(range.charAt(i)));
             }
-	    break;
+            break;
         }
       }
       String resString = "students";
@@ -896,16 +806,13 @@ public String getHistogramChartOptions() {
     return chartReader;
   }
 
-
   /**
    * HistogramBar arrray
    *
    * @return HistogramBar arrray
    */
-  public HistogramBarBean[] getHistogramBars()
-  {
-    if (histogramBars != null)
-    {
+  public HistogramBarBean[] getHistogramBars() {
+    if (histogramBars != null) {
       return histogramBars;
     }
 
@@ -932,272 +839,248 @@ public String getHistogramChartOptions() {
    *
    * @param bars HistogramBar arrray
    */
-  public void setHistogramBars(HistogramBarBean[] bars)
-  {
+  public void setHistogramBars(HistogramBarBean[] bars) {
     histogramBars = bars;
   }
 
-  /**
-   * Students in the upper 25%
-   */
+  /** Students in the upper 25% */
   private Map upperQuartileStudents;
-  
-  /**
-   * Students in the lower 25%
-   */
+
+  /** Students in the lower 25% */
   private Map lowerQuartileStudents;
 
-  /**
-   * The maximum number of answers per question
-   * for this assessment (for detailed stats layout)
-   */
+  /** The maximum number of answers per question for this assessment (for detailed stats layout) */
   private int maxNumberOfAnswers = 0;
 
-  
-  /**
-   * The HistogramQuestionScores for detailed Statistics for 
-   */
+  /** The HistogramQuestionScores for detailed Statistics for */
   private List<HistogramQuestionScoresBean> detailedStatistics;
 
   public void addToUpperQuartileStudents(String agentId) {
-	  if (upperQuartileStudents == null) {
-		  upperQuartileStudents = new HashMap();
-	  }
-	  upperQuartileStudents.put(agentId, agentId);
+    if (upperQuartileStudents == null) {
+      upperQuartileStudents = new HashMap();
+    }
+    upperQuartileStudents.put(agentId, agentId);
   }
-  
+
   public boolean isUpperQuartileStudent(String agentId) {
-	  if (upperQuartileStudents == null) {
-		  return false;
-	  }
-	  else {
-		  if (upperQuartileStudents.get(agentId) == null) {
-			  return false;
-		  }
-		  else {
-			  return true;
-		  }
-	  }
+    if (upperQuartileStudents == null) {
+      return false;
+    } else {
+      if (upperQuartileStudents.get(agentId) == null) {
+        return false;
+      } else {
+        return true;
+      }
+    }
   }
 
-  public Map getUpperQuartileStudents(){
-      if (upperQuartileStudents == null) {
-          upperQuartileStudents = new HashMap();
-      }
-      return upperQuartileStudents;
+  public Map getUpperQuartileStudents() {
+    if (upperQuartileStudents == null) {
+      upperQuartileStudents = new HashMap();
+    }
+    return upperQuartileStudents;
   }
-  
+
   public int getNumberOfUpperQuartileStudents() {
-	  if (upperQuartileStudents == null) {
-		  return 0;
-	  }
-	  else {
-		  return upperQuartileStudents.size();
-	  }
-  }
-  
-  public void addToLowerQuartileStudents(String agentId) {
-	  if (lowerQuartileStudents == null) {
-		  lowerQuartileStudents = new HashMap();
-	  }
-	  lowerQuartileStudents.put(agentId, agentId);
-  }
-  
-  
-  public boolean isLowerQuartileStudent(String agentId) {
-	  if (lowerQuartileStudents == null) {
-		  return false;
-	  }
-	  else {
-		  if (lowerQuartileStudents.get(agentId) == null) {
-			  return false;
-		  }
-		  else {
-			  return true;
-		  }
-	  }
+    if (upperQuartileStudents == null) {
+      return 0;
+    } else {
+      return upperQuartileStudents.size();
+    }
   }
 
-  public Map getLowerQuartileStudents(){
-      if (lowerQuartileStudents == null) {
-          lowerQuartileStudents = new HashMap();
+  public void addToLowerQuartileStudents(String agentId) {
+    if (lowerQuartileStudents == null) {
+      lowerQuartileStudents = new HashMap();
+    }
+    lowerQuartileStudents.put(agentId, agentId);
+  }
+
+  public boolean isLowerQuartileStudent(String agentId) {
+    if (lowerQuartileStudents == null) {
+      return false;
+    } else {
+      if (lowerQuartileStudents.get(agentId) == null) {
+        return false;
+      } else {
+        return true;
       }
-      return lowerQuartileStudents;
+    }
+  }
+
+  public Map getLowerQuartileStudents() {
+    if (lowerQuartileStudents == null) {
+      lowerQuartileStudents = new HashMap();
+    }
+    return lowerQuartileStudents;
   }
 
   public int getNumberOfLowerQuartileStudents() {
-	  if (lowerQuartileStudents == null) {
-		  return 0;
-	  }
-	  else {
-		  return lowerQuartileStudents.size();
-	  }
+    if (lowerQuartileStudents == null) {
+      return 0;
+    } else {
+      return lowerQuartileStudents.size();
+    }
   }
-  
+
   public void clearUpperQuartileStudents() {
-	  upperQuartileStudents = null;
+    upperQuartileStudents = null;
   }
-  
+
   public void clearLowerQuartileStudents() {
-	  lowerQuartileStudents = null;
+    lowerQuartileStudents = null;
   }
-  
-  
+
   public int getMaxNumberOfAnswers() {
-	  return maxNumberOfAnswers;  
+    return maxNumberOfAnswers;
   }
 
   public void setMaxNumberOfAnswers(int maxNumberOfAnswers) {
-	  this.maxNumberOfAnswers = maxNumberOfAnswers;
+    this.maxNumberOfAnswers = maxNumberOfAnswers;
   }
 
   public List<HistogramQuestionScoresBean> getDetailedStatistics() {
-	return detailedStatistics;
+    return detailedStatistics;
   }
 
   public void setDetailedStatistics(List<HistogramQuestionScoresBean> detailedStatistics) {
-	this.detailedStatistics = detailedStatistics;
+    this.detailedStatistics = detailedStatistics;
   }
-  
-  public boolean getShowObjectivesColumn()
-  {
+
+  public boolean getShowObjectivesColumn() {
     return showObjectivesColumn;
   }
 
-  public void setShowObjectivesColumn(boolean showObjectivesColumn)
-  {
+  public void setShowObjectivesColumn(boolean showObjectivesColumn) {
     this.showObjectivesColumn = showObjectivesColumn;
   }
-  
-  public List<Entry<String, Double>> getObjectives() 
-  {
-         return objectives;
+
+  public List<Entry<String, Double>> getObjectives() {
+    return objectives;
   }
-  
-  public void setObjectives(List<Entry<String, Double>> objectives)
-  {
-         this.objectives = objectives;
+
+  public void setObjectives(List<Entry<String, Double>> objectives) {
+    this.objectives = objectives;
   }
-  
-  public List<Entry<String, Double>> getKeywords() 
-  {
-         return keywords;
+
+  public List<Entry<String, Double>> getKeywords() {
+    return keywords;
   }
-  
-  public void setKeywords(List<Entry<String, Double>> keywords)
-  {
-         this.keywords = keywords;
+
+  public void setKeywords(List<Entry<String, Double>> keywords) {
+    this.keywords = keywords;
   }
-	
+
   public boolean getShowDiscriminationColumn() {
-	  try {
-              if(String.valueOf(EvaluationModelIfc.ALL_SCORE).equals(allSubmissions)){
-                  return false;
-              }
-              return getTotalScore() == null ? false : Double.parseDouble(getTotalScore())!=0.0d;
-	  }
-	  catch (NumberFormatException ex) {
-		  return false;
-	  }
+    try {
+      if (String.valueOf(EvaluationModelIfc.ALL_SCORE).equals(allSubmissions)) {
+        return false;
+      }
+      return getTotalScore() == null ? false : Double.parseDouble(getTotalScore()) != 0.0d;
+    } catch (NumberFormatException ex) {
+      return false;
+    }
   }
-  
+
   public boolean getShowPartAndTotalScoreSpreadsheetColumns() {
-	  try {
-		  return getTotalScore() == null ? false : Double.parseDouble(getTotalScore())!=0.0d;
-	  }
-	  catch (NumberFormatException ex) {
-		  return false;
-	  }
+    try {
+      return getTotalScore() == null ? false : Double.parseDouble(getTotalScore()) != 0.0d;
+    } catch (NumberFormatException ex) {
+      return false;
+    }
   }
-  
-  
+
   public String getUndisplayedStudentResponseInItemAnalysisColumnHeader() {
-	  
-	  if (getMaxNumberOfAnswers()<13) {
-		  return "";
-	  }
-	  else {
-		  int first = 65+12;
-		  char firstUndisplayed = (char)first;
-		  int last = 65+getMaxNumberOfAnswers()-1;
-		  char lastUndisplayed = (char)last;
-		  if (first==last) {
-			  return String.valueOf(firstUndisplayed);
-		  }
-		  else {
-			  return String.valueOf(firstUndisplayed) + " - " + String.valueOf(lastUndisplayed);
-		  }
-	  }
+
+    if (getMaxNumberOfAnswers() < 13) {
+      return "";
+    } else {
+      int first = 65 + 12;
+      char firstUndisplayed = (char) first;
+      int last = 65 + getMaxNumberOfAnswers() - 1;
+      char lastUndisplayed = (char) last;
+      if (first == last) {
+        return String.valueOf(firstUndisplayed);
+      } else {
+        return String.valueOf(firstUndisplayed) + " - " + String.valueOf(lastUndisplayed);
+      }
+    }
   }
 
-    /**
-     * @return the assesmentParts
+  /** @return the assesmentParts */
+  public List<PublishedSectionData> getAssesmentParts() {
+    return assesmentParts;
+  }
+
+  /** @param assesmentParts the assesmentParts to set */
+  public void setAssesmentParts(List<PublishedSectionData> assesmentParts) {
+    this.assesmentParts = assesmentParts;
+    selectItemParts.clear();
+    setPartNumber(assesmentParts.get(0).getSequence().toString());
+    /*
+     * For parts from pools:
+     * Part <part.sequence>: <part.title>, Pool: <part.poolname>
+     * UNLESS part.title = "Default" in which case omit it, i.e. use:
+     * Part <part.sequence>, Pool: <part.poolname>
+     * For parts not from pools
+     * Part <part.sequence>: <part.title>
+     * UNLESS part.title = "Default" in which case omit it, i.e. use:
+     * Part <part.sequence>
      */
-    public List<PublishedSectionData> getAssesmentParts() {
-        return assesmentParts;
+    String defaultStr =
+        ContextUtil.getLocalizedString(
+            "org.sakaiproject.tool.assessment.bundle.CommonMessages", "default");
+    String partStr =
+        ContextUtil.getLocalizedString(
+                "org.sakaiproject.tool.assessment.bundle.EvaluationMessages", "part")
+            + " ";
+    String poolStr =
+        ", "
+            + ContextUtil.getLocalizedString(
+                "org.sakaiproject.tool.assessment.bundle.EvaluationMessages", "pool")
+            + ": ";
+    for (PublishedSectionData section : assesmentParts) {
+      StringBuilder text = new StringBuilder();
+      text.append(partStr + String.valueOf(section.getSequence()));
+      if (!defaultStr.equals(section.getTitle())) {
+        text.append(": " + section.getTitle());
+      }
+      if (section.getSectionMetaDataByLabel(SectionDataIfc.POOLNAME_FOR_RANDOM_DRAW) != null) {
+        text.append(
+            poolStr + section.getSectionMetaDataByLabel(SectionDataIfc.POOLNAME_FOR_RANDOM_DRAW));
+      }
+      selectItemParts.add(new SelectItem(String.valueOf(section.getSequence()), text.toString()));
     }
+  }
 
-    /**
-     * @param assesmentParts the assesmentParts to set
-     */
-    public void setAssesmentParts(List<PublishedSectionData> assesmentParts) {
-        this.assesmentParts = assesmentParts;
-        selectItemParts.clear();
-        setPartNumber(assesmentParts.get(0).getSequence().toString());
-        /*
-         * For parts from pools:
-         * Part <part.sequence>: <part.title>, Pool: <part.poolname>
-         * UNLESS part.title = "Default" in which case omit it, i.e. use:
-         * Part <part.sequence>, Pool: <part.poolname>
-         * For parts not from pools
-         * Part <part.sequence>: <part.title>
-         * UNLESS part.title = "Default" in which case omit it, i.e. use:
-         * Part <part.sequence>
-         */
-        String defaultStr = ContextUtil.getLocalizedString("org.sakaiproject.tool.assessment.bundle.CommonMessages","default");
-        String partStr = ContextUtil.getLocalizedString("org.sakaiproject.tool.assessment.bundle.EvaluationMessages","part") + " ";
-        String poolStr = ", " + ContextUtil.getLocalizedString("org.sakaiproject.tool.assessment.bundle.EvaluationMessages","pool") + ": ";
-        for(PublishedSectionData section: assesmentParts){
-            StringBuilder text = new StringBuilder();
-            text.append(partStr + String.valueOf(section.getSequence()));
-            if(!defaultStr.equals(section.getTitle())){
-                text.append(": " + section.getTitle());
-            }
-            if(section.getSectionMetaDataByLabel(SectionDataIfc.POOLNAME_FOR_RANDOM_DRAW) != null){
-                text.append(poolStr + section.getSectionMetaDataByLabel(SectionDataIfc.POOLNAME_FOR_RANDOM_DRAW));
-            }
-            selectItemParts.add(new SelectItem(String.valueOf(section.getSequence()), text.toString()));
+  public List<SelectItem> getSelectItemParts() {
+    return selectItemParts;
+  }
+
+  public int getAssesmentPartCount() {
+    return (assesmentParts == null ? 0 : assesmentParts.size());
+  }
+
+  /**
+   * This method will filter the info (HistogramQuestionScoresBean) to only show the questions for
+   * the active part.
+   */
+  private void filterInfo() {
+    if (partInfo == null) {
+      partInfo = new ArrayList<HistogramQuestionScoresBean>();
+    } else {
+      partInfo.clear();
+    }
+    if (info == null) {
+      return;
+    } else if (partNumber == null || partNumber.length() == 0) {
+      partInfo.addAll(info);
+    } else {
+      for (HistogramQuestionScoresBean question : info) {
+        if (partNumber.equals(question.getPartNumber())) {
+          partInfo.add(question);
         }
+      }
     }
-
-    public List<SelectItem> getSelectItemParts(){
-        return selectItemParts;
-    }
-
-    public int getAssesmentPartCount(){
-        return (assesmentParts==null?0:assesmentParts.size());
-    }
-
-    /**
-     * This method will filter the info (HistogramQuestionScoresBean)
-     * to only show the questions for the active part.
-     */
-    private void filterInfo(){
-        if(partInfo == null){
-            partInfo = new ArrayList<HistogramQuestionScoresBean>();
-        }else{
-            partInfo.clear();
-        }
-        if(info == null){
-            return;
-        }else if(partNumber == null || partNumber.length() == 0){
-            partInfo.addAll(info);
-        }else{
-            for(HistogramQuestionScoresBean question: info){
-                if(partNumber.equals(question.getPartNumber())){
-                    partInfo.add(question);
-                }
-            }
-        }
-    }
+  }
 }

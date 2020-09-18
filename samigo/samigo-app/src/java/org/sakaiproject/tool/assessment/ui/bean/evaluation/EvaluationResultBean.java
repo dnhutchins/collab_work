@@ -1,45 +1,38 @@
-/**********************************************************************************
- * $URL$
- * $Id$
- ***********************************************************************************
+/**
+ * ******************************************************************************** $URL$ $Id$
+ * **********************************************************************************
  *
- * Copyright (c) 2004, 2005, 2006, 2008 The Sakai Foundation
+ * <p>Copyright (c) 2004, 2005, 2006, 2008 The Sakai Foundation
  *
- * Licensed under the Educational Community License, Version 2.0 (the "License");
- * you may not use this file except in compliance with the License.
- * You may obtain a copy of the License at
+ * <p>Licensed under the Educational Community License, Version 2.0 (the "License"); you may not use
+ * this file except in compliance with the License. You may obtain a copy of the License at
  *
- *       http://www.opensource.org/licenses/ECL-2.0
+ * <p>http://www.opensource.org/licenses/ECL-2.0
  *
- * Unless required by applicable law or agreed to in writing, software
- * distributed under the License is distributed on an "AS IS" BASIS,
- * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
- * See the License for the specific language governing permissions and
+ * <p>Unless required by applicable law or agreed to in writing, software distributed under the
+ * License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either
+ * express or implied. See the License for the specific language governing permissions and
  * limitations under the License.
  *
- **********************************************************************************/
-
+ * <p>********************************************************************************
+ */
 package org.sakaiproject.tool.assessment.ui.bean.evaluation;
 
 import java.io.Serializable;
-
 import javax.faces.bean.ManagedBean;
 import javax.faces.bean.SessionScoped;
 
 /* For evaluation: Evaluation Result backing bean. */
-@ManagedBean(name="evaluationresult")
+@ManagedBean(name = "evaluationresult")
 @SessionScoped
 public class EvaluationResultBean implements Serializable {
   private String assessmentId;
 
   /** Use serialVersionUID for interoperability. */
-  private final static long serialVersionUID = 2987887369259283101L;
+  private static final long serialVersionUID = 2987887369259283101L;
 
-  /**
-   * Creates a new EvaluationResultBean object.
-   */
-  public EvaluationResultBean()
-  {
+  /** Creates a new EvaluationResultBean object. */
+  public EvaluationResultBean() {
     this.assessmentId = null;
   }
 
@@ -48,8 +41,7 @@ public class EvaluationResultBean implements Serializable {
    *
    * @return DOCUMENTATION PENDING
    */
-  public String getAssessmentId()
-  {
+  public String getAssessmentId() {
     return this.assessmentId;
   }
 
@@ -58,8 +50,7 @@ public class EvaluationResultBean implements Serializable {
    *
    * @param assessmentId DOCUMENTATION PENDING
    */
-  public void setAssessmentId(String assessmentId)
-  {
+  public void setAssessmentId(String assessmentId) {
     this.assessmentId = assessmentId;
   }
 }

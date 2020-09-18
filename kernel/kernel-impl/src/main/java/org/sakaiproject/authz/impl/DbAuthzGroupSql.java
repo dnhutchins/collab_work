@@ -1,165 +1,159 @@
-/**********************************************************************************
- * $URL$
- * $Id$
- ***********************************************************************************
+/**
+ * ******************************************************************************** $URL$ $Id$
+ * **********************************************************************************
  *
- * Copyright (c) 2007, 2008 Sakai Foundation
+ * <p>Copyright (c) 2007, 2008 Sakai Foundation
  *
- * Licensed under the Educational Community License, Version 2.0 (the "License");
- * you may not use this file except in compliance with the License.
- * You may obtain a copy of the License at
+ * <p>Licensed under the Educational Community License, Version 2.0 (the "License"); you may not use
+ * this file except in compliance with the License. You may obtain a copy of the License at
  *
- *       http://www.opensource.org/licenses/ECL-2.0
+ * <p>http://www.opensource.org/licenses/ECL-2.0
  *
- * Unless required by applicable law or agreed to in writing, software
- * distributed under the License is distributed on an "AS IS" BASIS,
- * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
- * See the License for the specific language governing permissions and
+ * <p>Unless required by applicable law or agreed to in writing, software distributed under the
+ * License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either
+ * express or implied. See the License for the specific language governing permissions and
  * limitations under the License.
  *
- **********************************************************************************/
-
+ * <p>********************************************************************************
+ */
 package org.sakaiproject.authz.impl;
 
 import java.util.Collection;
 import java.util.Set;
 
-/**
- * database methods.
- */
-public interface DbAuthzGroupSql
-{
-	String getCountRealmFunctionSql();
-	
-	String getCountRealmRoleFunctionEndSql(Set<Integer> roleIds, String inClause);
+/** database methods. */
+public interface DbAuthzGroupSql {
+  String getCountRealmFunctionSql();
 
-	String getCountRealmRoleFunctionSql(Set<Integer> roleIds);
- 
-	String getCountRealmRoleFunctionSql(Set<Integer> roleIds, String inClause);
+  String getCountRealmRoleFunctionEndSql(Set<Integer> roleIds, String inClause);
 
-	String getCountRealmRoleSql();
-	
-	String getCountRoleFunctionSql(String inClause, boolean isDelegated);
+  String getCountRealmRoleFunctionSql(Set<Integer> roleIds);
 
-	String getDeleteRealmProvider1Sql();
+  String getCountRealmRoleFunctionSql(Set<Integer> roleIds, String inClause);
 
-	String getDeleteRealmProvider2Sql();
+  String getCountRealmRoleSql();
 
-	String getDeleteRealmRoleDescription1Sql();
+  String getCountRoleFunctionSql(String inClause, boolean isDelegated);
 
-	String getDeleteRealmRoleDescription2Sql();
+  String getDeleteRealmProvider1Sql();
 
-	String getDeleteRealmRoleFunction1Sql();
+  String getDeleteRealmProvider2Sql();
 
-	String getDeleteRealmRoleFunction2Sql();
+  String getDeleteRealmRoleDescription1Sql();
 
-	String getDeleteRealmRoleGroup1Sql();
+  String getDeleteRealmRoleDescription2Sql();
 
-	String getDeleteRealmRoleGroup2Sql();
+  String getDeleteRealmRoleFunction1Sql();
 
-	String getDeleteRealmRoleGroup3Sql();
+  String getDeleteRealmRoleFunction2Sql();
 
-	String getDeleteRealmRoleGroup4Sql();
+  String getDeleteRealmRoleGroup1Sql();
 
-	String getInsertRealmFunctionSql();
+  String getDeleteRealmRoleGroup2Sql();
 
-	String getInsertRealmProviderSql();
+  String getDeleteRealmRoleGroup3Sql();
 
-	String getInsertRealmRoleDescription1Sql();
+  String getDeleteRealmRoleGroup4Sql();
 
-	String getInsertRealmRoleDescription2Sql();
+  String getInsertRealmFunctionSql();
 
-	String getInsertRealmRoleDescriptionSql();
+  String getInsertRealmProviderSql();
 
-	String getInsertRealmRoleFunction1Sql();
+  String getInsertRealmRoleDescription1Sql();
 
-	String getInsertRealmRoleFunction2Sql();
+  String getInsertRealmRoleDescription2Sql();
 
-	String getInsertRealmRoleFunction3Sql();
+  String getInsertRealmRoleDescriptionSql();
 
-	String getInsertRealmRoleFunctionSql();
+  String getInsertRealmRoleFunction1Sql();
 
-	String getInsertRealmRoleGroup1_1Sql();
+  String getInsertRealmRoleFunction2Sql();
 
-	String getInsertRealmRoleGroup1_2Sql();
+  String getInsertRealmRoleFunction3Sql();
 
-	String getInsertRealmRoleGroup1Sql();
+  String getInsertRealmRoleFunctionSql();
 
-	String getInsertRealmRoleGroup2_1Sql();
+  String getInsertRealmRoleGroup1_1Sql();
 
-	String getInsertRealmRoleGroup2Sql();
+  String getInsertRealmRoleGroup1_2Sql();
 
-	String getInsertRealmRoleGroup3_1Sql();
+  String getInsertRealmRoleGroup1Sql();
 
-	String getInsertRealmRoleGroup3_2Sql();
+  String getInsertRealmRoleGroup2_1Sql();
 
-	String getInsertRealmRoleGroup3Sql();
+  String getInsertRealmRoleGroup2Sql();
 
-	String getInsertRealmRoleSql();
+  String getInsertRealmRoleGroup3_1Sql();
 
-	String getSelectRealmFunction1Sql();
+  String getInsertRealmRoleGroup3_2Sql();
 
-	String getSelectRealmFunction2Sql();
+  String getInsertRealmRoleGroup3Sql();
 
-	String getSelectRealmFunctionFunctionNameSql(String inClause);
+  String getInsertRealmRoleSql();
 
-	String getSelectRealmIdSql();
+  String getSelectRealmFunction1Sql();
 
-	String getSelectRealmIdSql(Collection azGroups);
-	
-	String getSelectRealmIdRoleSwapSql(Collection azGroups);
+  String getSelectRealmFunction2Sql();
 
-	String getSelectRealmProvider2Sql();
+  String getSelectRealmFunctionFunctionNameSql(String inClause);
 
-	String getSelectRealmProviderId1Sql();
+  String getSelectRealmIdSql();
 
-	String getSelectRealmProviderId2Sql();
+  String getSelectRealmIdSql(Collection azGroups);
 
-	String getSelectRealmsProviderIDsSql(String inClause);
+  String getSelectRealmIdRoleSwapSql(Collection azGroups);
 
-	String getSelectRealmProviderSql(String inClause);
+  String getSelectRealmProvider2Sql();
 
-	String getSelectRealmRoleDescriptionSql();
+  String getSelectRealmProviderId1Sql();
 
-	String getSelectRealmRoleFunctionSql();
+  String getSelectRealmProviderId2Sql();
 
-	String getSelectRealmRoleGroup1Sql();
+  String getSelectRealmsProviderIDsSql(String inClause);
 
-	String getSelectRealmRoleGroup2Sql();
+  String getSelectRealmProviderSql(String inClause);
 
-	String getSelectRealmRoleGroup3Sql();
+  String getSelectRealmRoleDescriptionSql();
 
-	String getSelectRealmUserGroupSql( String inClause );
+  String getSelectRealmRoleFunctionSql();
 
-	String getSelectRealmRoleUserIdSql(String inClause);
+  String getSelectRealmRoleGroup1Sql();
 
-	String getSelectRealmRoleGroupUserIdSql(String inClause);
-	
-	String getSelectRealmRoleGroupUserCountSql(String inClause);
-	
-	String getSelectRealmRoleNameSql();
+  String getSelectRealmRoleGroup2Sql();
 
-	String getSelectRealmRoleSql();
-	
-	String getSelectRealmRoleKeySql();
+  String getSelectRealmRoleGroup3Sql();
 
-	String getSelectRealmRolesSql(String inClause);
-	
-	String getSelectRealmSize();
+  String getSelectRealmUserGroupSql(String inClause);
 
-	String getSelectRealmUpdate();
+  String getSelectRealmRoleUserIdSql(String inClause);
 
-	String getSelectRealmUserRoleSql(String inClause);
+  String getSelectRealmRoleGroupUserIdSql(String inClause);
 
-	String getSelectRealmUsersInGroupsSql( String inClause);
+  String getSelectRealmRoleGroupUserCountSql(String inClause);
 
-    String getMaintainRolesSql();
+  String getSelectRealmRoleNameSql();
 
-    String getSelectRealmLocksSql();
+  String getSelectRealmRoleSql();
 
-    String getInsertRealmLocksSql();
+  String getSelectRealmRoleKeySql();
 
-    String getDeleteRealmLocksForRealmWithReferenceSql();
+  String getSelectRealmRolesSql(String inClause);
 
-    String getDeleteRealmLocksForRealmSql();
+  String getSelectRealmSize();
+
+  String getSelectRealmUpdate();
+
+  String getSelectRealmUserRoleSql(String inClause);
+
+  String getSelectRealmUsersInGroupsSql(String inClause);
+
+  String getMaintainRolesSql();
+
+  String getSelectRealmLocksSql();
+
+  String getInsertRealmLocksSql();
+
+  String getDeleteRealmLocksForRealmWithReferenceSql();
+
+  String getDeleteRealmLocksForRealmSql();
 }

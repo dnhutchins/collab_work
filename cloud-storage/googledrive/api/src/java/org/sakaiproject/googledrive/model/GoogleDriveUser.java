@@ -10,17 +10,16 @@ import lombok.NoArgsConstructor;
 
 @Entity
 @Table(name = "GOOGLEDRIVE_USER")
-@Data @NoArgsConstructor
+@Data
+@NoArgsConstructor
 public class GoogleDriveUser {
 
-    @Id
-    private String sakaiUserId;
-    @Column(unique=true)
-    private String googleDriveUserId;
-    @Lob
-    private String token;
-    @Lob
-    private String refreshToken;    
-    private String googleDriveName;
+  @Id private String sakaiUserId;
 
+  @Column(unique = true)
+  private String googleDriveUserId;
+
+  @Lob private String token;
+  @Lob private String refreshToken;
+  private String googleDriveName;
 }

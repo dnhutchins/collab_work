@@ -1,24 +1,21 @@
-/**********************************************************************************
- * $URL$
- * $Id$
- ***********************************************************************************
+/**
+ * ******************************************************************************** $URL$ $Id$
+ * **********************************************************************************
  *
- * Copyright (c) 2004, 2005, 2006, 2008 The Sakai Foundation
+ * <p>Copyright (c) 2004, 2005, 2006, 2008 The Sakai Foundation
  *
- * Licensed under the Educational Community License, Version 2.0 (the "License");
- * you may not use this file except in compliance with the License.
- * You may obtain a copy of the License at
+ * <p>Licensed under the Educational Community License, Version 2.0 (the "License"); you may not use
+ * this file except in compliance with the License. You may obtain a copy of the License at
  *
- *       http://www.opensource.org/licenses/ECL-2.0
+ * <p>http://www.opensource.org/licenses/ECL-2.0
  *
- * Unless required by applicable law or agreed to in writing, software
- * distributed under the License is distributed on an "AS IS" BASIS,
- * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
- * See the License for the specific language governing permissions and
+ * <p>Unless required by applicable law or agreed to in writing, software distributed under the
+ * License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either
+ * express or implied. See the License for the specific language governing permissions and
  * limitations under the License.
  *
- **********************************************************************************/
-
+ * <p>********************************************************************************
+ */
 package org.sakaiproject.tool.assessment.data.dao.assessment;
 
 import java.io.IOException;
@@ -26,10 +23,7 @@ import java.util.Date;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.Set;
-
 import org.apache.commons.collections4.CollectionUtils;
-
-import org.sakaiproject.tool.assessment.data.dao.shared.TypeD;
 import org.sakaiproject.tool.assessment.data.ifc.assessment.AssessmentAccessControlIfc;
 import org.sakaiproject.tool.assessment.data.ifc.assessment.AssessmentFeedbackIfc;
 import org.sakaiproject.tool.assessment.data.ifc.assessment.EvaluationModelIfc;
@@ -37,8 +31,7 @@ import org.sakaiproject.tool.assessment.data.ifc.shared.TypeIfc;
 
 public class AssessmentBaseData
     implements java.io.Serializable,
-               org.sakaiproject.tool.assessment.data.ifc.assessment.AssessmentBaseIfc
-{
+        org.sakaiproject.tool.assessment.data.ifc.assessment.AssessmentBaseIfc {
 
   private static final long serialVersionUID = 7526471155622776147L;
   public static final int TITLE_LENGTH = 255;
@@ -73,65 +66,85 @@ public class AssessmentBaseData
   public AssessmentBaseData() {}
 
   /**
-   * This is a cheap object created for holding just the Id & title. This is
-   * by AssessmentFacadeQueries.getTitleXXX() when we only need the Id & title
-   * and nothing else. This object is not used for persistence.
+   * This is a cheap object created for holding just the Id & title. This is by
+   * AssessmentFacadeQueries.getTitleXXX() when we only need the Id & title and nothing else. This
+   * object is not used for persistence.
+   *
    * @param assessmentBaseId
    * @param title
    */
-  public AssessmentBaseData(Long assessmentBaseId, String title){
+  public AssessmentBaseData(Long assessmentBaseId, String title) {
     this.assessmentBaseId = assessmentBaseId;
     this.title = title;
   }
 
   /**
-   * This is another cheap object created for holding just the Id, title &
-   * lastModifiedDate. This object is merely used for display. It is not used
-   * for persistence.
+   * This is another cheap object created for holding just the Id, title & lastModifiedDate. This
+   * object is merely used for display. It is not used for persistence.
    */
-  public AssessmentBaseData(Long assessmentBaseId, String title,Date lastModifiedDate){
+  public AssessmentBaseData(Long assessmentBaseId, String title, Date lastModifiedDate) {
     this.assessmentBaseId = assessmentBaseId;
     this.title = title;
     this.lastModifiedDate = lastModifiedDate;
   }
 
   /**
-   * This is another cheap object created for holding just the Id, title &
-   * lastModifiedDate. This object is merely used for display. It is not used
-   * for persistence.
+   * This is another cheap object created for holding just the Id, title & lastModifiedDate. This
+   * object is merely used for display. It is not used for persistence.
    */
-  public AssessmentBaseData(Long assessmentBaseId, String title,Date lastModifiedDate, String lastModifiedBy, Date startDate, Date dueDate, String releaseTo){
-	    this.assessmentBaseId = assessmentBaseId;
-	    this.title = title;
-	    this.lastModifiedDate = lastModifiedDate;
-	    this.lastModifiedBy = lastModifiedBy;
-	    this.startDate = startDate;
-	    this.dueDate = dueDate;
-	    this.releaseTo = releaseTo;
-	  }
-  
-  public AssessmentBaseData(Long assessmentBaseId, String title,Date lastModifiedDate, String lastModifiedBy, Integer questionSize){
-	    this.assessmentBaseId = assessmentBaseId;
-	    this.title = title;
-	    this.lastModifiedDate = lastModifiedDate;
-	    this.lastModifiedBy = lastModifiedBy;
-	    this.questionSize = questionSize;
+  public AssessmentBaseData(
+      Long assessmentBaseId,
+      String title,
+      Date lastModifiedDate,
+      String lastModifiedBy,
+      Date startDate,
+      Date dueDate,
+      String releaseTo) {
+    this.assessmentBaseId = assessmentBaseId;
+    this.title = title;
+    this.lastModifiedDate = lastModifiedDate;
+    this.lastModifiedBy = lastModifiedBy;
+    this.startDate = startDate;
+    this.dueDate = dueDate;
+    this.releaseTo = releaseTo;
   }
 
-  public AssessmentBaseData(Long assessmentBaseId, String title,Date lastModifiedDate, Long typeId){
+  public AssessmentBaseData(
+      Long assessmentBaseId,
+      String title,
+      Date lastModifiedDate,
+      String lastModifiedBy,
+      Integer questionSize) {
+    this.assessmentBaseId = assessmentBaseId;
+    this.title = title;
+    this.lastModifiedDate = lastModifiedDate;
+    this.lastModifiedBy = lastModifiedBy;
+    this.questionSize = questionSize;
+  }
+
+  public AssessmentBaseData(
+      Long assessmentBaseId, String title, Date lastModifiedDate, Long typeId) {
     this.assessmentBaseId = assessmentBaseId;
     this.title = title;
     this.lastModifiedDate = lastModifiedDate;
     this.typeId = typeId;
   }
 
-  public AssessmentBaseData(Boolean isTemplate, Long parentId,
-                  String title, String description, String comments,
-                  Long typeId,
-                  Integer instructorNotification, Integer testeeNotification,
-                  Integer multipartAllowed, Integer status, String createdBy,
-                  Date createdDate, String lastModifiedBy,
-                  Date lastModifiedDate) {
+  public AssessmentBaseData(
+      Boolean isTemplate,
+      Long parentId,
+      String title,
+      String description,
+      String comments,
+      Long typeId,
+      Integer instructorNotification,
+      Integer testeeNotification,
+      Integer multipartAllowed,
+      Integer status,
+      String createdBy,
+      Date createdDate,
+      String lastModifiedBy,
+      Date lastModifiedDate) {
     this.isTemplate = isTemplate;
     this.parentId = parentId;
     this.title = title;
@@ -330,19 +343,20 @@ public class AssessmentBaseData
 
   public void setAssessmentMetaDataSet(Set assessmentMetaDataSet) {
     this.assessmentMetaDataSet = assessmentMetaDataSet;
-    try{
-        this.assessmentMetaDataMap = this.getAssessmentMetaDataMap(assessmentMetaDataSet);
+    try {
+      this.assessmentMetaDataMap = this.getAssessmentMetaDataMap(assessmentMetaDataSet);
     } catch (Exception ex) {
-        this.assessmentMetaDataMap = new HashMap();
+      this.assessmentMetaDataMap = new HashMap();
     }
   }
 
   public HashMap getAssessmentMetaDataMap(Set assessmentMetaDataSet) {
     HashMap assessmentMetaDataMap = new HashMap();
     if (CollectionUtils.isNotEmpty(assessmentMetaDataSet)) {
-         for (AssessmentMetaData assessmentMetaData : (Set<AssessmentMetaData>) assessmentMetaDataSet) {
-             assessmentMetaDataMap.put(assessmentMetaData.getLabel(), assessmentMetaData.getEntry());
-         }
+      for (AssessmentMetaData assessmentMetaData :
+          (Set<AssessmentMetaData>) assessmentMetaDataSet) {
+        assessmentMetaDataMap.put(assessmentMetaData.getLabel(), assessmentMetaData.getEntry());
+      }
     }
     return assessmentMetaDataMap;
   }
@@ -352,22 +366,20 @@ public class AssessmentBaseData
   }
 
   public String getAssessmentMetaDataByLabel(String label) {
-    return (String)this.assessmentMetaDataMap.get(label);
+    return (String) this.assessmentMetaDataMap.get(label);
   }
 
   public void addAssessmentMetaData(String label, String entry) {
-    if (this.assessmentMetaDataMap.get(label)!=null){
+    if (this.assessmentMetaDataMap.get(label) != null) {
       // just update
       Iterator iter = this.assessmentMetaDataSet.iterator();
-      while (iter.hasNext()){
+      while (iter.hasNext()) {
         AssessmentMetaData metadata = (AssessmentMetaData) iter.next();
-        if (metadata.getLabel().equals(label))
-          metadata.setEntry(entry);
+        if (metadata.getLabel().equals(label)) metadata.setEntry(entry);
       }
-    }
-    else{ // add
+    } else { // add
       AssessmentMetaData metadata = null;
-      if (!("").equals(entry.trim())){
+      if (!("").equals(entry.trim())) {
         metadata = new AssessmentMetaData(this, label, entry);
         this.assessmentMetaDataSet.add(metadata);
       }
@@ -383,13 +395,12 @@ public class AssessmentBaseData
     out.defaultWriteObject();
   }
 
-  private void readObject(java.io.ObjectInputStream in) throws IOException,
-      ClassNotFoundException {
+  private void readObject(java.io.ObjectInputStream in) throws IOException, ClassNotFoundException {
     in.defaultReadObject();
   }
 
   public TypeIfc getType() {
-      /*
+    /*
     TypeFacadeQueriesAPI typeFacadeQueries = PersistenceService.getInstance().getTypeFacadeQueries();
     TypeIfc type = typeFacadeQueries.getTypeFacadeById(this.typeId);
     TypeD typeD = new TypeD(type.getAuthority(), type.getDomain(),
@@ -399,7 +410,7 @@ public class AssessmentBaseData
       */
     return null;
   }
-  
+
   public Integer getQuestionSize() {
     return this.questionSize;
   }

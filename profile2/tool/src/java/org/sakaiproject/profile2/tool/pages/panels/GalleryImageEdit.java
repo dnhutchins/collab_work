@@ -1,16 +1,14 @@
 /**
  * Copyright (c) 2008-2012 The Sakai Foundation
  *
- * Licensed under the Educational Community License, Version 2.0 (the "License");
- * you may not use this file except in compliance with the License.
- * You may obtain a copy of the License at
+ * <p>Licensed under the Educational Community License, Version 2.0 (the "License"); you may not use
+ * this file except in compliance with the License. You may obtain a copy of the License at
  *
- *             http://www.osedu.org/licenses/ECL-2.0
+ * <p>http://www.osedu.org/licenses/ECL-2.0
  *
- * Unless required by applicable law or agreed to in writing, software
- * distributed under the License is distributed on an "AS IS" BASIS,
- * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
- * See the License for the specific language governing permissions and
+ * <p>Unless required by applicable law or agreed to in writing, software distributed under the
+ * License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either
+ * express or implied. See the License for the specific language governing permissions and
  * limitations under the License.
  */
 package org.sakaiproject.profile2.tool.pages.panels;
@@ -26,7 +24,6 @@ import org.apache.wicket.markup.html.panel.Panel;
 import org.apache.wicket.model.Model;
 import org.apache.wicket.model.ResourceModel;
 import org.apache.wicket.spring.injection.annot.SpringBean;
-
 import org.sakaiproject.profile2.logic.ProfileImageLogic;
 import org.sakaiproject.profile2.logic.ProfilePreferencesLogic;
 import org.sakaiproject.profile2.logic.ProfileWallLogic;
@@ -38,284 +35,278 @@ import org.sakaiproject.profile2.tool.pages.MyProfile;
 import org.sakaiproject.profile2.util.ProfileConstants;
 
 /**
- * Gallery component for viewing a gallery image alongside options, including
- * removing the image and setting the image as the new profile image.
+ * Gallery component for viewing a gallery image alongside options, including removing the image and
+ * setting the image as the new profile image.
  */
 @Slf4j
 public class GalleryImageEdit extends Panel {
 
-	private static final long serialVersionUID = 1L;
+  private static final long serialVersionUID = 1L;
 
-	private final WebMarkupContainer imageOptionsContainer;
-	private final WebMarkupContainer removeConfirmContainer;
-	private final WebMarkupContainer setProfileImageConfirmContainer;
-	
-	@SpringBean(name="org.sakaiproject.profile2.logic.SakaiProxy")
-	private SakaiProxy sakaiProxy;
-	
-	@SpringBean(name="org.sakaiproject.profile2.logic.ProfileImageLogic")
-	private ProfileImageLogic imageLogic;
+  private final WebMarkupContainer imageOptionsContainer;
+  private final WebMarkupContainer removeConfirmContainer;
+  private final WebMarkupContainer setProfileImageConfirmContainer;
 
-	@SpringBean(name="org.sakaiproject.profile2.logic.ProfilePreferencesLogic")
-	private ProfilePreferencesLogic preferencesLogic;
-	
-	@SpringBean(name="org.sakaiproject.profile2.logic.ProfileWallLogic")
-	private ProfileWallLogic wallLogic;
-	
-	public GalleryImageEdit(String id,
-			final String userId, final GalleryImage image,
-			final long galleryPageIndex) {
+  @SpringBean(name = "org.sakaiproject.profile2.logic.SakaiProxy")
+  private SakaiProxy sakaiProxy;
 
-		super(id);
+  @SpringBean(name = "org.sakaiproject.profile2.logic.ProfileImageLogic")
+  private ProfileImageLogic imageLogic;
 
-		log.debug("GalleryImageEdit()");
+  @SpringBean(name = "org.sakaiproject.profile2.logic.ProfilePreferencesLogic")
+  private ProfilePreferencesLogic preferencesLogic;
 
-		// feedback label for user alert in event remove/set actions fail
-		final Label formFeedback = new Label("formFeedback");
-		formFeedback.setOutputMarkupPlaceholderTag(true);
-		add(formFeedback);
+  @SpringBean(name = "org.sakaiproject.profile2.logic.ProfileWallLogic")
+  private ProfileWallLogic wallLogic;
 
-		Form imageEditForm = new Form("galleryImageEditForm");
+  public GalleryImageEdit(
+      String id, final String userId, final GalleryImage image, final long galleryPageIndex) {
 
-		imageEditForm.setOutputMarkupId(true);
-		add(imageEditForm);
+    super(id);
 
-		imageOptionsContainer = new WebMarkupContainer("galleryImageOptionsContainer");
-		imageOptionsContainer.setOutputMarkupId(true);
-		imageOptionsContainer.setOutputMarkupPlaceholderTag(true);
+    log.debug("GalleryImageEdit()");
 
-		imageOptionsContainer.add(new Label("removePictureLabel",
-				new ResourceModel("pictures.removepicture")));
+    // feedback label for user alert in event remove/set actions fail
+    final Label formFeedback = new Label("formFeedback");
+    formFeedback.setOutputMarkupPlaceholderTag(true);
+    add(formFeedback);
 
-		AjaxFallbackButton removePictureButton = createRemovePictureButton(imageEditForm);
-		imageOptionsContainer.add(removePictureButton);
+    Form imageEditForm = new Form("galleryImageEditForm");
 
-		Label setProfileImageLabel = new Label("setProfileImageLabel",
-				new ResourceModel("pictures.setprofileimage"));
-		imageOptionsContainer.add(setProfileImageLabel);
+    imageEditForm.setOutputMarkupId(true);
+    add(imageEditForm);
 
-		AjaxFallbackButton setProfileImageButton = createSetProfileImageButton(imageEditForm);
+    imageOptionsContainer = new WebMarkupContainer("galleryImageOptionsContainer");
+    imageOptionsContainer.setOutputMarkupId(true);
+    imageOptionsContainer.setOutputMarkupPlaceholderTag(true);
 
-		if ((true == sakaiProxy.isOfficialImageEnabledGlobally() && 
-				false == sakaiProxy.isUsingOfficialImageButAlternateSelectionEnabled())
-				|| preferencesLogic.getPreferencesRecordForUser(userId).isUseOfficialImage()) {
-			
-			setProfileImageLabel.setVisible(false);
-			setProfileImageButton.setVisible(false);
-		}
-		
-		imageOptionsContainer.add(setProfileImageButton);
+    imageOptionsContainer.add(
+        new Label("removePictureLabel", new ResourceModel("pictures.removepicture")));
 
-		imageEditForm.add(imageOptionsContainer);
+    AjaxFallbackButton removePictureButton = createRemovePictureButton(imageEditForm);
+    imageOptionsContainer.add(removePictureButton);
 
-		removeConfirmContainer = new WebMarkupContainer("galleryRemoveImageConfirmContainer");
-		removeConfirmContainer.setOutputMarkupId(true);
-		removeConfirmContainer.setOutputMarkupPlaceholderTag(true);
+    Label setProfileImageLabel =
+        new Label("setProfileImageLabel", new ResourceModel("pictures.setprofileimage"));
+    imageOptionsContainer.add(setProfileImageLabel);
 
-		Label removeConfirmLabel = new Label("removePictureConfirmLabel",
-				new ResourceModel("pictures.removepicture.confirm"));
-		removeConfirmContainer.add(removeConfirmLabel);
+    AjaxFallbackButton setProfileImageButton = createSetProfileImageButton(imageEditForm);
 
-		AjaxFallbackButton removeConfirmButton = createRemoveConfirmButton(
-				userId, image, (int) galleryPageIndex, formFeedback,
-				imageEditForm);
-		//removeConfirmButton.add(new FocusOnLoadBehaviour());
-		removeConfirmContainer.add(removeConfirmButton);
+    if ((true == sakaiProxy.isOfficialImageEnabledGlobally()
+            && false == sakaiProxy.isUsingOfficialImageButAlternateSelectionEnabled())
+        || preferencesLogic.getPreferencesRecordForUser(userId).isUseOfficialImage()) {
 
-		AjaxFallbackButton removeCancelButton = createRemoveCancelButton(imageEditForm);
-		removeConfirmContainer.add(removeCancelButton);
+      setProfileImageLabel.setVisible(false);
+      setProfileImageButton.setVisible(false);
+    }
 
-		removeConfirmContainer.setVisible(false);
-		imageEditForm.add(removeConfirmContainer);
-		
-		setProfileImageConfirmContainer = new WebMarkupContainer("gallerySetProfileImageConfirmContainer");
-		setProfileImageConfirmContainer.setOutputMarkupId(true);
-		setProfileImageConfirmContainer.setOutputMarkupPlaceholderTag(true);
-		
-		Label setProfileImageConfirmLabel = new Label("setProfileImageConfirmLabel",
-				new ResourceModel("pictures.setprofileimage.confirm"));
-		setProfileImageConfirmContainer.add(setProfileImageConfirmLabel);
+    imageOptionsContainer.add(setProfileImageButton);
 
-		
-		AjaxFallbackButton setProfileImageConfirmButton = createSetProfileImageConfirmButton(
-				userId, image, (int) galleryPageIndex, formFeedback,
-				imageEditForm);
-		
-		//setProfileImageConfirmButton.add(new FocusOnLoadBehaviour());
-		setProfileImageConfirmContainer.add(setProfileImageConfirmButton);
-		
-		AjaxFallbackButton setProfileImageCancelButton = createSetProfileImageCancelButton(imageEditForm);
-		setProfileImageConfirmContainer.add(setProfileImageCancelButton);
+    imageEditForm.add(imageOptionsContainer);
 
-		setProfileImageConfirmContainer.setVisible(false);
-		imageEditForm.add(setProfileImageConfirmContainer);
-		
-		add(new GalleryImageRenderer("galleryImageMainRenderer", image
-				.getMainResource()));
-	}
+    removeConfirmContainer = new WebMarkupContainer("galleryRemoveImageConfirmContainer");
+    removeConfirmContainer.setOutputMarkupId(true);
+    removeConfirmContainer.setOutputMarkupPlaceholderTag(true);
 
-	private AjaxFallbackButton createRemoveCancelButton(Form imageEditForm) {
-		AjaxFallbackButton removeCancelButton = new AjaxFallbackButton(
-				"galleryRemoveImageCancelButton", new ResourceModel(
-						"button.cancel"), imageEditForm) {
+    Label removeConfirmLabel =
+        new Label("removePictureConfirmLabel", new ResourceModel("pictures.removepicture.confirm"));
+    removeConfirmContainer.add(removeConfirmLabel);
 
-			@Override
-			protected void onSubmit(AjaxRequestTarget target, Form<?> form) {
-				target.appendJavaScript("$('#"
-						+ removeConfirmContainer.getMarkupId() + "').hide();");
+    AjaxFallbackButton removeConfirmButton =
+        createRemoveConfirmButton(
+            userId, image, (int) galleryPageIndex, formFeedback, imageEditForm);
+    // removeConfirmButton.add(new FocusOnLoadBehaviour());
+    removeConfirmContainer.add(removeConfirmButton);
 
-				imageOptionsContainer.setVisible(true);
-				target.add(imageOptionsContainer);
+    AjaxFallbackButton removeCancelButton = createRemoveCancelButton(imageEditForm);
+    removeConfirmContainer.add(removeCancelButton);
 
-				target.appendJavaScript("setMainFrameHeight(window.name);");
-			}
+    removeConfirmContainer.setVisible(false);
+    imageEditForm.add(removeConfirmContainer);
 
-		};
-		return removeCancelButton;
-	}
+    setProfileImageConfirmContainer =
+        new WebMarkupContainer("gallerySetProfileImageConfirmContainer");
+    setProfileImageConfirmContainer.setOutputMarkupId(true);
+    setProfileImageConfirmContainer.setOutputMarkupPlaceholderTag(true);
 
-	private AjaxFallbackButton createRemoveConfirmButton(
-			final String userId,
-			final GalleryImage image, final int galleryPageIndex,
-			final Label formFeedback, Form imageEditForm) {
-		AjaxFallbackButton removeConfirmButton = new AjaxFallbackButton(
-				"galleryRemoveImageConfirmButton", new ResourceModel(
-						"button.gallery.remove.confirm"), imageEditForm) {
+    Label setProfileImageConfirmLabel =
+        new Label(
+            "setProfileImageConfirmLabel", new ResourceModel("pictures.setprofileimage.confirm"));
+    setProfileImageConfirmContainer.add(setProfileImageConfirmLabel);
 
-			@Override
-			protected void onSubmit(AjaxRequestTarget target, Form<?> form) {
-				if (imageLogic.removeGalleryImage(
-						userId, image.getId())) {
+    AjaxFallbackButton setProfileImageConfirmButton =
+        createSetProfileImageConfirmButton(
+            userId, image, (int) galleryPageIndex, formFeedback, imageEditForm);
 
-					setResponsePage(new MyPictures(galleryPageIndex));
-					
-				} else {
-					// user alert
-					formFeedback.setDefaultModel(new ResourceModel(
-							"error.gallery.remove.failed"));
-					formFeedback.add(new AttributeModifier("class", true,
-							new Model("alertMessage")));
+    // setProfileImageConfirmButton.add(new FocusOnLoadBehaviour());
+    setProfileImageConfirmContainer.add(setProfileImageConfirmButton);
 
-					target.add(formFeedback);
-				}
-			}
-		};
-		return removeConfirmButton;
-	}
+    AjaxFallbackButton setProfileImageCancelButton =
+        createSetProfileImageCancelButton(imageEditForm);
+    setProfileImageConfirmContainer.add(setProfileImageCancelButton);
 
-	private AjaxFallbackButton createRemovePictureButton(Form imageEditForm) {
-		AjaxFallbackButton removePictureButton = new AjaxFallbackButton(
-				"galleryImageRemoveButton", new ResourceModel(
-						"button.gallery.remove"), imageEditForm) {
+    setProfileImageConfirmContainer.setVisible(false);
+    imageEditForm.add(setProfileImageConfirmContainer);
 
-			@Override
-			protected void onSubmit(AjaxRequestTarget target, Form form) {
+    add(new GalleryImageRenderer("galleryImageMainRenderer", image.getMainResource()));
+  }
 
-				imageOptionsContainer.setVisible(false);
+  private AjaxFallbackButton createRemoveCancelButton(Form imageEditForm) {
+    AjaxFallbackButton removeCancelButton =
+        new AjaxFallbackButton(
+            "galleryRemoveImageCancelButton", new ResourceModel("button.cancel"), imageEditForm) {
 
-				target.appendJavaScript("$('#"
-						+ imageOptionsContainer.getMarkupId() + "').hide();");
+          @Override
+          protected void onSubmit(AjaxRequestTarget target, Form<?> form) {
+            target.appendJavaScript("$('#" + removeConfirmContainer.getMarkupId() + "').hide();");
 
-				removeConfirmContainer.setVisible(true);
-				target.add(removeConfirmContainer);
-				target.appendJavaScript("setMainFrameHeight(window.name);");
-			}
+            imageOptionsContainer.setVisible(true);
+            target.add(imageOptionsContainer);
 
-		};
-		return removePictureButton;
-	}
+            target.appendJavaScript("setMainFrameHeight(window.name);");
+          }
+        };
+    return removeCancelButton;
+  }
 
-	private AjaxFallbackButton createSetProfileImageCancelButton(Form imageEditForm) {
-		AjaxFallbackButton removeCancelButton = new AjaxFallbackButton(
-				"gallerySetProfileImageCancelButton", new ResourceModel(
-						"button.cancel"), imageEditForm) {
+  private AjaxFallbackButton createRemoveConfirmButton(
+      final String userId,
+      final GalleryImage image,
+      final int galleryPageIndex,
+      final Label formFeedback,
+      Form imageEditForm) {
+    AjaxFallbackButton removeConfirmButton =
+        new AjaxFallbackButton(
+            "galleryRemoveImageConfirmButton",
+            new ResourceModel("button.gallery.remove.confirm"),
+            imageEditForm) {
 
-			@Override
-			protected void onSubmit(AjaxRequestTarget target, Form<?> form) {
-				target.appendJavaScript("$('#"
-						+ setProfileImageConfirmContainer.getMarkupId() + "').hide();");
+          @Override
+          protected void onSubmit(AjaxRequestTarget target, Form<?> form) {
+            if (imageLogic.removeGalleryImage(userId, image.getId())) {
 
-				imageOptionsContainer.setVisible(true);
-				target.add(imageOptionsContainer);
+              setResponsePage(new MyPictures(galleryPageIndex));
 
-				target.appendJavaScript("setMainFrameHeight(window.name);");
-			}
+            } else {
+              // user alert
+              formFeedback.setDefaultModel(new ResourceModel("error.gallery.remove.failed"));
+              formFeedback.add(new AttributeModifier("class", true, new Model("alertMessage")));
 
-		};
-		return removeCancelButton;
-	}
-	
-	private AjaxFallbackButton createSetProfileImageButton(Form imageEditForm) {
-		AjaxFallbackButton setProfileImageButton = new AjaxFallbackButton(
-				"gallerySetProfileImageButton", new ResourceModel(
-						"button.gallery.setprofile"), imageEditForm) {
+              target.add(formFeedback);
+            }
+          }
+        };
+    return removeConfirmButton;
+  }
 
-			@Override
-			protected void onSubmit(AjaxRequestTarget target, Form form) {
+  private AjaxFallbackButton createRemovePictureButton(Form imageEditForm) {
+    AjaxFallbackButton removePictureButton =
+        new AjaxFallbackButton(
+            "galleryImageRemoveButton", new ResourceModel("button.gallery.remove"), imageEditForm) {
 
-				imageOptionsContainer.setVisible(false);
+          @Override
+          protected void onSubmit(AjaxRequestTarget target, Form form) {
 
-				target.appendJavaScript("$('#"
-						+ imageOptionsContainer.getMarkupId() + "').hide();");
+            imageOptionsContainer.setVisible(false);
 
-				setProfileImageConfirmContainer.setVisible(true);
-				target.add(setProfileImageConfirmContainer);
-				target.appendJavaScript("setMainFrameHeight(window.name);");
-			}
+            target.appendJavaScript("$('#" + imageOptionsContainer.getMarkupId() + "').hide();");
 
-		};
-		return setProfileImageButton;
-	}
-	
-	private AjaxFallbackButton createSetProfileImageConfirmButton(
-			final String userId,
-			final GalleryImage image, final int galleryPageIndex,
-			final Label formFeedback, Form imageEditForm) {
+            removeConfirmContainer.setVisible(true);
+            target.add(removeConfirmContainer);
+            target.appendJavaScript("setMainFrameHeight(window.name);");
+          }
+        };
+    return removePictureButton;
+  }
 
-		AjaxFallbackButton setProfileImageButton = new AjaxFallbackButton(
-				"gallerySetProfileImageConfirmButton", new ResourceModel(
-						"button.gallery.setprofile.confirm"), imageEditForm) {
+  private AjaxFallbackButton createSetProfileImageCancelButton(Form imageEditForm) {
+    AjaxFallbackButton removeCancelButton =
+        new AjaxFallbackButton(
+            "gallerySetProfileImageCancelButton",
+            new ResourceModel("button.cancel"),
+            imageEditForm) {
 
-			private static final long serialVersionUID = 1L;
+          @Override
+          protected void onSubmit(AjaxRequestTarget target, Form<?> form) {
+            target.appendJavaScript(
+                "$('#" + setProfileImageConfirmContainer.getMarkupId() + "').hide();");
 
-			@Override
-			protected void onSubmit(AjaxRequestTarget target, Form form) {
+            imageOptionsContainer.setVisible(true);
+            target.add(imageOptionsContainer);
 
-				if (imageLogic.setUploadedProfileImage(
-						userId,
-						sakaiProxy.getResource(
-								image.getMainResource()).getBytes(), "", "")) {
+            target.appendJavaScript("setMainFrameHeight(window.name);");
+          }
+        };
+    return removeCancelButton;
+  }
 
-					sakaiProxy.postEvent(
-							ProfileConstants.EVENT_PROFILE_IMAGE_CHANGE_UPLOAD,
-							"/profile/" + userId, true);
+  private AjaxFallbackButton createSetProfileImageButton(Form imageEditForm) {
+    AjaxFallbackButton setProfileImageButton =
+        new AjaxFallbackButton(
+            "gallerySetProfileImageButton",
+            new ResourceModel("button.gallery.setprofile"),
+            imageEditForm) {
 
-					if (true == sakaiProxy.isWallEnabledGlobally()) {
-						wallLogic
-								.addNewEventToWall(
-										ProfileConstants.EVENT_PROFILE_IMAGE_CHANGE_UPLOAD,
-										sakaiProxy.getCurrentUserId());
-					}
-					
-					if (sakaiProxy.isSuperUserAndProxiedToUser(
-							userId)) {
-						setResponsePage(new MyProfile(userId));
-					} else {
-						setResponsePage(new MyProfile());
-					}
+          @Override
+          protected void onSubmit(AjaxRequestTarget target, Form form) {
 
-				} else {
-					// user alert
-					formFeedback.setDefaultModel(new ResourceModel(
-							"error.gallery.setprofile.failed"));
-					formFeedback.add(new AttributeModifier("class", true,
-							new Model("alertMessage")));
+            imageOptionsContainer.setVisible(false);
 
-					target.add(formFeedback);
-				}
-			}
-		};
-		return setProfileImageButton;
-	}
+            target.appendJavaScript("$('#" + imageOptionsContainer.getMarkupId() + "').hide();");
 
+            setProfileImageConfirmContainer.setVisible(true);
+            target.add(setProfileImageConfirmContainer);
+            target.appendJavaScript("setMainFrameHeight(window.name);");
+          }
+        };
+    return setProfileImageButton;
+  }
+
+  private AjaxFallbackButton createSetProfileImageConfirmButton(
+      final String userId,
+      final GalleryImage image,
+      final int galleryPageIndex,
+      final Label formFeedback,
+      Form imageEditForm) {
+
+    AjaxFallbackButton setProfileImageButton =
+        new AjaxFallbackButton(
+            "gallerySetProfileImageConfirmButton",
+            new ResourceModel("button.gallery.setprofile.confirm"),
+            imageEditForm) {
+
+          private static final long serialVersionUID = 1L;
+
+          @Override
+          protected void onSubmit(AjaxRequestTarget target, Form form) {
+
+            if (imageLogic.setUploadedProfileImage(
+                userId, sakaiProxy.getResource(image.getMainResource()).getBytes(), "", "")) {
+
+              sakaiProxy.postEvent(
+                  ProfileConstants.EVENT_PROFILE_IMAGE_CHANGE_UPLOAD, "/profile/" + userId, true);
+
+              if (true == sakaiProxy.isWallEnabledGlobally()) {
+                wallLogic.addNewEventToWall(
+                    ProfileConstants.EVENT_PROFILE_IMAGE_CHANGE_UPLOAD,
+                    sakaiProxy.getCurrentUserId());
+              }
+
+              if (sakaiProxy.isSuperUserAndProxiedToUser(userId)) {
+                setResponsePage(new MyProfile(userId));
+              } else {
+                setResponsePage(new MyProfile());
+              }
+
+            } else {
+              // user alert
+              formFeedback.setDefaultModel(new ResourceModel("error.gallery.setprofile.failed"));
+              formFeedback.add(new AttributeModifier("class", true, new Model("alertMessage")));
+
+              target.add(formFeedback);
+            }
+          }
+        };
+    return setProfileImageButton;
+  }
 }

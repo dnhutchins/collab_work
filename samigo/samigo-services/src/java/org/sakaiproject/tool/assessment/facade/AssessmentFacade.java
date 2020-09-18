@@ -1,25 +1,21 @@
-/**********************************************************************************
- * $URL$
- * $Id$
- ***********************************************************************************
+/**
+ * ******************************************************************************** $URL$ $Id$
+ * **********************************************************************************
  *
- * Copyright (c) 2004, 2005, 2006, 2008 The Sakai Foundation
+ * <p>Copyright (c) 2004, 2005, 2006, 2008 The Sakai Foundation
  *
- * Licensed under the Educational Community License, Version 2.0 (the "License");
- * you may not use this file except in compliance with the License.
- * You may obtain a copy of the License at
+ * <p>Licensed under the Educational Community License, Version 2.0 (the "License"); you may not use
+ * this file except in compliance with the License. You may obtain a copy of the License at
  *
- *       http://www.opensource.org/licenses/ECL-2.0
+ * <p>http://www.opensource.org/licenses/ECL-2.0
  *
- * Unless required by applicable law or agreed to in writing, software
- * distributed under the License is distributed on an "AS IS" BASIS,
- * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
- * See the License for the specific language governing permissions and
+ * <p>Unless required by applicable law or agreed to in writing, software distributed under the
+ * License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either
+ * express or implied. See the License for the specific language governing permissions and
  * limitations under the License.
  *
- **********************************************************************************/
-
-
+ * <p>********************************************************************************
+ */
 package org.sakaiproject.tool.assessment.facade;
 
 import java.util.ArrayList;
@@ -30,30 +26,29 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-
 import lombok.extern.slf4j.Slf4j;
-
 import org.osid.assessment.AssessmentException;
-
 import org.sakaiproject.tool.assessment.data.dao.assessment.AssessmentData;
 import org.sakaiproject.tool.assessment.data.dao.assessment.SectionData;
-import org.sakaiproject.tool.assessment.data.ifc.assessment.AssessmentIfc;
 import org.sakaiproject.tool.assessment.data.ifc.assessment.AssessmentAttachmentIfc;
+import org.sakaiproject.tool.assessment.data.ifc.assessment.AssessmentIfc;
 import org.sakaiproject.tool.assessment.data.ifc.assessment.SectionDataIfc;
 
 /**
- * <p>Title: </p>
- * <p>Description: </p>
- * <p>Copyright: Copyright (c) 2004</p>
- * <p>Company: </p>
+ * Title:
+ *
+ * <p>Description:
+ *
+ * <p>Copyright: Copyright (c) 2004
+ *
+ * <p>Company:
+ *
  * @author not attributable
  * @version 1.0
  */
-
 @Slf4j
 public class AssessmentFacade extends AssessmentBaseFacade
-    implements java.io.Serializable, AssessmentIfc
-{
+    implements java.io.Serializable, AssessmentIfc {
   private static final long serialVersionUID = 7526471155622776147L;
   private AssessmentIfc data;
   private Long assessmentTemplateId;
@@ -70,23 +65,22 @@ public class AssessmentFacade extends AssessmentBaseFacade
   private boolean selected;
 
   public AssessmentFacade() {
-    //super();
+    // super();
     this.data = new AssessmentData();
     try {
       // assessment(org.osid.assessment.Assessment) is a protected properties
       // in AssessmentBaseFacade
       assessment.updateData(this.data);
-    }
-    catch (AssessmentException ex) {
+    } catch (AssessmentException ex) {
       throw new DataFacadeException(ex.getMessage());
     }
   }
 
   /**
-   * IMPORTANT: this constructor do not have "data", this constructor is
-   * merely used for holding assessmentBaseId (which is the assessmentId), Title
-   * & lastModifiedDate for displaying purpose.
+   * IMPORTANT: this constructor do not have "data", this constructor is merely used for holding
+   * assessmentBaseId (which is the assessmentId), Title & lastModifiedDate for displaying purpose.
    * This constructor does not persist data (which it has none) to DB
+   *
    * @param id
    * @param title
    * @param lastModifiedDate
@@ -97,12 +91,12 @@ public class AssessmentFacade extends AssessmentBaseFacade
     super.setTitle(title);
     super.setLastModifiedDate(lastModifiedDate);
   }
-  
+
   /**
-   * IMPORTANT: this constructor do not have "data", this constructor is
-   * merely used for holding assessmentBaseId (which is the assessmentId), Title
-   * & lastModifiedDate for displaying purpose.
+   * IMPORTANT: this constructor do not have "data", this constructor is merely used for holding
+   * assessmentBaseId (which is the assessmentId), Title & lastModifiedDate for displaying purpose.
    * This constructor does not persist data (which it has none) to DB
+   *
    * @param id
    * @param title
    * @param lastModifiedDate
@@ -115,28 +109,36 @@ public class AssessmentFacade extends AssessmentBaseFacade
     super.setLastModifiedBy(lastModifiedBy);
   }
 
-  public AssessmentFacade(Long id, String title, Date lastModifiedDate, Date startDate, Date dueDate, String releaseTo, Map releaseToGroups, String lastModifiedBy, int questionSize) {
-	    // in the case of template assessmentBaseId is the assessmentTemplateId
-	    super.setAssessmentBaseId(id);
-	    super.setTitle(title);
-	    super.setLastModifiedDate(lastModifiedDate);
-	    super.setLastModifiedBy(lastModifiedBy);
-	    this.questionSize = questionSize;
-	    this.startDate = startDate;
-	    this.dueDate = dueDate;
-	    this.releaseTo = releaseTo;
-	    this.releaseToGroups = releaseToGroups;
-	    setGroupCount();
+  public AssessmentFacade(
+      Long id,
+      String title,
+      Date lastModifiedDate,
+      Date startDate,
+      Date dueDate,
+      String releaseTo,
+      Map releaseToGroups,
+      String lastModifiedBy,
+      int questionSize) {
+    // in the case of template assessmentBaseId is the assessmentTemplateId
+    super.setAssessmentBaseId(id);
+    super.setTitle(title);
+    super.setLastModifiedDate(lastModifiedDate);
+    super.setLastModifiedBy(lastModifiedBy);
+    this.questionSize = questionSize;
+    this.startDate = startDate;
+    this.dueDate = dueDate;
+    this.releaseTo = releaseTo;
+    this.releaseToGroups = releaseToGroups;
+    setGroupCount();
   }
-  
+
   public AssessmentFacade(AssessmentIfc data, Boolean loadSection) {
     try {
       // assessment(org.osid.assessment.Assessment) is a protected properties
       // in AssessmentBaseFacade
-      //assessment.updateData(this.data);
+      // assessment.updateData(this.data);
       super.setData(data);
-    }
-    catch (AssessmentException ex) {
+    } catch (AssessmentException ex) {
       throw new DataFacadeException(ex.getMessage());
     }
     // super class does not have assessmentTemplateId nor sectionSet and assessmentAttachmentSet,
@@ -147,7 +149,7 @@ public class AssessmentFacade extends AssessmentBaseFacade
     this.sectionSet = new HashSet();
 
     // check if we need to load section
-    if (loadSection.equals(Boolean.TRUE)){
+    if (loadSection.equals(Boolean.TRUE)) {
       Set dataSet = data.getSectionSet();
       Iterator iter = dataSet.iterator();
       while (iter.hasNext()) {
@@ -161,10 +163,9 @@ public class AssessmentFacade extends AssessmentBaseFacade
     try {
       // assessment(org.osid.assessment.Assessment) is a protected properties
       // in AssessmentBaseFacade
-      //assessment.updateData(this.data);
+      // assessment.updateData(this.data);
       super.setData(data);
-    }
-    catch (AssessmentException ex) {
+    } catch (AssessmentException ex) {
       throw new DataFacadeException(ex.getMessage());
     }
     // super class does not have assessmentTemplateId nor sectionSet and AssessmentAttachemntSet,
@@ -175,17 +176,16 @@ public class AssessmentFacade extends AssessmentBaseFacade
     this.sectionSet = new HashSet();
     Set dataSet = data.getSectionSet();
     Iterator iter = dataSet.iterator();
-    while (iter.hasNext()){
-      SectionData s = (SectionData)iter.next();
+    while (iter.hasNext()) {
+      SectionData s = (SectionData) iter.next();
       this.sectionSet.add(new SectionFacade(s));
     }
   }
 
-  public Long getAssessmentId(){
+  public Long getAssessmentId() {
     try {
       this.data = (AssessmentIfc) assessment.getData();
-    }
-    catch (AssessmentException ex) {
+    } catch (AssessmentException ex) {
       throw new DataFacadeException(ex.getMessage());
     }
     return this.data.getAssessmentId();
@@ -194,13 +194,12 @@ public class AssessmentFacade extends AssessmentBaseFacade
   public Long getAssessmentTemplateId() {
     try {
       this.data = (AssessmentIfc) assessment.getData();
-    }
-    catch (AssessmentException ex) {
+    } catch (AssessmentException ex) {
       log.error(ex.getMessage(), ex);
       throw new DataFacadeException(ex.getMessage());
     }
     return this.data.getAssessmentTemplateId();
- }
+  }
 
   public void setAssessmentTemplateId(Long assessmentTemplateId) {
     this.assessmentTemplateId = assessmentTemplateId;
@@ -210,15 +209,14 @@ public class AssessmentFacade extends AssessmentBaseFacade
   public Set getSectionSet() {
     try {
       this.data = (AssessmentIfc) assessment.getData();
-    }
-    catch (AssessmentException ex) {
+    } catch (AssessmentException ex) {
       throw new DataFacadeException(ex.getMessage());
     }
     this.sectionSet = new HashSet();
     Set dataSet = this.data.getSectionSet();
     Iterator iter = dataSet.iterator();
-    while (iter.hasNext()){
-      SectionData s = (SectionData)iter.next();
+    while (iter.hasNext()) {
+      SectionData s = (SectionData) iter.next();
       this.sectionSet.add(new SectionFacade(s));
     }
     return this.sectionSet;
@@ -229,8 +227,8 @@ public class AssessmentFacade extends AssessmentBaseFacade
     this.sectionSet = sectionSet;
     HashSet set = new HashSet();
     Iterator iter = sectionSet.iterator();
-    while (iter.hasNext()){
-      SectionFacade sf = (SectionFacade)iter.next();
+    while (iter.hasNext()) {
+      SectionFacade sf = (SectionFacade) iter.next();
       set.add(sf.getData());
     }
     this.data.setSectionSet(set);
@@ -238,10 +236,10 @@ public class AssessmentFacade extends AssessmentBaseFacade
 
   public ArrayList getSectionArray() {
     ArrayList list = new ArrayList();
-    if (this.sectionSet != null){
+    if (this.sectionSet != null) {
       Iterator iter = this.sectionSet.iterator();
       while (iter.hasNext()) {
-        SectionFacade s = (SectionFacade)iter.next();
+        SectionFacade s = (SectionFacade) iter.next();
         list.add(s);
       }
     }
@@ -254,28 +252,23 @@ public class AssessmentFacade extends AssessmentBaseFacade
     return list;
   }
 
-  public SectionDataIfc getSection(Long sequence){
+  public SectionDataIfc getSection(Long sequence) {
     ArrayList list = getSectionArraySorted();
-    if (list == null)
-      return null;
-    else
-      return (SectionDataIfc) list.get(sequence.intValue()-1);
+    if (list == null) return null;
+    else return (SectionDataIfc) list.get(sequence.intValue() - 1);
   }
 
-  public SectionDataIfc getDefaultSection(){
+  public SectionDataIfc getDefaultSection() {
     ArrayList list = getSectionArraySorted();
-    if (list == null)
-      return null;
-    else
-      return (SectionDataIfc) list.get(0);
+    if (list == null) return null;
+    else return (SectionDataIfc) list.get(0);
   }
 
   public Set getAssessmentAttachmentSet() throws DataFacadeException {
     try {
       this.data = (AssessmentIfc) assessment.getData();
       this.assessmentAttachmentSet = data.getAssessmentAttachmentSet();
-    }
-    catch (AssessmentException ex) {
+    } catch (AssessmentException ex) {
       throw new DataFacadeException(ex.getMessage());
     }
     return assessmentAttachmentSet;
@@ -288,10 +281,10 @@ public class AssessmentFacade extends AssessmentBaseFacade
 
   public List getAssessmentAttachmentList() {
     ArrayList list = new ArrayList();
-    if (assessmentAttachmentSet != null){
+    if (assessmentAttachmentSet != null) {
       Iterator iter = assessmentAttachmentSet.iterator();
-      while (iter.hasNext()){
-        AssessmentAttachmentIfc a = (AssessmentAttachmentIfc)iter.next();
+      while (iter.hasNext()) {
+        AssessmentAttachmentIfc a = (AssessmentAttachmentIfc) iter.next();
         list.add(a);
       }
     }
@@ -299,51 +292,51 @@ public class AssessmentFacade extends AssessmentBaseFacade
   }
 
   public Integer getQuestionSize() {
-	  return questionSize;
+    return questionSize;
   }
 
   public void setQuestionSize(Integer questionSize) {
-	  this.questionSize = questionSize;
+    this.questionSize = questionSize;
   }
 
   public Date getStartDate() {
-	  return this.startDate;
+    return this.startDate;
   }
 
   public void setStartDate(Date startDate) {
-	  this.startDate = startDate;
+    this.startDate = startDate;
   }
 
   public Date getDueDate() {
-	  return this.dueDate;
+    return this.dueDate;
   }
 
   public void setDueDate(Date dueDate) {
-	  this.dueDate = dueDate;
+    this.dueDate = dueDate;
   }
-  
+
   public String getLastModifiedDateForDisplay() {
-	  return lastModifiedDateForDisplay;
+    return lastModifiedDateForDisplay;
   }
 
   public void setLastModifiedDateForDisplay(String lastModifiedDateForDisplay) {
-	  this.lastModifiedDateForDisplay = lastModifiedDateForDisplay;
+    this.lastModifiedDateForDisplay = lastModifiedDateForDisplay;
   }
 
   public String getReleaseTo() {
-	  return this.releaseTo;
+    return this.releaseTo;
   }
 
   public void setReleaseTo(String releaseTo) {
-	  this.releaseTo = releaseTo;
+    this.releaseTo = releaseTo;
   }
 
   public Map getReleaseToGroups() {
-	  return this.releaseToGroups;
+    return this.releaseToGroups;
   }
 
   public void setReleaseToGroups(Map releaseToGroups) {
-	  this.releaseToGroups = releaseToGroups;
+    this.releaseToGroups = releaseToGroups;
   }
 
   public void setGroupCount() {

@@ -1,36 +1,28 @@
-/**********************************************************************************
-* $URL$
-* $Id$
-***********************************************************************************
-*
- * Copyright (c) 2003, 2004, 2005, 2006, 2008 The Sakai Foundation
+/**
+ * ******************************************************************************** $URL$ $Id$
+ * **********************************************************************************
  *
- * Licensed under the Educational Community License, Version 2.0 (the "License");
- * you may not use this file except in compliance with the License.
- * You may obtain a copy of the License at
+ * <p>Copyright (c) 2003, 2004, 2005, 2006, 2008 The Sakai Foundation
  *
- *       http://www.opensource.org/licenses/ECL-2.0
+ * <p>Licensed under the Educational Community License, Version 2.0 (the "License"); you may not use
+ * this file except in compliance with the License. You may obtain a copy of the License at
  *
- * Unless required by applicable law or agreed to in writing, software
- * distributed under the License is distributed on an "AS IS" BASIS,
- * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
- * See the License for the specific language governing permissions and
+ * <p>http://www.opensource.org/licenses/ECL-2.0
+ *
+ * <p>Unless required by applicable law or agreed to in writing, software distributed under the
+ * License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either
+ * express or implied. See the License for the specific language governing permissions and
  * limitations under the License.
-*
-**********************************************************************************/
-
-
+ *
+ * <p>********************************************************************************
+ */
 package org.sakaiproject.jsf.tag;
 
 import javax.faces.component.UIComponent;
 import javax.faces.webapp.UIComponentTag;
-
 import org.sakaiproject.jsf.util.TagUtil;
 
-
-public class PagerTag
-  extends UIComponentTag
-{
+public class PagerTag extends UIComponentTag {
 
   private String totalItems;
   private String firstItem;
@@ -53,18 +45,15 @@ public class PagerTag
   private String textItem;
   private String immediate;
 
-  public String getComponentType()
-  {
+  public String getComponentType() {
     return ("org.sakaiproject.Pager");
   }
 
-  public String getRendererType()
-  {
+  public String getRendererType() {
     return ("org.sakaiproject.Pager");
   }
 
-  protected void setProperties(UIComponent component)
-  {
+  protected void setProperties(UIComponent component) {
 
     super.setProperties(component);
 
@@ -90,9 +79,8 @@ public class PagerTag
     TagUtil.setBoolean(component, "immediate", immediate);
   }
 
-  public void release()
-  {
-  	super.release();
+  public void release() {
+    super.release();
     totalItems = null;
     firstItem = null;
     pageSize = null;
@@ -115,127 +103,164 @@ public class PagerTag
     immediate = null;
   }
 
-/** Below: Automatically generated getters and setters */
+  /** Below: Automatically generated getters and setters */
+  public String getAccesskeys() {
+    return accesskeys;
+  }
 
+  public void setAccesskeys(String accesskeys) {
+    this.accesskeys = accesskeys;
+  }
 
-public String getAccesskeys() {
-	return accesskeys;
-}
-public void setAccesskeys(String accesskeys) {
-	this.accesskeys = accesskeys;
-}
-public String getFirstItem() {
-	return firstItem;
-}
-public void setFirstItem(String firstItem) {
-	this.firstItem = firstItem;
-}
-public String getImmediate() {
-	return immediate;
-}
-public void setImmediate(String immediate) {
-	this.immediate = immediate;
-}
-public String getPageSize() {
-	return pageSize;
-}
-public void setPageSize(String pageSize) {
-	this.pageSize = pageSize;
-}
-public String getPageSizes() {
-	return pageSizes;
-}
-public void setPageSizes(String pageSizes) {
-	this.pageSizes = pageSizes;
-}
-public String getRenderFirst() {
-	return renderFirst;
-}
-public void setRenderFirst(String renderFirst) {
-	this.renderFirst = renderFirst;
-}
-public String getRenderLast() {
-	return renderLast;
-}
-public void setRenderLast(String renderLast) {
-	this.renderLast = renderLast;
-}
-public String getRenderNext() {
-	return renderNext;
-}
-public void setRenderNext(String renderNext) {
-	this.renderNext = renderNext;
-}
-public String getRenderPageSize() {
-	return renderPageSize;
-}
-public void setRenderPageSize(String renderPageSize) {
-	this.renderPageSize = renderPageSize;
-}
-public String getRenderPrev() {
-	return renderPrev;
-}
-public void setRenderPrev(String renderPrev) {
-	this.renderPrev = renderPrev;
-}
-public String getTextFirst() {
-	return textFirst;
-}
-public void setTextFirst(String textFirst) {
-	this.textFirst = textFirst;
-}
-public String getTextItem() {
-	return textItem;
-}
-public void setTextItem(String textItem) {
-	this.textItem = textItem;
-}
-public String getTextLast() {
-	return textLast;
-}
-public void setTextLast(String textLast) {
-	this.textLast = textLast;
-}
-public String getTextNext() {
-	return textNext;
-}
-public void setTextNext(String textNext) {
-	this.textNext = textNext;
-}
-public String getTextPageSize() {
-	return textPageSize;
-}
-public void setTextPageSize(String textPageSize) {
-	this.textPageSize = textPageSize;
-}
-public String getTextPrev() {
-	return textPrev;
-}
-public void setTextPrev(String textPrev) {
-	this.textPrev = textPrev;
-}
-public String getTextStatus() {
-	return textStatus;
-}
-public void setTextStatus(String textStatus) {
-	this.textStatus = textStatus;
-}
-public String getTotalItems() {
-	return totalItems;
-}
-public void setTotalItems(String totalItems) {
-	this.totalItems = totalItems;
-}
-public String getValue() {
-	return value;
-}
-public void setValue(String value) {
-	this.value = value;
-}
-public String getValueChangeListener() {
-	return valueChangeListener;
-}
-public void setValueChangeListener(String valueChangeListener) {
-	this.valueChangeListener = valueChangeListener;
-}
+  public String getFirstItem() {
+    return firstItem;
+  }
+
+  public void setFirstItem(String firstItem) {
+    this.firstItem = firstItem;
+  }
+
+  public String getImmediate() {
+    return immediate;
+  }
+
+  public void setImmediate(String immediate) {
+    this.immediate = immediate;
+  }
+
+  public String getPageSize() {
+    return pageSize;
+  }
+
+  public void setPageSize(String pageSize) {
+    this.pageSize = pageSize;
+  }
+
+  public String getPageSizes() {
+    return pageSizes;
+  }
+
+  public void setPageSizes(String pageSizes) {
+    this.pageSizes = pageSizes;
+  }
+
+  public String getRenderFirst() {
+    return renderFirst;
+  }
+
+  public void setRenderFirst(String renderFirst) {
+    this.renderFirst = renderFirst;
+  }
+
+  public String getRenderLast() {
+    return renderLast;
+  }
+
+  public void setRenderLast(String renderLast) {
+    this.renderLast = renderLast;
+  }
+
+  public String getRenderNext() {
+    return renderNext;
+  }
+
+  public void setRenderNext(String renderNext) {
+    this.renderNext = renderNext;
+  }
+
+  public String getRenderPageSize() {
+    return renderPageSize;
+  }
+
+  public void setRenderPageSize(String renderPageSize) {
+    this.renderPageSize = renderPageSize;
+  }
+
+  public String getRenderPrev() {
+    return renderPrev;
+  }
+
+  public void setRenderPrev(String renderPrev) {
+    this.renderPrev = renderPrev;
+  }
+
+  public String getTextFirst() {
+    return textFirst;
+  }
+
+  public void setTextFirst(String textFirst) {
+    this.textFirst = textFirst;
+  }
+
+  public String getTextItem() {
+    return textItem;
+  }
+
+  public void setTextItem(String textItem) {
+    this.textItem = textItem;
+  }
+
+  public String getTextLast() {
+    return textLast;
+  }
+
+  public void setTextLast(String textLast) {
+    this.textLast = textLast;
+  }
+
+  public String getTextNext() {
+    return textNext;
+  }
+
+  public void setTextNext(String textNext) {
+    this.textNext = textNext;
+  }
+
+  public String getTextPageSize() {
+    return textPageSize;
+  }
+
+  public void setTextPageSize(String textPageSize) {
+    this.textPageSize = textPageSize;
+  }
+
+  public String getTextPrev() {
+    return textPrev;
+  }
+
+  public void setTextPrev(String textPrev) {
+    this.textPrev = textPrev;
+  }
+
+  public String getTextStatus() {
+    return textStatus;
+  }
+
+  public void setTextStatus(String textStatus) {
+    this.textStatus = textStatus;
+  }
+
+  public String getTotalItems() {
+    return totalItems;
+  }
+
+  public void setTotalItems(String totalItems) {
+    this.totalItems = totalItems;
+  }
+
+  public String getValue() {
+    return value;
+  }
+
+  public void setValue(String value) {
+    this.value = value;
+  }
+
+  public String getValueChangeListener() {
+    return valueChangeListener;
+  }
+
+  public void setValueChangeListener(String valueChangeListener) {
+    this.valueChangeListener = valueChangeListener;
+  }
 }

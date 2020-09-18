@@ -24,7 +24,6 @@
 package org.radeox.filter;
 
 import java.io.Writer;
-
 import lombok.extern.slf4j.Slf4j;
 import org.radeox.Messages;
 import org.radeox.api.engine.IncludeRenderEngine;
@@ -44,139 +43,122 @@ import org.radeox.util.StringBufferWriter;
  * ---> <a href="....> {!neotis} -> include neotis object, e.g. a wiki page
  * Macros can built with a start and an end, e.g. {code} ... {code} @author
  * stephan @team sonicteam
- * 
+ *
  * @version $Id$
  */
 @Slf4j
-public class MacroFilter extends RegexTokenFilter
-{
+public class MacroFilter extends RegexTokenFilter {
 
-	// private static MacroFilter instance;
+  // private static MacroFilter instance;
 
-	// Map of known macros with name and macro object
-	private MacroRepository macros;
+  // Map of known macros with name and macro object
+  private MacroRepository macros;
 
-	// private static Object monitor = new Object();
-	// private static Object[] noArguments = new Object[]{};
+  // private static Object monitor = new Object();
+  // private static Object[] noArguments = new Object[]{};
 
-	public MacroFilter()
-	{
-		// optimized by Jeffrey E.F. Friedl
-		super("\\{([^:}]+)(?::([^\\}]*))?\\}(.*?)\\{\\1\\}", SINGLELINE); //$NON-NLS-1$
-		addRegex("\\{([^:}]+)(?::([^\\}]*))?\\}", "", MULTILINE); //$NON-NLS-1$ //$NON-NLS-2$
-	}
+  public MacroFilter() {
+    // optimized by Jeffrey E.F. Friedl
+    super("\\{([^:}]+)(?::([^\\}]*))?\\}(.*?)\\{\\1\\}", SINGLELINE); // $NON-NLS-1$
+    addRegex("\\{([^:}]+)(?::([^\\}]*))?\\}", "", MULTILINE); // $NON-NLS-1$ //$NON-NLS-2$
+  }
 
-	public void setInitialContext(InitialRenderContext context)
-	{
-		macros = MacroRepository.getInstance();
-		macros.setInitialContext(context);
-	}
+  public void setInitialContext(InitialRenderContext context) {
+    macros = MacroRepository.getInstance();
+    macros.setInitialContext(context);
+  }
 
-	protected Repository getMacroRepository()
-	{
-		return macros;
-	}
+  protected Repository getMacroRepository() {
+    return macros;
+  }
 
-	public void handleMatch(StringBuffer buffer, MatchResult result,
-			FilterContext context)
-	{
-		String command = result.group(1);
+  public void handleMatch(StringBuffer buffer, MatchResult result, FilterContext context) {
+    String command = result.group(1);
 
-		if (command != null)
-		{
-			// {$peng} are variables not macros.
-			if (!command.startsWith("$")) //$NON-NLS-1$
-			{
-				MacroParameter mParams = context.getMacroParameter();
-				// log.info("count="+result.groups());
-				// log.info("1: "+result.group(1));
-				// log.info("2: "+result.group(2));
-				switch (result.groups())
-				{
-					case 3:
-						mParams.setContent(result.group(3));
-						mParams.setContentStart(result.beginOffset(3));
-						mParams.setContentEnd(result.endOffset(3));
-					case 2:
-						mParams.setParams(result.group(2));
-				// Still left from ORO
-				// case 2: log.info(result.group(1));
-				// case 1: log.info(result.group(0));
-				}
-				mParams.setStart(result.beginOffset(0));
-				mParams.setEnd(result.endOffset(0));
+    if (command != null) {
+      // {$peng} are variables not macros.
+      if (!command.startsWith("$")) // $NON-NLS-1$
+      {
+        MacroParameter mParams = context.getMacroParameter();
+        // log.info("count="+result.groups());
+        // log.info("1: "+result.group(1));
+        // log.info("2: "+result.group(2));
+        switch (result.groups()) {
+          case 3:
+            mParams.setContent(result.group(3));
+            mParams.setContentStart(result.beginOffset(3));
+            mParams.setContentEnd(result.endOffset(3));
+          case 2:
+            mParams.setParams(result.group(2));
+            // Still left from ORO
+            // case 2: log.info(result.group(1));
+            // case 1: log.info(result.group(0));
+        }
+        mParams.setStart(result.beginOffset(0));
+        mParams.setEnd(result.endOffset(0));
 
-				// @DANGER: recursive calls may replace macros in included
-				// source code
-				try
-				{
-					if (getMacroRepository().containsKey(command))
-					{
-						Macro macro = (Macro) getMacroRepository().get(command);
-						// recursively filter macros within macros
-						if (null != mParams.getContent())
-						{
-							mParams.setContent(filter(mParams.getContent(),
-									context));
-						}
-						Writer writer = new StringBufferWriter(buffer);
-						macro.execute(writer, mParams);
-					}
-					else if (command.startsWith("!")) //$NON-NLS-1$
-					{
-						// @TODO including of other snips
-						RenderEngine engine = context.getRenderContext()
-								.getRenderEngine();
-						if (engine instanceof IncludeRenderEngine)
-						{
-							String include = ((IncludeRenderEngine) engine)
-									.include(command.substring(1),context.getRenderContext());
-							if (null != include)
-							{
-								// Filter paramFilter = new
-								// ParamFilter(mParams);
-								// included = paramFilter.filter(included,
-								// null);
-								buffer.append(include);
-							}
-							else
-							{
-								buffer.append(command.substring(1)
-										+ Messages.getString("MacroFilter.5")); //$NON-NLS-1$
-							}
-						}
-						return;
-					}
-					else
-					{
-						buffer.append(result.group(0));
-						return;
-					}
-				}
-				catch (IllegalArgumentException e)
-				{
-					buffer.append("<div class=\"error\">" + command + ": " //$NON-NLS-1$ //$NON-NLS-2$
-							+ e.getMessage() + "</div>"); //$NON-NLS-1$
-				}
-				catch (Throwable e)
-				{
-					log.warn("MacroFilter: unable to format macro: " //$NON-NLS-1$
-							+ result.group(1), e);
-					buffer.append("<div class=\"error\">" + command + ": " //$NON-NLS-1$ //$NON-NLS-2$
-							+ e.getMessage() + "</div>"); //$NON-NLS-1$
-					return;
-				}
-			}
-			else
-			{
-				buffer.append("<"); //$NON-NLS-1$
-				buffer.append(command.substring(1));
-				buffer.append(">"); //$NON-NLS-1$
-			}
-		}
-		else
-		{
-			buffer.append(result.group(0));
-		}
-	}
+        // @DANGER: recursive calls may replace macros in included
+        // source code
+        try {
+          if (getMacroRepository().containsKey(command)) {
+            Macro macro = (Macro) getMacroRepository().get(command);
+            // recursively filter macros within macros
+            if (null != mParams.getContent()) {
+              mParams.setContent(filter(mParams.getContent(), context));
+            }
+            Writer writer = new StringBufferWriter(buffer);
+            macro.execute(writer, mParams);
+          } else if (command.startsWith("!")) // $NON-NLS-1$
+          {
+            // @TODO including of other snips
+            RenderEngine engine = context.getRenderContext().getRenderEngine();
+            if (engine instanceof IncludeRenderEngine) {
+              String include =
+                  ((IncludeRenderEngine) engine)
+                      .include(command.substring(1), context.getRenderContext());
+              if (null != include) {
+                // Filter paramFilter = new
+                // ParamFilter(mParams);
+                // included = paramFilter.filter(included,
+                // null);
+                buffer.append(include);
+              } else {
+                buffer.append(
+                    command.substring(1) + Messages.getString("MacroFilter.5")); // $NON-NLS-1$
+              }
+            }
+            return;
+          } else {
+            buffer.append(result.group(0));
+            return;
+          }
+        } catch (IllegalArgumentException e) {
+          buffer.append(
+              "<div class=\"error\">"
+                  + command
+                  + ": " // $NON-NLS-1$ //$NON-NLS-2$
+                  + e.getMessage()
+                  + "</div>"); // $NON-NLS-1$
+        } catch (Throwable e) {
+          log.warn(
+              "MacroFilter: unable to format macro: " // $NON-NLS-1$
+                  + result.group(1),
+              e);
+          buffer.append(
+              "<div class=\"error\">"
+                  + command
+                  + ": " // $NON-NLS-1$ //$NON-NLS-2$
+                  + e.getMessage()
+                  + "</div>"); // $NON-NLS-1$
+          return;
+        }
+      } else {
+        buffer.append("<"); // $NON-NLS-1$
+        buffer.append(command.substring(1));
+        buffer.append(">"); // $NON-NLS-1$
+      }
+    } else {
+      buffer.append(result.group(0));
+    }
+  }
 }

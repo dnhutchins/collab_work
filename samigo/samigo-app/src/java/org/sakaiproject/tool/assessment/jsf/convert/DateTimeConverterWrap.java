@@ -2,10 +2,8 @@ package org.sakaiproject.tool.assessment.jsf.convert;
 
 import java.util.Locale;
 import java.util.TimeZone;
-
 import javax.faces.convert.DateTimeConverter;
 import javax.faces.convert.FacesConverter;
-
 import org.sakaiproject.time.cover.TimeService;
 import org.sakaiproject.util.ResourceLoader;
 
@@ -16,21 +14,21 @@ import org.sakaiproject.util.ResourceLoader;
 @FacesConverter("org.sakaiproject.tool.assessment.jsf.convert.DateTimeConverterWrap")
 public class DateTimeConverterWrap extends DateTimeConverter {
 
-	@Override
-	public void setLocale(final Locale locale) {
-		if (locale == null) {
-			super.setLocale(new ResourceLoader().getLocale());
-		} else {
-			super.setLocale(locale);
-		}
-	}
+  @Override
+  public void setLocale(final Locale locale) {
+    if (locale == null) {
+      super.setLocale(new ResourceLoader().getLocale());
+    } else {
+      super.setLocale(locale);
+    }
+  }
 
-	@Override
-	public void setTimeZone(final TimeZone timeZone) {
-		if (timeZone == null) {
-			super.setTimeZone(TimeService.getLocalTimeZone());
-		} else {
-			super.setTimeZone(timeZone);
-		}
-	}
+  @Override
+  public void setTimeZone(final TimeZone timeZone) {
+    if (timeZone == null) {
+      super.setTimeZone(TimeService.getLocalTimeZone());
+    } else {
+      super.setTimeZone(timeZone);
+    }
+  }
 }

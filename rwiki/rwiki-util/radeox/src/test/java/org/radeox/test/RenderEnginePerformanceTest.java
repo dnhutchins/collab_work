@@ -22,33 +22,30 @@
  */
 package org.radeox.test;
 
-import lombok.extern.slf4j.Slf4j;
 import junit.framework.TestCase;
+import lombok.extern.slf4j.Slf4j;
 import org.radeox.EngineManager;
 import org.radeox.api.engine.RenderEngine;
 import org.radeox.api.engine.context.RenderContext;
 import org.radeox.engine.context.BaseRenderContext;
 
 @Slf4j
-public class RenderEnginePerformanceTest extends TestCase
-{
-	private RenderContext context;
+public class RenderEnginePerformanceTest extends TestCase {
+  private RenderContext context;
 
-	private String wikiMarkup;
+  private String wikiMarkup;
 
-	private RenderEngine engine;
+  private RenderEngine engine;
 
-	public RenderEnginePerformanceTest(String text)
-	{
-		super("testPerformance");
-		context = new BaseRenderContext();
-		wikiMarkup = text;
-		engine = EngineManager.getInstance();
-	}
+  public RenderEnginePerformanceTest(String text) {
+    super("testPerformance");
+    context = new BaseRenderContext();
+    wikiMarkup = text;
+    engine = EngineManager.getInstance();
+  }
 
-	public void testPerformance()
-	{
-		log.info("Test Size: " + wikiMarkup.length());
-		engine.render(wikiMarkup, context);
-	}
+  public void testPerformance() {
+    log.info("Test Size: " + wikiMarkup.length());
+    engine.render(wikiMarkup, context);
+  }
 }

@@ -1,42 +1,38 @@
-/**********************************************************************************
- * $URL$
- * $Id$
- ***********************************************************************************
+/**
+ * ******************************************************************************** $URL$ $Id$
+ * **********************************************************************************
  *
- * Copyright (c) 2004, 2005, 2006, 2008 The Sakai Foundation
+ * <p>Copyright (c) 2004, 2005, 2006, 2008 The Sakai Foundation
  *
- * Licensed under the Educational Community License, Version 2.0 (the "License");
- * you may not use this file except in compliance with the License.
- * You may obtain a copy of the License at
+ * <p>Licensed under the Educational Community License, Version 2.0 (the "License"); you may not use
+ * this file except in compliance with the License. You may obtain a copy of the License at
  *
- *       http://www.opensource.org/licenses/ECL-2.0
+ * <p>http://www.opensource.org/licenses/ECL-2.0
  *
- * Unless required by applicable law or agreed to in writing, software
- * distributed under the License is distributed on an "AS IS" BASIS,
- * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
- * See the License for the specific language governing permissions and
+ * <p>Unless required by applicable law or agreed to in writing, software distributed under the
+ * License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either
+ * express or implied. See the License for the specific language governing permissions and
  * limitations under the License.
  *
- **********************************************************************************/
-
+ * <p>********************************************************************************
+ */
 package org.sakaiproject.tool.assessment.data.dao.assessment;
 
 import org.sakaiproject.tool.assessment.data.ifc.assessment.AssessmentBaseIfc;
 import org.sakaiproject.tool.assessment.data.ifc.assessment.AssessmentFeedbackIfc;
 import org.sakaiproject.tool.assessment.data.ifc.assessment.AssessmentIfc;
 
-public class PublishedFeedback
-    implements java.io.Serializable, AssessmentFeedbackIfc
-{
-  /**
-	 * 
-	 */
-	private static final long serialVersionUID = 6725754767789047244L;
-private Long id;
+public class PublishedFeedback implements java.io.Serializable, AssessmentFeedbackIfc {
+  /** */
+  private static final long serialVersionUID = 6725754767789047244L;
+
+  private Long id;
   private AssessmentIfc assessment;
-  private Integer feedbackDelivery; // 0 = cannot edit, 1=immediate, 2=on specific date , 3= no feedback
-  private Integer feedbackComponentOption; // total scores only, or select components 
-  private Integer feedbackAuthoring; // 0 = cannot edit, 1=questionlevel, 2=sectionlevel, 3= both feedback
+  private Integer
+      feedbackDelivery; // 0 = cannot edit, 1=immediate, 2=on specific date , 3= no feedback
+  private Integer feedbackComponentOption; // total scores only, or select components
+  private Integer
+      feedbackAuthoring; // 0 = cannot edit, 1=questionlevel, 2=sectionlevel, 3= both feedback
   private Integer editComponents; // 0 = cannot
   private Boolean showQuestionText;
   private Boolean showStudentResponse;
@@ -49,11 +45,8 @@ private Long id;
   private Boolean showStatistics;
   private Long assessmentId;
 
-  /**
-   * Creates a new SubmissionModel object.
-   */
-  public PublishedFeedback()
-  {
+  /** Creates a new SubmissionModel object. */
+  public PublishedFeedback() {
     setShowCorrectResponse(Boolean.FALSE);
     setShowGraderComments(Boolean.FALSE);
     setShowQuestionLevelFeedback(Boolean.FALSE);
@@ -69,12 +62,19 @@ private Long id;
 
   public PublishedFeedback(
       Long assessmentId,
-      Integer feedbackDelivery, Integer feedbackComponentOption, Integer feedbackAuthoring, Integer editComponents, Boolean showQuestionText,
-      Boolean showStudentResponse, Boolean showCorrectResponse,
-      Boolean showStudentScore,  Boolean showStudentQuestionScore, 
-      Boolean showQuestionLevelFeedback, Boolean showSelectionLevelFeedback,
-      Boolean showGraderComments, Boolean showStatistics)
-  {
+      Integer feedbackDelivery,
+      Integer feedbackComponentOption,
+      Integer feedbackAuthoring,
+      Integer editComponents,
+      Boolean showQuestionText,
+      Boolean showStudentResponse,
+      Boolean showCorrectResponse,
+      Boolean showStudentScore,
+      Boolean showStudentQuestionScore,
+      Boolean showQuestionLevelFeedback,
+      Boolean showSelectionLevelFeedback,
+      Boolean showGraderComments,
+      Boolean showStatistics) {
     this.assessmentId = assessmentId;
     this.feedbackDelivery = feedbackDelivery;
     this.feedbackComponentOption = feedbackComponentOption;
@@ -92,12 +92,19 @@ private Long id;
   }
 
   public PublishedFeedback(
-      Integer feedbackDelivery,Integer feedbackComponentOption, Integer feedbackAuthoring, Integer editComponents, Boolean showQuestionText,
-      Boolean showStudentResponse, Boolean showCorrectResponse,
-      Boolean showStudentScore,  Boolean showStudentQuestionScore,
-      Boolean showQuestionLevelFeedback, Boolean showSelectionLevelFeedback,
-      Boolean showGraderComments, Boolean showStatistics)
-  {
+      Integer feedbackDelivery,
+      Integer feedbackComponentOption,
+      Integer feedbackAuthoring,
+      Integer editComponents,
+      Boolean showQuestionText,
+      Boolean showStudentResponse,
+      Boolean showCorrectResponse,
+      Boolean showStudentScore,
+      Boolean showStudentQuestionScore,
+      Boolean showQuestionLevelFeedback,
+      Boolean showSelectionLevelFeedback,
+      Boolean showGraderComments,
+      Boolean showStatistics) {
     this.feedbackDelivery = feedbackDelivery;
     this.feedbackComponentOption = feedbackComponentOption;
     this.feedbackAuthoring = feedbackAuthoring;
@@ -113,65 +120,62 @@ private Long id;
     this.showStatistics = showStatistics;
   }
 
-  public Object clone() throws CloneNotSupportedException{
-    Object cloned = new PublishedFeedback(
-        this.getFeedbackDelivery(), this.getFeedbackComponentOption(), this.getFeedbackAuthoring(), this.getEditComponents(),
-        this.getShowQuestionText(),
-        this.getShowStudentResponse(), this.getShowCorrectResponse(),
-        this.getShowStudentScore(),   this.getShowStudentQuestionScore(), 
-        this.getShowQuestionLevelFeedback(),
-        this.getShowSelectionLevelFeedback(), this.getShowGraderComments(),
-        this.getShowStatistics());
+  public Object clone() throws CloneNotSupportedException {
+    Object cloned =
+        new PublishedFeedback(
+            this.getFeedbackDelivery(),
+            this.getFeedbackComponentOption(),
+            this.getFeedbackAuthoring(),
+            this.getEditComponents(),
+            this.getShowQuestionText(),
+            this.getShowStudentResponse(),
+            this.getShowCorrectResponse(),
+            this.getShowStudentScore(),
+            this.getShowStudentQuestionScore(),
+            this.getShowQuestionLevelFeedback(),
+            this.getShowSelectionLevelFeedback(),
+            this.getShowGraderComments(),
+            this.getShowStatistics());
     return cloned;
   }
 
-  public Long getId()
-  {
+  public Long getId() {
     return id;
   }
 
-  public void setId(Long id)
-  {
+  public void setId(Long id) {
     this.id = id;
   }
 
-  public void setAssessment(AssessmentIfc assessment)
-  {
+  public void setAssessment(AssessmentIfc assessment) {
     this.assessment = assessment;
   }
 
-  public AssessmentIfc getAssessment()
-  {
-     return (AssessmentIfc)assessment;
+  public AssessmentIfc getAssessment() {
+    return (AssessmentIfc) assessment;
   }
 
-  public void setAssessmentBase(AssessmentBaseIfc assessment)
-  {
-    setAssessment((AssessmentIfc)assessment);
+  public void setAssessmentBase(AssessmentBaseIfc assessment) {
+    setAssessment((AssessmentIfc) assessment);
   }
 
-  public AssessmentBaseIfc getAssessmentBase()
-  {
+  public AssessmentBaseIfc getAssessmentBase() {
     return getAssessment();
   }
 
-  public Integer getFeedbackDelivery()
-  {
+  public Integer getFeedbackDelivery() {
     return feedbackDelivery;
   }
 
-  public void setFeedbackDelivery(Integer feedbackDelivery)
-  {
+  public void setFeedbackDelivery(Integer feedbackDelivery) {
     this.feedbackDelivery = feedbackDelivery;
   }
 
-  public Integer getFeedbackAuthoring()
-  {
+  public Integer getFeedbackAuthoring() {
     return feedbackAuthoring;
   }
 
-  public void setFeedbackAuthoring(Integer feedbackAuthoring)
-  {
+  public void setFeedbackAuthoring(Integer feedbackAuthoring) {
     this.feedbackAuthoring = feedbackAuthoring;
   }
 
@@ -183,93 +187,75 @@ private Long id;
     this.editComponents = editComponents;
   }
 
-  public Boolean getShowQuestionText()
-  {
+  public Boolean getShowQuestionText() {
     return showQuestionText;
   }
 
-  public void setShowQuestionText(Boolean showQuestionText)
-  {
+  public void setShowQuestionText(Boolean showQuestionText) {
     this.showQuestionText = showQuestionText;
   }
 
-  public Boolean getShowStudentResponse()
-  {
+  public Boolean getShowStudentResponse() {
     return showStudentResponse;
   }
 
-  public void setShowStudentResponse(Boolean showStudentResponse)
-  {
+  public void setShowStudentResponse(Boolean showStudentResponse) {
     this.showStudentResponse = showStudentResponse;
   }
 
-  public Boolean getShowCorrectResponse()
-  {
+  public Boolean getShowCorrectResponse() {
     return showCorrectResponse;
   }
 
-  public void setShowCorrectResponse(Boolean showCorrectResponse)
-  {
+  public void setShowCorrectResponse(Boolean showCorrectResponse) {
     this.showCorrectResponse = showCorrectResponse;
   }
 
-  public Boolean getShowStudentScore()
-  {
+  public Boolean getShowStudentScore() {
     return showStudentScore;
   }
 
-  public void setShowStudentScore(Boolean showStudentScore)
-  {
+  public void setShowStudentScore(Boolean showStudentScore) {
     this.showStudentScore = showStudentScore;
   }
 
-   public Boolean getShowStudentQuestionScore()
-  {
+  public Boolean getShowStudentQuestionScore() {
     return showStudentQuestionScore;
   }
 
-  public void setShowStudentQuestionScore(Boolean showStudentQuestionScore)
-  {
+  public void setShowStudentQuestionScore(Boolean showStudentQuestionScore) {
     this.showStudentQuestionScore = showStudentQuestionScore;
   }
 
-  public Boolean getShowQuestionLevelFeedback()
-  {
+  public Boolean getShowQuestionLevelFeedback() {
     return showQuestionLevelFeedback;
   }
 
-  public void setShowQuestionLevelFeedback(Boolean showQuestionLevelFeedback)
-  {
+  public void setShowQuestionLevelFeedback(Boolean showQuestionLevelFeedback) {
     this.showQuestionLevelFeedback = showQuestionLevelFeedback;
   }
 
-  public Boolean getShowSelectionLevelFeedback()
-  {
+  public Boolean getShowSelectionLevelFeedback() {
     return showSelectionLevelFeedback;
   }
 
-  public void setShowSelectionLevelFeedback(Boolean showSelectionLevelFeedback)
-  {
+  public void setShowSelectionLevelFeedback(Boolean showSelectionLevelFeedback) {
     this.showSelectionLevelFeedback = showSelectionLevelFeedback;
   }
 
-  public Boolean getShowGraderComments()
-  {
+  public Boolean getShowGraderComments() {
     return showGraderComments;
   }
 
-  public void setShowGraderComments(Boolean showGraderComments)
-  {
+  public void setShowGraderComments(Boolean showGraderComments) {
     this.showGraderComments = showGraderComments;
   }
 
-  public Boolean getShowStatistics()
-  {
+  public Boolean getShowStatistics() {
     return showStatistics;
   }
 
-  public void setShowStatistics(Boolean showStatistics)
-  {
+  public void setShowStatistics(Boolean showStatistics) {
     this.showStatistics = showStatistics;
   }
 
@@ -281,13 +267,11 @@ private Long id;
     this.assessmentId = assessmentId;
   }
 
-public Integer getFeedbackComponentOption() {
-	return feedbackComponentOption;
-}
+  public Integer getFeedbackComponentOption() {
+    return feedbackComponentOption;
+  }
 
-public void setFeedbackComponentOption(Integer feedbackComponentOption) {
-	this.feedbackComponentOption = feedbackComponentOption;
-	
-}
-
+  public void setFeedbackComponentOption(Integer feedbackComponentOption) {
+    this.feedbackComponentOption = feedbackComponentOption;
+  }
 }

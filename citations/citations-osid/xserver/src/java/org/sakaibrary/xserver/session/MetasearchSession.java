@@ -1,149 +1,146 @@
-/**********************************************************************************
- * $URL$
- * $Id$
- ***********************************************************************************
+/**
+ * ******************************************************************************** $URL$ $Id$
+ * **********************************************************************************
  *
- * Copyright (c) 2006, 2007, 2008 The Sakai Foundation
+ * <p>Copyright (c) 2006, 2007, 2008 The Sakai Foundation
  *
- * Licensed under the Educational Community License, Version 2.0 (the "License");
- * you may not use this file except in compliance with the License.
- * You may obtain a copy of the License at
+ * <p>Licensed under the Educational Community License, Version 2.0 (the "License"); you may not use
+ * this file except in compliance with the License. You may obtain a copy of the License at
  *
- *       http://www.opensource.org/licenses/ECL-2.0
+ * <p>http://www.opensource.org/licenses/ECL-2.0
  *
- * Unless required by applicable law or agreed to in writing, software
- * distributed under the License is distributed on an "AS IS" BASIS,
- * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
- * See the License for the specific language governing permissions and
+ * <p>Unless required by applicable law or agreed to in writing, software distributed under the
+ * License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either
+ * express or implied. See the License for the specific language governing permissions and
  * limitations under the License.
  *
- **********************************************************************************/
-
+ * <p>********************************************************************************
+ */
 package org.sakaibrary.xserver.session;
 
 public class MetasearchSession implements java.io.Serializable {
 
-	private static final long serialVersionUID = 1L;
+  private static final long serialVersionUID = 1L;
 
-	private String guid;
-	
+  private String guid;
+
   private String username;
   private String password;
-	private boolean isLoggedIn;
-	private String sessionId;
+  private boolean isLoggedIn;
+  private String sessionId;
   private String baseUrl;
-	
-	private org.osid.shared.Id repositoryId;
-	private String repositoryDisplayName;
 
-	private org.osid.shared.Properties searchProperties;
+  private org.osid.shared.Id repositoryId;
+  private String repositoryDisplayName;
+
+  private org.osid.shared.Properties searchProperties;
   private java.util.Properties searchStatusProperties;
   private boolean singleSearchSource;
   private boolean gotMergeError;
-	
-	private String foundGroupNumber;
-	private String mergedGroupNumber;
-	private String recordsSetNumber;
-	
-	private Integer numRecordsFound;
-	private Integer numRecordsFetched;
-	private Integer numRecordsMerged;
-	
-	public MetasearchSession( String guid ) {
-		this.guid = guid;
-	}
-	
-	public String getGuid() {
-		return guid;
-	}
-	
-	public String getFoundGroupNumber() {
-		return foundGroupNumber;
-	}
-	
-	public void setFoundGroupNumber(String foundGroupNumber) {
-		this.foundGroupNumber = foundGroupNumber;
-	}
-	
-	public boolean isLoggedIn() {
-		return isLoggedIn;
-	}
-	
-	public void setLoggedIn(boolean isLoggedIn) {
-		this.isLoggedIn = isLoggedIn;
-	}
-	
-	public String getRecordsSetNumber() {
-		return recordsSetNumber;
-	}
-	
-	public void setRecordsSetNumber(String recordsSetNumber) {
-		this.recordsSetNumber = recordsSetNumber;
-	}
-	
-	public String getSessionId() {
-		return sessionId;
-	}
-	
-	public void setSessionId(String sessionId) {
-		this.sessionId = sessionId;
-	}
 
-	public Integer getNumRecordsFound() {
-		return numRecordsFound;
-	}
+  private String foundGroupNumber;
+  private String mergedGroupNumber;
+  private String recordsSetNumber;
 
-	public void setNumRecordsFound(Integer numRecordsFound) {
-		this.numRecordsFound = numRecordsFound;
-	}
+  private Integer numRecordsFound;
+  private Integer numRecordsFetched;
+  private Integer numRecordsMerged;
 
-	public Integer getNumRecordsFetched() {
-		return numRecordsFetched;
-	}
+  public MetasearchSession(String guid) {
+    this.guid = guid;
+  }
 
-	public void setNumRecordsFetched(Integer numRecordsFetched) {
-		this.numRecordsFetched = numRecordsFetched;
-	}
+  public String getGuid() {
+    return guid;
+  }
 
-	public String getMergedGroupNumber() {
-		return mergedGroupNumber;
-	}
+  public String getFoundGroupNumber() {
+    return foundGroupNumber;
+  }
 
-	public void setMergedGroupNumber(String mergedGroupNumber) {
-		this.mergedGroupNumber = mergedGroupNumber;
-	}
+  public void setFoundGroupNumber(String foundGroupNumber) {
+    this.foundGroupNumber = foundGroupNumber;
+  }
 
-	public org.osid.shared.Properties getSearchProperties() {
-		return searchProperties;
-	}
+  public boolean isLoggedIn() {
+    return isLoggedIn;
+  }
 
-	public void setSearchProperties(org.osid.shared.Properties searchProperties) {
-		this.searchProperties = searchProperties;
-	}
+  public void setLoggedIn(boolean isLoggedIn) {
+    this.isLoggedIn = isLoggedIn;
+  }
 
-	public org.osid.shared.Id getRepositoryId() {
-		return repositoryId;
-	}
+  public String getRecordsSetNumber() {
+    return recordsSetNumber;
+  }
 
-	public void setRepositoryId(org.osid.shared.Id repositoryId) {
-		this.repositoryId = repositoryId;
-	}
+  public void setRecordsSetNumber(String recordsSetNumber) {
+    this.recordsSetNumber = recordsSetNumber;
+  }
 
-	public String getRepositoryDisplayName() {
-		return repositoryDisplayName;
-	}
+  public String getSessionId() {
+    return sessionId;
+  }
 
-	public void setRepositoryDisplayName(String repositoryDisplayName) {
-		this.repositoryDisplayName = repositoryDisplayName;
-	}
+  public void setSessionId(String sessionId) {
+    this.sessionId = sessionId;
+  }
 
-	public Integer getNumRecordsMerged() {
-		return numRecordsMerged;
-	}
+  public Integer getNumRecordsFound() {
+    return numRecordsFound;
+  }
 
-	public void setNumRecordsMerged(Integer numRecordsMerged) {
-		this.numRecordsMerged = numRecordsMerged;
-	}
+  public void setNumRecordsFound(Integer numRecordsFound) {
+    this.numRecordsFound = numRecordsFound;
+  }
+
+  public Integer getNumRecordsFetched() {
+    return numRecordsFetched;
+  }
+
+  public void setNumRecordsFetched(Integer numRecordsFetched) {
+    this.numRecordsFetched = numRecordsFetched;
+  }
+
+  public String getMergedGroupNumber() {
+    return mergedGroupNumber;
+  }
+
+  public void setMergedGroupNumber(String mergedGroupNumber) {
+    this.mergedGroupNumber = mergedGroupNumber;
+  }
+
+  public org.osid.shared.Properties getSearchProperties() {
+    return searchProperties;
+  }
+
+  public void setSearchProperties(org.osid.shared.Properties searchProperties) {
+    this.searchProperties = searchProperties;
+  }
+
+  public org.osid.shared.Id getRepositoryId() {
+    return repositoryId;
+  }
+
+  public void setRepositoryId(org.osid.shared.Id repositoryId) {
+    this.repositoryId = repositoryId;
+  }
+
+  public String getRepositoryDisplayName() {
+    return repositoryDisplayName;
+  }
+
+  public void setRepositoryDisplayName(String repositoryDisplayName) {
+    this.repositoryDisplayName = repositoryDisplayName;
+  }
+
+  public Integer getNumRecordsMerged() {
+    return numRecordsMerged;
+  }
+
+  public void setNumRecordsMerged(Integer numRecordsMerged) {
+    this.numRecordsMerged = numRecordsMerged;
+  }
 
   public boolean isSingleSearchSource() {
     return singleSearchSource;
@@ -165,8 +162,7 @@ public class MetasearchSession implements java.io.Serializable {
     return searchStatusProperties;
   }
 
-  public void setSearchStatusProperties(
-      java.util.Properties searchStatusProperties) {
+  public void setSearchStatusProperties(java.util.Properties searchStatusProperties) {
     this.searchStatusProperties = searchStatusProperties;
   }
 

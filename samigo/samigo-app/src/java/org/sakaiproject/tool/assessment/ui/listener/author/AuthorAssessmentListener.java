@@ -1,36 +1,30 @@
-/**********************************************************************************
- * $URL$
- * $Id$
- ***********************************************************************************
+/**
+ * ******************************************************************************** $URL$ $Id$
+ * **********************************************************************************
  *
- * Copyright (c) 2004, 2005, 2006, 2007, 2008 The Sakai Foundation
+ * <p>Copyright (c) 2004, 2005, 2006, 2007, 2008 The Sakai Foundation
  *
- * Licensed under the Educational Community License, Version 2.0 (the "License");
- * you may not use this file except in compliance with the License.
- * You may obtain a copy of the License at
+ * <p>Licensed under the Educational Community License, Version 2.0 (the "License"); you may not use
+ * this file except in compliance with the License. You may obtain a copy of the License at
  *
- *       http://www.opensource.org/licenses/ECL-2.0
+ * <p>http://www.opensource.org/licenses/ECL-2.0
  *
- * Unless required by applicable law or agreed to in writing, software
- * distributed under the License is distributed on an "AS IS" BASIS,
- * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
- * See the License for the specific language governing permissions and
+ * <p>Unless required by applicable law or agreed to in writing, software distributed under the
+ * License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either
+ * express or implied. See the License for the specific language governing permissions and
  * limitations under the License.
  *
- **********************************************************************************/
-
+ * <p>********************************************************************************
+ */
 package org.sakaiproject.tool.assessment.ui.listener.author;
 
 import java.util.List;
-
 import javax.faces.application.FacesMessage;
 import javax.faces.context.FacesContext;
 import javax.faces.event.AbortProcessingException;
 import javax.faces.event.ActionEvent;
 import javax.faces.event.ActionListener;
-
 import lombok.extern.slf4j.Slf4j;
-
 import org.sakaiproject.event.cover.EventTrackingService;
 import org.sakaiproject.samigo.util.SamigoConstants;
 import org.sakaiproject.tool.assessment.facade.AgentFacade;
@@ -48,22 +42,19 @@ import org.sakaiproject.tool.assessment.ui.listener.util.ContextUtil;
 import org.sakaiproject.tool.assessment.util.TextFormat;
 
 /**
- * <p>Title: Samigo</p>2
- * <p>Description: Sakai Assessment Manager</p>
+ * Title: Samigo2
+ *
+ * <p>Description: Sakai Assessment Manager
+ *
  * @author Ed Smiley
  * @version $Id$
  */
 @Slf4j
-public class AuthorAssessmentListener
-    implements ActionListener
-{
+public class AuthorAssessmentListener implements ActionListener {
 
-  public AuthorAssessmentListener()
-  {
-  }
+  public AuthorAssessmentListener() {}
 
-  public void processAction(ActionEvent ae) throws AbortProcessingException
-  {
+  public void processAction(ActionEvent ae) throws AbortProcessingException {
     FacesContext context = FacesContext.getCurrentInstance();
     AssessmentService assessmentService = new AssessmentService();
 
@@ -72,55 +63,63 @@ public class AuthorAssessmentListener
     AuthorBean author = (AuthorBean) ContextUtil.lookupBean("author");
 
     if ("create_assessment_title".equals(action)) {
-        author.setOutcome("createAssessmentTitle");
-        return;
+      author.setOutcome("createAssessmentTitle");
+      return;
     }
 
-    //#0 - permission checking before proceeding - daisyf
+    // #0 - permission checking before proceeding - daisyf
     if ("2".equals(author.getAssessCreationMode())) {
-    	NameListener nameListener = new NameListener();
-    	nameListener.processAction(null);
-    	return;
+      NameListener nameListener = new NameListener();
+      nameListener.processAction(null);
+      return;
     }
-    
-    AssessmentSettingsBean assessmentSettings = (AssessmentSettingsBean) ContextUtil.
-    lookupBean("assessmentSettings");
+
+    AssessmentSettingsBean assessmentSettings =
+        (AssessmentSettingsBean) ContextUtil.lookupBean("assessmentSettings");
     author.setOutcome("createAssessment");
     author.setFirstFromPage("editAssessment");
-    
+
     AuthorizationBean authzBean = (AuthorizationBean) ContextUtil.lookupBean("authorization");
     if (!authzBean.isUserAllowedToCreateAssessment()) {
-        String err=(String)ContextUtil.getLocalizedString("org.sakaiproject.tool.assessment.bundle.AuthorMessages", "denied_create_assessment_error");
-        context.addMessage(null,new FacesMessage(err));
-        author.setOutcome("author");
-        return;
+      String err =
+          (String)
+              ContextUtil.getLocalizedString(
+                  "org.sakaiproject.tool.assessment.bundle.AuthorMessages",
+                  "denied_create_assessment_error");
+      context.addMessage(null, new FacesMessage(err));
+      author.setOutcome("author");
+      return;
     }
 
     // pass authz test, move on
-    AssessmentBean assessmentBean = (AssessmentBean) ContextUtil.lookupBean(
-                                                      "assessmentBean");
+    AssessmentBean assessmentBean = (AssessmentBean) ContextUtil.lookupBean("assessmentBean");
 
     ItemAuthorBean itemauthorBean = (ItemAuthorBean) ContextUtil.lookupBean("itemauthor");
     itemauthorBean.setTarget(ItemAuthorBean.FROM_ASSESSMENT); // save to assessment
 
-
     // create an assessment based on the title entered and the assessment
     // template selected
     // #1 - read from form authorIndex_content.jsp
-    String assessmentTitle = TextFormat.convertPlaintextToFormattedTextNoHighUnicode(author.getAssessTitle());
+    String assessmentTitle =
+        TextFormat.convertPlaintextToFormattedTextNoHighUnicode(author.getAssessTitle());
 
-    //HUONG's EDIT
-    //check assessmentTitle and see if it is duplicated, if is not then proceed, else throw error
+    // HUONG's EDIT
+    // check assessmentTitle and see if it is duplicated, if is not then proceed, else throw error
     boolean isUnique = assessmentService.assessmentTitleIsUnique("0", assessmentTitle, false);
-    if (assessmentTitle!=null && (assessmentTitle.trim()).equals("")){
-      String err1=ContextUtil.getLocalizedString("org.sakaiproject.tool.assessment.bundle.AssessmentSettingsMessages","assessmentName_empty");
-      context.addMessage(null,new FacesMessage(err1));
+    if (assessmentTitle != null && (assessmentTitle.trim()).equals("")) {
+      String err1 =
+          ContextUtil.getLocalizedString(
+              "org.sakaiproject.tool.assessment.bundle.AssessmentSettingsMessages",
+              "assessmentName_empty");
+      context.addMessage(null, new FacesMessage(err1));
       author.setOutcome("createAssessmentTitle");
       return;
     }
-    if (!isUnique){
-      String err=ContextUtil.getLocalizedString("org.sakaiproject.tool.assessment.bundle.AuthorMessages","duplicateName_error");
-      context.addMessage(null,new FacesMessage(err));
+    if (!isUnique) {
+      String err =
+          ContextUtil.getLocalizedString(
+              "org.sakaiproject.tool.assessment.bundle.AuthorMessages", "duplicateName_error");
+      context.addMessage(null, new FacesMessage(err));
       author.setOutcome("createAssessmentTitle");
       return;
     }
@@ -129,25 +128,32 @@ public class AuthorAssessmentListener
     String typeId = author.getAssessmentTypeId();
     String templateId = author.getAssessmentTemplateId();
 
-    if (templateId == null){
+    if (templateId == null) {
       templateId = AssessmentTemplateFacade.DEFAULTTEMPLATE.toString();
     }
-    
+
     // #2 - got all the info, create now
     AssessmentFacade assessment = null;
-    try{
-      assessment = createAssessment(
-         assessmentTitle.trim(), description, typeId, templateId);
-      EventTrackingService.post(EventTrackingService.newEvent(SamigoConstants.EVENT_ASSESSMENT_CREATE, "siteId=" + AgentFacade.getCurrentSiteId() + ", assessmentId=" + assessment.getAssessmentId(), true));
-    }
-    catch(Exception e){
+    try {
+      assessment = createAssessment(assessmentTitle.trim(), description, typeId, templateId);
+      EventTrackingService.post(
+          EventTrackingService.newEvent(
+              SamigoConstants.EVENT_ASSESSMENT_CREATE,
+              "siteId="
+                  + AgentFacade.getCurrentSiteId()
+                  + ", assessmentId="
+                  + assessment.getAssessmentId(),
+              true));
+    } catch (Exception e) {
       // can't create assesment because gradebookService is not ready
-      String err=ContextUtil.getLocalizedString("org.sakaiproject.tool.assessment.bundle.AuthorMessages","gradebook_service_error");
-      context.addMessage(null,new FacesMessage(err));
+      String err =
+          ContextUtil.getLocalizedString(
+              "org.sakaiproject.tool.assessment.bundle.AuthorMessages", "gradebook_service_error");
+      context.addMessage(null, new FacesMessage(err));
       author.setOutcome("author");
       return;
     }
-	assessmentSettings.setAssessment(assessment);
+    assessmentSettings.setAssessment(assessment);
 
     // #3a - goto editAssessment.jsp, so prepare assessmentBean
     assessmentBean.setAssessment(assessment);
@@ -160,24 +166,23 @@ public class AuthorAssessmentListener
     author.setIsEditPendingAssessmentFlow(true);
 
     // #3c - update core AssessmentList
-    List<AssessmentFacade> list = assessmentService.getBasicInfoOfAllActiveAssessments(AssessmentFacadeQueries.TITLE,true);
+    List<AssessmentFacade> list =
+        assessmentService.getBasicInfoOfAllActiveAssessments(AssessmentFacadeQueries.TITLE, true);
     // get the managed bean, author and set the list
     author.setAssessments(list);
     author.setOutcome("createAssessment");
   }
 
   public AssessmentFacade createAssessment(
-      String assessmentTitle, String description, String typeId,
-      String templateId) throws Exception{
-    try{
+      String assessmentTitle, String description, String typeId, String templateId)
+      throws Exception {
+    try {
       AssessmentService assessmentService = new AssessmentService();
-      AssessmentFacade assessment = assessmentService.createAssessment(
-        assessmentTitle, description, typeId, templateId);
+      AssessmentFacade assessment =
+          assessmentService.createAssessment(assessmentTitle, description, typeId, templateId);
       return assessment;
-    }
-    catch(Exception e){
+    } catch (Exception e) {
       throw new Exception(e);
     }
   }
-
 }

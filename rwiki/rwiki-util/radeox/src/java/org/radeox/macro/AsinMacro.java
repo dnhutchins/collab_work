@@ -25,7 +25,6 @@ package org.radeox.macro;
 
 import java.io.IOException;
 import java.io.Writer;
-
 import lombok.extern.slf4j.Slf4j;
 import org.radeox.Messages;
 import org.radeox.api.macro.MacroParameter;
@@ -36,39 +35,31 @@ import org.radeox.macro.book.AsinServices;
  * reads the mapping from names to urls from a configuration file and then maps
  * an ASIN number like {asin:1234} to the DVD/CD e.g. on Amazon. @author stephan
  * @team sonicteam
- * 
+ *
  * @version $Id$
  */
 @Slf4j
-public class AsinMacro extends BaseLocaleMacro
-{
-	private String[] paramDescription = { Messages.getString("AsinMacro.0") }; //$NON-NLS-1$
+public class AsinMacro extends BaseLocaleMacro {
+  private String[] paramDescription = {Messages.getString("AsinMacro.0")}; // $NON-NLS-1$
 
-	public String[] getParamDescription()
-	{
-		return paramDescription;
-	}
+  public String[] getParamDescription() {
+    return paramDescription;
+  }
 
-	public String getLocaleKey()
-	{
-		return "macro.asin"; //$NON-NLS-1$
-	}
+  public String getLocaleKey() {
+    return "macro.asin"; // $NON-NLS-1$
+  }
 
-	public void execute(Writer writer, MacroParameter params)
-			throws IllegalArgumentException, IOException
-	{
+  public void execute(Writer writer, MacroParameter params)
+      throws IllegalArgumentException, IOException {
 
-		if (params.getLength() == 1)
-		{
-			String asin = params.get("0").replaceAll("[^0-9A-Za-z]", "");
-			AsinServices.getInstance().appendUrl(writer, asin); //$NON-NLS-1$
-			return;
-		}
-		else
-		{
-			log.warn("needs an ASIN number as argument"); //$NON-NLS-1$
-			throw new IllegalArgumentException(
-					Messages.getString("AsinMacro.4")); //$NON-NLS-1$
-		}
-	}
+    if (params.getLength() == 1) {
+      String asin = params.get("0").replaceAll("[^0-9A-Za-z]", "");
+      AsinServices.getInstance().appendUrl(writer, asin); // $NON-NLS-1$
+      return;
+    } else {
+      log.warn("needs an ASIN number as argument"); // $NON-NLS-1$
+      throw new IllegalArgumentException(Messages.getString("AsinMacro.4")); // $NON-NLS-1$
+    }
+  }
 }

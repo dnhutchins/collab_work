@@ -1,16 +1,14 @@
 /**
  * Copyright (c) 2008-2012 The Sakai Foundation
  *
- * Licensed under the Educational Community License, Version 2.0 (the "License");
- * you may not use this file except in compliance with the License.
- * You may obtain a copy of the License at
+ * <p>Licensed under the Educational Community License, Version 2.0 (the "License"); you may not use
+ * this file except in compliance with the License. You may obtain a copy of the License at
  *
- *             http://www.osedu.org/licenses/ECL-2.0
+ * <p>http://www.osedu.org/licenses/ECL-2.0
  *
- * Unless required by applicable law or agreed to in writing, software
- * distributed under the License is distributed on an "AS IS" BASIS,
- * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
- * See the License for the specific language governing permissions and
+ * <p>Unless required by applicable law or agreed to in writing, software distributed under the
+ * License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either
+ * express or implied. See the License for the specific language governing permissions and
  * limitations under the License.
  */
 package org.sakaiproject.profile2.tool.pages.panels;
@@ -30,87 +28,95 @@ import org.sakaiproject.profile2.model.CompanyProfile;
 import org.sakaiproject.profile2.tool.components.ComponentVisualErrorBehaviour;
 import org.sakaiproject.profile2.tool.components.FeedbackLabel;
 
-/**
- * Panel for displaying and editing company profile data
- */
+/** Panel for displaying and editing company profile data */
 public class CompanyProfileEdit extends Panel {
 
-	private static final long serialVersionUID = 1L;
-	
-	public CompanyProfileEdit(String id, CompanyProfile companyProfile) {
+  private static final long serialVersionUID = 1L;
 
-		super(id, new Model(companyProfile));
+  public CompanyProfileEdit(String id, CompanyProfile companyProfile) {
 
-		WebMarkupContainer companyNameContainer = new WebMarkupContainer(
-				"companyNameContainer");
-		companyNameContainer.add(new Label("companyNameLabel",
-				new ResourceModel("profile.business.company.name")));
-		TextField companyName = new TextField("companyName",
-				new PropertyModel(companyProfile, "companyName"));
-		companyName.setOutputMarkupId(true);
-		companyNameContainer.add(companyName);
-		String companyNameId = companyName.getMarkupId();
-		Label companyNameAccessibilityLabel = new Label("companyNameAccessibilityLabel", new ResourceModel("accessibility.profile.companyname.input"));
-		companyNameAccessibilityLabel.add(new AttributeAppender("for",new Model(companyNameId)," "));
-		companyNameContainer.add(companyNameAccessibilityLabel);
+    super(id, new Model(companyProfile));
 
-		add(companyNameContainer);
+    WebMarkupContainer companyNameContainer = new WebMarkupContainer("companyNameContainer");
+    companyNameContainer.add(
+        new Label("companyNameLabel", new ResourceModel("profile.business.company.name")));
+    TextField companyName =
+        new TextField("companyName", new PropertyModel(companyProfile, "companyName"));
+    companyName.setOutputMarkupId(true);
+    companyNameContainer.add(companyName);
+    String companyNameId = companyName.getMarkupId();
+    Label companyNameAccessibilityLabel =
+        new Label(
+            "companyNameAccessibilityLabel",
+            new ResourceModel("accessibility.profile.companyname.input"));
+    companyNameAccessibilityLabel.add(new AttributeAppender("for", new Model(companyNameId), " "));
+    companyNameContainer.add(companyNameAccessibilityLabel);
 
-		WebMarkupContainer companyWebAddressContainer = new WebMarkupContainer(
-				"companyWebAddressContainer");
-		companyWebAddressContainer.add(new Label("companyWebAddressLabel",
-				new ResourceModel("profile.business.company.web")));
+    add(companyNameContainer);
 
-		TextField companyWebAddress = new TextField("companyWebAddress",
-				new PropertyModel(companyProfile, "companyWebAddress")) {
+    WebMarkupContainer companyWebAddressContainer =
+        new WebMarkupContainer("companyWebAddressContainer");
+    companyWebAddressContainer.add(
+        new Label("companyWebAddressLabel", new ResourceModel("profile.business.company.web")));
 
-			private static final long serialVersionUID = 1L;
+    TextField companyWebAddress =
+        new TextField("companyWebAddress", new PropertyModel(companyProfile, "companyWebAddress")) {
 
-			// add http:// if missing
-			@Override
-			protected void convertInput() {
-				String input = getInput();
+          private static final long serialVersionUID = 1L;
 
-				if (StringUtils.isNotBlank(input)
-						&& !(input.startsWith("http://") || input
-								.startsWith("https://"))) {
-					setConvertedInput("http://" + input);
-				} else {
-					setConvertedInput(StringUtils.isBlank(input) ? null : input);
-				}
-			}
-		};
-		companyWebAddress.setOutputMarkupId(true);
-		companyWebAddress.add(new UrlValidator());
-		companyWebAddressContainer.add(companyWebAddress);
-		String companyUrlId = companyWebAddress.getMarkupId();
-		Label companyUrlAccessibilityLabel = new Label("companyUrlAccessibilityLabel", new ResourceModel("accessibility.profile.companyurl.input"));
-		companyUrlAccessibilityLabel.add(new AttributeAppender("for",new Model(companyUrlId)," "));
-		companyWebAddressContainer.add(companyUrlAccessibilityLabel);
+          // add http:// if missing
+          @Override
+          protected void convertInput() {
+            String input = getInput();
 
-		final FeedbackLabel companyWebAddressFeedback = new FeedbackLabel(
-				"companyWebAddressFeedback", companyWebAddress);
-		companyWebAddressFeedback.setOutputMarkupId(true);
-		companyWebAddressContainer.add(companyWebAddressFeedback);
-		companyWebAddress.add(new ComponentVisualErrorBehaviour("onblur",
-				companyWebAddressFeedback));
-		companyWebAddress.add(new AttributeAppender("aria-describedby",new Model(companyWebAddressFeedback.getMarkupId())," "));
+            if (StringUtils.isNotBlank(input)
+                && !(input.startsWith("http://") || input.startsWith("https://"))) {
+              setConvertedInput("http://" + input);
+            } else {
+              setConvertedInput(StringUtils.isBlank(input) ? null : input);
+            }
+          }
+        };
+    companyWebAddress.setOutputMarkupId(true);
+    companyWebAddress.add(new UrlValidator());
+    companyWebAddressContainer.add(companyWebAddress);
+    String companyUrlId = companyWebAddress.getMarkupId();
+    Label companyUrlAccessibilityLabel =
+        new Label(
+            "companyUrlAccessibilityLabel",
+            new ResourceModel("accessibility.profile.companyurl.input"));
+    companyUrlAccessibilityLabel.add(new AttributeAppender("for", new Model(companyUrlId), " "));
+    companyWebAddressContainer.add(companyUrlAccessibilityLabel);
 
-		add(companyWebAddressContainer);
+    final FeedbackLabel companyWebAddressFeedback =
+        new FeedbackLabel("companyWebAddressFeedback", companyWebAddress);
+    companyWebAddressFeedback.setOutputMarkupId(true);
+    companyWebAddressContainer.add(companyWebAddressFeedback);
+    companyWebAddress.add(new ComponentVisualErrorBehaviour("onblur", companyWebAddressFeedback));
+    companyWebAddress.add(
+        new AttributeAppender(
+            "aria-describedby", new Model(companyWebAddressFeedback.getMarkupId()), " "));
 
-		WebMarkupContainer companyDescriptionContainer = new WebMarkupContainer(
-				"companyDescriptionContainer");
-		companyDescriptionContainer.add(new Label("companyDescriptionLabel",
-				new ResourceModel("profile.business.company.description")));
-		TextArea companyDescription = new TextArea("companyDescription",
-				new PropertyModel(companyProfile, "companyDescription"));
-		companyDescription.setOutputMarkupId(true);
-		companyDescriptionContainer.add(companyDescription);
-		String companyDescriptionId = companyDescription.getMarkupId();
-		Label companyDescriptionAccessibilityLabel = new Label("companyDescriptionAccessibilityLabel", new ResourceModel("accessibility.profile.companydescription.input"));
-		companyDescriptionAccessibilityLabel.add(new AttributeAppender("for",new Model(companyDescriptionId)," "));
-		companyDescriptionContainer.add(companyDescriptionAccessibilityLabel);
+    add(companyWebAddressContainer);
 
-		add(companyDescriptionContainer);
-	}
+    WebMarkupContainer companyDescriptionContainer =
+        new WebMarkupContainer("companyDescriptionContainer");
+    companyDescriptionContainer.add(
+        new Label(
+            "companyDescriptionLabel", new ResourceModel("profile.business.company.description")));
+    TextArea companyDescription =
+        new TextArea("companyDescription", new PropertyModel(companyProfile, "companyDescription"));
+    companyDescription.setOutputMarkupId(true);
+    companyDescriptionContainer.add(companyDescription);
+    String companyDescriptionId = companyDescription.getMarkupId();
+    Label companyDescriptionAccessibilityLabel =
+        new Label(
+            "companyDescriptionAccessibilityLabel",
+            new ResourceModel("accessibility.profile.companydescription.input"));
+    companyDescriptionAccessibilityLabel.add(
+        new AttributeAppender("for", new Model(companyDescriptionId), " "));
+    companyDescriptionContainer.add(companyDescriptionAccessibilityLabel);
+
+    add(companyDescriptionContainer);
+  }
 }

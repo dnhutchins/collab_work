@@ -25,20 +25,18 @@ package examples;
 
 import junit.framework.TestCase;
 
-
 /**
  * Suport class for test case
  *
  * @author Stephan J. Schmidt
  * @version $Id$
  */
-
 public abstract class RadeoxTestSupport extends TestCase {
   public RadeoxTestSupport(String name) {
     super(name);
   }
 
   public String getName() {
-     return super.getName().substring(4).replaceAll("([A-Z])", " $1").toLowerCase();
+    return super.getName().substring(4).replaceAll("([A-Z])", " $1").toLowerCase();
   }
 }

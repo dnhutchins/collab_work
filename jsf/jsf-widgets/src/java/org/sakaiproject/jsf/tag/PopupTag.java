@@ -1,46 +1,40 @@
-/**********************************************************************************
-* $URL$
-* $Id$
-***********************************************************************************
-*
- * Copyright (c) 2003, 2004, 2005, 2006, 2008 The Sakai Foundation
+/**
+ * ******************************************************************************** $URL$ $Id$
+ * **********************************************************************************
  *
- * Licensed under the Educational Community License, Version 2.0 (the "License");
- * you may not use this file except in compliance with the License.
- * You may obtain a copy of the License at
+ * <p>Copyright (c) 2003, 2004, 2005, 2006, 2008 The Sakai Foundation
  *
- *       http://www.opensource.org/licenses/ECL-2.0
+ * <p>Licensed under the Educational Community License, Version 2.0 (the "License"); you may not use
+ * this file except in compliance with the License. You may obtain a copy of the License at
  *
- * Unless required by applicable law or agreed to in writing, software
- * distributed under the License is distributed on an "AS IS" BASIS,
- * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
- * See the License for the specific language governing permissions and
+ * <p>http://www.opensource.org/licenses/ECL-2.0
+ *
+ * <p>Unless required by applicable law or agreed to in writing, software distributed under the
+ * License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either
+ * express or implied. See the License for the specific language governing permissions and
  * limitations under the License.
-*
-**********************************************************************************/
-
-
+ *
+ * <p>********************************************************************************
+ */
 package org.sakaiproject.jsf.tag;
 
 import javax.faces.component.UIComponent;
 import javax.faces.context.FacesContext;
 import javax.faces.webapp.UIComponentTag;
-
 import org.sakaiproject.jsf.util.TagUtil;
 
 /**
- * <p> </p>
- * <p>Description:<br />
- * This class is the tag handler that evaluates the <code>popup</code>
- * custom tag.</p>
- * <p>Copyright: Copyright (c) 2005</p>
- * <p>Organization: Sakai Project</p>
+ * Description:<br>
+ * This class is the tag handler that evaluates the <code>popup</code> custom tag.
+ *
+ * <p>Copyright: Copyright (c) 2005
+ *
+ * <p>Organization: Sakai Project
+ *
  * @author Ed Smiley
  * @version $Id$
  */
-
-public class PopupTag extends UIComponentTag
-{
+public class PopupTag extends UIComponentTag {
 
   private String id = null;
 
@@ -56,25 +50,19 @@ public class PopupTag extends UIComponentTag
   private String width;
   private String height;
 
-
-  public void setId(String id)
-  {
+  public void setId(String id) {
     this.id = id;
   }
 
-  public String getId()
-  {
+  public String getId() {
     return id;
   }
 
-
-  public String getRendererType()
-  {
+  public String getRendererType() {
     return "org.sakaiproject.Popup";
   }
 
-  protected void setProperties(UIComponent component)
-  {
+  protected void setProperties(UIComponent component) {
     super.setProperties(component);
 
     FacesContext context = getFacesContext();
@@ -92,76 +80,95 @@ public class PopupTag extends UIComponentTag
     TagUtil.setInteger(component, "width", width);
   }
 
-
   public String getComponentType() {
     return ("javax.faces.Output");
   }
+
   public String getTitle() {
     return title;
   }
+
   public void setTitle(String title) {
     this.title = title;
   }
+
   public String getUrl() {
     return url;
   }
+
   public void setUrl(String url) {
     this.url = url;
   }
+
   public String getTarget() {
     return target;
   }
+
   public void setTarget(String target) {
     this.target = target;
   }
+
   public String getToolbar() {
     return toolbar;
   }
+
   public void setToolbar(String toolbar) {
     this.toolbar = toolbar;
   }
+
   public String getMenubar() {
     return menubar;
   }
+
   public void setMenubar(String menubar) {
     this.menubar = menubar;
   }
+
   public String getPersonalbar() {
     return personalbar;
   }
+
   public void setPersonalbar(String personalbar) {
     this.personalbar = personalbar;
   }
+
   public String getWidth() {
     return width;
   }
+
   public void setWidth(String width) {
     this.width = width;
   }
+
   public String getHeight() {
     return height;
   }
+
   public void setHeight(String height) {
     this.height = height;
   }
+
   public String getScrollbars() {
     return scrollbars;
   }
+
   public void setScrollbars(String scrollbars) {
     this.scrollbars = scrollbars;
   }
+
   public String getResizable() {
     return resizable;
   }
+
   public void setResizable(String resizable) {
     this.resizable = resizable;
   }
+
   public String getUseButton() {
     return useButton;
   }
+
   public void setUseButton(String useButton) {
     this.useButton = useButton;
   }
-
-
 }

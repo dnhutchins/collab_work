@@ -20,26 +20,26 @@ import org.sakaiproject.component.cover.ComponentManager;
 import org.sakaiproject.lessonbuildertool.SimplePageItem;
 import org.sakaiproject.util.api.FormattedText;
 
-/**
- * Created by Leonardo Canessa [lcanessa1 (at) udayton (dot) edu]
- */
+/** Created by Leonardo Canessa [lcanessa1 (at) udayton (dot) edu] */
 public class SimplePageItemUtilities {
-    /**
-     * Get's a name to display to the user from a SimplePageItem
-     * @param name, SimplePageItem
-     * @return String of the name
-     */
-    public static String getDisplayName(final SimplePageItem name) {
-        String itemName = name.getName();
-        if(itemName.isEmpty()) {
-            if(!name.getHtml().isEmpty()) {
-                itemName = ComponentManager.get(FormattedText.class).stripHtmlFromText(name.getHtml(), true, true);
-                if(itemName.length() > 50) {
-                    itemName = itemName.substring(0, 47) + "...";
-                }
-            }
+  /**
+   * Get's a name to display to the user from a SimplePageItem
+   *
+   * @param name, SimplePageItem
+   * @return String of the name
+   */
+  public static String getDisplayName(final SimplePageItem name) {
+    String itemName = name.getName();
+    if (itemName.isEmpty()) {
+      if (!name.getHtml().isEmpty()) {
+        itemName =
+            ComponentManager.get(FormattedText.class).stripHtmlFromText(name.getHtml(), true, true);
+        if (itemName.length() > 50) {
+          itemName = itemName.substring(0, 47) + "...";
         }
-
-        return itemName;
+      }
     }
+
+    return itemName;
+  }
 }

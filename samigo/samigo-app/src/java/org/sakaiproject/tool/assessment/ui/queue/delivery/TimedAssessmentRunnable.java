@@ -1,24 +1,21 @@
-/**********************************************************************************
- * $URL$
- * $Id$
- ***********************************************************************************
+/**
+ * ******************************************************************************** $URL$ $Id$
+ * **********************************************************************************
  *
- * Copyright (c) 2004 - 2017 The Sakai Foundation
+ * <p>Copyright (c) 2004 - 2017 The Sakai Foundation
  *
- * Licensed under the Educational Community License, Version 2.0 (the "License");
- * you may not use this file except in compliance with the License.
- * You may obtain a copy of the License at
+ * <p>Licensed under the Educational Community License, Version 2.0 (the "License"); you may not use
+ * this file except in compliance with the License. You may obtain a copy of the License at
  *
- *       http://www.opensource.org/licenses/ECL-2.0
+ * <p>http://www.opensource.org/licenses/ECL-2.0
  *
- * Unless required by applicable law or agreed to in writing, software
- * distributed under the License is distributed on an "AS IS" BASIS,
- * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
- * See the License for the specific language governing permissions and
+ * <p>Unless required by applicable law or agreed to in writing, software distributed under the
+ * License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either
+ * express or implied. See the License for the specific language governing permissions and
  * limitations under the License.
  *
- **********************************************************************************/
-
+ * <p>********************************************************************************
+ */
 package org.sakaiproject.tool.assessment.ui.queue.delivery;
 
 import java.util.Date;
@@ -26,7 +23,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.ResourceBundle;
-
+import lombok.extern.slf4j.Slf4j;
 import org.sakaiproject.component.api.ServerConfigurationService;
 import org.sakaiproject.component.cover.ComponentManager;
 import org.sakaiproject.event.api.EventTrackingService;
@@ -46,16 +43,16 @@ import org.sakaiproject.tool.assessment.services.assessment.PublishedAssessmentS
 import org.sakaiproject.tool.assessment.ui.model.delivery.TimedAssessmentGradingModel;
 import org.sakaiproject.user.cover.UserDirectoryService;
 
-import lombok.extern.slf4j.Slf4j;
-
 /**
- * <p>Title: TimedAssessmentRunnable</p>
- * <p>Description: A task that monitors and submits a timed assessment</p>
+ * Title: TimedAssessmentRunnable
+ *
+ * <p>Description: A task that monitors and submits a timed assessment
  */
 @Slf4j
 public class TimedAssessmentRunnable implements Runnable {
 
-  private static final ResourceBundle eventLogMessages = ResourceBundle.getBundle("org.sakaiproject.tool.assessment.bundle.EventLogMessages");
+  private static final ResourceBundle eventLogMessages =
+      ResourceBundle.getBundle("org.sakaiproject.tool.assessment.bundle.EventLogMessages");
 
   private EventTrackingService eventTrackingService;
   private ThreadLocalManager threadLocalManager;
@@ -66,8 +63,7 @@ public class TimedAssessmentRunnable implements Runnable {
   private long timedAGId;
   TimedAssessmentQueue queue;
 
-
-  public TimedAssessmentRunnable(long id){
+  public TimedAssessmentRunnable(long id) {
     eventTrackingService = ComponentManager.get(EventTrackingService.class);
     threadLocalManager = ComponentManager.get(ThreadLocalManager.class);
     serverConfigurationService = ComponentManager.get(ServerConfigurationService.class);
@@ -78,8 +74,7 @@ public class TimedAssessmentRunnable implements Runnable {
     this.queue = TimedAssessmentQueue.getInstance();
   }
 
-  
-  public void run(){
+  public void run() {
     try {
       TimedAssessmentGradingModel timedAG = this.queue.get(this.timedAGId);
       String serverName = serverConfigurationService.getServerName();
@@ -87,36 +82,46 @@ public class TimedAssessmentRunnable implements Runnable {
       boolean submitted = timedAG.getSubmittedForGrade();
       long bufferedExpirationTime = timedAG.getBufferedExpirationDate().getTime(); // in millesec
       long currentTime = (new Date()).getTime(); // in millisec
-  
-      log.debug("SAMIGO_TIMED_ASSESSMENT:TICKTOCK ID:{} submitted:{} time_left:{}", this.timedAGId, submitted, bufferedExpirationTime - currentTime);
-  
-      if (!submitted){
-        if (currentTime > bufferedExpirationTime){ // time's up, i.e. timeLeft + latency buffer reached
+
+      log.debug(
+          "SAMIGO_TIMED_ASSESSMENT:TICKTOCK ID:{} submitted:{} time_left:{}",
+          this.timedAGId,
+          submitted,
+          bufferedExpirationTime - currentTime);
+
+      if (!submitted) {
+        if (currentTime
+            > bufferedExpirationTime) { // time's up, i.e. timeLeft + latency buffer reached
           timedAG.setSubmittedForGrade(true);
           // set all the properties right and persist status to DB
           GradingService service = new GradingService();
           AssessmentGradingData ag = service.load(String.valueOf(this.timedAGId), false);
 
-          log.info("SAMIGO_TIMED_ASSESSMENT:SUBMIT ID:{} userId:{}", this.timedAGId, ag.getAgentId());
+          log.info(
+              "SAMIGO_TIMED_ASSESSMENT:SUBMIT ID:{} userId:{}", this.timedAGId, ag.getAgentId());
 
           if (!ag.getForGrade()) {
             Date submitDate = new Date();
 
-            log.info("SAMIGO_TIMED_ASSESSMENT:SUBMIT:FORGRADE ID:{} userId:{}", this.timedAGId, ag.getAgentId());
+            log.info(
+                "SAMIGO_TIMED_ASSESSMENT:SUBMIT:FORGRADE ID:{} userId:{}",
+                this.timedAGId,
+                ag.getAgentId());
 
+            // Create a new session here so this is associated in the database with the correct
+            // userid
+            usageSessionService.startSession(
+                ag.getAgentId(), serverName, "TimedAssessmentRunnable");
 
-            // Create a new session here so this is associated in the database with the correct userid
-            usageSessionService.startSession(ag.getAgentId(), serverName, "TimedAssessmentRunnable");
-
-            // Change user id for the Gradebook update (if required) and so the event is associated with the correct userid
+            // Change user id for the Gradebook update (if required) and so the event is associated
+            // with the correct userid
             Session session = sessionManager.getCurrentSession();
             if (session == null) {
-            	session = sessionManager.startSession();
+              session = sessionManager.startSession();
             }
 
             session.setUserId(ag.getAgentId());
             session.setUserEid(UserDirectoryService.getUserEid(ag.getAgentId()));
-            
 
             ag.setForGrade(Boolean.TRUE);
             ag.setTimeElapsed(timedAG.getTimeLimit());
@@ -134,21 +139,28 @@ public class TimedAssessmentRunnable implements Runnable {
             EventLogService eventService = new EventLogService();
             EventLogFacade eventLogFacade = new EventLogFacade();
             List eventLogDataList = eventService.getEventLogData(ag.getAssessmentGradingId());
-            EventLogData eventLogData= (EventLogData) eventLogDataList.get(0);
+            EventLogData eventLogData = (EventLogData) eventLogDataList.get(0);
             eventLogData.setErrorMsg(eventLogMessages.getString("timer_submit"));
             eventLogData.setEndDate(submitDate);
-            if(eventLogData.getStartDate() != null) {
-              double minute= 1000*60;
-              int eclipseTime = (int)Math.ceil(((submitDate.getTime() - eventLogData.getStartDate().getTime())/minute));
-              eventLogData.setEclipseTime(eclipseTime); 
+            if (eventLogData.getStartDate() != null) {
+              double minute = 1000 * 60;
+              int eclipseTime =
+                  (int)
+                      Math.ceil(
+                          ((submitDate.getTime() - eventLogData.getStartDate().getTime())
+                              / minute));
+              eventLogData.setEclipseTime(eclipseTime);
             } else {
-              eventLogData.setEclipseTime(null); 
+              eventLogData.setEclipseTime(null);
               eventLogData.setErrorMsg(eventLogMessages.getString("error_take"));
             }
             eventLogFacade.setData(eventLogData);
             eventService.saveOrUpdateEventLog(eventLogFacade);
-            PublishedAssessmentService publishedAssessmentService = new PublishedAssessmentService();
-            String siteId = publishedAssessmentService.getPublishedAssessmentOwner(ag.getPublishedAssessmentId());
+            PublishedAssessmentService publishedAssessmentService =
+                new PublishedAssessmentService();
+            String siteId =
+                publishedAssessmentService.getPublishedAssessmentOwner(
+                    ag.getPublishedAssessmentId());
 
             Map<String, Object> notiValues = new HashMap<>();
             notiValues.put("assessmentGradingID", ag.getAssessmentGradingId());
@@ -156,30 +168,42 @@ public class TimedAssessmentRunnable implements Runnable {
             notiValues.put("submissionDate", submitDate.toString());
             notiValues.put("publishedAssessmentID", ag.getPublishedAssessmentId());
 
-            PublishedAssessmentFacade publishedAssessment = publishedAssessmentService.getPublishedAssessment(ag.getPublishedAssessmentId().toString());
+            PublishedAssessmentFacade publishedAssessment =
+                publishedAssessmentService.getPublishedAssessment(
+                    ag.getPublishedAssessmentId().toString());
 
-            String confirmationNumber = ag.getAssessmentGradingId() + 
-               "-" + publishedAssessment.getPublishedAssessmentId() + 
-               "-" + ag.getAgentId() + 
-               "-" + ag.getSubmittedDate().toString();
+            String confirmationNumber =
+                ag.getAssessmentGradingId()
+                    + "-"
+                    + publishedAssessment.getPublishedAssessmentId()
+                    + "-"
+                    + ag.getAgentId()
+                    + "-"
+                    + ag.getSubmittedDate().toString();
 
-            notiValues.put( "confirmationNumber", confirmationNumber );
+            notiValues.put("confirmationNumber", confirmationNumber);
 
-            eventTrackingService.post(eventTrackingService.newEvent(SamigoConstants.EVENT_ASSESSMENT_SUBMITTED_TIMER_THREAD,
-               notiValues.toString(),
-               siteId,
-               true,
-               SamigoConstants.NOTI_EVENT_ASSESSMENT_TIMED_SUBMITTED));
+            eventTrackingService.post(
+                eventTrackingService.newEvent(
+                    SamigoConstants.EVENT_ASSESSMENT_SUBMITTED_TIMER_THREAD,
+                    notiValues.toString(),
+                    siteId,
+                    true,
+                    SamigoConstants.NOTI_EVENT_ASSESSMENT_TIMED_SUBMITTED));
 
             GradingService g = new GradingService();
             g.notifyGradebookByScoringType(ag, publishedAssessment);
 
-            log.info("SAMIGO_TIMED_ASSESSMENT:SUBMIT:FORGRADE assessmentId:{} userEid:{} siteId:{} submissionId:{}",
-                    eventLogData.getAssessmentId(), eventLogData.getUserEid(), siteId, ag.getAssessmentGradingId());
+            log.info(
+                "SAMIGO_TIMED_ASSESSMENT:SUBMIT:FORGRADE assessmentId:{} userEid:{} siteId:{} submissionId:{}",
+                eventLogData.getAssessmentId(),
+                eventLogData.getUserEid(),
+                siteId,
+                ag.getAssessmentGradingId());
           }
         }
-      } else { //submitted, remove from queue if transaction buffer is also reached
-        if (currentTime > bufferedExpirationTime + timedAG.getTransactionBuffer() * 1000L){
+      } else { // submitted, remove from queue if transaction buffer is also reached
+        if (currentTime > bufferedExpirationTime + timedAG.getTransactionBuffer() * 1000L) {
           this.queue.remove(this.timedAGId);
         }
       }
@@ -192,17 +216,13 @@ public class TimedAssessmentRunnable implements Runnable {
     }
   }
 
-
   private Boolean islate(Long publishedId) {
     PublishedAssessmentService service = new PublishedAssessmentService();
     PublishedAssessmentData pub = service.getBasicInfoOfPublishedAssessment(publishedId.toString());
-    if (pub.getDueDate()!=null && pub.getDueDate().before(new Date())) {
+    if (pub.getDueDate() != null && pub.getDueDate().before(new Date())) {
       return Boolean.TRUE;
     } else {
       return Boolean.FALSE;
     }
   }
-
 }
-
-

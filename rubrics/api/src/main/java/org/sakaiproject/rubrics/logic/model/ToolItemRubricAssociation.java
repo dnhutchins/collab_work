@@ -1,34 +1,33 @@
-/**********************************************************************************
+/**
+ * ********************************************************************************
  *
- * Copyright (c) 2017 The Sakai Foundation
+ * <p>Copyright (c) 2017 The Sakai Foundation
  *
- * Original developers:
+ * <p>Original developers:
  *
- *   Unicon
+ * <p>Unicon
  *
- * Licensed under the Educational Community License, Version 2.0 (the "License");
- * you may not use this file except in compliance with the License.
- * You may obtain a copy of the License at
+ * <p>Licensed under the Educational Community License, Version 2.0 (the "License"); you may not use
+ * this file except in compliance with the License. You may obtain a copy of the License at
  *
- *       http://www.osedu.org/licenses/ECL-2.0
+ * <p>http://www.osedu.org/licenses/ECL-2.0
  *
- * Unless required by applicable law or agreed to in writing, software
- * distributed under the License is distributed on an "AS IS" BASIS,
- * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
- * See the License for the specific language governing permissions and
+ * <p>Unless required by applicable law or agreed to in writing, software distributed under the
+ * License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either
+ * express or implied. See the License for the specific language governing permissions and
  * limitations under the License.
  *
- **********************************************************************************/
-
+ * <p>********************************************************************************
+ */
 package org.sakaiproject.rubrics.logic.model;
 
+import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 import java.io.Serializable;
 import java.util.HashMap;
 import java.util.Map;
 import javax.persistence.CollectionTable;
 import javax.persistence.Column;
 import javax.persistence.ElementCollection;
-import javax.persistence.Embeddable;
 import javax.persistence.Embedded;
 import javax.persistence.Entity;
 import javax.persistence.EntityListeners;
@@ -41,16 +40,12 @@ import javax.persistence.ManyToOne;
 import javax.persistence.MapKeyColumn;
 import javax.persistence.SequenceGenerator;
 import javax.persistence.Table;
-
-import lombok.ToString;
-import org.sakaiproject.rubrics.logic.listener.MetadataListener;
-import org.sakaiproject.rubrics.logic.RubricsConstants;
-
-import com.fasterxml.jackson.annotation.JsonPropertyOrder;
-
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import lombok.ToString;
+import org.sakaiproject.rubrics.logic.RubricsConstants;
+import org.sakaiproject.rubrics.logic.listener.MetadataListener;
 
 @AllArgsConstructor
 @Data
@@ -58,60 +53,70 @@ import lombok.NoArgsConstructor;
 @EntityListeners(MetadataListener.class)
 @JsonPropertyOrder({"id", "toolId", "itemId", "rubricId", "parameters", "metadata"})
 @NoArgsConstructor
-@Table(name = "rbc_tool_item_rbc_assoc",
-  indexes = { @Index(name = "rbc_tool_item_owner",  columnList="toolId, itemId, ownerId") }
+@Table(
+  name = "rbc_tool_item_rbc_assoc",
+  indexes = {@Index(name = "rbc_tool_item_owner", columnList = "toolId, itemId, ownerId")}
 )
 @ToString(exclude = {"rubric", "parameters"})
-public class ToolItemRubricAssociation implements Modifiable, Serializable, Cloneable  {
+public class ToolItemRubricAssociation implements Modifiable, Serializable, Cloneable {
 
-    @Id
-    @SequenceGenerator(name="rbc_tool_item_rbc_seq", sequenceName = "rbc_tool_item_rbc_seq")
-    @GeneratedValue(strategy = GenerationType.AUTO, generator = "rbc_tool_item_rbc_seq")
-    private Long id;
+  @Id
+  @SequenceGenerator(name = "rbc_tool_item_rbc_seq", sequenceName = "rbc_tool_item_rbc_seq")
+  @GeneratedValue(strategy = GenerationType.AUTO, generator = "rbc_tool_item_rbc_seq")
+  private Long id;
 
-    @Column(length=99)
-    private String toolId;
-    private String itemId;
+  @Column(length = 99)
+  private String toolId;
 
-    @Column(name = "rubric_id")
-    private Long rubricId;
+  private String itemId;
 
-    @ManyToOne
-    @JoinColumn(name = "rubric_id", referencedColumnName = "id", insertable = false, updatable = false)
-    private Rubric rubric;
+  @Column(name = "rubric_id")
+  private Long rubricId;
 
-    @Embedded
-    private Metadata metadata;
+  @ManyToOne
+  @JoinColumn(
+    name = "rubric_id",
+    referencedColumnName = "id",
+    insertable = false,
+    updatable = false
+  )
+  private Rubric rubric;
 
-    @ElementCollection
-    @CollectionTable(name = "rbc_tool_item_rbc_assoc_conf", joinColumns = @JoinColumn(name = "association_id", referencedColumnName = "id"))
-    @MapKeyColumn(name = "parameter_label")
-    @Column(name="parameters")
-    private Map<String, Boolean> parameters;
+  @Embedded private Metadata metadata;
 
-    public Map<String, Boolean> getParameters() {
-        return parameters;
-    }
-	
-    public Map<String, String> getFormattedAssociation() {
-        Map<String, String> formattedParams = new HashMap<>();
-        formattedParams.put(RubricsConstants.RBCS_ASSOCIATE,"1");
-        formattedParams.put(RubricsConstants.RBCS_LIST, String.valueOf(rubricId));
-        parameters.forEach((k,v) -> formattedParams.put(RubricsConstants.RBCS_CONFIG +k, String.valueOf(v ? 1 : 0)));
-        return formattedParams;
-    }
+  @ElementCollection
+  @CollectionTable(
+    name = "rbc_tool_item_rbc_assoc_conf",
+    joinColumns = @JoinColumn(name = "association_id", referencedColumnName = "id")
+  )
+  @MapKeyColumn(name = "parameter_label")
+  @Column(name = "parameters")
+  private Map<String, Boolean> parameters;
 
-    public Boolean getParameter(String param) {
-        return parameters.get(param);
-    }
+  public Map<String, Boolean> getParameters() {
+    return parameters;
+  }
 
-    @Override
-    public Metadata getModified() {
-        return metadata;
-    }
+  public Map<String, String> getFormattedAssociation() {
+    Map<String, String> formattedParams = new HashMap<>();
+    formattedParams.put(RubricsConstants.RBCS_ASSOCIATE, "1");
+    formattedParams.put(RubricsConstants.RBCS_LIST, String.valueOf(rubricId));
+    parameters.forEach(
+        (k, v) -> formattedParams.put(RubricsConstants.RBCS_CONFIG + k, String.valueOf(v ? 1 : 0)));
+    return formattedParams;
+  }
 
-    @Override
-    public void setModified(Metadata metadata) {
-        this.metadata = metadata;
-    }
+  public Boolean getParameter(String param) {
+    return parameters.get(param);
+  }
+
+  @Override
+  public Metadata getModified() {
+    return metadata;
+  }
+
+  @Override
+  public void setModified(Metadata metadata) {
+    this.metadata = metadata;
+  }
 }

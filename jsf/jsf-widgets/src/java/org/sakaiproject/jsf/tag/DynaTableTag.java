@@ -1,35 +1,29 @@
-/**********************************************************************************
-* $URL$
-* $Id$
-***********************************************************************************
-*
- * Copyright (c) 2003, 2004, 2005, 2006, 2008 The Sakai Foundation
+/**
+ * ******************************************************************************** $URL$ $Id$
+ * **********************************************************************************
  *
- * Licensed under the Educational Community License, Version 2.0 (the "License");
- * you may not use this file except in compliance with the License.
- * You may obtain a copy of the License at
+ * <p>Copyright (c) 2003, 2004, 2005, 2006, 2008 The Sakai Foundation
  *
- *       http://www.opensource.org/licenses/ECL-2.0
+ * <p>Licensed under the Educational Community License, Version 2.0 (the "License"); you may not use
+ * this file except in compliance with the License. You may obtain a copy of the License at
  *
- * Unless required by applicable law or agreed to in writing, software
- * distributed under the License is distributed on an "AS IS" BASIS,
- * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
- * See the License for the specific language governing permissions and
+ * <p>http://www.opensource.org/licenses/ECL-2.0
+ *
+ * <p>Unless required by applicable law or agreed to in writing, software distributed under the
+ * License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either
+ * express or implied. See the License for the specific language governing permissions and
  * limitations under the License.
-*
-**********************************************************************************/
-
-
-
+ *
+ * <p>********************************************************************************
+ */
 package org.sakaiproject.jsf.tag;
 
 import javax.faces.component.UIComponent;
-import javax.faces.webapp.UIComponentTag;
 import javax.faces.context.FacesContext;
+import javax.faces.webapp.UIComponentTag;
 import org.sakaiproject.jsf.util.TagUtil;
 
-public class DynaTableTag extends UIComponentTag
-{
+public class DynaTableTag extends UIComponentTag {
 
   private String first;
   private String rows;
@@ -49,31 +43,22 @@ public class DynaTableTag extends UIComponentTag
   private String style;
   private String styleClass;
 
-  /**
-   *
-   * @return "javax.faces.Data"
-   */
-  public String getComponentType()
-  {
+  /** @return "javax.faces.Data" */
+  public String getComponentType() {
     return ("javax.faces.Data");
   }
 
-  /**
-   *
-   * @return "org.sakaiproject.DynaTable"
-   */
-  public String getRendererType()
-  {
+  /** @return "org.sakaiproject.DynaTable" */
+  public String getRendererType() {
     return "org.sakaiproject.DynaTable";
   }
 
   /**
-   * Set the properties.  Analogous to a dataTable.
+   * Set the properties. Analogous to a dataTable.
    *
    * @param component
    */
-  protected void setProperties(UIComponent component)
-  {
+  protected void setProperties(UIComponent component) {
 
     super.setProperties(component);
 
@@ -95,95 +80,78 @@ public class DynaTableTag extends UIComponentTag
     TagUtil.setString(component, "style", style);
     TagUtil.setString(component, "styleClass", styleClass);
   }
-  /**
-   *
-   * @param first
-   */
-  public void setFirst(String first)
-  {
+  /** @param first */
+  public void setFirst(String first) {
     this.first = first;
   }
 
   /**
-   *  The rows property refers to rows in the mini-model, NOT table rows.
-   *  @param rows
+   * The rows property refers to rows in the mini-model, NOT table rows.
+   *
+   * @param rows
    */
-  public void setRows(String rows)
-  {
+  public void setRows(String rows) {
     this.rows = rows;
   }
-  /**
-   *
-   * @param value
-   */
-  public void setValue(String value)
-  {
+  /** @param value */
+  public void setValue(String value) {
     this.value = value;
   }
-  /**
-   *
-   * @param var
-   */
-  public void setVar(String var)
-  {
+  /** @param var */
+  public void setVar(String var) {
     this.var = var;
   }
 
-  /**
-   *
-   * @param separator
-   */
-  public void setSeparator(String separator)
-  {
+  /** @param separator */
+  public void setSeparator(String separator) {
     this.separator = separator;
   }
-  public void setOnclick(String onclick)
-  {
+
+  public void setOnclick(String onclick) {
     this.onclick = onclick;
   }
-  public void setOndblclick(String ondblclick)
-  {
+
+  public void setOndblclick(String ondblclick) {
     this.ondblclick = ondblclick;
   }
-  public void setOnkeydown(String onkeydown)
-  {
+
+  public void setOnkeydown(String onkeydown) {
     this.onkeydown = onkeydown;
   }
-  public void setOnkeypress(String onkeypress)
-  {
+
+  public void setOnkeypress(String onkeypress) {
     this.onkeypress = onkeypress;
   }
-  public void setOnkeyup(String onkeyup)
-  {
+
+  public void setOnkeyup(String onkeyup) {
     this.onkeyup = onkeyup;
   }
-  public void setOnmousedown(String onmousedown)
-  {
+
+  public void setOnmousedown(String onmousedown) {
     this.onmousedown = onmousedown;
   }
-  public void setOnmousemove(String onmousemove)
-  {
+
+  public void setOnmousemove(String onmousemove) {
     this.onmousemove = onmousemove;
   }
-  public void setOnmouseout(String onmouseout)
-  {
+
+  public void setOnmouseout(String onmouseout) {
     this.onmouseout = onmouseout;
   }
-  public void setOnmouseover(String onmouseover)
-  {
+
+  public void setOnmouseover(String onmouseover) {
     this.onmouseover = onmouseover;
   }
-  public void setOnmouseup(String onmouseup)
-  {
+
+  public void setOnmouseup(String onmouseup) {
     this.onmouseup = onmouseup;
   }
-  public void setStyle(String style)
-  {
+
+  public void setStyle(String style) {
     this.style = style;
   }
-  public void setStyleClass(String styleClass)
-  {
+
+  public void setStyleClass(String styleClass) {
     this.styleClass = styleClass;
   }
-
 }

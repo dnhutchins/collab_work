@@ -1,16 +1,14 @@
 /**
  * Copyright (c) 2005-2017 The Apereo Foundation
  *
- * Licensed under the Educational Community License, Version 2.0 (the "License");
- * you may not use this file except in compliance with the License.
- * You may obtain a copy of the License at
+ * <p>Licensed under the Educational Community License, Version 2.0 (the "License"); you may not use
+ * this file except in compliance with the License. You may obtain a copy of the License at
  *
- *             http://opensource.org/licenses/ecl2
+ * <p>http://opensource.org/licenses/ecl2
  *
- * Unless required by applicable law or agreed to in writing, software
- * distributed under the License is distributed on an "AS IS" BASIS,
- * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
- * See the License for the specific language governing permissions and
+ * <p>Unless required by applicable law or agreed to in writing, software distributed under the
+ * License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either
+ * express or implied. See the License for the specific language governing permissions and
  * limitations under the License.
  */
 package org.sakaiproject.component.app.messageforums.entity;
@@ -20,9 +18,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-
 import lombok.extern.slf4j.Slf4j;
-
 import org.sakaiproject.api.app.messageforums.DiscussionForum;
 import org.sakaiproject.api.app.messageforums.Topic;
 import org.sakaiproject.api.app.messageforums.entity.ForumMessageEntityProvider;
@@ -32,8 +28,8 @@ import org.sakaiproject.entitybroker.entityprovider.capabilities.AutoRegisterEnt
 import org.sakaiproject.entitybroker.entityprovider.capabilities.PropertyProvideable;
 
 @Slf4j
-public class ForumTopicEntityProviderImpl implements ForumTopicEntityProvider,
-    AutoRegisterEntityProvider, PropertyProvideable {
+public class ForumTopicEntityProviderImpl
+    implements ForumTopicEntityProvider, AutoRegisterEntityProvider, PropertyProvideable {
 
   private DiscussionForumManager forumManager;
 
@@ -45,15 +41,14 @@ public class ForumTopicEntityProviderImpl implements ForumTopicEntityProvider,
     Topic topic = null;
     try {
       topic = forumManager.getTopicById(Long.valueOf(id));
-    }
-    catch (Exception e) {
+    } catch (Exception e) {
       log.error(e.getMessage(), e);
     }
     return (topic != null);
   }
 
-  public List<String> findEntityRefs(String[] prefixes, String[] name, String[] searchValue,
-      boolean exactMatch) {
+  public List<String> findEntityRefs(
+      String[] prefixes, String[] name, String[] searchValue, boolean exactMatch) {
     List<String> rv = new ArrayList<String>();
 
     String forumId = null;
@@ -73,8 +68,8 @@ public class ForumTopicEntityProviderImpl implements ForumTopicEntityProvider,
         }
       }
       String siteRef = siteId;
-      if(siteRef != null && !siteRef.startsWith("/site/")){
-    	  siteRef = "/site/" + siteRef;
+      if (siteRef != null && !siteRef.startsWith("/site/")) {
+        siteRef = "/site/" + siteRef;
       }
 
       // TODO: need a way to generate the url with out having siteId in search
@@ -83,19 +78,18 @@ public class ForumTopicEntityProviderImpl implements ForumTopicEntityProvider,
         List<Topic> topics = forum.getTopics();
         for (int i = 0; i < topics.size(); i++) {
           // TODO: authz is way too basic, someone more hip to message center please improve...
-          //This should also allow people with read access to an item to link to it
+          // This should also allow people with read access to an item to link to it
           if (forumManager.isInstructor(userId, siteRef)
               || userId.equals(topics.get(i).getCreatedBy()))
             rv.add("/" + ENTITY_PREFIX + "/" + topics.get(i).getId().toString());
         }
-      }
-      else if (siteId != null && userId != null) {
+      } else if (siteId != null && userId != null) {
         List<DiscussionForum> forums = forumManager.getDiscussionForumsByContextId(siteId);
         for (int i = 0; i < forums.size(); i++) {
           List<Topic> topics = forums.get(i).getTopics();
           for (int j = 0; j < topics.size(); j++) {
             // TODO: authz is way too basic, someone more hip to message center please improve...
-            //This should also allow people with read access to an item to link to it
+            // This should also allow people with read access to an item to link to it
             if (forumManager.isInstructor(userId, siteRef)
                 || userId.equals(topics.get(j).getCreatedBy()))
               rv.add("/" + ENTITY_PREFIX + "/" + topics.get(j).getId().toString());
@@ -110,7 +104,8 @@ public class ForumTopicEntityProviderImpl implements ForumTopicEntityProvider,
   public Map<String, String> getProperties(String reference) {
     Map<String, String> props = new HashMap<String, String>();
     Topic topic =
-      forumManager.getTopicById(Long.valueOf(reference.substring(reference.lastIndexOf("/") + 1)));
+        forumManager.getTopicById(
+            Long.valueOf(reference.substring(reference.lastIndexOf("/") + 1)));
 
     props.put("title", topic.getTitle());
     props.put("author", topic.getCreatedBy());
@@ -122,8 +117,7 @@ public class ForumTopicEntityProviderImpl implements ForumTopicEntityProvider,
     }
     props.put("short_description", topic.getShortDescription());
     props.put("description", topic.getExtendedDescription());
-    if (topic.getModerated() != null)
-      props.put("moderated", topic.getModerated().toString());
+    if (topic.getModerated() != null) props.put("moderated", topic.getModerated().toString());
     props.put("child_provider", ForumMessageEntityProvider.ENTITY_PREFIX);
 
     return props;

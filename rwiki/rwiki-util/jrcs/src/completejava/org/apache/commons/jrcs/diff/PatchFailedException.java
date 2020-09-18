@@ -65,18 +65,11 @@ package org.apache.commons.jrcs.diff;
  * @see Delta
  * @see Diff
  */
-public class PatchFailedException extends DiffException
-{
+public class PatchFailedException extends DiffException {
 
-    public PatchFailedException()
-    {
-    }
+  public PatchFailedException() {}
 
-    public PatchFailedException(String msg)
-    {
-        super(msg);
-    }
+  public PatchFailedException(String msg) {
+    super(msg);
+  }
 }
-
-
-

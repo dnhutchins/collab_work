@@ -25,7 +25,6 @@ package org.radeox.macro;
 
 import java.io.IOException;
 import java.io.Writer;
-
 import org.radeox.Messages;
 import org.radeox.api.macro.MacroParameter;
 import org.radeox.macro.xref.XrefMapper;
@@ -33,59 +32,48 @@ import org.radeox.macro.xref.XrefMapper;
 /*
  * Macro that replaces {xref} with external URLS to xref source code @author
  * stephan @team sonicteam
- * 
+ *
  * @version $Id$
  */
 
-public class XrefMacro extends BaseLocaleMacro
-{
-	private String[] paramDescription = {
-			Messages.getString("XrefMacro.0"), //$NON-NLS-1$
-			Messages.getString("XrefMacro.1") }; //$NON-NLS-1$
+public class XrefMacro extends BaseLocaleMacro {
+  private String[] paramDescription = {
+    Messages.getString("XrefMacro.0"), // $NON-NLS-1$
+    Messages.getString("XrefMacro.1")
+  }; // $NON-NLS-1$
 
-	public String[] getParamDescription()
-	{
-		return paramDescription;
-	}
+  public String[] getParamDescription() {
+    return paramDescription;
+  }
 
-	public String getLocaleKey()
-	{
-		return "macro.xref"; //$NON-NLS-1$
-	}
+  public String getLocaleKey() {
+    return "macro.xref"; // $NON-NLS-1$
+  }
 
-	public void execute(Writer writer, MacroParameter params)
-			throws IllegalArgumentException, IOException
-	{
-		String project;
-		String klass;
-		int lineNumber = 0;
+  public void execute(Writer writer, MacroParameter params)
+      throws IllegalArgumentException, IOException {
+    String project;
+    String klass;
+    int lineNumber = 0;
 
-		if (params.getLength() >= 1)
-		{
-			klass = params.get("0"); //$NON-NLS-1$
+    if (params.getLength() >= 1) {
+      klass = params.get("0"); // $NON-NLS-1$
 
-			int index = klass.indexOf("@"); //$NON-NLS-1$
-			if (index > 0)
-			{
-				project = klass.substring(index + 1);
-				klass = klass.substring(0, index);
-			}
-			else
-			{
-				project = "SnipSnap"; //$NON-NLS-1$
-			}
-			if (params.getLength() == 2)
-			{
-				lineNumber = Integer.parseInt(params.get("1")); //$NON-NLS-1$
-			}
-		}
-		else
-		{
-			throw new IllegalArgumentException(
-					Messages.getString("XrefMacro.7")); //$NON-NLS-1$
-		}
+      int index = klass.indexOf("@"); // $NON-NLS-1$
+      if (index > 0) {
+        project = klass.substring(index + 1);
+        klass = klass.substring(0, index);
+      } else {
+        project = "SnipSnap"; // $NON-NLS-1$
+      }
+      if (params.getLength() == 2) {
+        lineNumber = Integer.parseInt(params.get("1")); // $NON-NLS-1$
+      }
+    } else {
+      throw new IllegalArgumentException(Messages.getString("XrefMacro.7")); // $NON-NLS-1$
+    }
 
-		XrefMapper.getInstance().expand(writer, klass, project, lineNumber);
-		return;
-	}
+    XrefMapper.getInstance().expand(writer, klass, project, lineNumber);
+    return;
+  }
 }

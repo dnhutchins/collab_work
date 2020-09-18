@@ -59,35 +59,27 @@ package org.apache.commons.jrcs.diff;
 
 /**
  * Thrown whenever a delta cannot be applied as a patch to a given text.
- * 
- * @version $Revision$ $Date: 2006-04-12 18:30:19 +0100 (Wed, 12 Apr
- *          2006) $
+ *
+ * @version $Revision$ $Date: 2006-04-12 18:30:19 +0100 (Wed, 12 Apr 2006) $
  * @author <a href="mailto:juanco@suigeneris.org">Juanco Anez</a>
  * @see Delta
  * @see Diff
  */
-public class PatchFailedException extends DiffException
-{
+public class PatchFailedException extends DiffException {
 
-	public PatchFailedException(String message, Throwable cause)
-	{
-		super(message, cause);
-	}
+  public PatchFailedException(String message, Throwable cause) {
+    super(message, cause);
+  }
 
-	public PatchFailedException(Throwable cause)
-	{
-		super(cause);
-	}
+  public PatchFailedException(Throwable cause) {
+    super(cause);
+  }
 
-	public PatchFailedException()
-	{
-		// default constructor
-	}
+  public PatchFailedException() {
+    // default constructor
+  }
 
-	public PatchFailedException(String msg)
-	{
-		super(msg);
-	}
-	
-	
+  public PatchFailedException(String msg) {
+    super(msg);
+  }
 }

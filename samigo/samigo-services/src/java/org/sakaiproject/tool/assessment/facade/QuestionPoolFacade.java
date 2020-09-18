@@ -1,35 +1,30 @@
-/**********************************************************************************
- * $URL$
- * $Id$
- ***********************************************************************************
+/**
+ * ******************************************************************************** $URL$ $Id$
+ * **********************************************************************************
  *
- * Copyright (c) 2004, 2005, 2006, 2007, 2008, 2009 The Sakai Foundation
+ * <p>Copyright (c) 2004, 2005, 2006, 2007, 2008, 2009 The Sakai Foundation
  *
- * Licensed under the Educational Community License, Version 2.0 (the "License");
- * you may not use this file except in compliance with the License.
- * You may obtain a copy of the License at
+ * <p>Licensed under the Educational Community License, Version 2.0 (the "License"); you may not use
+ * this file except in compliance with the License. You may obtain a copy of the License at
  *
- *       http://www.opensource.org/licenses/ECL-2.0
+ * <p>http://www.opensource.org/licenses/ECL-2.0
  *
- * Unless required by applicable law or agreed to in writing, software
- * distributed under the License is distributed on an "AS IS" BASIS,
- * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
- * See the License for the specific language governing permissions and
+ * <p>Unless required by applicable law or agreed to in writing, software distributed under the
+ * License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either
+ * express or implied. See the License for the specific language governing permissions and
  * limitations under the License.
  *
- **********************************************************************************/
-
+ * <p>********************************************************************************
+ */
 package org.sakaiproject.tool.assessment.facade;
 
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Date;
 import java.util.Set;
-
 import lombok.extern.slf4j.Slf4j;
 import org.osid.shared.Id;
 import org.osid.shared.SharedException;
-
 import org.sakaiproject.tool.assessment.business.questionpool.QuestionPool;
 import org.sakaiproject.tool.assessment.business.questionpool.QuestionPoolException;
 import org.sakaiproject.tool.assessment.data.dao.questionpool.QuestionPoolData;
@@ -40,16 +35,12 @@ import org.sakaiproject.tool.assessment.data.ifc.shared.TypeIfc;
 import org.sakaiproject.tool.assessment.osid.questionpool.impl.QuestionPoolImpl;
 import org.sakaiproject.tool.assessment.services.PersistenceService;
 
-/**
- * @author Ed Smiley <esmiley@stanford.edu>
- */
+/** @author Ed Smiley <esmiley@stanford.edu> */
 @Slf4j
-public class QuestionPoolFacade
-    implements java.io.Serializable, QuestionPoolDataIfc, Cloneable
-{
+public class QuestionPoolFacade implements java.io.Serializable, QuestionPoolDataIfc, Cloneable {
   private static final long serialVersionUID = 7526471155622776147L;
 
-  public static final Long ACCESS_DENIED =  Long.valueOf(30);
+  public static final Long ACCESS_DENIED = Long.valueOf(30);
   public static final Long READ_ONLY = Long.valueOf(31);
   public static final Long READ_COPY = Long.valueOf(32);
   public static final Long READ_WRITE = Long.valueOf(33);
@@ -95,89 +86,77 @@ public class QuestionPoolFacade
   private Collection items = new ArrayList();
   private Long subPoolSize;
 
-  /**
-   * Creates a new QuestionPoolFacade object.
-   */
-  public QuestionPoolFacade(){
+  /** Creates a new QuestionPoolFacade object. */
+  public QuestionPoolFacade() {
     // need to hook QuestionPoolFacade.data to QuestionPoolData,
     // our POJO for Hibernate persistence
     this.data = new QuestionPoolData();
-    QuestionPoolImpl questionPoolImpl = new QuestionPoolImpl(); //<-- place holder
-    questionPool = (QuestionPool)questionPoolImpl;
+    QuestionPoolImpl questionPoolImpl = new QuestionPoolImpl(); // <-- place holder
+    questionPool = (QuestionPool) questionPoolImpl;
     try {
       questionPool.updateData(this.data);
-    }
-    catch (QuestionPoolException ex) {
-      throw new DataFacadeException(ex.getMessage());
-    }
- }
-
-  /**
-   * Constructor.
-   * Each question pool has a unique Id object and owns the Id of
-   * its parent. See getId(), getParentId()
-   *
-   * @param newId the id
-   * @param newParentId the id of its parent
-   */
-  public QuestionPoolFacade(Id id, Id parentId)
-  {
-    this.id = id;
-    this.parentId = parentId;
-    this.data = new QuestionPoolData();
-    QuestionPoolImpl questionPoolImpl = new QuestionPoolImpl(); //<-- place holder
-    questionPool = (QuestionPool)questionPoolImpl;
-    try {
-      questionPool.updateData(this.data);
-      setQuestionPoolId(new Long(id.getIdString()));
-      setParentPoolId(new Long(parentId.getIdString()));
-    }
-    catch (QuestionPoolException ex) {
-      throw new DataFacadeException(ex.getMessage());
-    }
-    catch (SharedException ex) {
-      throw new DataFacadeException(ex.getMessage());
-    }
-    catch (NumberFormatException ex) {
+    } catch (QuestionPoolException ex) {
       throw new DataFacadeException(ex.getMessage());
     }
   }
 
   /**
-   * Constructor.
-   * Each question pool has a unique Id object and owns the Id of
-   * its parent. See getId(), getParentId()
+   * Constructor. Each question pool has a unique Id object and owns the Id of its parent. See
+   * getId(), getParentId()
    *
    * @param newId the id
    * @param newParentId the id of its parent
    */
-  public QuestionPoolFacade(Long id, Long parentId)
-  {
+  public QuestionPoolFacade(Id id, Id parentId) {
+    this.id = id;
+    this.parentId = parentId;
+    this.data = new QuestionPoolData();
+    QuestionPoolImpl questionPoolImpl = new QuestionPoolImpl(); // <-- place holder
+    questionPool = (QuestionPool) questionPoolImpl;
+    try {
+      questionPool.updateData(this.data);
+      setQuestionPoolId(new Long(id.getIdString()));
+      setParentPoolId(new Long(parentId.getIdString()));
+    } catch (QuestionPoolException ex) {
+      throw new DataFacadeException(ex.getMessage());
+    } catch (SharedException ex) {
+      throw new DataFacadeException(ex.getMessage());
+    } catch (NumberFormatException ex) {
+      throw new DataFacadeException(ex.getMessage());
+    }
+  }
+
+  /**
+   * Constructor. Each question pool has a unique Id object and owns the Id of its parent. See
+   * getId(), getParentId()
+   *
+   * @param newId the id
+   * @param newParentId the id of its parent
+   */
+  public QuestionPoolFacade(Long id, Long parentId) {
     QuestionPoolFacadeQueriesAPI questionPoolFacadeQueries =
-      PersistenceService.getInstance().getQuestionPoolFacadeQueries();
+        PersistenceService.getInstance().getQuestionPoolFacadeQueries();
     this.id = questionPoolFacadeQueries.getQuestionPoolId(id);
     this.parentId = questionPoolFacadeQueries.getQuestionPoolId(parentId);
     this.data = new QuestionPoolData();
-    QuestionPoolImpl questionPoolImpl = new QuestionPoolImpl(); //<-- place holder
-    questionPool = (QuestionPool)questionPoolImpl;
+    QuestionPoolImpl questionPoolImpl = new QuestionPoolImpl(); // <-- place holder
+    questionPool = (QuestionPool) questionPoolImpl;
     try {
       questionPool.updateData(this.data);
-    }
-    catch (QuestionPoolException ex) {
+    } catch (QuestionPoolException ex) {
       throw new DataFacadeException(ex.getMessage());
     }
     setQuestionPoolId(id);
     setParentPoolId(parentId);
   }
 
-  public QuestionPoolFacade(QuestionPoolDataIfc data){
+  public QuestionPoolFacade(QuestionPoolDataIfc data) {
     this.data = data;
     QuestionPoolImpl questionPoolImpl = new QuestionPoolImpl(); // place holder
-    questionPool = (QuestionPool)questionPoolImpl;
+    questionPool = (QuestionPool) questionPoolImpl;
     try {
       questionPool.updateData(this.data);
-    }
-    catch (QuestionPoolException ex) {
+    } catch (QuestionPoolException ex) {
       throw new DataFacadeException(ex.getMessage());
     }
     this.id = getId();
@@ -202,231 +181,197 @@ public class QuestionPoolFacade
     this.questionPoolItems = getQuestionPoolItems();
     this.items = getQuestions();
     try {
-    	// parentPool isn't actually need
-    	// this.parentPool = findParentPool();
-    	// if (this.parentPool != null)  // => ROOT POOL
-        this.parentId = getParentId();
-    }
-    catch (Exception ex1) {
+      // parentPool isn't actually need
+      // this.parentPool = findParentPool();
+      // if (this.parentPool != null)  // => ROOT POOL
+      this.parentId = getParentId();
+    } catch (Exception ex1) {
       throw new DataFacadeException(ex1.getMessage());
     }
   }
 
   /**
-   * IMPORTANT: this constructor do not have "data", this constructor is
-   * merely used for holding questionPoolId, Title
-   * for displaying purpose (used by the pulldown list in authoring).
-   * This constructor does not persist data (which it has none) to DB
+   * IMPORTANT: this constructor do not have "data", this constructor is merely used for holding
+   * questionPoolId, Title for displaying purpose (used by the pulldown list in authoring). This
+   * constructor does not persist data (which it has none) to DB
+   *
    * @param id
    * @param title
    */
-    public QuestionPoolFacade(Long id, String title) {
+  public QuestionPoolFacade(Long id, String title) {
     this.questionPoolId = id;
-    this.title= title;
+    this.title = title;
     this.data = new QuestionPoolData();
-    QuestionPoolImpl questionPoolImpl = new QuestionPoolImpl(); //<-- place holder
-    questionPool = (QuestionPool)questionPoolImpl;
+    QuestionPoolImpl questionPoolImpl = new QuestionPoolImpl(); // <-- place holder
+    questionPool = (QuestionPool) questionPoolImpl;
     try {
       questionPool.updateData(this.data);
       setQuestionPoolId(id);
       setTitle(title);
-    }
-    catch (QuestionPoolException ex) {
+    } catch (QuestionPoolException ex) {
       throw new DataFacadeException(ex.getMessage());
     }
-
   }
 
- /**
-   * IMPORTANT: this constructor do not have "data", this constructor is
-   * merely used for holding questionPoolId, Title, parentId
-   * for validation question pool
-   * This constructor does not persist data (which it has none) to DB
+  /**
+   * IMPORTANT: this constructor do not have "data", this constructor is merely used for holding
+   * questionPoolId, Title, parentId for validation question pool This constructor does not persist
+   * data (which it has none) to DB
+   *
    * @param id
    * @param title
    * @param parentid
    */
-    public QuestionPoolFacade(Long id, String title, Long parentId) {
+  public QuestionPoolFacade(Long id, String title, Long parentId) {
     this.questionPoolId = id;
-    this.title= title;
-    this.parentPoolId=parentId;
+    this.title = title;
+    this.parentPoolId = parentId;
     this.data = new QuestionPoolData();
-    QuestionPoolImpl questionPoolImpl = new QuestionPoolImpl(); //<-- place holder
-    questionPool = (QuestionPool)questionPoolImpl;
+    QuestionPoolImpl questionPoolImpl = new QuestionPoolImpl(); // <-- place holder
+    questionPool = (QuestionPool) questionPoolImpl;
     try {
       questionPool.updateData(this.data);
       setParentPoolId(parentId);
       setQuestionPoolId(id);
       setTitle(title);
-    }
-    catch (QuestionPoolException ex) {
+    } catch (QuestionPoolException ex) {
       throw new DataFacadeException(ex.getMessage());
     }
-
   }
-
-
-
 
   /**
    * Get the Id for this QuestionPoolFacade.
+   *
    * @return org.osid.shared.Id
    */
-  org.osid.shared.Id getId(){
+  org.osid.shared.Id getId() {
     try {
       this.data = (QuestionPoolDataIfc) questionPool.getData();
-    }
-    catch (QuestionPoolException ex) {
+    } catch (QuestionPoolException ex) {
       throw new DataFacadeException(ex.getMessage());
     }
     QuestionPoolFacadeQueriesAPI questionPoolFacadeQueries =
-      PersistenceService.getInstance().getQuestionPoolFacadeQueries();
+        PersistenceService.getInstance().getQuestionPoolFacadeQueries();
     return questionPoolFacadeQueries.getQuestionPoolId(this.data.getQuestionPoolId());
   }
 
   /**
-   *
    * @return the display name for the question pool
    * @throws DataFacadeException
    */
-  public String getDisplayName()
-    throws DataFacadeException
-  {
+  public String getDisplayName() throws DataFacadeException {
     return getTitle();
   }
 
   /**
-   *
    * @param pdisplayName the display name for the question pool
    * @throws DataFacadeException
    */
-  public void updateDisplayName(String displayName)
-    throws DataFacadeException
-  {
+  public void updateDisplayName(String displayName) throws DataFacadeException {
     setDisplayName(displayName);
   }
 
-  private void setDisplayName(String displayName)
-    throws DataFacadeException
-  {
+  private void setDisplayName(String displayName) throws DataFacadeException {
     this.displayName = displayName;
     this.data.setTitle(displayName);
   }
 
-  public String getDescription()
-  {
+  public String getDescription() {
     try {
       this.data = (QuestionPoolDataIfc) questionPool.getData();
-    }
-    catch (QuestionPoolException ex) {
+    } catch (QuestionPoolException ex) {
       throw new DataFacadeException(ex.getMessage());
     }
     return this.data.getDescription();
   }
 
   /**
-   *
    * @param pdescription the description for the question pool
    * @throws DataFacadeException
    */
-  public void updateDescription(String description)
-    throws DataFacadeException
-  {
+  public void updateDescription(String description) throws DataFacadeException {
     setDescription(description);
   }
 
-  public void setDescription(String description)
-  {
+  public void setDescription(String description) {
     this.description = description;
     this.data.setDescription(description);
   }
 
   /**
    * Get the data for this QuestionPoolFacade.
+   *
    * @return QuestionPoolDataIfc
    */
-  public QuestionPoolDataIfc getData(){
+  public QuestionPoolDataIfc getData() {
     return this.data;
   }
 
   /**
    * Call setDate() to update data in ItemFacade
+   *
    * @param data
    */
   public void updateData(QuestionPoolDataIfc data) {
-      setData(data);
+    setData(data);
   }
 
   /**
    * Set data for ItemFacade
+   *
    * @param data
    */
   public void setData(QuestionPoolDataIfc data) {
-      this.data = data;
+    this.data = data;
   }
 
   /**
-   *
    * @return the type of pool for the question pool
    * @throws DataFacadeException
    */
-  public TypeIfc getQuestionPoolType()
-    throws DataFacadeException
-  {
+  public TypeIfc getQuestionPoolType() throws DataFacadeException {
     return getType();
   }
 
-  public void updateQuestionPoolType(TypeIfc questionPoolType)
-    throws DataFacadeException
-  {
+  public void updateQuestionPoolType(TypeIfc questionPoolType) throws DataFacadeException {
     setQuestionPoolType(questionPoolType);
   }
-  private void setQuestionPoolType(TypeIfc questionPoolType)
-    throws DataFacadeException
-  {
+
+  private void setQuestionPoolType(TypeIfc questionPoolType) throws DataFacadeException {
     this.questionPoolType = questionPoolType;
     setType(questionPoolType);
   }
 
   /**
-   *
    * @return the id object for the question pool
    * @throws QuestionPoolException
    */
-  public Id getParentId()
-    throws DataFacadeException
-  {
+  public Id getParentId() throws DataFacadeException {
     try {
       this.data = (QuestionPoolDataIfc) questionPool.getData();
-      if (this.data != null){
+      if (this.data != null) {
         QuestionPoolFacadeQueriesAPI questionPoolFacadeQueries =
-          PersistenceService.getInstance().getQuestionPoolFacadeQueries();
+            PersistenceService.getInstance().getQuestionPoolFacadeQueries();
         return questionPoolFacadeQueries.getQuestionPoolId(this.data.getParentPoolId());
-      }
-      else  // implies ROOT_POOL
-        return null;
-    }
-    catch (QuestionPoolException ex) {
+      } else // implies ROOT_POOL
+      return null;
+    } catch (QuestionPoolException ex) {
       throw new DataFacadeException(ex.getMessage());
     }
   }
 
   /**
-   *
    * Sets the parent id object for the question pool
+   *
    * @throws DataFacadeException
    */
-  public void setParentId(Id parentId)
-    throws DataFacadeException
-  {
+  public void setParentId(Id parentId) throws DataFacadeException {
     this.parentId = parentId;
     try {
       setParentPoolId(new Long(parentId.getIdString()));
-    }
-    catch (SharedException ex) {
+    } catch (SharedException ex) {
       log.warn(ex.getMessage());
-    }
-    catch (NumberFormatException ex) {
+    } catch (NumberFormatException ex) {
       log.warn(ex.getMessage());
     }
   }
@@ -456,8 +401,7 @@ public class QuestionPoolFacade
   public Long getQuestionPoolId() throws DataFacadeException {
     try {
       this.data = (QuestionPoolDataIfc) questionPool.getData();
-    }
-    catch (QuestionPoolException ex) {
+    } catch (QuestionPoolException ex) {
       throw new DataFacadeException(ex.getMessage());
     }
     return this.data.getQuestionPoolId();
@@ -465,6 +409,7 @@ public class QuestionPoolFacade
 
   /**
    * Set itemId for ItemFacade
+   *
    * @param itemId
    */
   public void setQuestionPoolId(Long questionPoolId) {
@@ -472,12 +417,10 @@ public class QuestionPoolFacade
     this.data.setQuestionPoolId(questionPoolId);
   }
 
-
   public String getTitle() {
     try {
       this.data = (QuestionPoolDataIfc) questionPool.getData();
-    }
-    catch (QuestionPoolException ex) {
+    } catch (QuestionPoolException ex) {
       throw new DataFacadeException(ex.getMessage());
     }
     return this.data.getTitle();
@@ -491,14 +434,12 @@ public class QuestionPoolFacade
   public Long getParentPoolId() {
     try {
       this.data = (QuestionPoolDataIfc) questionPool.getData();
-    }
-    catch (QuestionPoolException ex) {
+    } catch (QuestionPoolException ex) {
       throw new DataFacadeException(ex.getMessage());
     }
-    if (this.data != null )
-      return this.data.getParentPoolId();
-    else  // implies ROOT_POOL
-      return null;
+    if (this.data != null) return this.data.getParentPoolId();
+    else // implies ROOT_POOL
+    return null;
   }
 
   public void setParentPoolId(Long parentPoolId) {
@@ -509,8 +450,7 @@ public class QuestionPoolFacade
   public String getOwnerId() {
     try {
       this.data = (QuestionPoolDataIfc) questionPool.getData();
-    }
-    catch (QuestionPoolException ex) {
+    } catch (QuestionPoolException ex) {
       throw new DataFacadeException(ex.getMessage());
     }
     return this.data.getOwnerId();
@@ -524,8 +464,7 @@ public class QuestionPoolFacade
   public AgentDataIfc getOwner() {
     try {
       this.data = (QuestionPoolDataIfc) questionPool.getData();
-    }
-    catch (QuestionPoolException ex) {
+    } catch (QuestionPoolException ex) {
       throw new DataFacadeException(ex.getMessage());
     }
     return this.data.getOwner();
@@ -539,8 +478,7 @@ public class QuestionPoolFacade
   public Date getDateCreated() {
     try {
       this.data = (QuestionPoolDataIfc) questionPool.getData();
-    }
-    catch (QuestionPoolException ex) {
+    } catch (QuestionPoolException ex) {
       throw new DataFacadeException(ex.getMessage());
     }
     return this.data.getDateCreated();
@@ -552,11 +490,10 @@ public class QuestionPoolFacade
   }
 
   public Date getLastModified() {
-    //this.lastModified = lastModified;
+    // this.lastModified = lastModified;
     try {
       this.data = (QuestionPoolDataIfc) questionPool.getData();
-    }
-    catch (QuestionPoolException ex) {
+    } catch (QuestionPoolException ex) {
       throw new DataFacadeException(ex.getMessage());
     }
     return this.data.getLastModified();
@@ -570,8 +507,7 @@ public class QuestionPoolFacade
   public String getLastModifiedById() {
     try {
       this.data = (QuestionPoolDataIfc) questionPool.getData();
-    }
-    catch (QuestionPoolException ex) {
+    } catch (QuestionPoolException ex) {
       throw new DataFacadeException(ex.getMessage());
     }
     return this.data.getLastModifiedById();
@@ -585,8 +521,7 @@ public class QuestionPoolFacade
   public AgentDataIfc getLastModifiedBy() {
     try {
       this.data = (QuestionPoolDataIfc) questionPool.getData();
-    }
-    catch (QuestionPoolException ex) {
+    } catch (QuestionPoolException ex) {
       throw new DataFacadeException(ex.getMessage());
     }
     return this.data.getLastModifiedBy();
@@ -600,8 +535,7 @@ public class QuestionPoolFacade
   public Long getAccessTypeId() {
     try {
       this.data = (QuestionPoolDataIfc) questionPool.getData();
-    }
-    catch (QuestionPoolException ex) {
+    } catch (QuestionPoolException ex) {
       throw new DataFacadeException(ex.getMessage());
     }
     return this.data.getAccessTypeId();
@@ -615,8 +549,7 @@ public class QuestionPoolFacade
   public TypeIfc getAccessType() {
     try {
       this.data = (QuestionPoolDataIfc) questionPool.getData();
-    }
-    catch (QuestionPoolException ex) {
+    } catch (QuestionPoolException ex) {
       throw new DataFacadeException(ex.getMessage());
     }
     return this.data.getAccessType();
@@ -630,8 +563,7 @@ public class QuestionPoolFacade
   public String getObjectives() {
     try {
       this.data = (QuestionPoolDataIfc) questionPool.getData();
-    }
-    catch (QuestionPoolException ex) {
+    } catch (QuestionPoolException ex) {
       throw new DataFacadeException(ex.getMessage());
     }
     return this.data.getObjectives();
@@ -645,8 +577,7 @@ public class QuestionPoolFacade
   public String getKeywords() {
     try {
       this.data = (QuestionPoolDataIfc) questionPool.getData();
-    }
-    catch (QuestionPoolException ex) {
+    } catch (QuestionPoolException ex) {
       throw new DataFacadeException(ex.getMessage());
     }
     return this.data.getKeywords();
@@ -660,8 +591,7 @@ public class QuestionPoolFacade
   public String getRubric() {
     try {
       this.data = (QuestionPoolDataIfc) questionPool.getData();
-    }
-    catch (QuestionPoolException ex) {
+    } catch (QuestionPoolException ex) {
       throw new DataFacadeException(ex.getMessage());
     }
     return this.data.getRubric();
@@ -675,8 +605,7 @@ public class QuestionPoolFacade
   public Long getTypeId() {
     try {
       this.data = (QuestionPoolDataIfc) questionPool.getData();
-    }
-    catch (QuestionPoolException ex) {
+    } catch (QuestionPoolException ex) {
       throw new DataFacadeException(ex.getMessage());
     }
     return this.data.getTypeId();
@@ -690,8 +619,7 @@ public class QuestionPoolFacade
   public TypeIfc getType() {
     try {
       this.data = (QuestionPoolDataIfc) questionPool.getData();
-    }
-    catch (QuestionPoolException ex) {
+    } catch (QuestionPoolException ex) {
       throw new DataFacadeException(ex.getMessage());
     }
     return this.data.getType();
@@ -705,8 +633,7 @@ public class QuestionPoolFacade
   public Long getIntellectualPropertyId() {
     try {
       this.data = (QuestionPoolDataIfc) questionPool.getData();
-    }
-    catch (QuestionPoolException ex) {
+    } catch (QuestionPoolException ex) {
       throw new DataFacadeException(ex.getMessage());
     }
     return this.data.getIntellectualPropertyId();
@@ -720,8 +647,7 @@ public class QuestionPoolFacade
   public String getOrganizationName() {
     try {
       this.data = (QuestionPoolDataIfc) questionPool.getData();
-    }
-    catch (QuestionPoolException ex) {
+    } catch (QuestionPoolException ex) {
       throw new DataFacadeException(ex.getMessage());
     }
     return this.data.getOrganizationName();
@@ -733,15 +659,13 @@ public class QuestionPoolFacade
   }
 
   /**
-   * This is a list of association between an item (question) and a pool.
-   * This does not represent a list of items. use getQuestions()
-   * to get a list of items
+   * This is a list of association between an item (question) and a pool. This does not represent a
+   * list of items. use getQuestions() to get a list of items
    */
   public Set getQuestionPoolItems() {
     try {
       this.data = (QuestionPoolDataIfc) questionPool.getData();
-    }
-    catch (QuestionPoolException ex) {
+    } catch (QuestionPoolException ex) {
       throw new DataFacadeException(ex.getMessage());
     }
     return this.data.getQuestionPoolItems();
@@ -754,13 +678,13 @@ public class QuestionPoolFacade
     this.data.setQuestionPoolItems(questionPoolItems);
   }
   */
-  
+
   public void setQuestionPoolItems(Set questionPoolItems) {
-	this.questionPoolItems = questionPoolItems;
-	this.data.setQuestionPoolItems(questionPoolItems);
+    this.questionPoolItems = questionPoolItems;
+    this.data.setQuestionPoolItems(questionPoolItems);
   }
 
-  public void addQuestionPoolItem(QuestionPoolItemIfc queestionPoolItem){
+  public void addQuestionPoolItem(QuestionPoolItemIfc queestionPoolItem) {
     Set questionPoolItemSet = getQuestionPoolItems();
     questionPoolItemSet.add(queestionPoolItem);
     setQuestionPoolItems(questionPoolItemSet);
@@ -769,8 +693,7 @@ public class QuestionPoolFacade
   public Collection getQuestions() {
     try {
       this.data = (QuestionPoolDataIfc) questionPool.getData();
-    }
-    catch (QuestionPoolException ex) {
+    } catch (QuestionPoolException ex) {
       throw new DataFacadeException(ex.getMessage());
     }
     return this.data.getQuestions();
@@ -781,44 +704,38 @@ public class QuestionPoolFacade
     this.data.setQuestions(items);
   }
 
-  public Integer getQuestionSize()
-  {
-    return  Integer.valueOf(items.size());
+  public Integer getQuestionSize() {
+    return Integer.valueOf(items.size());
   }
 
-  public void setSubPoolSize(Long subPoolSize)
-  {
+  public void setSubPoolSize(Long subPoolSize) {
     this.subPoolSize = subPoolSize;
     this.data.setSubPoolSize(subPoolSize);
   }
 
-  public Long getSubPoolSize()
-  {
+  public Long getSubPoolSize() {
     try {
       this.data = (QuestionPoolDataIfc) questionPool.getData();
-    }
-    catch (QuestionPoolException ex) {
+    } catch (QuestionPoolException ex) {
       throw new DataFacadeException(ex.getMessage());
     }
     return this.data.getSubPoolSize();
   }
 
-  /* this was not used. 
+  /* this was not used.
   private ItemIteratorFacade getItemIterator() {
     return new ItemIteratorFacade(items);
   }
   */
 
-  public Object clone(){
-    QuestionPoolFacade newPool = new QuestionPoolFacade((QuestionPoolData)data.clone());
+  public Object clone() {
+    QuestionPoolFacade newPool = new QuestionPoolFacade((QuestionPoolData) data.clone());
     return newPool;
   }
 
-  
   public String getOwnerDisplayName() {
     String ownerIdString = this.getOwnerId();
-    String ownerDisplayName= AgentFacade.getDisplayName(ownerIdString);
+    String ownerDisplayName = AgentFacade.getDisplayName(ownerIdString);
     return ownerDisplayName;
   }
-
 }

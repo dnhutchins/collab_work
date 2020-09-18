@@ -1,25 +1,23 @@
-/**********************************************************************************
- * $URL$
- * $Id$
- ***********************************************************************************
+/**
+ * ******************************************************************************** $URL$ $Id$
+ * **********************************************************************************
  *
- * Copyright (c) 2004, 2005, 2006, 2008, 2009 The Sakai Foundation
+ * <p>Copyright (c) 2004, 2005, 2006, 2008, 2009 The Sakai Foundation
  *
- * Licensed under the Educational Community License, Version 2.0 (the "License");
- * you may not use this file except in compliance with the License.
- * You may obtain a copy of the License at
+ * <p>Licensed under the Educational Community License, Version 2.0 (the "License"); you may not use
+ * this file except in compliance with the License. You may obtain a copy of the License at
  *
- *       http://www.opensource.org/licenses/ECL-2.0
+ * <p>http://www.opensource.org/licenses/ECL-2.0
  *
- * Unless required by applicable law or agreed to in writing, software
- * distributed under the License is distributed on an "AS IS" BASIS,
- * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
- * See the License for the specific language governing permissions and
+ * <p>Unless required by applicable law or agreed to in writing, software distributed under the
+ * License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either
+ * express or implied. See the License for the specific language governing permissions and
  * limitations under the License.
  *
- **********************************************************************************/
-
+ * <p>********************************************************************************
+ */
 package org.sakaiproject.tool.assessment.data.dao.assessment;
+
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -31,11 +29,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.ResourceBundle;
 import java.util.Set;
-
 import lombok.Getter;
-import lombok.Setter;
 import lombok.extern.slf4j.Slf4j;
-
 import org.apache.commons.lang3.BooleanUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.sakaiproject.tool.assessment.data.dao.grading.ItemGradingData;
@@ -52,7 +47,8 @@ import org.sakaiproject.tool.assessment.data.ifc.shared.TypeIfc;
 @Slf4j
 public class PublishedItemData
     implements java.io.Serializable, ItemDataIfc, Comparable<ItemDataIfc> {
-  static ResourceBundle rb = ResourceBundle.getBundle("org.sakaiproject.tool.assessment.bundle.Messages");
+  static ResourceBundle rb =
+      ResourceBundle.getBundle("org.sakaiproject.tool.assessment.bundle.Messages");
 
   private static final long serialVersionUID = 7526471155622776147L;
 
@@ -91,26 +87,44 @@ public class PublishedItemData
 
   private String themeText;
   private String leadInText;
-  private String emiAnswerOptionLabels=null;
-  
+  private String emiAnswerOptionLabels = null;
+
   private ArrayList emiAnswerOptions;
   private ArrayList emiQuestionAnswerCombinations;
-  
+
   private Integer answerOptionsRichCount;
   private Integer answerOptionsSimpleOrRich;
 
   private String tagListToJsonString;
-  
+
   public PublishedItemData() {}
 
   // this constructor should be deprecated, it is missing triesAllowed
-  public PublishedItemData(SectionDataIfc section, Integer sequence,
-                  Integer duration, String instruction, String description,
-                  Long typeId, String grade, Double score, Boolean scoreDisplayFlag, Double discount, Double minScore, String hint,
-                  Boolean hasRationale, Integer status, String createdBy,
-                  Date createdDate, String lastModifiedBy,
-                  Date lastModifiedDate,
-                  Set itemTextSet, Set itemMetaDataSet, Set itemFeedbackSet, Boolean partialCreditFlag, String hash, String itemHash) {
+  public PublishedItemData(
+      SectionDataIfc section,
+      Integer sequence,
+      Integer duration,
+      String instruction,
+      String description,
+      Long typeId,
+      String grade,
+      Double score,
+      Boolean scoreDisplayFlag,
+      Double discount,
+      Double minScore,
+      String hint,
+      Boolean hasRationale,
+      Integer status,
+      String createdBy,
+      Date createdDate,
+      String lastModifiedBy,
+      Date lastModifiedDate,
+      Set itemTextSet,
+      Set itemMetaDataSet,
+      Set itemFeedbackSet,
+      Boolean partialCreditFlag,
+      String hash,
+      String itemHash) {
     this.section = section;
     this.sequence = sequence;
     this.duration = duration;
@@ -131,20 +145,38 @@ public class PublishedItemData
     this.itemTextSet = itemTextSet;
     this.itemMetaDataSet = itemMetaDataSet;
     this.itemFeedbackSet = itemFeedbackSet;
-    this.partialCreditFlag=partialCreditFlag;
+    this.partialCreditFlag = partialCreditFlag;
     this.minScore = minScore;
     this.hash = hash;
     this.itemHash = itemHash;
   }
 
-  public PublishedItemData(SectionDataIfc section, Integer sequence,
-                  Integer duration, String instruction, String description,
-                  Long typeId, String grade, Double score, Boolean scoreDisplayFlag, Double discount, Double minScore, String hint,
-                  Boolean hasRationale, Integer status, String createdBy,
-                  Date createdDate, String lastModifiedBy,
-                  Date lastModifiedDate,
-                  Set itemTextSet, Set itemMetaDataSet, Set itemFeedbackSet,
-                  Integer triesAllowed, Boolean partialCreditFlag, String hash, String itemHash) {
+  public PublishedItemData(
+      SectionDataIfc section,
+      Integer sequence,
+      Integer duration,
+      String instruction,
+      String description,
+      Long typeId,
+      String grade,
+      Double score,
+      Boolean scoreDisplayFlag,
+      Double discount,
+      Double minScore,
+      String hint,
+      Boolean hasRationale,
+      Integer status,
+      String createdBy,
+      Date createdDate,
+      String lastModifiedBy,
+      Date lastModifiedDate,
+      Set itemTextSet,
+      Set itemMetaDataSet,
+      Set itemFeedbackSet,
+      Integer triesAllowed,
+      Boolean partialCreditFlag,
+      String hash,
+      String itemHash) {
     this.section = section;
     this.sequence = sequence;
     this.duration = duration;
@@ -166,21 +198,39 @@ public class PublishedItemData
     this.itemMetaDataSet = itemMetaDataSet;
     this.itemFeedbackSet = itemFeedbackSet;
     this.triesAllowed = triesAllowed;
-    this.partialCreditFlag=partialCreditFlag;
+    this.partialCreditFlag = partialCreditFlag;
     this.minScore = minScore;
     this.hash = hash;
     this.itemHash = itemHash;
   }
 
-  public PublishedItemData(SectionDataIfc section, Integer sequence,
-                  Integer duration, String instruction, String description,
-                  Long typeId, String grade, Double score, Boolean scoreDisplayFlag, Double discount, Double minScore, String hint,
-                  Boolean hasRationale, Integer status, String createdBy,
-                  Date createdDate, String lastModifiedBy,
-                  Date lastModifiedDate,
-                  Set itemTextSet, Set itemMetaDataSet, Set itemFeedbackSet,
-                  Integer triesAllowed, Boolean partialCreditFlag, String hash, String itemHash,
-                  Long originalItemId) {
+  public PublishedItemData(
+      SectionDataIfc section,
+      Integer sequence,
+      Integer duration,
+      String instruction,
+      String description,
+      Long typeId,
+      String grade,
+      Double score,
+      Boolean scoreDisplayFlag,
+      Double discount,
+      Double minScore,
+      String hint,
+      Boolean hasRationale,
+      Integer status,
+      String createdBy,
+      Date createdDate,
+      String lastModifiedBy,
+      Date lastModifiedDate,
+      Set itemTextSet,
+      Set itemMetaDataSet,
+      Set itemFeedbackSet,
+      Integer triesAllowed,
+      Boolean partialCreditFlag,
+      String hash,
+      String itemHash,
+      Long originalItemId) {
     this.section = section;
     this.sequence = sequence;
     this.duration = duration;
@@ -202,7 +252,7 @@ public class PublishedItemData
     this.itemMetaDataSet = itemMetaDataSet;
     this.itemFeedbackSet = itemFeedbackSet;
     this.triesAllowed = triesAllowed;
-    this.partialCreditFlag=partialCreditFlag;
+    this.partialCreditFlag = partialCreditFlag;
     this.minScore = minScore;
     this.hash = hash;
     this.itemHash = itemHash;
@@ -301,32 +351,32 @@ public class PublishedItemData
   public void setScore(Double score) {
     this.score = score;
   }
-  
-  public Boolean getScoreDisplayFlag(){
-	  if(this.scoreDisplayFlag == null){
-		  return Boolean.TRUE;
-	  }
-	  return this.scoreDisplayFlag;
+
+  public Boolean getScoreDisplayFlag() {
+    if (this.scoreDisplayFlag == null) {
+      return Boolean.TRUE;
+    }
+    return this.scoreDisplayFlag;
   }
-  
-  public void setScoreDisplayFlag(Boolean scoreDisplayFlag){
-	  this.scoreDisplayFlag = scoreDisplayFlag;
+
+  public void setScoreDisplayFlag(Boolean scoreDisplayFlag) {
+    this.scoreDisplayFlag = scoreDisplayFlag;
   }
 
   public Double getDiscount() {
-	  if (this.discount==null){
-		  this.discount= Double.valueOf(0);
-	  }
-	  return this.discount;
+    if (this.discount == null) {
+      this.discount = Double.valueOf(0);
+    }
+    return this.discount;
   }
 
   public void setDiscount(Double discount) {
-	  if (discount==null){
-		  discount =Double.valueOf(0);
-	  }
-	  this.discount = discount;
+    if (discount == null) {
+      discount = Double.valueOf(0);
+    }
+    this.discount = discount;
   }
-	  
+
   public String getHint() {
     return this.hint;
   }
@@ -415,9 +465,14 @@ public class PublishedItemData
     this.itemMetaDataSet = itemMetaDataSet;
   }
 
-  public Set<ItemTagIfc> getItemTagSet() { return itemTagSet; }
+  public Set<ItemTagIfc> getItemTagSet() {
+    return itemTagSet;
+  }
 
-  public void setItemTagSet(Set<ItemTagIfc> itemTagSet) { this.itemTagSet = itemTagSet; this.tagListToJsonString = convertTagListToJsonString(itemTagSet);}
+  public void setItemTagSet(Set<ItemTagIfc> itemTagSet) {
+    this.itemTagSet = itemTagSet;
+    this.tagListToJsonString = convertTagListToJsonString(itemTagSet);
+  }
 
   public Set getItemFeedbackSet() {
     return itemFeedbackSet;
@@ -431,8 +486,7 @@ public class PublishedItemData
     out.defaultWriteObject();
   }
 
-  private void readObject(java.io.ObjectInputStream in) throws IOException,
-      ClassNotFoundException {
+  private void readObject(java.io.ObjectInputStream in) throws IOException, ClassNotFoundException {
     in.defaultReadObject();
   }
 
@@ -440,13 +494,13 @@ public class PublishedItemData
     if (this.itemTextSet == null) {
       this.itemTextSet = new HashSet();
     }
-    Long sequence =  Long.valueOf(this.itemTextSet.size()+1);
+    Long sequence = Long.valueOf(this.itemTextSet.size() + 1);
     PublishedItemText itemText = new PublishedItemText(this, sequence, text, answerSet);
     this.itemTextSet.add(itemText);
   }
 
   public String getItemMetaDataByLabel(String label) {
-    for (Iterator<PublishedItemMetaData> it = this.itemMetaDataSet.iterator(); it.hasNext();) {
+    for (Iterator<PublishedItemMetaData> it = this.itemMetaDataSet.iterator(); it.hasNext(); ) {
       PublishedItemMetaData imd = (PublishedItemMetaData) it.next();
       if (imd.getLabel().equals(label)) {
         return (String) imd.getEntry();
@@ -480,16 +534,18 @@ public class PublishedItemData
     addItemFeedback(PublishedItemFeedback.INCORRECT_FEEDBACK, text);
   }
 
- /**
-  * Get General Feedback
-  * @return
-  */
+  /**
+   * Get General Feedback
+   *
+   * @return
+   */
   public String getGeneralItemFeedback() {
     return getItemFeedback(ItemFeedback.GENERAL_FEEDBACK);
   }
 
   /**
    * Set General Feedback
+   *
    * @param text
    */
   public void setGeneralItemFeedback(String text) {
@@ -527,248 +583,254 @@ public class PublishedItemData
   }
 
   public void removeMetaDataByType(String label) {
-   try {
-    if (itemMetaDataSet!= null) {
-      for (Iterator i = this.itemMetaDataSet.iterator(); i.hasNext(); ) {
-        PublishedItemMetaData itemMetaData= (PublishedItemMetaData) i.next();
-        if (itemMetaData.getLabel().equals(label)) {
-          //this.itemMetaDataSet.remove(itemMetaData);
-          i.remove();
-        } 
-      } 
-    } 
-  }
-  catch (Exception e) {
+    try {
+      if (itemMetaDataSet != null) {
+        for (Iterator i = this.itemMetaDataSet.iterator(); i.hasNext(); ) {
+          PublishedItemMetaData itemMetaData = (PublishedItemMetaData) i.next();
+          if (itemMetaData.getLabel().equals(label)) {
+            // this.itemMetaDataSet.remove(itemMetaData);
+            i.remove();
+          }
+        }
+      }
+    } catch (Exception e) {
       log.error(e.getMessage(), e);
+    }
   }
-}
 
   /**
-  * If this is a true-false question return true if it is true, else false.
-  * If it is not a true-false question return false.
-  * @return true if this is a true true-false question
-  */
-   public Boolean getIsTrue() {
-     // if not true false, done.
-     if (!this.getTypeId().equals(TypeD.TRUE_FALSE))
-     {
-       return Boolean.FALSE;
-     }
+   * If this is a true-false question return true if it is true, else false. If it is not a
+   * true-false question return false.
+   *
+   * @return true if this is a true true-false question
+   */
+  public Boolean getIsTrue() {
+    // if not true false, done.
+    if (!this.getTypeId().equals(TypeD.TRUE_FALSE)) {
+      return Boolean.FALSE;
+    }
 
-     Set answerSet = null;
+    Set answerSet = null;
 
-     Set set = this.getItemTextSet();
-     Iterator iter = set.iterator();
-     if (iter.hasNext())
-     {
-       answerSet = ( (ItemTextIfc) iter.next()).getAnswerSet();
-     }
+    Set set = this.getItemTextSet();
+    Iterator iter = set.iterator();
+    if (iter.hasNext()) {
+      answerSet = ((ItemTextIfc) iter.next()).getAnswerSet();
+    }
 
-     // if the FIRST answer is CORRECT, the true false question is TRUE
-     // Note that this is implementation dependent
-     if (answerSet != null)
-     {
-       Iterator aiter = answerSet.iterator();
-       if (aiter.hasNext())
-       {
-         AnswerIfc answer = (AnswerIfc) aiter.next();
-         return answer.getIsCorrect();
-       }
-     }
-
-     return Boolean.FALSE;
-
-   }
-
-   /**
-  * In the case of an ordinary question, this will obtain the a set of text with
-  * one element and return it; in FIB return multiple elements separated by underscores.
-  * @return text of question
-  */
-   public String getText() {
-     String text = "";
-     if (getTypeId().equals(TypeIfc.MATCHING) 
-             || getTypeId().equals(TypeIfc.CALCULATED_QUESTION)
-             || getTypeId().equals(TypeIfc.IMAGEMAP_QUESTION)
-             || getTypeId().equals(TypeIfc.MATRIX_CHOICES_SURVEY))
-         return instruction;
-     Set set = this.getItemTextSet();
-     Iterator iter = set.iterator();
-
-     while (iter.hasNext())
-     {
-       ItemTextIfc itemText = (ItemTextIfc) iter.next();
-       
-       //if EMI use only the first textItem's text for display (seqence = 0)
-       if (this.getTypeId().equals(TypeIfc.EXTENDED_MATCHING_ITEMS)) {
-    	   if (!itemText.getSequence().equals(Long.valueOf(0))) {
-    		   continue;
-    	   }
-    	   else {
-    		   text = itemText.getText();
-    		   break;
-    	   }
-       }
-
-       text += "" + itemText.getText(); //each text add it in
-
-       if (this.getTypeId().equals(TypeIfc.FILL_IN_BLANK))
-       { //e.g. Roses are {}. Violets are {}. replace as
-         // Roses are ____. Violets are ____.
-         text = text.replaceAll("\\{","__");
-         text = text.replaceAll("\\}","__");
+    // if the FIRST answer is CORRECT, the true false question is TRUE
+    // Note that this is implementation dependent
+    if (answerSet != null) {
+      Iterator aiter = answerSet.iterator();
+      if (aiter.hasNext()) {
+        AnswerIfc answer = (AnswerIfc) aiter.next();
+        return answer.getIsCorrect();
       }
-       if (this.getTypeId().equals(TypeIfc.FILL_IN_NUMERIC))
-       { //e.g. Roses are {}. Violets are {}. replace as
-         // Roses are ____. Violets are ____.
-         text = text.replaceAll("\\{","__");
-         text = text.replaceAll("\\}","__");
+    }
+
+    return Boolean.FALSE;
+  }
+
+  /**
+   * In the case of an ordinary question, this will obtain the a set of text with one element and
+   * return it; in FIB return multiple elements separated by underscores.
+   *
+   * @return text of question
+   */
+  public String getText() {
+    String text = "";
+    if (getTypeId().equals(TypeIfc.MATCHING)
+        || getTypeId().equals(TypeIfc.CALCULATED_QUESTION)
+        || getTypeId().equals(TypeIfc.IMAGEMAP_QUESTION)
+        || getTypeId().equals(TypeIfc.MATRIX_CHOICES_SURVEY)) return instruction;
+    Set set = this.getItemTextSet();
+    Iterator iter = set.iterator();
+
+    while (iter.hasNext()) {
+      ItemTextIfc itemText = (ItemTextIfc) iter.next();
+
+      // if EMI use only the first textItem's text for display (seqence = 0)
+      if (this.getTypeId().equals(TypeIfc.EXTENDED_MATCHING_ITEMS)) {
+        if (!itemText.getSequence().equals(Long.valueOf(0))) {
+          continue;
+        } else {
+          text = itemText.getText();
+          break;
+        }
+      }
+
+      text += "" + itemText.getText(); // each text add it in
+
+      if (this.getTypeId()
+          .equals(TypeIfc.FILL_IN_BLANK)) { // e.g. Roses are {}. Violets are {}. replace as
+        // Roses are ____. Violets are ____.
+        text = text.replaceAll("\\{", "__");
+        text = text.replaceAll("\\}", "__");
+      }
+      if (this.getTypeId()
+          .equals(TypeIfc.FILL_IN_NUMERIC)) { // e.g. Roses are {}. Violets are {}. replace as
+        // Roses are ____. Violets are ____.
+        text = text.replaceAll("\\{", "__");
+        text = text.replaceAll("\\}", "__");
       }
     }
     return text;
-   }
-
-   public TypeIfc getType() {
-       /*
-     TypeFacadeQueriesAPI typeFacadeQueries = PersistenceService.getInstance().getTypeFacadeQueries();
-     TypeIfc type = typeFacadeQueries.getTypeFacadeById(this.typeId);
-     TypeD typeD = new TypeD(type.getAuthority(), type.getDomain(),
-                     type.getKeyword(), type.getDescription());
-     typeD.setTypeId(this.typeId);
-     return typeD;
-       */
-       return null;
-   }
-
-   public ArrayList getItemTextArray() {
-     ArrayList list = new ArrayList();
-     Iterator iter = itemTextSet.iterator();
-     while (iter.hasNext()){
-       list.add(iter.next());
-     }
-     return list;
-   }
-
-   public ArrayList getItemTextArraySorted() {
-     ArrayList list = getItemTextArray();
-     Collections.sort(list);
-     return list;
-   }
-
-   public void setTriesAllowed(Integer triesAllowed) {
-     this.triesAllowed = triesAllowed;
-   }
-
-   public Integer getTriesAllowed() {
-     return this.triesAllowed;
-   }
-
-   /**
-    * This method return the answerKey for a matching question
-    * e.g. A:2, B:3, C:1, D:4 (where A, B & C is the answer label and 1,2 &3
-    * are the itemText sequence
-    */
-   public String getAnswerKey() {
-		String answerKey = "";
-		ArrayList<ItemTextIfc> itemTextArray = getItemTextArraySorted();
-		if (itemTextArray.size() == 0)
-			return answerKey;
-
-		if (this.getTypeId().equals(TypeD.EXTENDED_MATCHING_ITEMS)) {
-			Iterator itemTextIter = itemTextArray.iterator();
-			while (itemTextIter.hasNext()) {
-				ItemTextIfc itemText = (ItemTextIfc) itemTextIter.next();
-				if (itemText.isEmiQuestionItemText()) {
-				   answerKey += itemText.getSequence() + ":";
-				   List emiItems = itemText.getAnswerArraySorted();
-				   Iterator emiItemsIter = emiItems.iterator();
-				   while (emiItemsIter.hasNext()) {
-					   AnswerIfc answer = (AnswerIfc)emiItemsIter.next();
-					   if (answer.getIsCorrect()) {
-						   answerKey += answer.getLabel();
-					   }
-				   }
-				   answerKey += " ";
-				}
-			}
-			return answerKey;
-		} else if (typeId.equals(TypeD.MATCHING)) {
-
-			List<String> answerKeys = new ArrayList<>(itemTextArray.size());
-			for (ItemTextIfc question : itemTextArray) {
-				boolean isDistractor = true;
-
-				List<AnswerIfc> answersSorted = question.getAnswerArraySorted();
-				for (AnswerIfc answer : answersSorted) {
-					if (!getPartialCreditFlag() && answer.getIsCorrect()) {
-						answerKeys.add(question.getSequence() + ":" + answer.getLabel());
-						isDistractor = false;
-						break;
-					}
-				}
-
-				if (isDistractor) {
-					answerKeys.add(
-						question.getSequence()
-							+ ":"
-							+ rb.getString("choice_labels").split(":")[answersSorted.size()]);
-				}
-			}
-
-			answerKey = StringUtils.join(answerKeys, ", ");
-			return answerKey;
-		}
-
-		for (int i = 0; i < itemTextArray.size(); i++) {
-			ItemTextIfc text = (ItemTextIfc) itemTextArray.get(i);
-			List answers = text.getAnswerArraySorted();
-			for (int j = 0; j < answers.size(); j++) {
-				AnswerIfc a = (AnswerIfc) answers.get(j);
-				if (!this.getPartialCreditFlag() && (Boolean.TRUE).equals(a.getIsCorrect())) {
-					if (!this.getTypeId().equals(TypeD.MATCHING)) {
-						if (this.getTypeId().equals(TypeD.TRUE_FALSE)) {
-							answerKey = a.getText();
-						} else if (TypeD.CALCULATED_QUESTION.equals(this.getTypeId())) {
-							if (StringUtils.isEmpty(answerKey)) {
-								answerKey = a.getLabel() +" = "+ a.getText().substring(0, a.getText().indexOf("|")) ;
-							} else {
-								answerKey += "," + a.getLabel() +" = "+ a.getText().substring(0, a.getText().indexOf("|")) ;
-							}
-						} else {
-							if (("").equals(answerKey)) {
-								answerKey = a.getLabel();
-							} else {
-								answerKey += "," + a.getLabel();
-							}
-						}
-					}
-				}
-				//multiple choice partial credit:
-				if (this.getTypeId().equals(TypeD.MULTIPLE_CHOICE) && this.getPartialCreditFlag()){
-					Double pc =  Double.valueOf(a.getPartialCredit()); //--mustansar
-					if (pc == null) {
-						pc = Double.valueOf(0d);
-					}
-					if(pc > 0){
-						String correct = rb.getString("correct");
-						if(("").equals(answerKey)){
-							answerKey = a.getLabel() + "&nbsp;<span style='color: green'>(" + pc + "%&nbsp;" + correct + ")</span>";
-						}else{
-							answerKey += ",&nbsp;" + a.getLabel() + "&nbsp;<span style='color: green'>(" + pc + "%&nbsp;" + correct + ")</span>";
-						}
-					}
-				}
-			}
-		}
-
-		return answerKey;
-	}
-
-  public int compareTo(ItemDataIfc o) {
-      return sequence.compareTo(o.getSequence());
   }
 
+  public TypeIfc getType() {
     /*
+    TypeFacadeQueriesAPI typeFacadeQueries = PersistenceService.getInstance().getTypeFacadeQueries();
+    TypeIfc type = typeFacadeQueries.getTypeFacadeById(this.typeId);
+    TypeD typeD = new TypeD(type.getAuthority(), type.getDomain(),
+                    type.getKeyword(), type.getDescription());
+    typeD.setTypeId(this.typeId);
+    return typeD;
+      */
+    return null;
+  }
+
+  public ArrayList getItemTextArray() {
+    ArrayList list = new ArrayList();
+    Iterator iter = itemTextSet.iterator();
+    while (iter.hasNext()) {
+      list.add(iter.next());
+    }
+    return list;
+  }
+
+  public ArrayList getItemTextArraySorted() {
+    ArrayList list = getItemTextArray();
+    Collections.sort(list);
+    return list;
+  }
+
+  public void setTriesAllowed(Integer triesAllowed) {
+    this.triesAllowed = triesAllowed;
+  }
+
+  public Integer getTriesAllowed() {
+    return this.triesAllowed;
+  }
+
+  /**
+   * This method return the answerKey for a matching question e.g. A:2, B:3, C:1, D:4 (where A, B &
+   * C is the answer label and 1,2 &3 are the itemText sequence
+   */
+  public String getAnswerKey() {
+    String answerKey = "";
+    ArrayList<ItemTextIfc> itemTextArray = getItemTextArraySorted();
+    if (itemTextArray.size() == 0) return answerKey;
+
+    if (this.getTypeId().equals(TypeD.EXTENDED_MATCHING_ITEMS)) {
+      Iterator itemTextIter = itemTextArray.iterator();
+      while (itemTextIter.hasNext()) {
+        ItemTextIfc itemText = (ItemTextIfc) itemTextIter.next();
+        if (itemText.isEmiQuestionItemText()) {
+          answerKey += itemText.getSequence() + ":";
+          List emiItems = itemText.getAnswerArraySorted();
+          Iterator emiItemsIter = emiItems.iterator();
+          while (emiItemsIter.hasNext()) {
+            AnswerIfc answer = (AnswerIfc) emiItemsIter.next();
+            if (answer.getIsCorrect()) {
+              answerKey += answer.getLabel();
+            }
+          }
+          answerKey += " ";
+        }
+      }
+      return answerKey;
+    } else if (typeId.equals(TypeD.MATCHING)) {
+
+      List<String> answerKeys = new ArrayList<>(itemTextArray.size());
+      for (ItemTextIfc question : itemTextArray) {
+        boolean isDistractor = true;
+
+        List<AnswerIfc> answersSorted = question.getAnswerArraySorted();
+        for (AnswerIfc answer : answersSorted) {
+          if (!getPartialCreditFlag() && answer.getIsCorrect()) {
+            answerKeys.add(question.getSequence() + ":" + answer.getLabel());
+            isDistractor = false;
+            break;
+          }
+        }
+
+        if (isDistractor) {
+          answerKeys.add(
+              question.getSequence()
+                  + ":"
+                  + rb.getString("choice_labels").split(":")[answersSorted.size()]);
+        }
+      }
+
+      answerKey = StringUtils.join(answerKeys, ", ");
+      return answerKey;
+    }
+
+    for (int i = 0; i < itemTextArray.size(); i++) {
+      ItemTextIfc text = (ItemTextIfc) itemTextArray.get(i);
+      List answers = text.getAnswerArraySorted();
+      for (int j = 0; j < answers.size(); j++) {
+        AnswerIfc a = (AnswerIfc) answers.get(j);
+        if (!this.getPartialCreditFlag() && (Boolean.TRUE).equals(a.getIsCorrect())) {
+          if (!this.getTypeId().equals(TypeD.MATCHING)) {
+            if (this.getTypeId().equals(TypeD.TRUE_FALSE)) {
+              answerKey = a.getText();
+            } else if (TypeD.CALCULATED_QUESTION.equals(this.getTypeId())) {
+              if (StringUtils.isEmpty(answerKey)) {
+                answerKey =
+                    a.getLabel() + " = " + a.getText().substring(0, a.getText().indexOf("|"));
+              } else {
+                answerKey +=
+                    "," + a.getLabel() + " = " + a.getText().substring(0, a.getText().indexOf("|"));
+              }
+            } else {
+              if (("").equals(answerKey)) {
+                answerKey = a.getLabel();
+              } else {
+                answerKey += "," + a.getLabel();
+              }
+            }
+          }
+        }
+        // multiple choice partial credit:
+        if (this.getTypeId().equals(TypeD.MULTIPLE_CHOICE) && this.getPartialCreditFlag()) {
+          Double pc = Double.valueOf(a.getPartialCredit()); // --mustansar
+          if (pc == null) {
+            pc = Double.valueOf(0d);
+          }
+          if (pc > 0) {
+            String correct = rb.getString("correct");
+            if (("").equals(answerKey)) {
+              answerKey =
+                  a.getLabel()
+                      + "&nbsp;<span style='color: green'>("
+                      + pc
+                      + "%&nbsp;"
+                      + correct
+                      + ")</span>";
+            } else {
+              answerKey +=
+                  ",&nbsp;"
+                      + a.getLabel()
+                      + "&nbsp;<span style='color: green'>("
+                      + pc
+                      + "%&nbsp;"
+                      + correct
+                      + ")</span>";
+            }
+          }
+        }
+      }
+    }
+
+    return answerKey;
+  }
+
+  public int compareTo(ItemDataIfc o) {
+    return sequence.compareTo(o.getSequence());
+  }
+
+  /*
   public ItemGradingData getLastItemGradingDataByAgent(){
     GradingService service = new GradingService();
     ItemGradingData i= service.getLastItemGradingDataByAgent(
@@ -784,33 +846,33 @@ public class PublishedItemData
   }
     */
 
-    public boolean getGeneralItemFbIsNotEmpty() {
-		return isNotEmpty(getGeneralItemFeedback());
-	}
+  public boolean getGeneralItemFbIsNotEmpty() {
+    return isNotEmpty(getGeneralItemFeedback());
+  }
 
-	public boolean getCorrectItemFbIsNotEmpty() {
-		return isNotEmpty(getCorrectItemFeedback());
-	}
+  public boolean getCorrectItemFbIsNotEmpty() {
+    return isNotEmpty(getCorrectItemFeedback());
+  }
 
-	public boolean getIncorrectItemFbIsNotEmpty() {
-		return isNotEmpty(getInCorrectItemFeedback());
-	}
+  public boolean getIncorrectItemFbIsNotEmpty() {
+    return isNotEmpty(getInCorrectItemFeedback());
+  }
 
-	public boolean isNotEmpty(String wyzText) {
+  public boolean isNotEmpty(String wyzText) {
 
-		if (wyzText != null) {
-			int index = 0;
-			String t = (wyzText.replaceAll("<.*?>", " ")).trim();
-			while (index < t.length()) {
-				char c = t.charAt(index);
-				if (Character.isLetterOrDigit(c)) {
-					return true;
-				}
-				index++;
-			}
-		}
-		return false;
-	}
+    if (wyzText != null) {
+      int index = 0;
+      String t = (wyzText.replaceAll("<.*?>", " ")).trim();
+      while (index < t.length()) {
+        char c = t.charAt(index);
+        if (Character.isLetterOrDigit(c)) {
+          return true;
+        }
+        index++;
+      }
+    }
+    return false;
+  }
 
   public Set getItemAttachmentSet() {
     return itemAttachmentSet;
@@ -821,7 +883,7 @@ public class PublishedItemData
   }
 
   public List<ItemAttachmentIfc> getItemAttachmentList() {
-    if ( this.itemAttachmentSet == null || this.itemAttachmentSet.isEmpty() ) {
+    if (this.itemAttachmentSet == null || this.itemAttachmentSet.isEmpty()) {
       return new ArrayList<>();
     }
     return new ArrayList<>(this.itemAttachmentSet);
@@ -829,7 +891,7 @@ public class PublishedItemData
 
   public Map<Long, ItemAttachmentIfc> getItemAttachmentMap() {
     final Map<Long, ItemAttachmentIfc> map = new HashMap<>();
-    if ( this.itemAttachmentSet == null || this.itemAttachmentSet.isEmpty() ) {
+    if (this.itemAttachmentSet == null || this.itemAttachmentSet.isEmpty()) {
       return map;
     }
     for (ItemAttachmentIfc a : this.itemAttachmentSet) {
@@ -839,10 +901,10 @@ public class PublishedItemData
   }
 
   public void addItemAttachment(ItemAttachmentIfc attachment) {
-    if ( attachment == null ) {
+    if (attachment == null) {
       return;
     }
-    if ( this.itemAttachmentSet == null ) {
+    if (this.itemAttachmentSet == null) {
       this.itemAttachmentSet = new HashSet<>();
     }
     attachment.setItem(this);
@@ -850,16 +912,16 @@ public class PublishedItemData
   }
 
   public void removeItemAttachmentById(Long attachmentId) {
-    if ( attachmentId == null ) {
+    if (attachmentId == null) {
       return;
     }
-    if ( this.itemAttachmentSet == null || this.itemAttachmentSet.isEmpty() ) {
+    if (this.itemAttachmentSet == null || this.itemAttachmentSet.isEmpty()) {
       return;
     }
     Iterator i = this.itemAttachmentSet.iterator();
-    while ( i.hasNext() ) {
-      final ItemAttachmentIfc a = (ItemAttachmentIfc)i.next();
-      if ( attachmentId.equals(a.getAttachmentId()) ) {
+    while (i.hasNext()) {
+      final ItemAttachmentIfc a = (ItemAttachmentIfc) i.next();
+      if (attachmentId.equals(a.getAttachmentId())) {
         i.remove();
         a.setItem(null);
       }
@@ -867,263 +929,260 @@ public class PublishedItemData
   }
 
   public void removeItemAttachment(ItemAttachmentIfc attachment) {
-    if ( attachment == null ) {
+    if (attachment == null) {
       return;
     }
     attachment.setItem(null);
-    if ( this.itemAttachmentSet == null || this.itemAttachmentSet.isEmpty() ) {
+    if (this.itemAttachmentSet == null || this.itemAttachmentSet.isEmpty()) {
       return;
     }
     this.itemAttachmentSet.remove(attachment);
   }
-  
-  
+
   public Boolean getPartialCreditFlag() {
-	  if (partialCreditFlag == null) {
-		  return Boolean.FALSE;
-	  }
-	  return partialCreditFlag;
+    if (partialCreditFlag == null) {
+      return Boolean.FALSE;
+    }
+    return partialCreditFlag;
   }
 
   public void setPartialCreditFlag(Boolean partialCreditFlag) {
-	  this.partialCreditFlag = partialCreditFlag;
+    this.partialCreditFlag = partialCreditFlag;
   }
-  
 
   public String getLeadInText() {
-	if (leadInText == null) {
-		setThemeAndLeadInText();
-	}
-	return leadInText;
+    if (leadInText == null) {
+      setThemeAndLeadInText();
+    }
+    return leadInText;
   }
 
   public String getThemeText() {
-	if (themeText == null) {
-		setThemeAndLeadInText();
-	}
-	return themeText;
+    if (themeText == null) {
+      setThemeAndLeadInText();
+    }
+    return themeText;
   }
 
   private void setThemeAndLeadInText() {
-		if (TypeD.EXTENDED_MATCHING_ITEMS.equals(getTypeId())) {
-			boolean themeTextIsSet = false, leadInTextIsSet = false;
-			Iterator iter = itemTextSet.iterator();
-			while (iter.hasNext()) {
-				ItemTextIfc itemText= (ItemTextIfc) iter.next();
-				if (itemText.getSequence().equals(ItemTextIfc.EMI_THEME_TEXT_SEQUENCE)) {
-					themeText = itemText.getText();
-					themeTextIsSet = true;
-				}
-				if (itemText.getSequence().equals(ItemTextIfc.EMI_LEAD_IN_TEXT_SEQUENCE)) {
-					leadInText = itemText.getText();
-					leadInTextIsSet = true;
-				}
-				
-				if (themeTextIsSet && leadInTextIsSet) {
-					return;
-				}
-			}
-		}
-	  }
+    if (TypeD.EXTENDED_MATCHING_ITEMS.equals(getTypeId())) {
+      boolean themeTextIsSet = false, leadInTextIsSet = false;
+      Iterator iter = itemTextSet.iterator();
+      while (iter.hasNext()) {
+        ItemTextIfc itemText = (ItemTextIfc) iter.next();
+        if (itemText.getSequence().equals(ItemTextIfc.EMI_THEME_TEXT_SEQUENCE)) {
+          themeText = itemText.getText();
+          themeTextIsSet = true;
+        }
+        if (itemText.getSequence().equals(ItemTextIfc.EMI_LEAD_IN_TEXT_SEQUENCE)) {
+          leadInText = itemText.getText();
+          leadInTextIsSet = true;
+        }
 
-	public int getNumberOfCorrectEmiOptions() {
-		int count=0;
-		Iterator itemTextIter = itemTextSet.iterator();
-		while (itemTextIter.hasNext()) {
-			ItemTextIfc itemText = (ItemTextIfc)itemTextIter.next();
-			if (!itemText.isEmiQuestionItemText()) continue;
-			Iterator answerIter = itemText.getAnswerSet().iterator();
-			while (answerIter.hasNext()) {
-				AnswerIfc answer = (AnswerIfc) answerIter.next();
-				if (answer.getIsCorrect()) count++;
-			}
-		}
-		return count;
-	}
-  
-	//available option labels for EMI answers
-	public String getEmiAnswerOptionLabels() {
-		String emiAnswerOptionLabels = null;
-		if (TypeD.EXTENDED_MATCHING_ITEMS.equals(getTypeId())) {
-			if (getIsAnswerOptionsSimple()) {
-				emiAnswerOptionLabels = "";
-				Iterator iter = getEmiAnswerOptions().iterator();
-				while (iter.hasNext()) {
-					AnswerIfc answer = (AnswerIfc) iter.next();
-					emiAnswerOptionLabels += answer.getLabel();
-				}
-			}
-			else { // Rich
-				emiAnswerOptionLabels = ItemDataIfc.ANSWER_OPTION_LABELS.substring(0, getAnswerOptionsRichCount().intValue());
-			}
-		}
-		return emiAnswerOptionLabels;
-	}
-	
-	public boolean isValidEmiAnswerOptionLabel(String label) {
-		if (label == null) return false;
-		String validOptionLabels = getEmiAnswerOptionLabels();
-		if (label.length()==1 && validOptionLabels.contains(label)) {
-			return true;
-		}
-		return false;
-	}
-	
-	  public List getEmiAnswerOptions() {
-		  if (!typeId.equals(TypeD.EXTENDED_MATCHING_ITEMS)) return null;
-		  ItemTextIfc itemText = getItemTextBySequence(ItemTextIfc.EMI_ANSWER_OPTIONS_SEQUENCE);  
-		  if (itemText != null) {
-			    return itemText.getAnswerArraySorted();
-		  }
-		  return null;
-	  }
-	  
-	  public ArrayList getEmiQuestionAnswerCombinations() {
-		  if (!typeId.equals(TypeD.EXTENDED_MATCHING_ITEMS)) return null;
-		  Iterator iter = getItemTextArraySorted().iterator();
-		  ArrayList emiQuestionAnswerCombinations = new ArrayList();
-		  while (iter.hasNext()) {
-			  ItemTextIfc itemText = (ItemTextIfc)iter.next();
-			  if (itemText.isEmiQuestionItemText()) {
-				  emiQuestionAnswerCombinations.add(itemText);
-			  }
-		  }
-		  return emiQuestionAnswerCombinations;
-	  }
-	  
-	  public ItemTextIfc getItemTextBySequence(Long itemTextSequence) {
-		  ItemTextIfc itemText = null;  
-		  Iterator itemTextIter = itemTextSet.iterator();
-		  while (itemTextIter.hasNext()) {
-			  itemText = (ItemTextIfc) itemTextIter.next();
-			  if (itemText.getSequence().equals(itemTextSequence)) {
-				  return itemText;
-			  }
-		  }
-		  return null;
-	  }
-	  
-		public Integer getAnswerOptionsRichCount() {
-			return answerOptionsRichCount;
-		}
-
-		public void setAnswerOptionsRichCount(Integer answerOptionsRichCount) {
-			this.answerOptionsRichCount = answerOptionsRichCount;
-		}	  
-		  
-		public Integer getAnswerOptionsSimpleOrRich() {
-			return answerOptionsSimpleOrRich;
-		}
-
-		public void setAnswerOptionsSimpleOrRich(Integer answerOptionsSimpleOrRich) {
-			this.answerOptionsSimpleOrRich = answerOptionsSimpleOrRich;
-		}
-		
-		  public String getEmiAnswerOptionsRichText() {
-			  if (!typeId.equals(TypeD.EXTENDED_MATCHING_ITEMS)) return null;
-			  ItemTextIfc itemText = getItemTextBySequence(ItemTextIfc.EMI_ANSWER_OPTIONS_SEQUENCE);  
-			  if (itemText != null) {
-				    return itemText.getText();
-			  }
-			  return null;
-		  }
-
-		  public boolean getIsAnswerOptionsSimple() {
-			  return this.getAnswerOptionsSimpleOrRich().equals(ItemDataIfc.ANSWER_OPTIONS_SIMPLE);
-		  }
-
-		  public boolean getIsAnswerOptionsRich() {
-			  return this.getAnswerOptionsSimpleOrRich().equals(ItemDataIfc.ANSWER_OPTIONS_RICH);
-		  }
-
-  public String[] getRowChoices(){
-
-	  ArrayList itemTextArray = getItemTextArraySorted();
-
-	  List<String> stringList = new ArrayList<String>();
-
-	  for(int i=0; i<itemTextArray.size();i++) {
-		  String str = ((ItemTextIfc) itemTextArray.get(i)).getText();
-		  if(str!= null && str.trim().length() > 0) {
-			  stringList.add(str);
-		  }
-	  }
-
-	  String [] rowChoices = stringList.toArray(new String[stringList.size()]);
-
-	  return rowChoices;	 
+        if (themeTextIsSet && leadInTextIsSet) {
+          return;
+        }
+      }
+    }
   }
-  
+
+  public int getNumberOfCorrectEmiOptions() {
+    int count = 0;
+    Iterator itemTextIter = itemTextSet.iterator();
+    while (itemTextIter.hasNext()) {
+      ItemTextIfc itemText = (ItemTextIfc) itemTextIter.next();
+      if (!itemText.isEmiQuestionItemText()) continue;
+      Iterator answerIter = itemText.getAnswerSet().iterator();
+      while (answerIter.hasNext()) {
+        AnswerIfc answer = (AnswerIfc) answerIter.next();
+        if (answer.getIsCorrect()) count++;
+      }
+    }
+    return count;
+  }
+
+  // available option labels for EMI answers
+  public String getEmiAnswerOptionLabels() {
+    String emiAnswerOptionLabels = null;
+    if (TypeD.EXTENDED_MATCHING_ITEMS.equals(getTypeId())) {
+      if (getIsAnswerOptionsSimple()) {
+        emiAnswerOptionLabels = "";
+        Iterator iter = getEmiAnswerOptions().iterator();
+        while (iter.hasNext()) {
+          AnswerIfc answer = (AnswerIfc) iter.next();
+          emiAnswerOptionLabels += answer.getLabel();
+        }
+      } else { // Rich
+        emiAnswerOptionLabels =
+            ItemDataIfc.ANSWER_OPTION_LABELS.substring(0, getAnswerOptionsRichCount().intValue());
+      }
+    }
+    return emiAnswerOptionLabels;
+  }
+
+  public boolean isValidEmiAnswerOptionLabel(String label) {
+    if (label == null) return false;
+    String validOptionLabels = getEmiAnswerOptionLabels();
+    if (label.length() == 1 && validOptionLabels.contains(label)) {
+      return true;
+    }
+    return false;
+  }
+
+  public List getEmiAnswerOptions() {
+    if (!typeId.equals(TypeD.EXTENDED_MATCHING_ITEMS)) return null;
+    ItemTextIfc itemText = getItemTextBySequence(ItemTextIfc.EMI_ANSWER_OPTIONS_SEQUENCE);
+    if (itemText != null) {
+      return itemText.getAnswerArraySorted();
+    }
+    return null;
+  }
+
+  public ArrayList getEmiQuestionAnswerCombinations() {
+    if (!typeId.equals(TypeD.EXTENDED_MATCHING_ITEMS)) return null;
+    Iterator iter = getItemTextArraySorted().iterator();
+    ArrayList emiQuestionAnswerCombinations = new ArrayList();
+    while (iter.hasNext()) {
+      ItemTextIfc itemText = (ItemTextIfc) iter.next();
+      if (itemText.isEmiQuestionItemText()) {
+        emiQuestionAnswerCombinations.add(itemText);
+      }
+    }
+    return emiQuestionAnswerCombinations;
+  }
+
+  public ItemTextIfc getItemTextBySequence(Long itemTextSequence) {
+    ItemTextIfc itemText = null;
+    Iterator itemTextIter = itemTextSet.iterator();
+    while (itemTextIter.hasNext()) {
+      itemText = (ItemTextIfc) itemTextIter.next();
+      if (itemText.getSequence().equals(itemTextSequence)) {
+        return itemText;
+      }
+    }
+    return null;
+  }
+
+  public Integer getAnswerOptionsRichCount() {
+    return answerOptionsRichCount;
+  }
+
+  public void setAnswerOptionsRichCount(Integer answerOptionsRichCount) {
+    this.answerOptionsRichCount = answerOptionsRichCount;
+  }
+
+  public Integer getAnswerOptionsSimpleOrRich() {
+    return answerOptionsSimpleOrRich;
+  }
+
+  public void setAnswerOptionsSimpleOrRich(Integer answerOptionsSimpleOrRich) {
+    this.answerOptionsSimpleOrRich = answerOptionsSimpleOrRich;
+  }
+
+  public String getEmiAnswerOptionsRichText() {
+    if (!typeId.equals(TypeD.EXTENDED_MATCHING_ITEMS)) return null;
+    ItemTextIfc itemText = getItemTextBySequence(ItemTextIfc.EMI_ANSWER_OPTIONS_SEQUENCE);
+    if (itemText != null) {
+      return itemText.getText();
+    }
+    return null;
+  }
+
+  public boolean getIsAnswerOptionsSimple() {
+    return this.getAnswerOptionsSimpleOrRich().equals(ItemDataIfc.ANSWER_OPTIONS_SIMPLE);
+  }
+
+  public boolean getIsAnswerOptionsRich() {
+    return this.getAnswerOptionsSimpleOrRich().equals(ItemDataIfc.ANSWER_OPTIONS_RICH);
+  }
+
+  public String[] getRowChoices() {
+
+    ArrayList itemTextArray = getItemTextArraySorted();
+
+    List<String> stringList = new ArrayList<String>();
+
+    for (int i = 0; i < itemTextArray.size(); i++) {
+      String str = ((ItemTextIfc) itemTextArray.get(i)).getText();
+      if (str != null && str.trim().length() > 0) {
+        stringList.add(str);
+      }
+    }
+
+    String[] rowChoices = stringList.toArray(new String[stringList.size()]);
+
+    return rowChoices;
+  }
+
   public List<Integer> getColumnIndexList() {
 
-	  List<Integer> columnIndexList = new ArrayList<Integer>();
-	  List itemTextArray = getItemTextArraySorted();
-	  List answerArray = ((ItemTextIfc)itemTextArray.get(0)).getAnswerArraySorted();  
-	  List<String> stringList = new ArrayList<String>();
+    List<Integer> columnIndexList = new ArrayList<Integer>();
+    List itemTextArray = getItemTextArraySorted();
+    List answerArray = ((ItemTextIfc) itemTextArray.get(0)).getAnswerArraySorted();
+    List<String> stringList = new ArrayList<String>();
 
-	  for(int i=0; i<answerArray.size();i++) {
-		  String str = ((AnswerIfc) answerArray.get(i)).getText();
-		  if(str!= null && str.trim().length() > 0) {
-			  stringList.add(str);
-		  }
-	  }
-	  for (int k=0; k< stringList.size(); k++){
-		  columnIndexList.add(Integer.valueOf(k));
-	  }
-	  return columnIndexList;
+    for (int i = 0; i < answerArray.size(); i++) {
+      String str = ((AnswerIfc) answerArray.get(i)).getText();
+      if (str != null && str.trim().length() > 0) {
+        stringList.add(str);
+      }
+    }
+    for (int k = 0; k < stringList.size(); k++) {
+      columnIndexList.add(Integer.valueOf(k));
+    }
+    return columnIndexList;
   }
 
   public String[] getColumnChoices() {
-	  List itemTextArray = getItemTextArraySorted();
-	  List answerArray = ((ItemTextIfc)itemTextArray.get(0)).getAnswerArraySorted();   
-	  List<String> stringList = new ArrayList<String>();
+    List itemTextArray = getItemTextArraySorted();
+    List answerArray = ((ItemTextIfc) itemTextArray.get(0)).getAnswerArraySorted();
+    List<String> stringList = new ArrayList<String>();
 
-	  for(int i=0; i<answerArray.size();i++) {
-		  String str = ((AnswerIfc) answerArray.get(i)).getText();
-		  if(str!= null && str.trim().length() > 0) {
-			  stringList.add(str);
-		  }
-	  }
-	  String [] columnChoices = stringList.toArray(new String[stringList.size()]);
+    for (int i = 0; i < answerArray.size(); i++) {
+      String str = ((AnswerIfc) answerArray.get(i)).getText();
+      if (str != null && str.trim().length() > 0) {
+        stringList.add(str);
+      }
+    }
+    String[] columnChoices = stringList.toArray(new String[stringList.size()]);
 
-	  return columnChoices;
-
+    return columnChoices;
   }
 
-  public boolean getAddCommentFlag(){
-	  if (getItemMetaDataByLabel(ItemMetaDataIfc.ADD_COMMENT_MATRIX) != null)
-		  return Boolean.parseBoolean(getItemMetaDataByLabel(ItemMetaDataIfc.ADD_COMMENT_MATRIX));
-	  return false;
+  public boolean getAddCommentFlag() {
+    if (getItemMetaDataByLabel(ItemMetaDataIfc.ADD_COMMENT_MATRIX) != null)
+      return Boolean.parseBoolean(getItemMetaDataByLabel(ItemMetaDataIfc.ADD_COMMENT_MATRIX));
+    return false;
   }
 
-  public String getCommentField(){
-	  if (getItemMetaDataByLabel(ItemMetaDataIfc.ADD_COMMENT_MATRIX) != null && getItemMetaDataByLabel(ItemMetaDataIfc.ADD_COMMENT_MATRIX).equalsIgnoreCase("true"))
-		  return (String)(getItemMetaDataByLabel(ItemMetaDataIfc.MX_SURVEY_QUESTION_COMMENTFIELD));
-	  return null;
+  public String getCommentField() {
+    if (getItemMetaDataByLabel(ItemMetaDataIfc.ADD_COMMENT_MATRIX) != null
+        && getItemMetaDataByLabel(ItemMetaDataIfc.ADD_COMMENT_MATRIX).equalsIgnoreCase("true"))
+      return (String) (getItemMetaDataByLabel(ItemMetaDataIfc.MX_SURVEY_QUESTION_COMMENTFIELD));
+    return null;
   }
 
   public String getRelativeWidthStyle() {
-	  String width = (String)(getItemMetaDataByLabel(ItemMetaDataIfc.MX_SURVEY_RELATIVE_WIDTH));
-	  if (width != null && Integer.valueOf(width) != 0)
-		  return "width:" + width + "%";
-	  else
-		  return "";
+    String width = (String) (getItemMetaDataByLabel(ItemMetaDataIfc.MX_SURVEY_RELATIVE_WIDTH));
+    if (width != null && Integer.valueOf(width) != 0) return "width:" + width + "%";
+    else return "";
   }
+
   public String getImageMapSrc() {
-	  return getItemMetaDataByLabel(ItemMetaDataIfc.IMAGE_MAP_SRC);
+    return getItemMetaDataByLabel(ItemMetaDataIfc.IMAGE_MAP_SRC);
   }
 
   public String getImageMapAltText() {
-      return getItemMetaDataByLabel(ItemMetaDataIfc.IMAGE_MAP_ALT_TEXT);
+    return getItemMetaDataByLabel(ItemMetaDataIfc.IMAGE_MAP_ALT_TEXT);
   }
 
- public Double getMinScore() {
-         return minScore;
- }
-	  	 
- public void setMinScore(Double minScore) {
-         this.minScore = minScore;
- }
+  public Double getMinScore() {
+    return minScore;
+  }
+
+  public void setMinScore(Double minScore) {
+    this.minScore = minScore;
+  }
 
   private String convertTagListToJsonString(Set<ItemTagIfc> itemTagSet) {
 
@@ -1139,7 +1198,14 @@ public class PublishedItemData
         String tagId = tagToShow.getTagId();
         String tagLabel = tagToShow.getTagLabel();
         String tagCollectionName = tagToShow.getTagCollectionName();
-        tagsListToJson += "{\"tagId\":\"" + tagId + "\",\"tagLabel\":\"" + tagLabel + "\",\"tagCollectionName\":\"" + tagCollectionName + "\"}";
+        tagsListToJson +=
+            "{\"tagId\":\""
+                + tagId
+                + "\",\"tagLabel\":\""
+                + tagLabel
+                + "\",\"tagCollectionName\":\""
+                + tagCollectionName
+                + "\"}";
         more = true;
       }
     }

@@ -24,22 +24,19 @@
 package examples;
 
 import groovy.lang.GroovyClassLoader;
-
 import java.io.ByteArrayInputStream;
 import java.io.InputStream;
-
 import lombok.extern.slf4j.Slf4j;
 import org.radeox.macro.Macro;
 
 // cut:start-1
 @Slf4j
-public class GroovyMacroCompiler  {
- public Macro compileMacro(String macroSource) {
+public class GroovyMacroCompiler {
+  public Macro compileMacro(String macroSource) {
     Macro macro = null;
     try {
       GroovyClassLoader gcl = new GroovyClassLoader();
-      InputStream is = new ByteArrayInputStream(
-          macroSource.getBytes());
+      InputStream is = new ByteArrayInputStream(macroSource.getBytes());
       Class clazz = gcl.parseClass(is, "Macro.groovy");
       Object aScript = clazz.newInstance();
       macro = (Macro) aScript;
@@ -50,4 +47,3 @@ public class GroovyMacroCompiler  {
   }
 }
 // cut:end-1
-

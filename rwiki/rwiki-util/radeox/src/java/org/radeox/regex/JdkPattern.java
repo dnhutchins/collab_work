@@ -26,40 +26,36 @@ package org.radeox.regex;
 /*
  * Class which stores regular expressions Implementation for regex package in
  * JDK 1.4 @author stephan @team sonicteam
- * 
+ *
  * @version $Id$
  */
 
-public class JdkPattern implements Pattern
-{
-	private String regex;
+public class JdkPattern implements Pattern {
+  private String regex;
 
-	private boolean multiline;
+  private boolean multiline;
 
-	private java.util.regex.Pattern internPattern;
+  private java.util.regex.Pattern internPattern;
 
-	public JdkPattern(String regex, boolean multiline)
-	{
-		this.regex = regex;
-		this.multiline = multiline;
+  public JdkPattern(String regex, boolean multiline) {
+    this.regex = regex;
+    this.multiline = multiline;
 
-		internPattern = java.util.regex.Pattern.compile(regex,
-				java.util.regex.Pattern.DOTALL
-						| (multiline ? java.util.regex.Pattern.MULTILINE : 0));
-	}
+    internPattern =
+        java.util.regex.Pattern.compile(
+            regex,
+            java.util.regex.Pattern.DOTALL | (multiline ? java.util.regex.Pattern.MULTILINE : 0));
+  }
 
-	protected java.util.regex.Pattern getPattern()
-	{
-		return internPattern;
-	}
+  protected java.util.regex.Pattern getPattern() {
+    return internPattern;
+  }
 
-	public String getRegex()
-	{
-		return regex;
-	}
+  public String getRegex() {
+    return regex;
+  }
 
-	public boolean getMultiline()
-	{
-		return multiline;
-	}
+  public boolean getMultiline() {
+    return multiline;
+  }
 }

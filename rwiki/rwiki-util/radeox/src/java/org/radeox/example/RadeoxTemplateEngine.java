@@ -19,7 +19,7 @@
  * org.radeox.engine.context.BaseRenderContext; import java.io.IOException;
  * import java.io.Reader; import java.io.StringReader; /** Groovy Template
  * Engine which uses Radeox to render text markup @author Stephan J. Schmidt
- * 
+ *
  * @version $Id: RadeoxTemplateEngine.java 7707 2006-04-12 17:30:19Z
  *          ian@caret.cam.ac.uk $ / public class RadeoxTemplateEngine extends
  *          TemplateEngine { public Template createTemplate(Reader reader)

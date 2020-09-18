@@ -1,19 +1,16 @@
 /**
- * $URL$
- * $Id$
+ * $URL$ $Id$
  *
- * Copyright (c) 2006-2009 The Sakai Foundation
+ * <p>Copyright (c) 2006-2009 The Sakai Foundation
  *
- * Licensed under the Educational Community License, Version 2.0 (the "License");
- * you may not use this file except in compliance with the License.
- * You may obtain a copy of the License at
+ * <p>Licensed under the Educational Community License, Version 2.0 (the "License"); you may not use
+ * this file except in compliance with the License. You may obtain a copy of the License at
  *
- *             http://www.opensource.org/licenses/ECL-2.0
+ * <p>http://www.opensource.org/licenses/ECL-2.0
  *
- * Unless required by applicable law or agreed to in writing, software
- * distributed under the License is distributed on an "AS IS" BASIS,
- * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
- * See the License for the specific language governing permissions and
+ * <p>Unless required by applicable law or agreed to in writing, software distributed under the
+ * License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either
+ * express or implied. See the License for the specific language governing permissions and
  * limitations under the License.
  */
 package org.sakaiproject.sitestats.tool.wicket.components;
@@ -21,7 +18,6 @@ package org.sakaiproject.sitestats.tool.wicket.components;
 import java.io.Serializable;
 import java.util.Collection;
 import java.util.Iterator;
-
 import org.apache.wicket.WicketRuntimeException;
 import org.apache.wicket.extensions.markup.html.form.select.SelectOption;
 import org.apache.wicket.markup.ComponentTag;
@@ -31,101 +27,97 @@ import org.apache.wicket.markup.repeater.RepeatingView;
 import org.apache.wicket.model.IModel;
 import org.apache.wicket.model.Model;
 
-
 public class StylableSelectOptions extends RepeatingView {
-	private static final long				serialVersionUID	= 1L;
-	private boolean							recreateChoices		= false;
-	private final IStylableOptionRenderer	renderer;
+  private static final long serialVersionUID = 1L;
+  private boolean recreateChoices = false;
+  private final IStylableOptionRenderer renderer;
 
-	public StylableSelectOptions(String id, IModel model, IStylableOptionRenderer renderer) {
-		super(id, model);
-		this.renderer = renderer;
-		setRenderBodyOnly(true);
-	}
-	
-	public StylableSelectOptions(String id, Collection elements, IStylableOptionRenderer renderer) {
-		this(id, new Model((Serializable)elements), renderer);
-	}
+  public StylableSelectOptions(String id, IModel model, IStylableOptionRenderer renderer) {
+    super(id, model);
+    this.renderer = renderer;
+    setRenderBodyOnly(true);
+  }
 
-	/**
-	 * Controls whether or not SelectChoice objects are recreated every request
-	 * 
-	 * @param refresh
-	 * @return this for chaining
-	 */
-	public StylableSelectOptions setRecreateChoices(boolean refresh) {
-		recreateChoices = refresh;
-		return this;
-	}
+  public StylableSelectOptions(String id, Collection elements, IStylableOptionRenderer renderer) {
+    this(id, new Model((Serializable) elements), renderer);
+  }
 
-	/**
-	 * @see org.apache.wicket.Component#onBeforeRender()
-	 */
-	protected final void onPopulate() {
-		if(size() == 0 || recreateChoices){
-			// populate this repeating view with SelectOption components
-			removeAll();
+  /**
+   * Controls whether or not SelectChoice objects are recreated every request
+   *
+   * @param refresh
+   * @return this for chaining
+   */
+  public StylableSelectOptions setRecreateChoices(boolean refresh) {
+    recreateChoices = refresh;
+    return this;
+  }
 
-			Object modelObject = getDefaultModelObject();
+  /** @see org.apache.wicket.Component#onBeforeRender() */
+  protected final void onPopulate() {
+    if (size() == 0 || recreateChoices) {
+      // populate this repeating view with SelectOption components
+      removeAll();
 
-			if(modelObject != null){
-				if(!(modelObject instanceof Collection)){
-					throw new WicketRuntimeException("Model object " + modelObject + " not a collection");
-				}
+      Object modelObject = getDefaultModelObject();
 
-				// iterator over model objects for SelectOption components
-				Iterator it = ((Collection) modelObject).iterator();
+      if (modelObject != null) {
+        if (!(modelObject instanceof Collection)) {
+          throw new WicketRuntimeException("Model object " + modelObject + " not a collection");
+        }
 
-				while (it.hasNext()){
-					// we need a container to represent a row in repeater
-					WebMarkupContainer row = new WebMarkupContainer(newChildId());
-					row.setRenderBodyOnly(true);
-					add(row);
+        // iterator over model objects for SelectOption components
+        Iterator it = ((Collection) modelObject).iterator();
 
-					// we add our actual SelectOption component to the row
-					Object value = it.next();
-					String text = renderer.getDisplayValue(value);
-					IModel model = renderer.getModel(value);
-					String style = renderer.getStyle(value);
-					row.add(newOption(text, model, style));
-				}
-			}
-		}
-	}
-	
-	protected SelectOption newOption(String text, IModel model, String style) {
-		return new StylableSelectOption("option", model, text, style);
-	}
-	
-	private static class StylableSelectOption extends SelectOption {
-		private static final long	serialVersionUID	= 1L;
+        while (it.hasNext()) {
+          // we need a container to represent a row in repeater
+          WebMarkupContainer row = new WebMarkupContainer(newChildId());
+          row.setRenderBodyOnly(true);
+          add(row);
 
-		private final String		text;
-		private final String		style;
+          // we add our actual SelectOption component to the row
+          Object value = it.next();
+          String text = renderer.getDisplayValue(value);
+          IModel model = renderer.getModel(value);
+          String style = renderer.getStyle(value);
+          row.add(newOption(text, model, style));
+        }
+      }
+    }
+  }
 
-		/**
-		 * @param id
-		 * @param model
-		 * @param text
-		 */
-		public StylableSelectOption(String id, IModel model, String text, String style) {
-			super(id, model);
-			this.text = text;
-			this.style = style;
-			setIgnoreAttributeModifier(false);
-		}
+  protected SelectOption newOption(String text, IModel model, String style) {
+    return new StylableSelectOption("option", model, text, style);
+  }
 
-		public void onComponentTagBody(MarkupStream markupStream, ComponentTag openTag) {
-			replaceComponentTagBody(markupStream, openTag, text);
-		}
-		
-		@Override
-		protected void onComponentTag(ComponentTag tag) {
-			if(style != null && !"null".equals(style)) {
-				tag.put("style", style);
-			}
-			super.onComponentTag(tag);
-		}
+  private static class StylableSelectOption extends SelectOption {
+    private static final long serialVersionUID = 1L;
 
-	}
+    private final String text;
+    private final String style;
+
+    /**
+     * @param id
+     * @param model
+     * @param text
+     */
+    public StylableSelectOption(String id, IModel model, String text, String style) {
+      super(id, model);
+      this.text = text;
+      this.style = style;
+      setIgnoreAttributeModifier(false);
+    }
+
+    public void onComponentTagBody(MarkupStream markupStream, ComponentTag openTag) {
+      replaceComponentTagBody(markupStream, openTag, text);
+    }
+
+    @Override
+    protected void onComponentTag(ComponentTag tag) {
+      if (style != null && !"null".equals(style)) {
+        tag.put("style", style);
+      }
+      super.onComponentTag(tag);
+    }
+  }
 }

@@ -1,24 +1,21 @@
-/**********************************************************************************
- * $URL$
- * $Id$
- ***********************************************************************************
+/**
+ * ******************************************************************************** $URL$ $Id$
+ * **********************************************************************************
  *
- * Copyright (c) 2005, 2006, 2007, 2008, 2009 The Sakai Foundation
+ * <p>Copyright (c) 2005, 2006, 2007, 2008, 2009 The Sakai Foundation
  *
- * Licensed under the Educational Community License, Version 2.0 (the "License");
- * you may not use this file except in compliance with the License.
- * You may obtain a copy of the License at
+ * <p>Licensed under the Educational Community License, Version 2.0 (the "License"); you may not use
+ * this file except in compliance with the License. You may obtain a copy of the License at
  *
- *       http://www.opensource.org/licenses/ECL-2.0
+ * <p>http://www.opensource.org/licenses/ECL-2.0
  *
- * Unless required by applicable law or agreed to in writing, software
- * distributed under the License is distributed on an "AS IS" BASIS,
- * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
- * See the License for the specific language governing permissions and
+ * <p>Unless required by applicable law or agreed to in writing, software distributed under the
+ * License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either
+ * express or implied. See the License for the specific language governing permissions and
  * limitations under the License.
  *
- **********************************************************************************/
-
+ * <p>********************************************************************************
+ */
 package org.sakaiproject.tool.assessment.qti.helper;
 
 import java.io.IOException;
@@ -27,19 +24,17 @@ import java.io.InputStreamReader;
 import java.io.StringReader;
 import java.io.StringWriter;
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
-
 import javax.xml.parsers.DocumentBuilder;
 import javax.xml.parsers.DocumentBuilderFactory;
 import javax.xml.parsers.ParserConfigurationException;
-
 import lombok.extern.slf4j.Slf4j;
 import org.jaxen.JaxenException;
 import org.jaxen.XPath;
 import org.jaxen.dom.DOMXPath;
+import org.sakaiproject.tool.assessment.qti.constants.QTIVersion;
 import org.springframework.core.io.ClassPathResource;
 import org.w3c.dom.Attr;
 import org.w3c.dom.CharacterData;
@@ -51,25 +46,26 @@ import org.w3c.dom.Text;
 import org.xml.sax.InputSource;
 import org.xml.sax.SAXException;
 
-import org.sakaiproject.tool.assessment.qti.constants.QTIVersion;
-
 /**
- * <p>Utility to load XML templates from Sprint context or local file system.</p>
- * <p> </p>
- * <p>Copyright: Copyright (c) 2005 Sakai</p>
- * <p> </p>
+ * Utility to load XML templates from Sprint context or local file system.
+ *
+ * <p>
+ *
+ * <p>Copyright: Copyright (c) 2005 Sakai
+ *
+ * <p>
+ *
  * @author Ed Smiley esmiley@stanford.edu
  * @version $Id$
  */
 @Slf4j
-public class AuthoringXml
-{
+public class AuthoringXml {
 
   public static final String SETTINGS_FILE = "SAM.properties";
   // paths
   public static final String TEMPLATE_PATH = "xml/author/";
   public static final String SURVEY_PATH = "survey/";
-  //assessment template
+  // assessment template
   public static final String ASSESSMENT = "assessmentTemplate.xml";
   // section template
   public static final String SECTION = "sectionTemplate.xml";
@@ -88,21 +84,19 @@ public class AuthoringXml
   public static final String ITEM_MATCHING = "matchTemplate.xml";
   public static final String ITEM_MXSURVEY = "mxSurveyTemplate.xml";
   public static final String ITEM_CALCQ = "calculatedQuestionTemplate.xml"; // CALCULATED_QUESTION
-  public static final String ITEM_IMAGMQ = "imageMapTemplate.xml"; // IMAGEMAP_QUESTION. For future use. Empty template
+  public static final String ITEM_IMAGMQ =
+      "imageMapTemplate.xml"; // IMAGEMAP_QUESTION. For future use. Empty template
   public static final String ITEM_EMI = "emiTemplate.xml";
 
   public static final String SURVEY_10 = SURVEY_PATH + "10.xml";
   public static final String SURVEY_5 = SURVEY_PATH + "5.xml";
   public static final String SURVEY_AGREE = SURVEY_PATH + "AGREE.xml";
   public static final String SURVEY_AVERAGE = SURVEY_PATH + "AVERAGE.xml";
-  public static final String SURVEY_EXCELLENT = SURVEY_PATH +
-    "EXCELLENT.xml";
-  public static final String SURVEY_STRONGLY = SURVEY_PATH +
-    "STRONGLY_AGREE.xml";
-  public static final String SURVEY_UNDECIDED = SURVEY_PATH +
-    "UNDECIDED.xml";
+  public static final String SURVEY_EXCELLENT = SURVEY_PATH + "EXCELLENT.xml";
+  public static final String SURVEY_STRONGLY = SURVEY_PATH + "STRONGLY_AGREE.xml";
+  public static final String SURVEY_UNDECIDED = SURVEY_PATH + "UNDECIDED.xml";
   public static final String SURVEY_YES = SURVEY_PATH + "YES.xml";
-  
+
   private static final String QTI_12_PATH = "v1p2";
   private static final String QTI_20_PATH = "v2p0";
 
@@ -110,167 +104,144 @@ public class AuthoringXml
   private int qtiVersion;
   private String qtiPath;
 
-  public AuthoringXml(int qtiVersion)
-  {
+  public AuthoringXml(int qtiVersion) {
     this.qtiVersion = qtiVersion;
-    if (qtiVersion == QTIVersion.VERSION_1_2)
-    {
+    if (qtiVersion == QTIVersion.VERSION_1_2) {
       qtiPath = QTI_12_PATH;
-    }
-    else if (qtiVersion == QTIVersion.VERSION_2_0)
-    {
+    } else if (qtiVersion == QTIVersion.VERSION_2_0) {
       qtiPath = QTI_20_PATH;
-    }
-    else
-    {
+    } else {
       throw new IllegalArgumentException("Unsupported qti version");
     }
   }
 
   /**
    * test that a String is a valid template key
+   *
    * @param s a key
    * @return true if it is a valid key
    */
-  public boolean valid(String s)
-  {
+  public boolean valid(String s) {
     return validTemplates.containsKey(s);
   }
 
   /**
-   * get template as stream using spring's ClassPathResource 
+   * get template as stream using spring's ClassPathResource
+   *
    * @param templateName
    * @param context
    * @return
    */
-  public InputStream getTemplateInputStream(String templateName)
-  {
+  public InputStream getTemplateInputStream(String templateName) {
     InputStream is = null;
 
-    try
-    {
-      ClassPathResource resource = 
-        new ClassPathResource(TEMPLATE_PATH + qtiPath + "/" + templateName);
-      is = resource.getInputStream(); 
-    }
-    catch (Exception e)
-    {
+    try {
+      ClassPathResource resource =
+          new ClassPathResource(TEMPLATE_PATH + qtiPath + "/" + templateName);
+      is = resource.getInputStream();
+    } catch (Exception e) {
       log.error(e.getMessage(), e);
     }
-
 
     return is;
   }
 
   /**
-   * get template as stream using local context
-   * this presupposes a path of TEMPLATE_PATH off of /
+   * get template as stream using local context this presupposes a path of TEMPLATE_PATH off of /
    * this is useful for unit testing
+   *
    * @param templateName
    * @return the input stream
    */
-/*
-  This method is probably not needed now that FacesContext has been
-  replaced for ClassPathResource (which just needs spring)..
+  /*
+    This method is probably not needed now that FacesContext has been
+    replaced for ClassPathResource (which just needs spring)..
 
-  public InputStream getTemplateInputStream(String templateName)
-  {
-    InputStream is = null;
-
-    try
+    public InputStream getTemplateInputStream(String templateName)
     {
+      InputStream is = null;
 
-    Properties props =
-        PathInfo.getInstance().getSettingsProperties(SETTINGS_FILE);
-    String basePath = props.getProperty("templateBasePath");
-
-      if (!this.valid(templateName))
+      try
       {
-        throw new IllegalArgumentException("not a valid template: " +
-          templateName);
-      }
-	is = new FileInputStream(basePath + TEMPLATE_PATH + "/" + qtiPath + "/" + templateName);
 
+      Properties props =
+          PathInfo.getInstance().getSettingsProperties(SETTINGS_FILE);
+      String basePath = props.getProperty("templateBasePath");
+
+        if (!this.valid(templateName))
+        {
+          throw new IllegalArgumentException("not a valid template: " +
+            templateName);
+        }
+  	is = new FileInputStream(basePath + TEMPLATE_PATH + "/" + qtiPath + "/" + templateName);
+
+      }
+      catch (FileNotFoundException e)
+      {
+        log.error(e.getMessage(), e);
+      }
+      catch (IOException e1)
+      {
+        log.error(e1.getMessage(), e1);
+      }
+      catch (Exception e)
+      {
+        log.error(e.getMessage(), e);
+      }
+      return is;
     }
-    catch (FileNotFoundException e)
-    {
-      log.error(e.getMessage(), e);
-    }
-    catch (IOException e1)
-    {
-      log.error(e1.getMessage(), e1);
-    }
-    catch (Exception e)
-    {
-      log.error(e.getMessage(), e);
-    }
-    return is;
-  }
-*/
+  */
 
   /**
    * get a template as a string from its input stream
+   *
    * @param templateName
    * @return the xml string
    */
-  public String getTemplateAsString(InputStream templateStream)
-  {
+  public String getTemplateAsString(InputStream templateStream) {
     InputStreamReader reader;
     String xmlString = null;
-    try
-    {
+    try {
       reader = new InputStreamReader(templateStream);
       StringWriter out = new StringWriter();
       int c;
 
-      while ( (c = reader.read()) != -1)
-      {
+      while ((c = reader.read()) != -1) {
         out.write(c);
       }
 
       reader.close();
       xmlString = (String) out.toString();
-    }
-    catch (Exception e)
-    {
+    } catch (Exception e) {
       log.error(e.getMessage(), e);
     }
 
     return xmlString;
-
   }
 
-  public boolean isAssessment(String documentType)
-  {
-    if (ASSESSMENT.equals(documentType))
-    {
+  public boolean isAssessment(String documentType) {
+    if (ASSESSMENT.equals(documentType)) {
       return true;
     }
     return false;
   }
 
-  public boolean isSection(String documentType)
-  {
-    if (SECTION.equals(documentType))
-    {
+  public boolean isSection(String documentType) {
+    if (SECTION.equals(documentType)) {
       return true;
     }
     return false;
   }
 
-  public boolean isItem(String documentType)
-  {
-    if (documentType.startsWith("ITEM_"))
-    {
+  public boolean isItem(String documentType) {
+    if (documentType.startsWith("ITEM_")) {
       return true;
     }
     return false;
   }
 
-  public boolean isSurveyFragment(String documentType)
-  {
-    if (documentType.startsWith("SURVEY_"))
-    {
+  public boolean isSurveyFragment(String documentType) {
+    if (documentType.startsWith("SURVEY_")) {
       return true;
     }
     return false;
@@ -278,6 +249,7 @@ public class AuthoringXml
 
   /**
    * Based on method in XmlStringBuffer
+   *
    * @author rpembry
    * @author casong changed XmlStringBuffer to be org.w3c.dom compliance,
    * @author Ed Smiley esmiley@stanford.edu changed method signatures used Document
@@ -286,25 +258,20 @@ public class AuthoringXml
    * @param element
    * @return modified Document
    */
-  public Document update(Document document, String xpath, Element element)
-  {
-    if (log.isDebugEnabled())
-    {
+  public Document update(Document document, String xpath, Element element) {
+    if (log.isDebugEnabled()) {
       log.debug("update(String " + xpath + ", Element " + element + ")");
     }
 
     List itemResults = this.selectNodes(document, xpath);
     Iterator iterator = itemResults.iterator();
-    while (iterator.hasNext())
-    {
+    while (iterator.hasNext()) {
       Element node = (Element) iterator.next();
-      Element replacement =
-        (Element) node.getOwnerDocument().importNode(element, true);
+      Element replacement = (Element) node.getOwnerDocument().importNode(element, true);
       node.getParentNode().replaceChild(replacement, node);
     }
 
-    if (itemResults.size() == 0)
-    {
+    if (itemResults.size() == 0) {
       String parentPath = xpath.substring(0, xpath.lastIndexOf("/"));
       addElement(document, parentPath, element);
     }
@@ -313,79 +280,61 @@ public class AuthoringXml
   }
 
   /**
-   * perform Update on this object
-   * Based on method originally in XmlStringBuffer
+   * perform Update on this object Based on method originally in XmlStringBuffer
+   *
    * @author rashmi
    * @author casong
    * @author Ed Smiley esmiley@stanford.edu changed method signatures used Document
    * @param document Document
    * @param xpath :- xpath and
-   * @param value :-  Value of xpath
-   *
+   * @param value :- Value of xpath
    * @return modified Document
    * @throws DOMException DOCUMENTATION PENDING
    * @throws Exception DOCUMENTATION PENDING
    */
-  public Document update(Document document, String xpath,
-    String value) throws DOMException, Exception
-  {
-    if (log.isDebugEnabled())
-    {
+  public Document update(Document document, String xpath, String value)
+      throws DOMException, Exception {
+    if (log.isDebugEnabled()) {
       log.debug("update(String " + xpath + ", String " + value + ")");
     }
 
-    try
-    {
+    try {
       Element newElement = null;
       Attr newAttribute = null;
       List newElementList = this.selectNodes(document, xpath);
       int aIndex = xpath.indexOf("@");
       int size = newElementList.size();
-      if (size > 1)
-      {
+      if (size > 1) {
         log.warn("UPDATING MORE THAN ONE ELEMENT");
       }
 
-      if ( (aIndex == -1) && (size != 0))
-      {
-        for (int i = 0; i < size; i++)
-        {
+      if ((aIndex == -1) && (size != 0)) {
+        for (int i = 0; i < size; i++) {
           newElement = (Element) newElementList.get(i);
           Node childNode = newElement.getFirstChild();
 
-          if (childNode == null)
-          {
+          if (childNode == null) {
             DocumentBuilderFactory dbf = DocumentBuilderFactory.newInstance();
-          	DocumentBuilder db = dbf.newDocumentBuilder();
-          	Document core = db.newDocument();  
-            Text newElementText =
-              core.createTextNode(newElement.getNodeName());
+            DocumentBuilder db = dbf.newDocumentBuilder();
+            Document core = db.newDocument();
+            Text newElementText = core.createTextNode(newElement.getNodeName());
             newElementText.setNodeValue(value);
-            Text clonedText =
-              (Text) newElement.getOwnerDocument().importNode(
-              newElementText, true);
+            Text clonedText = (Text) newElement.getOwnerDocument().importNode(newElementText, true);
             newElement.appendChild(clonedText);
-          }
-          else
-          {
-            CharacterData newElementText =
-              (CharacterData) newElement.getFirstChild();
+          } else {
+            CharacterData newElementText = (CharacterData) newElement.getFirstChild();
             newElementText.setNodeValue(value);
           }
         }
       }
 
-      if ( (aIndex != -1) && (size != 0))
-      {
+      if ((aIndex != -1) && (size != 0)) {
         newAttribute = (Attr) newElementList.set(0, null);
-        if (newAttribute != null)
-        {
+        if (newAttribute != null) {
           newAttribute.setValue(value);
         }
       }
-    }
-    catch (Exception ex)
-    {
+    } catch (Exception ex) {
       log.error(ex.getMessage(), ex);
     }
 
@@ -394,64 +343,52 @@ public class AuthoringXml
 
   /**
    * Based on method in XmlStringBuffer
+   *
    * @author rpembry
    * @author casong changed XmlStringBuffer to be org.w3c.dom compliance,
    * @author Ed Smiley esmiley@stanford.edu changed method signatures used Document
-   *
    * @param document Document
    * @param parentXpath
    * @param element
    * @return modified Document
    */
-  public Document addElement(Document document, String parentXpath,
-    Element element)
-  {
-    if (log.isDebugEnabled())
-    {
-      log.debug(
-        "addElement(String " + parentXpath + ", Element " + element + ")");
+  public Document addElement(Document document, String parentXpath, Element element) {
+    if (log.isDebugEnabled()) {
+      log.debug("addElement(String " + parentXpath + ", Element " + element + ")");
     }
 
     List nodes = this.selectNodes(document, parentXpath);
     Iterator iterator = nodes.iterator();
-    while (iterator.hasNext())
-    {
+    while (iterator.hasNext()) {
       Element parent = (Element) iterator.next();
-      if (!parent.getOwnerDocument().equals(element.getOwnerDocument()))
-      {
+      if (!parent.getOwnerDocument().equals(element.getOwnerDocument())) {
         element = (Element) parent.getOwnerDocument().importNode(element, true);
       }
 
-      parent.insertBefore(element, null);// inserts at end, as before-reference is null
+      parent.insertBefore(element, null); // inserts at end, as before-reference is null
     }
     return document;
   }
 
   /**
    * Based on method in XmlStringBuffer
+   *
    * @author rpembry
    * @author casong changed XmlStringBuffer to be org.w3c.dom compliance,
    * @author Ed Smiley esmiley@stanford.edu changed method signatures used Document
-   *
    * @param document Document
    * @param elementXpath
    * @param attributeName
    * @return modified Document
    */
-  public Document addAttribute(Document document, String elementXpath,
-    String attributeName)
-  {
-    if (log.isDebugEnabled())
-    {
-      log.debug(
-        "addAttribute(String " + elementXpath + ", String" + attributeName +
-        ")");
+  public Document addAttribute(Document document, String elementXpath, String attributeName) {
+    if (log.isDebugEnabled()) {
+      log.debug("addAttribute(String " + elementXpath + ", String" + attributeName + ")");
     }
 
     List nodes = this.selectNodes(document, elementXpath);
     int size = nodes.size();
-    for (int i = 0; i < size; i++)
-    {
+    for (int i = 0; i < size; i++) {
       Element element = (Element) nodes.get(i);
       element.setAttribute(attributeName, "");
     }
@@ -461,28 +398,23 @@ public class AuthoringXml
 
   /**
    * Based on method in XmlStringBuffer
+   *
    * @author rpembry
    * @author casong changed XmlStringBuffer to be org.w3c.dom compliance,
    * @author Ed Smiley esmiley@stanford.edu changed method signatures used Document
-   *
    * @return a List of Nodes
    */
-  public final List selectNodes(Document document, String xpath)
-  {
-    if (log.isDebugEnabled())
-    {
+  public final List selectNodes(Document document, String xpath) {
+    if (log.isDebugEnabled()) {
       log.debug("selectNodes(String " + xpath + ")");
     }
 
     List result = new ArrayList();
 
-    try
-    {
+    try {
       XPath path = new DOMXPath(xpath);
       result = path.selectNodes(document);
-    }
-    catch (JaxenException je)
-    {
+    } catch (JaxenException je) {
       log.error(je.getMessage(), je);
     }
 
@@ -491,37 +423,28 @@ public class AuthoringXml
 
   /**
    * read in XML document from input stream
+   *
    * @param inputStream source for XML document
    * @return the Document
    */
-  public Document readXMLDocument(InputStream inputStream)
-  {
-    if (log.isDebugEnabled())
-    {
+  public Document readXMLDocument(InputStream inputStream) {
+    if (log.isDebugEnabled()) {
       log.debug("readDocument(InputStream " + inputStream);
     }
 
     Document document = null;
-    DocumentBuilderFactory builderFactory =
-      DocumentBuilderFactory.newInstance();
+    DocumentBuilderFactory builderFactory = DocumentBuilderFactory.newInstance();
     builderFactory.setNamespaceAware(true);
 
-    try
-    {
+    try {
       DocumentBuilder documentBuilder = builderFactory.newDocumentBuilder();
       document = documentBuilder.newDocument();
       document = documentBuilder.parse(inputStream);
-    }
-    catch (ParserConfigurationException e)
-    {
+    } catch (ParserConfigurationException e) {
       log.error(e.getMessage(), e);
-    }
-    catch (SAXException e)
-    {
+    } catch (SAXException e) {
       log.error(e.getMessage(), e);
-    }
-    catch (IOException e)
-    {
+    } catch (IOException e) {
       log.error(e.getMessage(), e);
     }
 
@@ -530,13 +453,12 @@ public class AuthoringXml
 
   /**
    * Read a DOM Document from xml in a string.
+   *
    * @param in The string containing the XML
    * @return A new DOM Document with the xml contents.
    */
-  public static Document readDocumentFromString(String in)
-  {
-    try
-    {
+  public static Document readDocumentFromString(String in) {
+    try {
       DocumentBuilder docBuilder = null;
 
       DocumentBuilderFactory dbf = DocumentBuilderFactory.newInstance();
@@ -545,31 +467,25 @@ public class AuthoringXml
       InputSource inputSource = new InputSource(new StringReader(in));
       Document doc = docBuilder.parse(inputSource);
       return doc;
-    }
-    catch (Exception any)
-    {
+    } catch (Exception any) {
       log.warn("Xml.readDocumentFromString: " + any.toString());
       return null;
     }
-
   }
-  public int getQtiVersion()
-  {
+
+  public int getQtiVersion() {
     return qtiVersion;
   }
-  public void setQtiVersion(int qtiVersion)
-  {
+
+  public void setQtiVersion(int qtiVersion) {
     this.qtiVersion = qtiVersion;
   }
-  public String getQtiPath()
-  {
+
+  public String getQtiPath() {
     return qtiPath;
   }
-  public void setQtiPath(String qtiPath)
-  {
+
+  public void setQtiPath(String qtiPath) {
     this.qtiPath = qtiPath;
-  }/// readDocumentFromString
-
+  } /// readDocumentFromString
 }
-
-

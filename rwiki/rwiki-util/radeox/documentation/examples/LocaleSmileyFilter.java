@@ -26,12 +26,10 @@ package examples;
 import org.radeox.filter.regex.LocaleRegexReplaceFilter;
 
 // cut:start-1
-public class LocaleSmileyFilter
-    extends LocaleRegexReplaceFilter {
+public class LocaleSmileyFilter extends LocaleRegexReplaceFilter {
 
   protected String getLocaleKey() {
     return "filter.smiley";
   }
 }
 // cut:end-1
-

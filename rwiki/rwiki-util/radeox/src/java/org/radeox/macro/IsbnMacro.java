@@ -25,7 +25,6 @@ package org.radeox.macro;
 
 import java.io.IOException;
 import java.io.Writer;
-
 import org.radeox.Messages;
 import org.radeox.api.macro.MacroParameter;
 import org.radeox.macro.book.BookServices;
@@ -35,40 +34,32 @@ import org.radeox.macro.book.BookServices;
  * intranet libraries. IsbnMacro reads the mapping from names to urls from a
  * configuration file and then maps an ISBN number like {isbn:1234} to the book
  * e.g. on Amazon. @author stephan @team sonicteam
- * 
+ *
  * @version $Id$
  */
 
-public class IsbnMacro extends BaseLocaleMacro
-{
-	private String[] paramDescription = { Messages.getString("IsbnMacro.0") }; //$NON-NLS-1$
+public class IsbnMacro extends BaseLocaleMacro {
+  private String[] paramDescription = {Messages.getString("IsbnMacro.0")}; // $NON-NLS-1$
 
-	private String NEEDS_ISBN_ERROR;
+  private String NEEDS_ISBN_ERROR;
 
-	public String[] getParamDescription()
-	{
-		return paramDescription;
-	}
+  public String[] getParamDescription() {
+    return paramDescription;
+  }
 
-	public String getLocaleKey()
-	{
-		return "macro.isbn"; //$NON-NLS-1$
-	}
+  public String getLocaleKey() {
+    return "macro.isbn"; // $NON-NLS-1$
+  }
 
-	public void execute(Writer writer, MacroParameter params)
-			throws IllegalArgumentException, IOException
-	{
+  public void execute(Writer writer, MacroParameter params)
+      throws IllegalArgumentException, IOException {
 
-		if (params.getLength() == 1)
-		{
-			String isbn = params.get("0").replaceAll("[^0-9xX-]", "");
-			BookServices.getInstance().appendUrl(writer, isbn); //$NON-NLS-1$
-			return;
-		}
-		else
-		{
-			throw new IllegalArgumentException(
-					Messages.getString("IsbnMacro.3")); //$NON-NLS-1$
-		}
-	}
+    if (params.getLength() == 1) {
+      String isbn = params.get("0").replaceAll("[^0-9xX-]", "");
+      BookServices.getInstance().appendUrl(writer, isbn); // $NON-NLS-1$
+      return;
+    } else {
+      throw new IllegalArgumentException(Messages.getString("IsbnMacro.3")); // $NON-NLS-1$
+    }
+  }
 }

@@ -1,23 +1,21 @@
-/**********************************************************************************
- * $URL: $
- * $Id: $
- ***********************************************************************************
+/**
+ * ******************************************************************************** $URL: $ $Id: $
+ * **********************************************************************************
  *
- * Copyright (c) 2014 Sakai Foundation
+ * <p>Copyright (c) 2014 Sakai Foundation
  *
- * Licensed under the Educational Community License, Version 2.0 (the "License");
- * you may not use this file except in compliance with the License.
- * You may obtain a copy of the License at
+ * <p>Licensed under the Educational Community License, Version 2.0 (the "License"); you may not use
+ * this file except in compliance with the License. You may obtain a copy of the License at
  *
- *       http://www.opensource.org/licenses/ECL-2.0
+ * <p>http://www.opensource.org/licenses/ECL-2.0
  *
- * Unless required by applicable law or agreed to in writing, software
- * distributed under the License is distributed on an "AS IS" BASIS,
- * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
- * See the License for the specific language governing permissions and
+ * <p>Unless required by applicable law or agreed to in writing, software distributed under the
+ * License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either
+ * express or implied. See the License for the specific language governing permissions and
  * limitations under the License.
  *
- **********************************************************************************/
+ * <p>********************************************************************************
+ */
 package org.sakaiproject.content.impl;
 
 import java.io.InputStream;
@@ -25,7 +23,6 @@ import java.time.Instant;
 import java.util.Collection;
 import java.util.Set;
 import java.util.Stack;
-
 import org.sakaiproject.content.api.ContentCollection;
 import org.sakaiproject.content.api.ContentEntity;
 import org.sakaiproject.content.api.ContentHostingHandler;
@@ -37,161 +34,160 @@ import org.w3c.dom.Document;
 import org.w3c.dom.Element;
 
 /**
- * Just wrap up an existing ContentResource, this allows subclasses to easily override methods
- * where needed.
+ * Just wrap up an existing ContentResource, this allows subclasses to easily override methods where
+ * needed.
+ *
  * @see org.sakaiproject.content.api.ContentFilter
  * @author Matthew Buckett
- *
  */
-public class AbstractContentResource implements ContentResource{
-	
-	// Use package visibility to allow things in impl to get the raw resource
-	ContentResource wrapped;
-	
-	public AbstractContentResource(ContentResource wrapped) {
-		this.wrapped = wrapped;
-	}
+public class AbstractContentResource implements ContentResource {
 
-	public ContentCollection getContainingCollection() {
-		return wrapped.getContainingCollection();
-	}
+  // Use package visibility to allow things in impl to get the raw resource
+  ContentResource wrapped;
 
-	public boolean isResource() {
-		return wrapped.isResource();
-	}
+  public AbstractContentResource(ContentResource wrapped) {
+    this.wrapped = wrapped;
+  }
 
-	public boolean isCollection() {
-		return wrapped.isCollection();
-	}
+  public ContentCollection getContainingCollection() {
+    return wrapped.getContainingCollection();
+  }
 
-	public String getResourceType() {
-		return wrapped.getResourceType();
-	}
+  public boolean isResource() {
+    return wrapped.isResource();
+  }
 
-	public ContentHostingHandler getContentHandler() {
-		return wrapped.getContentHandler();
-	}
+  public boolean isCollection() {
+    return wrapped.isCollection();
+  }
 
-	public void setContentHandler(ContentHostingHandler chh) {
-		setContentHandler(chh);
-	}
+  public String getResourceType() {
+    return wrapped.getResourceType();
+  }
 
-	public ContentEntity getVirtualContentEntity() {
-		return wrapped.getVirtualContentEntity();
-	}
+  public ContentHostingHandler getContentHandler() {
+    return wrapped.getContentHandler();
+  }
 
-	public void setVirtualContentEntity(ContentEntity ce) {
-		setVirtualContentEntity(ce);
-	}
+  public void setContentHandler(ContentHostingHandler chh) {
+    setContentHandler(chh);
+  }
 
-	public ContentEntity getMember(String nextId) {
-		return wrapped.getMember(nextId);
-	}
+  public ContentEntity getVirtualContentEntity() {
+    return wrapped.getVirtualContentEntity();
+  }
 
-	public String getUrl(boolean relative) {
-		return wrapped.getUrl(relative);
-	}
+  public void setVirtualContentEntity(ContentEntity ce) {
+    setVirtualContentEntity(ce);
+  }
 
-	public Collection getGroups() {
-		return wrapped.getGroups(); 
-	}
+  public ContentEntity getMember(String nextId) {
+    return wrapped.getMember(nextId);
+  }
 
-	public Collection getGroupObjects() {
-		return wrapped.getGroupObjects();
-	}
+  public String getUrl(boolean relative) {
+    return wrapped.getUrl(relative);
+  }
 
-	public AccessMode getAccess() {
-		return wrapped.getAccess();
-	}
+  public Collection getGroups() {
+    return wrapped.getGroups();
+  }
 
-	public Collection getInheritedGroups() {
-		return wrapped.getInheritedGroups();
-	}
+  public Collection getGroupObjects() {
+    return wrapped.getGroupObjects();
+  }
 
-	public Set<String> getRoleAccessIds() {
-		return wrapped.getRoleAccessIds();
-	}
+  public AccessMode getAccess() {
+    return wrapped.getAccess();
+  }
 
-	public Set<String> getInheritedRoleAccessIds() {
-		return wrapped.getInheritedRoleAccessIds();
-	}
+  public Collection getInheritedGroups() {
+    return wrapped.getInheritedGroups();
+  }
 
-	public Collection getInheritedGroupObjects() {
-		return wrapped.getInheritedGroupObjects();
-	}
+  public Set<String> getRoleAccessIds() {
+    return wrapped.getRoleAccessIds();
+  }
 
-	public AccessMode getInheritedAccess() {
-		return wrapped.getInheritedAccess();
-	}
+  public Set<String> getInheritedRoleAccessIds() {
+    return wrapped.getInheritedRoleAccessIds();
+  }
 
-	public Time getReleaseDate() {
-		return wrapped.getReleaseDate();
-	}
+  public Collection getInheritedGroupObjects() {
+    return wrapped.getInheritedGroupObjects();
+  }
 
-	public Time getRetractDate() {
-		return wrapped.getRetractDate();
-	}
+  public AccessMode getInheritedAccess() {
+    return wrapped.getInheritedAccess();
+  }
 
-	public boolean isHidden() {
-		return wrapped.isHidden();
-	}
+  public Time getReleaseDate() {
+    return wrapped.getReleaseDate();
+  }
 
-	public boolean isAvailable() {
-		return wrapped.isAvailable();
-	}
+  public Time getRetractDate() {
+    return wrapped.getRetractDate();
+  }
 
-	public String getUrl() {
-		return wrapped.getUrl();
-	}
+  public boolean isHidden() {
+    return wrapped.isHidden();
+  }
 
-	public String getReference() {
-		return wrapped.getReference();
-	}
+  public boolean isAvailable() {
+    return wrapped.isAvailable();
+  }
 
-	public String getUrl(String rootProperty) {
-		return wrapped.getUrl(rootProperty);
-	}
+  public String getUrl() {
+    return wrapped.getUrl();
+  }
 
-	public String getReference(String rootProperty) {
-		return wrapped.getReference(rootProperty);
-	}
+  public String getReference() {
+    return wrapped.getReference();
+  }
 
-	public String getId() {
-		return wrapped.getId();
-	}
+  public String getUrl(String rootProperty) {
+    return wrapped.getUrl(rootProperty);
+  }
 
-	public ResourceProperties getProperties() {
-		return wrapped.getProperties();
-	}
+  public String getReference(String rootProperty) {
+    return wrapped.getReference(rootProperty);
+  }
 
-	public Element toXml(Document doc, Stack stack) {
-		return wrapped.toXml(doc, stack);
-	}
+  public String getId() {
+    return wrapped.getId();
+  }
 
-	public long getContentLength() {
-		return wrapped.getContentLength();
-	}
+  public ResourceProperties getProperties() {
+    return wrapped.getProperties();
+  }
 
-	public String getContentType() {
-		return wrapped.getContentType();
-	}
+  public Element toXml(Document doc, Stack stack) {
+    return wrapped.toXml(doc, stack);
+  }
 
-	public byte[] getContent() throws ServerOverloadException {
-		return wrapped.getContent();
-	}
+  public long getContentLength() {
+    return wrapped.getContentLength();
+  }
 
-	public InputStream streamContent() throws ServerOverloadException {
-		return wrapped.streamContent();
-	}
+  public String getContentType() {
+    return wrapped.getContentType();
+  }
 
-	@Override
-	public Instant getReleaseInstant() {
-		return wrapped.getReleaseInstant();
-	}
+  public byte[] getContent() throws ServerOverloadException {
+    return wrapped.getContent();
+  }
 
-	@Override
-	public Instant getRetractInstant() {
-		return wrapped.getRetractInstant();
-	}
+  public InputStream streamContent() throws ServerOverloadException {
+    return wrapped.streamContent();
+  }
 
+  @Override
+  public Instant getReleaseInstant() {
+    return wrapped.getReleaseInstant();
+  }
+
+  @Override
+  public Instant getRetractInstant() {
+    return wrapped.getRetractInstant();
+  }
 }

@@ -1,22 +1,19 @@
 /**
  * Copyright (c) 2008-2012 The Sakai Foundation
  *
- * Licensed under the Educational Community License, Version 2.0 (the "License");
- * you may not use this file except in compliance with the License.
- * You may obtain a copy of the License at
+ * <p>Licensed under the Educational Community License, Version 2.0 (the "License"); you may not use
+ * this file except in compliance with the License. You may obtain a copy of the License at
  *
- *             http://www.osedu.org/licenses/ECL-2.0
+ * <p>http://www.osedu.org/licenses/ECL-2.0
  *
- * Unless required by applicable law or agreed to in writing, software
- * distributed under the License is distributed on an "AS IS" BASIS,
- * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
- * See the License for the specific language governing permissions and
+ * <p>Unless required by applicable law or agreed to in writing, software distributed under the
+ * License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either
+ * express or implied. See the License for the specific language governing permissions and
  * limitations under the License.
  */
 package org.sakaiproject.profile2.tool.pages.panels;
 
 import java.util.Date;
-
 import lombok.extern.slf4j.Slf4j;
 import org.apache.wicket.AttributeModifier;
 import org.apache.wicket.RestartResponseException;
@@ -36,7 +33,6 @@ import org.apache.wicket.model.Model;
 import org.apache.wicket.model.PropertyModel;
 import org.apache.wicket.model.ResourceModel;
 import org.apache.wicket.spring.injection.annot.SpringBean;
-
 import org.sakaiproject.profile2.logic.ProfileWallLogic;
 import org.sakaiproject.profile2.logic.SakaiProxy;
 import org.sakaiproject.profile2.model.WallItem;
@@ -47,202 +43,193 @@ import org.sakaiproject.profile2.util.ProfileConstants;
 
 /**
  * Container for viewing user's own wall.
- * 
+ *
  * @author d.b.robinson@lancaster.ac.uk
  */
 @Slf4j
 public class MyWallPanel extends Panel {
 
-	private static final long serialVersionUID = 1L;
+  private static final long serialVersionUID = 1L;
 
-	@SpringBean(name="org.sakaiproject.profile2.logic.SakaiProxy")
-	private SakaiProxy sakaiProxy;
-	
-	@SpringBean(name="org.sakaiproject.profile2.logic.ProfileWallLogic")
-	private ProfileWallLogic wallLogic;
-	
-	/**
-	 * Creates a new instance of <code>MyWallPanel</code>.
-	 * 
-	 * This method is used when a super user is viewing the profile of another
-	 * user.
-	 */
-	public MyWallPanel(String panelId, String userUuid) {
+  @SpringBean(name = "org.sakaiproject.profile2.logic.SakaiProxy")
+  private SakaiProxy sakaiProxy;
 
-		super(panelId);
+  @SpringBean(name = "org.sakaiproject.profile2.logic.ProfileWallLogic")
+  private ProfileWallLogic wallLogic;
 
-		// double check for super user
-		if (false == sakaiProxy.isSuperUser()) {
-			log.error("MyWallPanel: user " + sakaiProxy.getCurrentUserId()
-					+ " attempted to access MyWallPanel for " + userUuid
-					+ ". Redirecting...");
+  /**
+   * Creates a new instance of <code>MyWallPanel</code>.
+   *
+   * <p>This method is used when a super user is viewing the profile of another user.
+   */
+  public MyWallPanel(String panelId, String userUuid) {
 
-			throw new RestartResponseException(new MyProfile());
-		}
-		
-		renderWallPanel(userUuid);
-	}
-	
-	/**
-	 * Creates a new instance of <code>MyWallPanel</code>.
-	 */
-	public MyWallPanel(String panelId) {
+    super(panelId);
 
-		super(panelId);
+    // double check for super user
+    if (false == sakaiProxy.isSuperUser()) {
+      log.error(
+          "MyWallPanel: user "
+              + sakaiProxy.getCurrentUserId()
+              + " attempted to access MyWallPanel for "
+              + userUuid
+              + ". Redirecting...");
 
-		renderWallPanel(sakaiProxy.getCurrentUserId());
-	}
-		
-	private void renderWallPanel(final String userUuid) {
+      throw new RestartResponseException(new MyProfile());
+    }
 
-		setOutputMarkupId(true);
-		
-		// container which wraps list
-		final WebMarkupContainer wallItemsContainer = new WebMarkupContainer(
-				"wallItemsContainer");
+    renderWallPanel(userUuid);
+  }
 
-		wallItemsContainer.setOutputMarkupId(true);
-		add(wallItemsContainer);
+  /** Creates a new instance of <code>MyWallPanel</code>. */
+  public MyWallPanel(String panelId) {
 
-		WallItem wallItem = new WallItem();
-		wallItem.setUserUuid(userUuid);
-		// always post to my wall as current user, to ensure super users cannot
-		// make posts as other users
-		wallItem.setCreatorUuid(sakaiProxy.getCurrentUserId());
-		wallItem.setType(ProfileConstants.WALL_ITEM_TYPE_POST);
+    super(panelId);
 
-		// form for posting to my wall
-		Form<WallItem> form = new Form<WallItem>("myWallPostForm",
-				new Model<WallItem>(wallItem));
-		form.setOutputMarkupId(true);
-		add(form);
+    renderWallPanel(sakaiProxy.getCurrentUserId());
+  }
 
-		// form submit feedback
-		final Label formFeedback = new Label("formFeedback");
-		formFeedback.setOutputMarkupPlaceholderTag(true);
-		form.add(formFeedback);
+  private void renderWallPanel(final String userUuid) {
 
-		final FeedbackPanel feedback = new FeedbackPanel("feedback");
-		feedback.setOutputMarkupId(true);
-		form.add(feedback);
+    setOutputMarkupId(true);
 
-		int[] filteredErrorLevels = new int[] { FeedbackMessage.ERROR };
-		feedback.setFilter(new ErrorLevelsFeedbackMessageFilter(
-				filteredErrorLevels));
+    // container which wraps list
+    final WebMarkupContainer wallItemsContainer = new WebMarkupContainer("wallItemsContainer");
 
-		// container for posting to my wall
-		WebMarkupContainer myWallPostContainer = new WebMarkupContainer(
-				"myWallPostContainer");
-		final TextArea myWallPost = new TextArea("myWallPost",new PropertyModel<String>(wallItem, "text"));
-		myWallPost.setMarkupId("wallpostinput");
-		myWallPost.setOutputMarkupId(true);
+    wallItemsContainer.setOutputMarkupId(true);
+    add(wallItemsContainer);
 
-		myWallPostContainer.add(myWallPost);
+    WallItem wallItem = new WallItem();
+    wallItem.setUserUuid(userUuid);
+    // always post to my wall as current user, to ensure super users cannot
+    // make posts as other users
+    wallItem.setCreatorUuid(sakaiProxy.getCurrentUserId());
+    wallItem.setType(ProfileConstants.WALL_ITEM_TYPE_POST);
 
-		form.add(myWallPostContainer);
+    // form for posting to my wall
+    Form<WallItem> form = new Form<WallItem>("myWallPostForm", new Model<WallItem>(wallItem));
+    form.setOutputMarkupId(true);
+    add(form);
 
-		IndicatingAjaxButton submitButton = new IndicatingAjaxButton(
-				"myWallPostSubmit", form) {
-			private static final long serialVersionUID = 1L;
+    // form submit feedback
+    final Label formFeedback = new Label("formFeedback");
+    formFeedback.setOutputMarkupPlaceholderTag(true);
+    form.add(formFeedback);
 
-			@SuppressWarnings("unchecked")
-			protected void onSubmit(AjaxRequestTarget target, Form form) {
+    final FeedbackPanel feedback = new FeedbackPanel("feedback");
+    feedback.setOutputMarkupId(true);
+    form.add(feedback);
 
-				if (myWallPost.getValue().equals("")) {
-					formFeedback.setDefaultModel(new ResourceModel(
-							"error.wall.post.empty"));
-					formFeedback.add(new AttributeModifier("class", true,
-							new Model<String>("alertMessage")));
-					target.add(formFeedback);
-					return;
-				}
-				
-				if (false == save(form, userUuid)) {
-					formFeedback.setDefaultModel(new ResourceModel(
-							"error.wall.post.failed"));
-					formFeedback.add(new AttributeModifier("class", true,
-							new Model<String>("alertMessage")));
-					target.add(formFeedback);
-				} else {
-					
-					replaceSelf(target, userUuid);
-				}
-			}
-			
-			//@Override
-			//protected IAjaxCallDecorator getAjaxCallDecorator() {
-			//	return CKEditorTextArea.getAjaxCallDecoratedToUpdateElementForAllEditorsOnPage();
-			//}
-		};
-		submitButton.setModel(new ResourceModel("button.wall.post"));
-		myWallPostContainer.add(submitButton);
+    int[] filteredErrorLevels = new int[] {FeedbackMessage.ERROR};
+    feedback.setFilter(new ErrorLevelsFeedbackMessageFilter(filteredErrorLevels));
 
-		WallItemDataProvider provider = new WallItemDataProvider(userUuid);
+    // container for posting to my wall
+    WebMarkupContainer myWallPostContainer = new WebMarkupContainer("myWallPostContainer");
+    final TextArea myWallPost =
+        new TextArea("myWallPost", new PropertyModel<String>(wallItem, "text"));
+    myWallPost.setMarkupId("wallpostinput");
+    myWallPost.setOutputMarkupId(true);
 
-		// if no wall items, display a message
-		if (0 == provider.size()) {
-			add(new Label("wallInformationMessage", new ResourceModel(
-					"text.wall.no.items")));
-		} else {
-			// blank label when there are items to display
-			add(new Label("wallInformationMessage"));
-		}
+    myWallPostContainer.add(myWallPost);
 
-		final DataView<WallItem> wallItemsDataView = new DataView<WallItem>(
-				"wallItems", provider) {
+    form.add(myWallPostContainer);
 
-			private static final long serialVersionUID = 1L;
+    IndicatingAjaxButton submitButton =
+        new IndicatingAjaxButton("myWallPostSubmit", form) {
+          private static final long serialVersionUID = 1L;
 
-			@Override
-			protected void populateItem(Item<WallItem> item) {
+          @SuppressWarnings("unchecked")
+          protected void onSubmit(AjaxRequestTarget target, Form form) {
 
-				WallItem wallItem = (WallItem) item.getDefaultModelObject();
+            if (myWallPost.getValue().equals("")) {
+              formFeedback.setDefaultModel(new ResourceModel("error.wall.post.empty"));
+              formFeedback.add(
+                  new AttributeModifier("class", true, new Model<String>("alertMessage")));
+              target.add(formFeedback);
+              return;
+            }
 
-				// pass reference to MyWallPanel for updating when posts are removed
-				item
-						.add(new WallItemPanel("wallItemPanel", userUuid,
-								wallItem, MyWallPanel.this));
-			}
-		};
+            if (false == save(form, userUuid)) {
+              formFeedback.setDefaultModel(new ResourceModel("error.wall.post.failed"));
+              formFeedback.add(
+                  new AttributeModifier("class", true, new Model<String>("alertMessage")));
+              target.add(formFeedback);
+            } else {
 
-		wallItemsDataView.setOutputMarkupId(true);
-	
-		if (provider.size() <= ProfileConstants.MAX_WALL_ITEMS_PER_PAGE) {
-			wallItemsContainer.add(new AjaxPagingNavigator("navigator", wallItemsDataView).setVisible(false));
-		} else {
-			wallItemsContainer.add(new AjaxPagingNavigator("navigator", wallItemsDataView));
-		}
-		
-		wallItemsDataView.setItemsPerPage(ProfileConstants.MAX_WALL_ITEMS_PER_PAGE);
+              replaceSelf(target, userUuid);
+            }
+          }
 
-		wallItemsContainer.add(wallItemsDataView);
-	}
-	
-	// called when form is saved
-	@SuppressWarnings("unchecked")
-	private boolean save(Form form, String userUuid) {
-		
-		WallItem wallItem = (WallItem) form.getModelObject();
-		wallItem.setDate(new Date());
-		
-		return wallLogic.postWallItemToWall(userUuid, wallItem);
-	}
+          // @Override
+          // protected IAjaxCallDecorator getAjaxCallDecorator() {
+          //	return CKEditorTextArea.getAjaxCallDecoratedToUpdateElementForAllEditorsOnPage();
+          // }
+        };
+    submitButton.setModel(new ResourceModel("button.wall.post"));
+    myWallPostContainer.add(submitButton);
 
-	// this is used to replace the panel so the paging is updated
-	protected void replaceSelf(AjaxRequestTarget target, String userUuid) {
-		MyWallPanel newPanel;
-		if (true == sakaiProxy.isSuperUser()) {
-			newPanel= new MyWallPanel(MyWallPanel.this.getId(), userUuid);
-		} else {
-			newPanel= new MyWallPanel(MyWallPanel.this.getId());
-		}
-		newPanel.setOutputMarkupId(true);
-		MyWallPanel.this.replaceWith(newPanel);
-		if (null != target) {
-			target.add(newPanel);
-			target.appendJavaScript("setMainFrameHeight(window.name);");
-		}
-		
-	}
-	
+    WallItemDataProvider provider = new WallItemDataProvider(userUuid);
+
+    // if no wall items, display a message
+    if (0 == provider.size()) {
+      add(new Label("wallInformationMessage", new ResourceModel("text.wall.no.items")));
+    } else {
+      // blank label when there are items to display
+      add(new Label("wallInformationMessage"));
+    }
+
+    final DataView<WallItem> wallItemsDataView =
+        new DataView<WallItem>("wallItems", provider) {
+
+          private static final long serialVersionUID = 1L;
+
+          @Override
+          protected void populateItem(Item<WallItem> item) {
+
+            WallItem wallItem = (WallItem) item.getDefaultModelObject();
+
+            // pass reference to MyWallPanel for updating when posts are removed
+            item.add(new WallItemPanel("wallItemPanel", userUuid, wallItem, MyWallPanel.this));
+          }
+        };
+
+    wallItemsDataView.setOutputMarkupId(true);
+
+    if (provider.size() <= ProfileConstants.MAX_WALL_ITEMS_PER_PAGE) {
+      wallItemsContainer.add(
+          new AjaxPagingNavigator("navigator", wallItemsDataView).setVisible(false));
+    } else {
+      wallItemsContainer.add(new AjaxPagingNavigator("navigator", wallItemsDataView));
+    }
+
+    wallItemsDataView.setItemsPerPage(ProfileConstants.MAX_WALL_ITEMS_PER_PAGE);
+
+    wallItemsContainer.add(wallItemsDataView);
+  }
+
+  // called when form is saved
+  @SuppressWarnings("unchecked")
+  private boolean save(Form form, String userUuid) {
+
+    WallItem wallItem = (WallItem) form.getModelObject();
+    wallItem.setDate(new Date());
+
+    return wallLogic.postWallItemToWall(userUuid, wallItem);
+  }
+
+  // this is used to replace the panel so the paging is updated
+  protected void replaceSelf(AjaxRequestTarget target, String userUuid) {
+    MyWallPanel newPanel;
+    if (true == sakaiProxy.isSuperUser()) {
+      newPanel = new MyWallPanel(MyWallPanel.this.getId(), userUuid);
+    } else {
+      newPanel = new MyWallPanel(MyWallPanel.this.getId());
+    }
+    newPanel.setOutputMarkupId(true);
+    MyWallPanel.this.replaceWith(newPanel);
+    if (null != target) {
+      target.add(newPanel);
+      target.appendJavaScript("setMainFrameHeight(window.name);");
+    }
+  }
 }

@@ -1,35 +1,28 @@
-/**********************************************************************************
- * $URL$
- * $Id$
- ***********************************************************************************
+/**
+ * ******************************************************************************** $URL$ $Id$
+ * **********************************************************************************
  *
- * Copyright (c) 2004, 2005, 2006, 2008, 2009 The Sakai Foundation
+ * <p>Copyright (c) 2004, 2005, 2006, 2008, 2009 The Sakai Foundation
  *
- * Licensed under the Educational Community License, Version 2.0 (the "License");
- * you may not use this file except in compliance with the License.
- * You may obtain a copy of the License at
+ * <p>Licensed under the Educational Community License, Version 2.0 (the "License"); you may not use
+ * this file except in compliance with the License. You may obtain a copy of the License at
  *
- *       http://www.opensource.org/licenses/ECL-2.0
+ * <p>http://www.opensource.org/licenses/ECL-2.0
  *
- * Unless required by applicable law or agreed to in writing, software
- * distributed under the License is distributed on an "AS IS" BASIS,
- * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
- * See the License for the specific language governing permissions and
+ * <p>Unless required by applicable law or agreed to in writing, software distributed under the
+ * License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either
+ * express or implied. See the License for the specific language governing permissions and
  * limitations under the License.
  *
- **********************************************************************************/
-
-
-
+ * <p>********************************************************************************
+ */
 package org.sakaiproject.tool.assessment.data.ifc.assessment;
 
 import java.util.Date;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import java.util.List;
-
 import org.sakaiproject.tool.assessment.data.ifc.shared.TypeIfc;
-
 
 public interface ItemDataIfc extends Comparable<ItemDataIfc>, java.io.Serializable {
 
@@ -79,13 +72,13 @@ public interface ItemDataIfc extends Comparable<ItemDataIfc>, java.io.Serializab
   Double getScore();
 
   void setScore(Double score);
-  
+
   Double getDiscount();
-  
+
   Double getMinScore();
 
   void setMinScore(Double minScore);
-  
+
   void setDiscount(Double discount);
 
   String getHint();
@@ -95,9 +88,9 @@ public interface ItemDataIfc extends Comparable<ItemDataIfc>, java.io.Serializab
   Boolean getHasRationale();
 
   void setHasRationale(Boolean hasRationale);
-  
+
   void setPartialCreditFlag(Boolean particalCreditFlag);
-  
+
   Boolean getPartialCreditFlag();
 
   Integer getStatus();
@@ -126,7 +119,7 @@ public interface ItemDataIfc extends Comparable<ItemDataIfc>, java.io.Serializab
 
   Set<ItemTextIfc> getItemTextSet();
 
-  void setItemTextSet(Set<ItemTextIfc> itemTextSet) ;
+  void setItemTextSet(Set<ItemTextIfc> itemTextSet);
 
   void addItemText(String itemText, Set<AnswerIfc> answerSet);
 
@@ -187,39 +180,60 @@ public interface ItemDataIfc extends Comparable<ItemDataIfc>, java.io.Serializab
   void setItemAttachmentSet(Set<ItemAttachmentIfc> itemAttachmentSet);
 
   List<ItemAttachmentIfc> getItemAttachmentList();
+
   void addItemAttachment(ItemAttachmentIfc attachment);
+
   void removeItemAttachmentById(Long attachmentId);
+
   void removeItemAttachment(ItemAttachmentIfc attachment);
+
   Map<Long, ItemAttachmentIfc> getItemAttachmentMap();
-  
+
   String getLeadInText();
+
   String getThemeText();
-  //public ItemTextIfc getEmiAnswerComponentsItemText();
+  // public ItemTextIfc getEmiAnswerComponentsItemText();
   public int getNumberOfCorrectEmiOptions();
+
   public String getEmiAnswerOptionLabels();
+
   public boolean isValidEmiAnswerOptionLabel(String label);
 
   public List<AnswerIfc> getEmiAnswerOptions();
+
   public List<ItemTextIfc> getEmiQuestionAnswerCombinations();
 
   public ItemTextIfc getItemTextBySequence(Long itemTextSequence);
+
   public Integer getAnswerOptionsRichCount();
+
   public void setAnswerOptionsRichCount(Integer answerOptionsRichCount);
-  
+
   // for EMI
   public static final String ANSWER_OPTION_LABELS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
   public static final String ANSWER_OPTION_VALID_DELIMITERS = " ,;:.";
   public static final Integer ANSWER_OPTIONS_SIMPLE = 0;
   public static final Integer ANSWER_OPTIONS_RICH = 1;
+
   public Integer getAnswerOptionsSimpleOrRich();
-  public void setAnswerOptionsSimpleOrRich(Integer answerOptionsSimpleOrRich);  
+
+  public void setAnswerOptionsSimpleOrRich(Integer answerOptionsSimpleOrRich);
+
   public String getEmiAnswerOptionsRichText();
+
   public boolean getIsAnswerOptionsSimple();
+
   public boolean getIsAnswerOptionsRich();
+
   String getImageMapSrc();
+
   String getImageMapAltText();
+
   Boolean getScoreDisplayFlag();
+
   void setScoreDisplayFlag(Boolean scoreDisplayFlag);
+
   public String getTagListToJsonString();
+
   public void setTagListToJsonString(String tagListToJsonString);
 }

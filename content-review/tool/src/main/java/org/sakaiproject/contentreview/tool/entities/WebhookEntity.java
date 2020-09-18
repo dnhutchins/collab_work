@@ -10,6 +10,6 @@ import lombok.Setter;
 @NoArgsConstructor
 @AllArgsConstructor
 public class WebhookEntity {
-	private String providerName;
-	private String custom;
+  private String providerName;
+  private String custom;
 }

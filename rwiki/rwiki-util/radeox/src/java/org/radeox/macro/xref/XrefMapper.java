@@ -32,128 +32,105 @@ import java.util.HashMap;
 import java.util.Iterator;
 import java.util.Map;
 import java.util.StringTokenizer;
-
 import lombok.extern.slf4j.Slf4j;
 
 /**
  * Stores information and links to xref Java source code e.g.
  * http://nanning.sourceforge.net/xref/com/tirsen/nanning/MixinInstance.html#83
- * 
+ *
  * @author Stephan J. Schmidt
  * @version $Id$
  */
 @Slf4j
-public class XrefMapper
-{
+public class XrefMapper {
 
-	private final static String FILENAME = "conf/xref.txt";
+  private static final String FILENAME = "conf/xref.txt";
 
-	private static XrefMapper instance;
+  private static XrefMapper instance;
 
-	private Map xrefMap;
+  private Map xrefMap;
 
-	public static synchronized XrefMapper getInstance()
-	{
-		if (null == instance)
-		{
-			instance = new XrefMapper();
-		}
-		return instance;
-	}
+  public static synchronized XrefMapper getInstance() {
+    if (null == instance) {
+      instance = new XrefMapper();
+    }
+    return instance;
+  }
 
-	public XrefMapper()
-	{
-		xrefMap = new HashMap();
+  public XrefMapper() {
+    xrefMap = new HashMap();
 
-		boolean fileNotFound = false;
-		try
-		{
-			BufferedReader br = new BufferedReader(new InputStreamReader(
-					new FileInputStream(FILENAME)));
-			addXref(br);
-		}
-		catch (IOException e)
-		{
-			log.warn("Unable to read " + FILENAME);
-			fileNotFound = true;
-		}
+    boolean fileNotFound = false;
+    try {
+      BufferedReader br = new BufferedReader(new InputStreamReader(new FileInputStream(FILENAME)));
+      addXref(br);
+    } catch (IOException e) {
+      log.warn("Unable to read " + FILENAME);
+      fileNotFound = true;
+    }
 
-		if (fileNotFound)
-		{
-			BufferedReader br = null;
-			try
-			{
-				br = new BufferedReader(new InputStreamReader(XrefMapper.class
-						.getResourceAsStream("/" + FILENAME)));
-				addXref(br);
-			}
-			catch (Exception e)
-			{
-				log.warn("Unable to read " + FILENAME);
-			}
-		}
-	}
+    if (fileNotFound) {
+      BufferedReader br = null;
+      try {
+        br =
+            new BufferedReader(
+                new InputStreamReader(XrefMapper.class.getResourceAsStream("/" + FILENAME)));
+        addXref(br);
+      } catch (Exception e) {
+        log.warn("Unable to read " + FILENAME);
+      }
+    }
+  }
 
-	public void addXref(BufferedReader reader) throws IOException
-	{
-		String line;
-		while ((line = reader.readLine()) != null)
-		{
-			StringTokenizer tokenizer = new StringTokenizer(line, " ");
-			String site = tokenizer.nextToken();
-			String baseUrl = tokenizer.nextToken();
-			xrefMap.put(site.toLowerCase(), baseUrl);
-		}
-	}
+  public void addXref(BufferedReader reader) throws IOException {
+    String line;
+    while ((line = reader.readLine()) != null) {
+      StringTokenizer tokenizer = new StringTokenizer(line, " ");
+      String site = tokenizer.nextToken();
+      String baseUrl = tokenizer.nextToken();
+      xrefMap.put(site.toLowerCase(), baseUrl);
+    }
+  }
 
-	public boolean contains(String external)
-	{
-		return xrefMap.containsKey(external);
-	}
+  public boolean contains(String external) {
+    return xrefMap.containsKey(external);
+  }
 
-	public Writer expand(Writer writer, String className, String site,
-			int lineNumber) throws IOException
-	{
-		site = site.toLowerCase();
-		if (xrefMap.containsKey(site))
-		{
-			writer.write("<a href=\"");
-			writer.write((String) xrefMap.get(site));
-			writer.write("/");
-			writer.write(className.replace('.', '/'));
-			writer.write(".html");
-			if (lineNumber > 0)
-			{
-				writer.write("#");
-				writer.write("" + lineNumber);
-			}
-			writer.write("\">");
-			writer.write(className);
-			writer.write("</a>");
-		}
-		else
-		{
-			log.debug("Xrefs : " + xrefMap);
-			log.warn(site + " not found");
-		}
-		return writer;
-	}
+  public Writer expand(Writer writer, String className, String site, int lineNumber)
+      throws IOException {
+    site = site.toLowerCase();
+    if (xrefMap.containsKey(site)) {
+      writer.write("<a href=\"");
+      writer.write((String) xrefMap.get(site));
+      writer.write("/");
+      writer.write(className.replace('.', '/'));
+      writer.write(".html");
+      if (lineNumber > 0) {
+        writer.write("#");
+        writer.write("" + lineNumber);
+      }
+      writer.write("\">");
+      writer.write(className);
+      writer.write("</a>");
+    } else {
+      log.debug("Xrefs : " + xrefMap);
+      log.warn(site + " not found");
+    }
+    return writer;
+  }
 
-	public Writer appendTo(Writer writer) throws IOException
-	{
-		writer.write("{table}\n");
-		writer.write("Binding|Site\n");
-		Iterator iterator = xrefMap.entrySet().iterator();
-		while (iterator.hasNext())
-		{
-			Map.Entry entry = (Map.Entry) iterator.next();
-			writer.write((String) entry.getKey());
-			writer.write("|");
-			writer.write((String) entry.getValue());
-			writer.write("\n");
-		}
-		writer.write("{table}");
-		return writer;
-	}
-
+  public Writer appendTo(Writer writer) throws IOException {
+    writer.write("{table}\n");
+    writer.write("Binding|Site\n");
+    Iterator iterator = xrefMap.entrySet().iterator();
+    while (iterator.hasNext()) {
+      Map.Entry entry = (Map.Entry) iterator.next();
+      writer.write((String) entry.getKey());
+      writer.write("|");
+      writer.write((String) entry.getValue());
+      writer.write("\n");
+    }
+    writer.write("{table}");
+    return writer;
+  }
 }

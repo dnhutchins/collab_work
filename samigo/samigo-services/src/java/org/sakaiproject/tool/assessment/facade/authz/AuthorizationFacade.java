@@ -1,43 +1,35 @@
-/**********************************************************************************
- * $URL$
- * $Id$
- ***********************************************************************************
+/**
+ * ******************************************************************************** $URL$ $Id$
+ * **********************************************************************************
  *
- * Copyright (c) 2004, 2005, 2006, 2008 The Sakai Foundation
+ * <p>Copyright (c) 2004, 2005, 2006, 2008 The Sakai Foundation
  *
- * Licensed under the Educational Community License, Version 2.0 (the "License");
- * you may not use this file except in compliance with the License.
- * You may obtain a copy of the License at
+ * <p>Licensed under the Educational Community License, Version 2.0 (the "License"); you may not use
+ * this file except in compliance with the License. You may obtain a copy of the License at
  *
- *       http://www.opensource.org/licenses/ECL-2.0
+ * <p>http://www.opensource.org/licenses/ECL-2.0
  *
- * Unless required by applicable law or agreed to in writing, software
- * distributed under the License is distributed on an "AS IS" BASIS,
- * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
- * See the License for the specific language governing permissions and
+ * <p>Unless required by applicable law or agreed to in writing, software distributed under the
+ * License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either
+ * express or implied. See the License for the specific language governing permissions and
  * limitations under the License.
  *
- **********************************************************************************/
-
-
+ * <p>********************************************************************************
+ */
 package org.sakaiproject.tool.assessment.facade.authz;
 
 import java.util.Date;
-
 import org.osid.authorization.Function;
 import org.osid.authorization.Qualifier;
 import org.osid.shared.Id;
-
 import org.sakaiproject.tool.assessment.data.dao.authz.AuthorizationData;
 import org.sakaiproject.tool.assessment.data.ifc.authz.AuthorizationIfc;
 
-public class AuthorizationFacade
-    implements AuthorizationIfc {
-  /**
-	 * 
-	 */
-	private static final long serialVersionUID = -262696599577971352L;
-private Id agentId;
+public class AuthorizationFacade implements AuthorizationIfc {
+  /** */
+  private static final long serialVersionUID = -262696599577971352L;
+
+  private Id agentId;
   private Function function;
   private Qualifier qualifier;
   private long effectiveDate;
@@ -59,15 +51,19 @@ private Id agentId;
   private Boolean isActiveNowBoolean;
 
   public AuthorizationFacade() {
-    this.data = new AuthorizationData(); //should do a create method later
+    this.data = new AuthorizationData(); // should do a create method later
   }
 
   public AuthorizationFacade(
-      String agentIdString, String functionId, String qualifierId,
-      Date authorizationEffectiveDate, Date authorizationExpirationDate,
-      String lastModifiedBy, Date lastModifiedDate,
+      String agentIdString,
+      String functionId,
+      String qualifierId,
+      Date authorizationEffectiveDate,
+      Date authorizationExpirationDate,
+      String lastModifiedBy,
+      Date lastModifiedDate,
       Boolean isExplicitBoolean) {
-    this.data = new AuthorizationData(); //should do a create method later
+    this.data = new AuthorizationData(); // should do a create method later
     setAgentIdString(agentIdString);
     setFunctionId(functionId);
     setQualifierId(qualifierId);
@@ -78,7 +74,7 @@ private Id agentId;
     setIsExplicitBoolean(isExplicitBoolean);
   }
 
-  public AuthorizationFacade(AuthorizationIfc data){
+  public AuthorizationFacade(AuthorizationIfc data) {
     this.data = data;
     this.agentIdString = data.getAgentIdString();
     this.functionId = data.getFunctionId();
@@ -90,18 +86,15 @@ private Id agentId;
     this.isExplicitBoolean = data.getIsExplicitBoolean();
   }
 
-
   public Id getAgentId() {
     return null;
   }
 
-  public String getAgentIdString()
-  {
+  public String getAgentIdString() {
     return data.getAgentIdString();
   }
 
-  public void setAgentIdString(String id)
-  {
+  public void setAgentIdString(String id) {
     this.agentIdString = id;
     data.setAgentIdString(id);
   }
@@ -116,18 +109,14 @@ private Id agentId;
 
   public long getEffectiveDate() {
     Date d = data.getAuthorizationEffectiveDate();
-    if ( d!=null )
-     return d.getTime();
-    else
-      return 0;
+    if (d != null) return d.getTime();
+    else return 0;
   }
 
   public long getExpirationDate() {
     Date d = data.getAuthorizationExpirationDate();
-    if ( d!= null )
-     return d.getTime();
-    else
-      return 0;
+    if (d != null) return d.getTime();
+    else return 0;
   }
 
   public Id getModifiedBy() {
@@ -136,11 +125,8 @@ private Id agentId;
 
   public long getModifiedDate() {
     Date d = data.getLastModifiedDate();
-    if ( d!= null )
-     return d.getTime();
-    else
-      return 0;
-
+    if (d != null) return d.getTime();
+    else return 0;
   }
 
   public void updateExpirationDate(long expirationDate) {
@@ -162,7 +148,6 @@ private Id agentId;
     data.setIsExplicitBoolean(Boolean.valueOf(type));
   }
 
-
   public boolean isActiveNow() {
     int effectiveVal = (getEffectiveDate() == 0) ? 0 : 1;
     int expirationVal = (getExpirationDate() == 0) ? 0 : 2;
@@ -171,42 +156,34 @@ private Id agentId;
     long nowMillis = (new Date()).getTime();
     boolean returnVal = false;
 
-    switch(effectiveVal + expirationVal)
-    {
+    switch (effectiveVal + expirationVal) {
       case 0: // both are 0
         returnVal = true;
         break;
 
       case 1: // effectiveDate is not 0
-        if(nowMillis > getEffectiveDate())
-          returnVal = true;
-        else
-          returnVal = false;
+        if (nowMillis > getEffectiveDate()) returnVal = true;
+        else returnVal = false;
 
         break;
       case 2: // expirationDate is not null
-        if(nowMillis < getExpirationDate())
-          returnVal = true;
-        else
-          returnVal = false;
+        if (nowMillis < getExpirationDate()) returnVal = true;
+        else returnVal = false;
 
         break;
 
       case 3: // both effectiveDate and expirationDate are not null
-        if((nowMillis > getEffectiveDate()) && (nowMillis < getExpirationDate()))
-          returnVal = true;
-        else
-          returnVal = false;
+        if ((nowMillis > getEffectiveDate()) && (nowMillis < getExpirationDate())) returnVal = true;
+        else returnVal = false;
     }
     return returnVal;
   }
 
-  public AuthorizationIfc getData(){
+  public AuthorizationIfc getData() {
     return this.data;
   }
 
-  public void setAgentId(String id) {
-  }
+  public void setAgentId(String id) {}
 
   public String getFunctionId() {
     return data.getFunctionId();
@@ -229,15 +206,13 @@ private Id agentId;
   public void setAuthorizationEffectiveDate(Date cal) {
     this.authorizationEffectiveDate = cal;
     data.setAuthorizationEffectiveDate(cal);
-    if (cal != null)
-      this.effectiveDate = cal.getTime();
+    if (cal != null) this.effectiveDate = cal.getTime();
   }
 
   public void setAuthorizationExpirationDate(Date cal) {
     this.authorizationExpirationDate = cal;
     data.setAuthorizationExpirationDate(cal);
-    if (cal != null)
-      this.expirationDate = cal.getTime();
+    if (cal != null) this.expirationDate = cal.getTime();
   }
 
   public String getLastModifiedBy() {
@@ -267,8 +242,7 @@ private Id agentId;
     data.setIsExplicitBoolean(type);
   }
 
-  public void setIsActiveNowBoolean(Boolean isActiveNowBoolean) {
-  }
+  public void setIsActiveNowBoolean(Boolean isActiveNowBoolean) {}
 
   public Boolean getIsActiveNowBoolean() {
     return data.getIsActiveNowBoolean();

@@ -38,26 +38,19 @@ package org.radeox.test.macro;
 
 import junit.framework.Test;
 import junit.framework.TestSuite;
-
 import org.radeox.EngineManager;
 
-public class MailToMacroTest extends MacroTestSupport
-{
-	public MailToMacroTest(String name)
-	{
-		super(name);
-	}
+public class MailToMacroTest extends MacroTestSupport {
+  public MailToMacroTest(String name) {
+    super(name);
+  }
 
-	public static Test suite()
-	{
-		return new TestSuite(MailToMacroTest.class);
-	}
+  public static Test suite() {
+    return new TestSuite(MailToMacroTest.class);
+  }
 
-	public void testMailto()
-	{
-		String result = EngineManager.getInstance().render(
-				"{mailto:stephan@mud.de}", context);
-		assertEquals("<a href=\"mailto:stephan@mud.de\">stephan@mud.de</a>",
-				result);
-	}
+  public void testMailto() {
+    String result = EngineManager.getInstance().render("{mailto:stephan@mud.de}", context);
+    assertEquals("<a href=\"mailto:stephan@mud.de\">stephan@mud.de</a>", result);
+  }
 }

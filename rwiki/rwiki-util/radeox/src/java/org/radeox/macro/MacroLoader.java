@@ -27,35 +27,27 @@ import lombok.extern.slf4j.Slf4j;
 
 /**
  * Plugin loader for macros
- * 
+ *
  * @author Stephan J. Schmidt
  * @version $Id$
  */
 @Slf4j
-public class MacroLoader extends PluginLoader
-{
-	public Class getLoadClass()
-	{
-		return Macro.class;
-	}
+public class MacroLoader extends PluginLoader {
+  public Class getLoadClass() {
+    return Macro.class;
+  }
 
-	/**
-	 * Add a plugin to the known plugin map
-	 * 
-	 * @param macro
-	 *        Macro to add
-	 */
-	public void add(Repository repository, Object plugin)
-	{
-		if (plugin instanceof org.radeox.api.macro.Macro)
-		{
-			repository.put(((org.radeox.api.macro.Macro) plugin).getName(), plugin);
-		}
-		else
-		{
-			log.warn("MacroLoader: " + plugin.getClass() + " not of Type "
-					+ org.radeox.api.macro.Macro.class);
-		}
-	}
-
+  /**
+   * Add a plugin to the known plugin map
+   *
+   * @param macro Macro to add
+   */
+  public void add(Repository repository, Object plugin) {
+    if (plugin instanceof org.radeox.api.macro.Macro) {
+      repository.put(((org.radeox.api.macro.Macro) plugin).getName(), plugin);
+    } else {
+      log.warn(
+          "MacroLoader: " + plugin.getClass() + " not of Type " + org.radeox.api.macro.Macro.class);
+    }
+  }
 }

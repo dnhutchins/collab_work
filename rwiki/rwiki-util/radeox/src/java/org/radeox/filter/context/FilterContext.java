@@ -27,21 +27,17 @@ import org.radeox.api.engine.context.RenderContext;
 import org.radeox.api.macro.MacroParameter;
 
 /**
- * FilterContext stores basic data for the context filters are called in.
- * FilterContext is used to allow filters be called in different enviroments,
- * inside SnipSnap or outside. Special enviroments should implement
- * FilterContext
- * 
+ * FilterContext stores basic data for the context filters are called in. FilterContext is used to
+ * allow filters be called in different enviroments, inside SnipSnap or outside. Special enviroments
+ * should implement FilterContext
+ *
  * @author Stephan J. Schmidt
- * @version $Id: FilterContext.java 7707 2006-04-12 17:30:19Z
- *          ian@caret.cam.ac.uk $
+ * @version $Id: FilterContext.java 7707 2006-04-12 17:30:19Z ian@caret.cam.ac.uk $
  */
+public interface FilterContext {
+  public MacroParameter getMacroParameter();
 
-public interface FilterContext
-{
-	public MacroParameter getMacroParameter();
+  public void setRenderContext(RenderContext context);
 
-	public void setRenderContext(RenderContext context);
-
-	public RenderContext getRenderContext();
+  public RenderContext getRenderContext();
 }

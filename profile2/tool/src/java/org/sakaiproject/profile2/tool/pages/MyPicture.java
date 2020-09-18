@@ -1,16 +1,14 @@
 /**
  * Copyright (c) 2008-2012 The Sakai Foundation
  *
- * Licensed under the Educational Community License, Version 2.0 (the "License");
- * you may not use this file except in compliance with the License.
- * You may obtain a copy of the License at
+ * <p>Licensed under the Educational Community License, Version 2.0 (the "License"); you may not use
+ * this file except in compliance with the License. You may obtain a copy of the License at
  *
- *             http://www.osedu.org/licenses/ECL-2.0
+ * <p>http://www.osedu.org/licenses/ECL-2.0
  *
- * Unless required by applicable law or agreed to in writing, software
- * distributed under the License is distributed on an "AS IS" BASIS,
- * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
- * See the License for the specific language governing permissions and
+ * <p>Unless required by applicable law or agreed to in writing, software distributed under the
+ * License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either
+ * express or implied. See the License for the specific language governing permissions and
  * limitations under the License.
  */
 package org.sakaiproject.profile2.tool.pages;
@@ -25,41 +23,39 @@ import org.sakaiproject.profile2.tool.components.ErrorLevelsFeedbackMessageFilte
 import org.sakaiproject.profile2.tool.pages.panels.GalleryImageEdit;
 
 /**
- * Component for current user to view one of their own pictures, with ability
- * to remove picture or set as profile image.
+ * Component for current user to view one of their own pictures, with ability to remove picture or
+ * set as profile image.
  */
 public class MyPicture extends BasePage {
 
-	public MyPicture(String userId, GalleryImage galleryImage,
-			long galleryPageIndex) {
+  public MyPicture(String userId, GalleryImage galleryImage, long galleryPageIndex) {
 
-		configureFeedback();
+    configureFeedback();
 
-		Label galleryImageHeading = new Label("galleryImageHeading",
-				new Model<String>(galleryImage.getDisplayName()));
-		add(galleryImageHeading);
+    Label galleryImageHeading =
+        new Label("galleryImageHeading", new Model<String>(galleryImage.getDisplayName()));
+    add(galleryImageHeading);
 
-		Form galleryImageForm = new Form("galleryImageForm");
-		galleryImageForm.setOutputMarkupId(true);
-		add(galleryImageForm);
+    Form galleryImageForm = new Form("galleryImageForm");
+    galleryImageForm.setOutputMarkupId(true);
+    add(galleryImageForm);
 
-		GalleryImageEdit galleryImageEdit = new GalleryImageEdit(
-				"galleryImageEdit", userId, galleryImage, galleryPageIndex);
-		galleryImageForm.add(galleryImageEdit);
-	}
-	
-	private void configureFeedback() {
+    GalleryImageEdit galleryImageEdit =
+        new GalleryImageEdit("galleryImageEdit", userId, galleryImage, galleryPageIndex);
+    galleryImageForm.add(galleryImageEdit);
+  }
 
-		// activate feedback panel
-		final FeedbackPanel feedbackPanel = new FeedbackPanel("feedback");
-		feedbackPanel.setOutputMarkupId(true);
-		feedbackPanel.setVisible(false);
-		
-		add(feedbackPanel);
+  private void configureFeedback() {
 
-		// don't show filtered feedback errors in feedback panel
-		int[] filteredErrorLevels = new int[] { FeedbackMessage.ERROR };
-		feedbackPanel.setFilter(new ErrorLevelsFeedbackMessageFilter(
-				filteredErrorLevels));
-	}
+    // activate feedback panel
+    final FeedbackPanel feedbackPanel = new FeedbackPanel("feedback");
+    feedbackPanel.setOutputMarkupId(true);
+    feedbackPanel.setVisible(false);
+
+    add(feedbackPanel);
+
+    // don't show filtered feedback errors in feedback panel
+    int[] filteredErrorLevels = new int[] {FeedbackMessage.ERROR};
+    feedbackPanel.setFilter(new ErrorLevelsFeedbackMessageFilter(filteredErrorLevels));
+  }
 }

@@ -58,28 +58,21 @@
 package org.apache.commons.jrcs.rcs;
 
 /**
- * Thrown if the version number given for a trunk node is invalid.
- * Version numbers for trunk nodes must be of the form x.y .
- * This class is NOT thread safe.
+ * Thrown if the version number given for a trunk node is invalid. Version numbers for trunk nodes
+ * must be of the form x.y . This class is NOT thread safe.
  *
  * @author <a href="mailto:juanco@suigeneris.org">Juanco Anez</a>
  * @version $Id$
  */
-public class InvalidTrunkVersionNumberException
-        extends InvalidVersionNumberException
-{
+public class InvalidTrunkVersionNumberException extends InvalidVersionNumberException {
 
-    public InvalidTrunkVersionNumberException()
-    {
-    }
+  public InvalidTrunkVersionNumberException() {}
 
-    public InvalidTrunkVersionNumberException(String v)
-    {
-        super(v);
-    }
+  public InvalidTrunkVersionNumberException(String v) {
+    super(v);
+  }
 
-    public InvalidTrunkVersionNumberException(Version v)
-    {
-        super(v);
-    }
+  public InvalidTrunkVersionNumberException(Version v) {
+    super(v);
+  }
 }

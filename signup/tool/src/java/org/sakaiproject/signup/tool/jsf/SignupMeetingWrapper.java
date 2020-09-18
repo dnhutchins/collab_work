@@ -1,21 +1,21 @@
 /*
-* Licensed to The Apereo Foundation under one or more contributor license
-* agreements. See the NOTICE file distributed with this work for
-* additional information regarding copyright ownership.
-*
-* The Apereo Foundation licenses this file to you under the Educational 
-* Community License, Version 2.0 (the "License"); you may not use this file 
-* except in compliance with the License. You may obtain a copy of the 
-* License at:
-*
-* http://opensource.org/licenses/ecl2.txt
-* 
-* Unless required by applicable law or agreed to in writing, software
-* distributed under the License is distributed on an "AS IS" BASIS,
-* WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-* See the License for the specific language governing permissions and
-* limitations under the License.
-*/
+ * Licensed to The Apereo Foundation under one or more contributor license
+ * agreements. See the NOTICE file distributed with this work for
+ * additional information regarding copyright ownership.
+ *
+ * The Apereo Foundation licenses this file to you under the Educational
+ * Community License, Version 2.0 (the "License"); you may not use this file
+ * except in compliance with the License. You may obtain a copy of the
+ * License at:
+ *
+ * http://opensource.org/licenses/ecl2.txt
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
 
 package org.sakaiproject.signup.tool.jsf;
 
@@ -23,7 +23,6 @@ import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.List;
-
 import org.sakaiproject.signup.logic.SakaiFacade;
 import org.sakaiproject.signup.model.SignupAttachment;
 import org.sakaiproject.signup.model.SignupMeeting;
@@ -31,403 +30,381 @@ import org.sakaiproject.signup.model.SignupTimeslot;
 import org.sakaiproject.signup.tool.util.SignupBeanConstants;
 import org.sakaiproject.signup.tool.util.Utilities;
 
-/**
- * <p>
- * This class is a wrapper class for SignupMeeting for UI purpose
- * </P>
- */
+/** This class is a wrapper class for SignupMeeting for UI purpose */
 public class SignupMeetingWrapper implements SignupBeanConstants {
 
-	private SignupMeeting meeting;
+  private SignupMeeting meeting;
 
-	private String creator;
+  private String creator;
 
-	private final String currentUserId;
+  private final String currentUserId;
 
-	private boolean selected;
-	
-	private boolean toDownload;
+  private boolean selected;
 
-	private SakaiFacade sakaiFacade;
+  private boolean toDownload;
 
-	private boolean subRecurringMeeting;
+  private SakaiFacade sakaiFacade;
 
-	private String recurId;
+  private boolean subRecurringMeeting;
 
-	private int recurEventsSize = 0;
+  private String recurId;
 
-	private String hideStyle = "display: none;";
+  private int recurEventsSize = 0;
 
-	private Date startTime;
+  private String hideStyle = "display: none;";
 
-	private Date endTime;
+  private Date startTime;
 
-	private boolean showMyAppointmentTimeFrame = false;
+  private Date endTime;
 
-	private String availableStatus = null;
-	
-	private List<SignupAttachment> attendeeAttachments = new ArrayList<SignupAttachment>();
-	
-	private List<SignupAttachment> eventMainAttachments = new ArrayList<SignupAttachment>();
+  private boolean showMyAppointmentTimeFrame = false;
 
-	/**
-	 * Constructor
-	 * 
-	 * @param signupMeeting
-	 *            a SignupMeeting object.
-	 * @param creator
-	 *            an user display name string.
-	 * @param currentUserId
-	 *            an unique sakai internal user id(not username).
-	 */
-	public SignupMeetingWrapper(SignupMeeting signupMeeting, String creator, String currentUserId,
-			SakaiFacade sakaiFacade) {
-		this.meeting = signupMeeting;
-		this.creator = creator;
-		this.currentUserId = currentUserId;
-		this.sakaiFacade = sakaiFacade;
-		this.selected = false;
-		this.subRecurringMeeting = false;
-		this.toDownload = false;
-		processSignupAttachments(signupMeeting.getSignupAttachments());
-	}
+  private String availableStatus = null;
 
-	/**
-	 * This is a getter method for UI.
-	 * 
-	 * @return a SignupMeeting object.
-	 */
-	public SignupMeeting getMeeting() {
-		return meeting;
-	}
+  private List<SignupAttachment> attendeeAttachments = new ArrayList<SignupAttachment>();
 
-	/**
-	 * This is a getter for UI
-	 * 
-	 * @return a creator's display name string.
-	 */
-	public String getCreator() {
-		return creator;
-	}
-		
-	/**
-	 * This is a setter
-	 * @param creator -String of a display name
-	 */
-	public void setCreator(String creator) {
-		this.creator = creator;
-	}
+  private List<SignupAttachment> eventMainAttachments = new ArrayList<SignupAttachment>();
 
-	/**
-	 * This is a getter method for UI.
-	 * 
-	 * @return an avaiability status string.
-	 */
-	public String getAvailableStatus() {
-		if (this.availableStatus == null) {
-			this.availableStatus = Utilities.retrieveAvailStatus(meeting, currentUserId, getSakaiFacade());
-		}
-		return this.availableStatus;
-	}
-	
-	/**
-	 * This is a getter method for UI
-	 * @return an string with additional style for displayed message.
-	 */
-	public String getStatusStyle(){
-		String style="";
-		if(Utilities.rb.getString("event.inProgress").equals(getAvailableStatus())){
-			style="font-weight:bold;";
-		}
-		else if(Utilities.rb.getString("event.youSignedUp").equals(getAvailableStatus()) 
-		   || Utilities.rb.getString("event.youOnWaitList").equals(getAvailableStatus())){
-			style = "color:red;";
-		}
-		
-		return style;
-	}
+  /**
+   * Constructor
+   *
+   * @param signupMeeting a SignupMeeting object.
+   * @param creator an user display name string.
+   * @param currentUserId an unique sakai internal user id(not username).
+   */
+  public SignupMeetingWrapper(
+      SignupMeeting signupMeeting, String creator, String currentUserId, SakaiFacade sakaiFacade) {
+    this.meeting = signupMeeting;
+    this.creator = creator;
+    this.currentUserId = currentUserId;
+    this.sakaiFacade = sakaiFacade;
+    this.selected = false;
+    this.subRecurringMeeting = false;
+    this.toDownload = false;
+    processSignupAttachments(signupMeeting.getSignupAttachments());
+  }
 
-	/**
-	 * It will force to recalculate the current available status.
-	 */
-	public void resetAvailableStatus() {
-		this.availableStatus = null;
-	}
+  /**
+   * This is a getter method for UI.
+   *
+   * @return a SignupMeeting object.
+   */
+  public SignupMeeting getMeeting() {
+    return meeting;
+  }
 
-	/**
-	 * This is a getter method for UI.
-	 * 
-	 * @return true if one of the timeslot is locked or cancelled.
-	 */
-	public boolean isAtleastOneTimeslotLockedOrCanceled() {
-		List<SignupTimeslot> signupTimeSlots = meeting.getSignupTimeSlots();
-		if (signupTimeSlots == null)
-			return false;
+  /**
+   * This is a getter for UI
+   *
+   * @return a creator's display name string.
+   */
+  public String getCreator() {
+    return creator;
+  }
 
-		for (SignupTimeslot timeslot : signupTimeSlots) {
-			if (timeslot.isCanceled() || timeslot.isLocked())
-				return true;
-		}
+  /**
+   * This is a setter
+   *
+   * @param creator -String of a display name
+   */
+  public void setCreator(String creator) {
+    this.creator = creator;
+  }
 
-		return false;
-	}
+  /**
+   * This is a getter method for UI.
+   *
+   * @return an avaiability status string.
+   */
+  public String getAvailableStatus() {
+    if (this.availableStatus == null) {
+      this.availableStatus =
+          Utilities.retrieveAvailStatus(meeting, currentUserId, getSakaiFacade());
+    }
+    return this.availableStatus;
+  }
 
-	/**
-	 * This is a setter.
-	 * 
-	 * @param meeting
-	 *            a SignupMeeting object.
-	 */
-	public void setMeeting(SignupMeeting meeting) {
-		this.meeting = meeting;
-		setLastUpdatedTime(new Date().getTime());
-		processSignupAttachments(meeting.getSignupAttachments());
-	}
+  /**
+   * This is a getter method for UI
+   *
+   * @return an string with additional style for displayed message.
+   */
+  public String getStatusStyle() {
+    String style = "";
+    if (Utilities.rb.getString("event.inProgress").equals(getAvailableStatus())) {
+      style = "font-weight:bold;";
+    } else if (Utilities.rb.getString("event.youSignedUp").equals(getAvailableStatus())
+        || Utilities.rb.getString("event.youOnWaitList").equals(getAvailableStatus())) {
+      style = "color:red;";
+    }
 
-	/**
-	 * This is a getter method for UI.
-	 * 
-	 * @return true if the event/meeting is selected.
-	 */
-	public boolean isSelected() {
-		return selected;
-	}
+    return style;
+  }
 
-	/**
-	 * This is a setter.
-	 * 
-	 * @param selected
-	 *            a boolean value.
-	 */
-	public void setSelected(boolean selected) {
-		this.selected = selected;
-	}
+  /** It will force to recalculate the current available status. */
+  public void resetAvailableStatus() {
+    this.availableStatus = null;
+  }
 
-	public boolean isToDownload() {
-		return toDownload;
-	}
+  /**
+   * This is a getter method for UI.
+   *
+   * @return true if one of the timeslot is locked or cancelled.
+   */
+  public boolean isAtleastOneTimeslotLockedOrCanceled() {
+    List<SignupTimeslot> signupTimeSlots = meeting.getSignupTimeSlots();
+    if (signupTimeSlots == null) return false;
 
-	public void setToDownload(boolean toDownload) {
-		this.toDownload = toDownload;
-	}
+    for (SignupTimeslot timeslot : signupTimeSlots) {
+      if (timeslot.isCanceled() || timeslot.isLocked()) return true;
+    }
 
-	/**
-	 * Check if the current data is old and need refreshing.
-	 * 
-	 * @return true if the current data is old and need refreshing.
-	 */
-	public boolean isRefresh() {
-		if ((new Date()).getTime() - getLastUpdatedTime() > dataRefreshInterval)
-			return true;
+    return false;
+  }
 
-		return false;
-	}
+  /**
+   * This is a setter.
+   *
+   * @param meeting a SignupMeeting object.
+   */
+  public void setMeeting(SignupMeeting meeting) {
+    this.meeting = meeting;
+    setLastUpdatedTime(new Date().getTime());
+    processSignupAttachments(meeting.getSignupAttachments());
+  }
 
-	private long lastUpdatedTime = (new Date()).getTime();
+  /**
+   * This is a getter method for UI.
+   *
+   * @return true if the event/meeting is selected.
+   */
+  public boolean isSelected() {
+    return selected;
+  }
 
-	/**
-	 * Get the last updated time for this SignupMeeting object
-	 * 
-	 * @return a long value (milli seconds)
-	 */
-	private long getLastUpdatedTime() {
-		return lastUpdatedTime;
-	}
+  /**
+   * This is a setter.
+   *
+   * @param selected a boolean value.
+   */
+  public void setSelected(boolean selected) {
+    this.selected = selected;
+  }
 
-	/**
-	 * This is a setter.
-	 * 
-	 * @param lastUpdatedTime
-	 *            a long value for milli seconds.
-	 */
-	private void setLastUpdatedTime(long lastUpdatedTime) {
-		this.lastUpdatedTime = lastUpdatedTime;
-	}
+  public boolean isToDownload() {
+    return toDownload;
+  }
 
-	private SakaiFacade getSakaiFacade() {
-		return sakaiFacade;
-	}
+  public void setToDownload(boolean toDownload) {
+    this.toDownload = toDownload;
+  }
 
-	/**
-	 * It is a UI getter method.
-	 * 
-	 * @return
-	 */
-	public boolean isSubRecurringMeeting() {
-		return subRecurringMeeting;
-	}
+  /**
+   * Check if the current data is old and need refreshing.
+   *
+   * @return true if the current data is old and need refreshing.
+   */
+  public boolean isRefresh() {
+    if ((new Date()).getTime() - getLastUpdatedTime() > dataRefreshInterval) return true;
 
-	public void setSubRecurringMeeting(boolean subRecurringMeeting) {
-		this.subRecurringMeeting = subRecurringMeeting;
-	}
+    return false;
+  }
 
-	/**
-	 * The recurId format is as '294_0' where 294:parent meetingId; _0:first
-	 * sub-recurrent meeting
-	 * 
-	 * @return a String object
-	 */
-	public String getRecurId() {
-		if (meeting.getRecurrenceId() != null && isSubRecurringMeeting())
-			return this.recurId;
+  private long lastUpdatedTime = (new Date()).getTime();
 
-		return meeting.getRecurrenceId() != null ? meeting.getRecurrenceId().toString() : (meeting.getId().toString()+"_on");
-	}
+  /**
+   * Get the last updated time for this SignupMeeting object
+   *
+   * @return a long value (milli seconds)
+   */
+  private long getLastUpdatedTime() {
+    return lastUpdatedTime;
+  }
 
-	/*
-	 * The recurId format is as '294_0' where 294:parent meetingId; _0:first
-	 * sub-recurrent meeting
-	 */
-	public void setRecurId(String recurId) {
-		this.recurId = recurId;
-	}
+  /**
+   * This is a setter.
+   *
+   * @param lastUpdatedTime a long value for milli seconds.
+   */
+  private void setLastUpdatedTime(long lastUpdatedTime) {
+    this.lastUpdatedTime = lastUpdatedTime;
+  }
 
-	/**
-	 * It's a getter method.
-	 * 
-	 * @return
-	 */
-	public String getHideStyle() {
-		if (isSubRecurringMeeting())
-			return hideStyle;
+  private SakaiFacade getSakaiFacade() {
+    return sakaiFacade;
+  }
 
-		return "";
-	}
+  /**
+   * It is a UI getter method.
+   *
+   * @return
+   */
+  public boolean isSubRecurringMeeting() {
+    return subRecurringMeeting;
+  }
 
-	public void setHideStyle(String hideStyle) {
-		this.hideStyle = hideStyle;
-	}
+  public void setSubRecurringMeeting(boolean subRecurringMeeting) {
+    this.subRecurringMeeting = subRecurringMeeting;
+  }
 
-	/**
-	 * It's a getter method for UI
-	 * 
-	 * @return true if it's the first one in the table.
-	 */
-	public boolean isFirstOneRecurMeeting() {
-		if (meeting.isRecurredMeeting() && !isSubRecurringMeeting())
-			return true;
+  /**
+   * The recurId format is as '294_0' where 294:parent meetingId; _0:first sub-recurrent meeting
+   *
+   * @return a String object
+   */
+  public String getRecurId() {
+    if (meeting.getRecurrenceId() != null && isSubRecurringMeeting()) return this.recurId;
 
-		return false;
-	}
+    return meeting.getRecurrenceId() != null
+        ? meeting.getRecurrenceId().toString()
+        : (meeting.getId().toString() + "_on");
+  }
 
-	/**
-	 * It's a getter method.
-	 * 
-	 * @return the size of the recurring meetings.
-	 */
-	public int getRecurEventsSize() {
-		return recurEventsSize;
-	}
+  /*
+   * The recurId format is as '294_0' where 294:parent meetingId; _0:first
+   * sub-recurrent meeting
+   */
+  public void setRecurId(String recurId) {
+    this.recurId = recurId;
+  }
 
-	public void setRecurEventsSize(int recurEventsSize) {
-		this.recurEventsSize = recurEventsSize;
-	}
+  /**
+   * It's a getter method.
+   *
+   * @return
+   */
+  public String getHideStyle() {
+    if (isSubRecurringMeeting()) return hideStyle;
 
-	/**
-	 * This is mainly used for showing my appointment time frame at UI.
-	 * 
-	 * @return a Date object
-	 */
-	public Date getStartTime() {
-		if (!isShowMyAppointmentTimeFrame())
-			return meeting.getStartTime();
+    return "";
+  }
 
-		return startTime != null ? startTime : meeting.getStartTime();
-	}
+  public void setHideStyle(String hideStyle) {
+    this.hideStyle = hideStyle;
+  }
 
-	public void setStartTime(Date startTime) {
-		this.startTime = startTime;
-	}
+  /**
+   * It's a getter method for UI
+   *
+   * @return true if it's the first one in the table.
+   */
+  public boolean isFirstOneRecurMeeting() {
+    if (meeting.isRecurredMeeting() && !isSubRecurringMeeting()) return true;
 
-	/**
-	 * This is mainly used for showing my appointment time frame at UI.
-	 * 
-	 * @return a Date object
-	 */
-	public Date getEndTime() {
-		if (!isShowMyAppointmentTimeFrame())
-			return meeting.getEndTime();
+    return false;
+  }
 
-		return endTime != null ? endTime : meeting.getEndTime();
-	}
+  /**
+   * It's a getter method.
+   *
+   * @return the size of the recurring meetings.
+   */
+  public int getRecurEventsSize() {
+    return recurEventsSize;
+  }
 
-	public void setEndTime(Date endTime) {
-		this.endTime = endTime;
-	}
+  public void setRecurEventsSize(int recurEventsSize) {
+    this.recurEventsSize = recurEventsSize;
+  }
 
-	/**
-	 * It's a getter method for UI.
-	 * 
-	 * @return a boolean value
-	 */
-	public boolean isShowMyAppointmentTimeFrame() {
-		return showMyAppointmentTimeFrame;
-	}
+  /**
+   * This is mainly used for showing my appointment time frame at UI.
+   *
+   * @return a Date object
+   */
+  public Date getStartTime() {
+    if (!isShowMyAppointmentTimeFrame()) return meeting.getStartTime();
 
-	public void setShowMyAppointmentTimeFrame(boolean showMyAppointmentTimeFrame) {
-		this.showMyAppointmentTimeFrame = showMyAppointmentTimeFrame;
-	}
+    return startTime != null ? startTime : meeting.getStartTime();
+  }
 
-	private Calendar cal = Calendar.getInstance();
+  public void setStartTime(Date startTime) {
+    this.startTime = startTime;
+  }
 
-	/**
-	 * This will test if the event/meeting is cross days
-	 * 
-	 * @return true if the event/meeting is cross days
-	 */
-	public boolean isMyAppointmentCrossDays() {
-		cal.setTime(getStartTime());
-		int startingDay = cal.get(Calendar.DAY_OF_YEAR);
-		cal.setTime(getEndTime());
-		int endingDay = cal.get(Calendar.DAY_OF_YEAR);
-		return (startingDay != endingDay);
-	}
+  /**
+   * This is mainly used for showing my appointment time frame at UI.
+   *
+   * @return a Date object
+   */
+  public Date getEndTime() {
+    if (!isShowMyAppointmentTimeFrame()) return meeting.getEndTime();
 
-	public List<SignupAttachment> getAttendeeAttachments() {
-		return attendeeAttachments;
-	}
+    return endTime != null ? endTime : meeting.getEndTime();
+  }
 
-	public void setAttendeeAttachments(List<SignupAttachment> attendeeAttachments) {
-		this.attendeeAttachments = attendeeAttachments;
-	}
+  public void setEndTime(Date endTime) {
+    this.endTime = endTime;
+  }
 
-	public List<SignupAttachment> getEventMainAttachments() {
-		return eventMainAttachments;
-	}
+  /**
+   * It's a getter method for UI.
+   *
+   * @return a boolean value
+   */
+  public boolean isShowMyAppointmentTimeFrame() {
+    return showMyAppointmentTimeFrame;
+  }
 
-	public void setEventMainAttachments(List<SignupAttachment> eventMainAttachments) {
-		this.eventMainAttachments = eventMainAttachments;
-	}
-	
-	public boolean getEmptyEventMainAttachment(){
-		if (this.eventMainAttachments ==null || this.eventMainAttachments.isEmpty())
-			return true;
-		else 
-			return false;
-	}
-	
-	public boolean getEmptyAttendeeAttachment(){
-		if (this.attendeeAttachments == null || this.attendeeAttachments.isEmpty())
-			return true;
-		else
-			return false;
-	}
-	
-	private void processSignupAttachments(List<SignupAttachment> attachments){
-		if(attachments != null){
-			eventMainAttachments.clear();
-			attendeeAttachments.clear();
-			for (SignupAttachment attach: attachments) {
-				if(attach !=null){
-					//it happens once for null value in Yale Prod. and need safeguard here
-					if(attach.getTimeslotId() !=null && ! attach.getViewByAll())
-						this.attendeeAttachments.add(attach);
-					else if( attach.getViewByAll())
-						this.eventMainAttachments.add(attach);
-				}
-				
-				//TODO other cases: such as attachment for a specific time slot only.
-			}
-		}
-	}
+  public void setShowMyAppointmentTimeFrame(boolean showMyAppointmentTimeFrame) {
+    this.showMyAppointmentTimeFrame = showMyAppointmentTimeFrame;
+  }
+
+  private Calendar cal = Calendar.getInstance();
+
+  /**
+   * This will test if the event/meeting is cross days
+   *
+   * @return true if the event/meeting is cross days
+   */
+  public boolean isMyAppointmentCrossDays() {
+    cal.setTime(getStartTime());
+    int startingDay = cal.get(Calendar.DAY_OF_YEAR);
+    cal.setTime(getEndTime());
+    int endingDay = cal.get(Calendar.DAY_OF_YEAR);
+    return (startingDay != endingDay);
+  }
+
+  public List<SignupAttachment> getAttendeeAttachments() {
+    return attendeeAttachments;
+  }
+
+  public void setAttendeeAttachments(List<SignupAttachment> attendeeAttachments) {
+    this.attendeeAttachments = attendeeAttachments;
+  }
+
+  public List<SignupAttachment> getEventMainAttachments() {
+    return eventMainAttachments;
+  }
+
+  public void setEventMainAttachments(List<SignupAttachment> eventMainAttachments) {
+    this.eventMainAttachments = eventMainAttachments;
+  }
+
+  public boolean getEmptyEventMainAttachment() {
+    if (this.eventMainAttachments == null || this.eventMainAttachments.isEmpty()) return true;
+    else return false;
+  }
+
+  public boolean getEmptyAttendeeAttachment() {
+    if (this.attendeeAttachments == null || this.attendeeAttachments.isEmpty()) return true;
+    else return false;
+  }
+
+  private void processSignupAttachments(List<SignupAttachment> attachments) {
+    if (attachments != null) {
+      eventMainAttachments.clear();
+      attendeeAttachments.clear();
+      for (SignupAttachment attach : attachments) {
+        if (attach != null) {
+          // it happens once for null value in Yale Prod. and need safeguard here
+          if (attach.getTimeslotId() != null && !attach.getViewByAll())
+            this.attendeeAttachments.add(attach);
+          else if (attach.getViewByAll()) this.eventMainAttachments.add(attach);
+        }
+
+        // TODO other cases: such as attachment for a specific time slot only.
+      }
+    }
+  }
 }

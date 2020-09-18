@@ -1,24 +1,21 @@
-/**********************************************************************************
- * $URL$
- * $Id$
- ***********************************************************************************
+/**
+ * ******************************************************************************** $URL$ $Id$
+ * **********************************************************************************
  *
- * Copyright (c) 2004, 2005, 2006, 2007, 2008, 2009 The Sakai Foundation
+ * <p>Copyright (c) 2004, 2005, 2006, 2007, 2008, 2009 The Sakai Foundation
  *
- * Licensed under the Educational Community License, Version 2.0 (the "License");
- * you may not use this file except in compliance with the License.
- * You may obtain a copy of the License at
+ * <p>Licensed under the Educational Community License, Version 2.0 (the "License"); you may not use
+ * this file except in compliance with the License. You may obtain a copy of the License at
  *
- *       http://www.opensource.org/licenses/ECL-2.0
+ * <p>http://www.opensource.org/licenses/ECL-2.0
  *
- * Unless required by applicable law or agreed to in writing, software
- * distributed under the License is distributed on an "AS IS" BASIS,
- * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
- * See the License for the specific language governing permissions and
+ * <p>Unless required by applicable law or agreed to in writing, software distributed under the
+ * License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either
+ * express or implied. See the License for the specific language governing permissions and
  * limitations under the License.
  *
- **********************************************************************************/
-
+ * <p>********************************************************************************
+ */
 package org.sakaiproject.tool.assessment.ui.bean.evaluation;
 
 import java.io.Serializable;
@@ -27,15 +24,11 @@ import java.util.Collection;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
-
 import javax.faces.bean.ManagedBean;
 import javax.faces.bean.SessionScoped;
 import javax.faces.event.ActionEvent;
-
 import lombok.extern.slf4j.Slf4j;
-
 import org.apache.commons.lang3.StringUtils;
-
 import org.sakaiproject.jsf2.model.PhaseAware;
 import org.sakaiproject.tool.assessment.business.entity.RecordingData;
 import org.sakaiproject.tool.assessment.services.assessment.PublishedAssessmentService;
@@ -45,14 +38,15 @@ import org.sakaiproject.tool.assessment.ui.listener.util.ContextUtil;
 
 /* For evaluation: Submission Status backing bean. */
 @Slf4j
-@ManagedBean(name="submissionStatus")
+@ManagedBean(name = "submissionStatus")
 @SessionScoped
 public class SubmissionStatusBean implements Serializable, PhaseAware {
   private String assessmentId;
   private String publishedId;
 
   /** Use serialVersionUID for interoperability. */
-  private final static long serialVersionUID = 5517587781720762296L;
+  private static final long serialVersionUID = 5517587781720762296L;
+
   private String assessmentName;
   private String anonymous;
   private String groupName;
@@ -73,88 +67,86 @@ public class SubmissionStatusBean implements Serializable, PhaseAware {
   private String totalPeople;
   private String firstItem;
   private Map answeredItems;
-  
-  //private String selectedSectionFilterValue = TotalScoresBean.ALL_SECTIONS_SELECT_VALUE;
+
+  // private String selectedSectionFilterValue = TotalScoresBean.ALL_SECTIONS_SELECT_VALUE;
   private String selectedSectionFilterValue = null;
 
   private List allAgents;
-  
+
   // Paging.
   private int firstScoreRow;
   private int maxDisplayedScoreRows;
   private int scoreDataRows;
-  
+
   // Searching
   private String searchString;
   private String defaultSearchString;
-  
+
   private Boolean releasedToGroups = null;
 
   // Rubrics
   private String rbcsToken;
 
-  /**
-   * Creates a new SubmissionStatusBean object.
-   */
-  public SubmissionStatusBean()
-  {
+  /** Creates a new SubmissionStatusBean object. */
+  public SubmissionStatusBean() {
     log.debug("Creating a new SubmissionStatusBean");
     resetFields();
   }
 
-	protected void init() {
-        defaultSearchString = ContextUtil.getLocalizedString("org.sakaiproject.tool.assessment.bundle.EvaluationMessages", "search_default_student_search_string");
+  protected void init() {
+    defaultSearchString =
+        ContextUtil.getLocalizedString(
+            "org.sakaiproject.tool.assessment.bundle.EvaluationMessages",
+            "search_default_student_search_string");
 
-        if (searchString == null) {
-			searchString = defaultSearchString;
-		}
-		
-		// Get allAgents only at the first time
-		if (allAgents == null) {
-			allAgents = getAllAgents();
-		}
-		
-		List matchingAgents;
-		if (isFilteredSearch()) {
-			matchingAgents = findMatchingAgents(searchString);
-		}
-		else {
-			matchingAgents = allAgents;
-		}
-		scoreDataRows = matchingAgents.size();
-		List newAgents = new ArrayList();
-		if (maxDisplayedScoreRows == 0) {
-			newAgents = matchingAgents;
-		} else {
-			int nextPageRow = Math.min(firstScoreRow + maxDisplayedScoreRows, scoreDataRows);
-			newAgents = new ArrayList(matchingAgents.subList(firstScoreRow, nextPageRow));
-			log.debug("init(): subList " + firstScoreRow + ", " + nextPageRow);
-		}
-		
-		agents = newAgents;
-	}
- 
-	// Following three methods are for interface PhaseAware
-	public void endProcessValidators() {
-		log.debug("endProcessValidators");
-	}
+    if (searchString == null) {
+      searchString = defaultSearchString;
+    }
 
-	public void endProcessUpdates() {
-		log.debug("endProcessUpdates");
-	}
-	
-	public void startRenderResponse() {
-		log.debug("startRenderResponse");
-		init();
-	}
-	
+    // Get allAgents only at the first time
+    if (allAgents == null) {
+      allAgents = getAllAgents();
+    }
+
+    List matchingAgents;
+    if (isFilteredSearch()) {
+      matchingAgents = findMatchingAgents(searchString);
+    } else {
+      matchingAgents = allAgents;
+    }
+    scoreDataRows = matchingAgents.size();
+    List newAgents = new ArrayList();
+    if (maxDisplayedScoreRows == 0) {
+      newAgents = matchingAgents;
+    } else {
+      int nextPageRow = Math.min(firstScoreRow + maxDisplayedScoreRows, scoreDataRows);
+      newAgents = new ArrayList(matchingAgents.subList(firstScoreRow, nextPageRow));
+      log.debug("init(): subList " + firstScoreRow + ", " + nextPageRow);
+    }
+
+    agents = newAgents;
+  }
+
+  // Following three methods are for interface PhaseAware
+  public void endProcessValidators() {
+    log.debug("endProcessValidators");
+  }
+
+  public void endProcessUpdates() {
+    log.debug("endProcessUpdates");
+  }
+
+  public void startRenderResponse() {
+    log.debug("startRenderResponse");
+    init();
+  }
+
   /**
    * get assessment name
    *
    * @return the name
    */
-  public String getAssessmentName()
-  {
+  public String getAssessmentName() {
     return Validator.check(assessmentName, "N/A");
   }
 
@@ -163,8 +155,7 @@ public class SubmissionStatusBean implements Serializable, PhaseAware {
    *
    * @param passessmentName the name
    */
-  public void setAssessmentName(String passessmentName)
-  {
+  public void setAssessmentName(String passessmentName) {
     assessmentName = passessmentName;
   }
 
@@ -173,8 +164,7 @@ public class SubmissionStatusBean implements Serializable, PhaseAware {
    *
    * @return the assessment id
    */
-  public String getAssessmentId()
-  {
+  public String getAssessmentId() {
     return Validator.check(assessmentId, "0");
   }
 
@@ -183,8 +173,7 @@ public class SubmissionStatusBean implements Serializable, PhaseAware {
    *
    * @param passessmentId the id
    */
-  public void setAssessmentId(String passessmentId)
-  {
+  public void setAssessmentId(String passessmentId) {
     assessmentId = passessmentId;
   }
 
@@ -193,8 +182,7 @@ public class SubmissionStatusBean implements Serializable, PhaseAware {
    *
    * @return the published id
    */
-  public String getPublishedId()
-  {
+  public String getPublishedId() {
     return Validator.check(publishedId, "0");
   }
 
@@ -203,8 +191,7 @@ public class SubmissionStatusBean implements Serializable, PhaseAware {
    *
    * @param passessmentId the id
    */
-  public void setPublishedId(String ppublishedId)
-  {
+  public void setPublishedId(String ppublishedId) {
     publishedId = ppublishedId;
   }
 
@@ -213,8 +200,7 @@ public class SubmissionStatusBean implements Serializable, PhaseAware {
    *
    * @return anonymous grading? true or false
    */
-  public String getAnonymous()
-  {
+  public String getAnonymous() {
     return Validator.check(anonymous, "false");
   }
 
@@ -223,17 +209,16 @@ public class SubmissionStatusBean implements Serializable, PhaseAware {
    *
    * @param panonymous anonymous grading? true or false
    */
-  public void setAnonymous(String panonymous)
-  {
+  public void setAnonymous(String panonymous) {
     anonymous = panonymous;
   }
 
   /**
    * Get the group name
+   *
    * @return group name
    */
-  public String getGroupName()
-  {
+  public String getGroupName() {
     return Validator.check(groupName, "N/A");
   }
 
@@ -242,8 +227,7 @@ public class SubmissionStatusBean implements Serializable, PhaseAware {
    *
    * @param pgroupName the name
    */
-  public void setGroupName(String pgroupName)
-  {
+  public void setGroupName(String pgroupName) {
     groupName = pgroupName;
   }
 
@@ -252,8 +236,7 @@ public class SubmissionStatusBean implements Serializable, PhaseAware {
    *
    * @return the max score
    */
-  public String getMaxScore()
-  {
+  public String getMaxScore() {
     return Validator.check(maxScore, "N/A");
   }
 
@@ -262,8 +245,7 @@ public class SubmissionStatusBean implements Serializable, PhaseAware {
    *
    * @param pmaxScore set the max score
    */
-  public void setMaxScore(String pmaxScore)
-  {
+  public void setMaxScore(String pmaxScore) {
     maxScore = pmaxScore;
   }
 
@@ -272,10 +254,8 @@ public class SubmissionStatusBean implements Serializable, PhaseAware {
    *
    * @return the collection
    */
-  public Collection getAgents()
-  {
-    if (agents == null)
-      return new ArrayList();
+  public Collection getAgents() {
+    if (agents == null) return new ArrayList();
     return agents;
   }
 
@@ -284,37 +264,31 @@ public class SubmissionStatusBean implements Serializable, PhaseAware {
    *
    * @param pagents the collection
    */
-  public void setAgents(Collection pagents)
-  {
+  public void setAgents(Collection pagents) {
     agents = pagents;
   }
 
-  /** This is a read-only calculated property.
+  /**
+   * This is a read-only calculated property.
+   *
    * @return list of uppercase student initials
    */
-  public String getAgentInitials()
-  {
+  public String getAgentInitials() {
     Collection c = getAgents();
-    
-    
+
     StringBuilder initialsbuf = new StringBuilder();
-    if (c.isEmpty())
-    {
+    if (c.isEmpty()) {
       return "";
     }
 
     Iterator it = c.iterator();
 
-    while (it.hasNext())
-    {
-      try
-      {
+    while (it.hasNext()) {
+      try {
         AgentResults ar = (AgentResults) it.next();
         String initial = ar.getLastInitial();
         initialsbuf.append(initial);
-      }
-      catch (Exception ex)
-      {
+      } catch (Exception ex) {
         // if there is any problem, we skip, and go on
         log.warn(ex.getMessage());
       }
@@ -329,10 +303,8 @@ public class SubmissionStatusBean implements Serializable, PhaseAware {
    *
    * @return the array
    */
-  public Object[] getAgentArray()
-  {
-    if (agents == null)
-      return new Object[0];
+  public Object[] getAgentArray() {
+    if (agents == null) return new Object[0];
     return agents.toArray();
   }
 
@@ -341,8 +313,7 @@ public class SubmissionStatusBean implements Serializable, PhaseAware {
    *
    * @return the number
    */
-  public String getTotalPeople()
-  {
+  public String getTotalPeople() {
     return Validator.check(totalPeople, "N/A");
   }
 
@@ -351,17 +322,12 @@ public class SubmissionStatusBean implements Serializable, PhaseAware {
    *
    * @param ptotalPeople the total
    */
-  public void setTotalPeople(String ptotalPeople)
-  {
+  public void setTotalPeople(String ptotalPeople) {
     totalPeople = ptotalPeople;
   }
 
-  /**
-   *
-   * @return the total score
-   */
-  public String getTotalScore()
-  {
+  /** @return the total score */
+  public String getTotalScore() {
     return Validator.check(totalScore, "N/A");
   }
 
@@ -370,8 +336,7 @@ public class SubmissionStatusBean implements Serializable, PhaseAware {
    *
    * @param pTotalScore the total score
    */
-  public void setTotalScore(String pTotalScore)
-  {
+  public void setTotalScore(String pTotalScore) {
     totalScore = pTotalScore;
   }
 
@@ -380,8 +345,7 @@ public class SubmissionStatusBean implements Serializable, PhaseAware {
    *
    * @return the total score
    */
-  public String getAdjustmentTotalScore()
-  {
+  public String getAdjustmentTotalScore() {
     return Validator.check(adjustmentTotalScore, "N/A");
   }
 
@@ -390,8 +354,7 @@ public class SubmissionStatusBean implements Serializable, PhaseAware {
    *
    * @param pAdjustmentTotalScore the adjustment
    */
-  public void setAdjustmentTotalScore(String pAdjustmentTotalScore)
-  {
+  public void setAdjustmentTotalScore(String pAdjustmentTotalScore) {
     adjustmentTotalScore = pAdjustmentTotalScore;
   }
 
@@ -400,8 +363,7 @@ public class SubmissionStatusBean implements Serializable, PhaseAware {
    *
    * @return the total score
    */
-  public String getTotalScoreComments()
-  {
+  public String getTotalScoreComments() {
     return Validator.check(totalScoreComments, "");
   }
 
@@ -410,8 +372,7 @@ public class SubmissionStatusBean implements Serializable, PhaseAware {
    *
    * @param pTotalScoreComments the comments
    */
-  public void setTotalScoreComments(String pTotalScoreComments)
-  {
+  public void setTotalScoreComments(String pTotalScoreComments) {
     log.debug("setting total score comments to " + pTotalScoreComments);
     totalScoreComments = pTotalScoreComments;
   }
@@ -421,8 +382,7 @@ public class SubmissionStatusBean implements Serializable, PhaseAware {
    *
    * @return late handlign
    */
-  public String getLateHandling()
-  {
+  public String getLateHandling() {
     return Validator.check(lateHandling, "1");
   }
 
@@ -431,8 +391,7 @@ public class SubmissionStatusBean implements Serializable, PhaseAware {
    *
    * @param plateHandling the late handling
    */
-  public void setLateHandling(String plateHandling)
-  {
+  public void setLateHandling(String plateHandling) {
     lateHandling = plateHandling;
   }
 
@@ -441,8 +400,7 @@ public class SubmissionStatusBean implements Serializable, PhaseAware {
    *
    * @return the due date as a String
    */
-  public String getDueDate()
-  {
+  public String getDueDate() {
     return Validator.check(dueDate, "N/A");
   }
 
@@ -451,62 +409,57 @@ public class SubmissionStatusBean implements Serializable, PhaseAware {
    *
    * @param dateString the date string
    */
-  public void setDueDate(String dateString)
-  {
+  public void setDueDate(String dateString) {
     dueDate = dateString;
   }
 
   /**
    * get sort type
+   *
    * @return sort type
    */
-  public String getSortType()
-  {
+  public String getSortType() {
     return Validator.check(sortType, "lastName");
   }
 
   /**
    * set sort type, trigger property sorts
+   *
    * @param psortType the type
    */
-  public void setSortType(String psortType)
-  {
+  public void setSortType(String psortType) {
     sortType = psortType;
   }
 
   /**
    * is scores table sorted in ascending order
+   *
    * @return true if it is
    */
-  public boolean isSortAscending()
-  {
+  public boolean isSortAscending() {
     return sortAscending;
   }
 
-  /**
-  *
-  * @param sortAscending is scores table sorted in ascending order
-  */
- public void setSortAscending(boolean sortAscending)
- {
-   this.sortAscending = sortAscending;
- }
- 
+  /** @param sortAscending is scores table sorted in ascending order */
+  public void setSortAscending(boolean sortAscending) {
+    this.sortAscending = sortAscending;
+  }
+
   /**
    * Is this an all submissions or, just the largest
+   *
    * @return true if is is, else false
    */
-  public String getAllSubmissions()
-  {
+  public String getAllSubmissions() {
     return Validator.check(allSubmissions, "false");
   }
 
   /**
    * set whether all submissions are to be exposed
+   *
    * @param pallSubmissions true if it is
    */
-  public void setAllSubmissions(String pallSubmissions)
-  {
+  public void setAllSubmissions(String pallSubmissions) {
     allSubmissions = pallSubmissions;
   }
 
@@ -515,8 +468,7 @@ public class SubmissionStatusBean implements Serializable, PhaseAware {
    *
    * @return DOCUMENTATION PENDING
    */
-  public String getRoleSelection()
-  {
+  public String getRoleSelection() {
     return Validator.check(roleSelection, "N/A");
   }
 
@@ -525,8 +477,7 @@ public class SubmissionStatusBean implements Serializable, PhaseAware {
    *
    * @param proleSelection DOCUMENTATION PENDING
    */
-  public void setRoleSelection(String proleSelection)
-  {
+  public void setRoleSelection(String proleSelection) {
     roleSelection = proleSelection;
   }
 
@@ -535,8 +486,7 @@ public class SubmissionStatusBean implements Serializable, PhaseAware {
    *
    * @return DOCUMENTATION PENDING
    */
-  public String getFirstItem()
-  {
+  public String getFirstItem() {
     return Validator.check(firstItem, "");
   }
 
@@ -545,176 +495,164 @@ public class SubmissionStatusBean implements Serializable, PhaseAware {
    *
    * @param proleSelection DOCUMENTATION PENDING
    */
-  public void setFirstItem(String pfirstItem)
-  {
+  public void setFirstItem(String pfirstItem) {
     firstItem = pfirstItem;
   }
 
-  /**
-   * reset the fields
-   */
-  public void resetFields()
-  {
+  /** reset the fields */
+  public void resetFields() {
     agents = new ArrayList();
     setAgents(agents);
   }
 
   /**
    * encapsulates audio recording info
+   *
    * @return recording data
    */
-  public RecordingData getRecordingData()
-  {
+  public RecordingData getRecordingData() {
     return this.recordingData;
   }
 
   /**
    * encapsulates audio recording info
+   *
    * @param rd
    */
-  public void setRecordingData(RecordingData rd)
-  {
+  public void setRecordingData(RecordingData rd) {
     this.recordingData = rd;
   }
 
-  /**
-   * This returns a map of which items actually have answers.
-   * Used by QuestionScores.
-   */
-  public Map getAnsweredItems()
-  {
+  /** This returns a map of which items actually have answers. Used by QuestionScores. */
+  public Map getAnsweredItems() {
     return answeredItems;
   }
 
-  /**
-   * This stores a map of which items actually have answers.
-   * Used by QuestionScores.
-   */
-  public void setAnsweredItems(Map newItems)
-  {
+  /** This stores a map of which items actually have answers. Used by QuestionScores. */
+  public void setAnsweredItems(Map newItems) {
     answeredItems = newItems;
   }
 
-
   public String getSelectedSectionFilterValue() {
-	  // lazy initialization
-	  if (selectedSectionFilterValue == null) {
-		  if (isReleasedToGroups()) {
-			  setSelectedSectionFilterValue(TotalScoresBean.RELEASED_SECTIONS_GROUPS_SELECT_VALUE);
-		  }
-		  else {
-			  setSelectedSectionFilterValue(TotalScoresBean.ALL_SECTIONS_SELECT_VALUE);
-		  }
-	  }
+    // lazy initialization
+    if (selectedSectionFilterValue == null) {
+      if (isReleasedToGroups()) {
+        setSelectedSectionFilterValue(TotalScoresBean.RELEASED_SECTIONS_GROUPS_SELECT_VALUE);
+      } else {
+        setSelectedSectionFilterValue(TotalScoresBean.ALL_SECTIONS_SELECT_VALUE);
+      }
+    }
 
-	  return selectedSectionFilterValue;
+    return selectedSectionFilterValue;
   }
 
   public void setSelectedSectionFilterValue(String param) {
-      if (!param.equals(this.selectedSectionFilterValue)) {
-			this.selectedSectionFilterValue = param;
-			setFirstRow(0); // clear the paging when we update the search
-      }
+    if (!param.equals(this.selectedSectionFilterValue)) {
+      this.selectedSectionFilterValue = param;
+      setFirstRow(0); // clear the paging when we update the search
+    }
   }
 
   public int getFirstRow() {
-      return firstScoreRow;
-  }
-  public void setFirstRow(int firstRow) {
-      firstScoreRow = firstRow;
-  }
-  public int getMaxDisplayedRows() {
-      return maxDisplayedScoreRows;
-  }
-  public void setMaxDisplayedRows(int maxDisplayedRows) {
-      maxDisplayedScoreRows = maxDisplayedRows;
-  }
-  public int getDataRows() {
-      return scoreDataRows;
-  }
-  
-  public void setAllAgents(List allAgents) {
-	  this.allAgents = allAgents;
+    return firstScoreRow;
   }
 
-  public List getAllAgents()
-  {
+  public void setFirstRow(int firstRow) {
+    firstScoreRow = firstRow;
+  }
+
+  public int getMaxDisplayedRows() {
+    return maxDisplayedScoreRows;
+  }
+
+  public void setMaxDisplayedRows(int maxDisplayedRows) {
+    maxDisplayedScoreRows = maxDisplayedRows;
+  }
+
+  public int getDataRows() {
+    return scoreDataRows;
+  }
+
+  public void setAllAgents(List allAgents) {
+    this.allAgents = allAgents;
+  }
+
+  public List getAllAgents() {
     log.debug("getAllAgents()");
     TotalScoresBean totalScoresBean = (TotalScoresBean) ContextUtil.lookupBean("totalScores");
     String publishedId = ContextUtil.lookupParam("publishedId");
     SubmissionStatusListener submissionStatusListener = new SubmissionStatusListener();
-    
+
     if (!submissionStatusListener.submissionStatus(publishedId, this, totalScoresBean, false)) {
-		  throw new RuntimeException("failed to call questionScores.");
+      throw new RuntimeException("failed to call questionScores.");
     }
     return allAgents;
   }
-  
-  public String getSearchString() {
-      return searchString;
-  }
-  public void setSearchString(String searchString) {
-      if (StringUtils.trimToNull(searchString) == null) {
-          searchString = defaultSearchString;
-      }
-  	if (!StringUtils.equals(searchString, this.searchString)) {
-	    	log.debug("setSearchString " + searchString);
-	        this.searchString = searchString;
-	        setFirstRow(0); // clear the paging when we update the search
-	    }
-  }
-  
-  public void search(ActionEvent event) {
-      // We don't need to do anything special here, since init will handle the search
-      log.debug("search");
-  }
-  
-  public void clear(ActionEvent event) {
-      log.debug("clear");
-      setSearchString(null);
-  }
-  
-	private boolean isFilteredSearch() {
-        return !StringUtils.equals(searchString, defaultSearchString);
-	}
 
-	public List findMatchingAgents(final String pattern) {
-		List filteredList = new ArrayList();
-		// name1 example: John Doe
-		StringBuilder name1;
-		// name2 example: Doe, John
-		StringBuilder name2;
-		for(Iterator iter = allAgents.iterator(); iter.hasNext();) {
-			AgentResults result = (AgentResults)iter.next();
-			// name1 example: John Doe
-			name1 = new StringBuilder(result.getFirstName());
-			name1.append(" ");
-			name1.append(result.getLastName());
-			// name2 example: Doe, John
-			name2 = new StringBuilder(result.getLastName());
-			name2.append(", ");
-			name2.append(result.getFirstName());
-			if (result.getFirstName().toLowerCase().startsWith(pattern.toLowerCase()) ||
-				result.getLastName().toLowerCase().startsWith(pattern.toLowerCase()) ||
-				result.getAgentEid().toLowerCase().startsWith(pattern.toLowerCase()) ||
-				name1.toString().toLowerCase().startsWith(pattern.toLowerCase()) ||
-				name2.toString().toLowerCase().startsWith(pattern.toLowerCase())) {
-				filteredList.add(result);
-			}
-		}
-		return filteredList;
-	}
-	
-	/**
-	 * @return
-	 */
-	public boolean isReleasedToGroups() {
-		if (releasedToGroups == null) {
-	    	PublishedAssessmentService publishedAssessmentService = new PublishedAssessmentService();
-	    	releasedToGroups = publishedAssessmentService.isReleasedToGroups(publishedId);
-		}
-		return releasedToGroups;
-	}
+  public String getSearchString() {
+    return searchString;
+  }
+
+  public void setSearchString(String searchString) {
+    if (StringUtils.trimToNull(searchString) == null) {
+      searchString = defaultSearchString;
+    }
+    if (!StringUtils.equals(searchString, this.searchString)) {
+      log.debug("setSearchString " + searchString);
+      this.searchString = searchString;
+      setFirstRow(0); // clear the paging when we update the search
+    }
+  }
+
+  public void search(ActionEvent event) {
+    // We don't need to do anything special here, since init will handle the search
+    log.debug("search");
+  }
+
+  public void clear(ActionEvent event) {
+    log.debug("clear");
+    setSearchString(null);
+  }
+
+  private boolean isFilteredSearch() {
+    return !StringUtils.equals(searchString, defaultSearchString);
+  }
+
+  public List findMatchingAgents(final String pattern) {
+    List filteredList = new ArrayList();
+    // name1 example: John Doe
+    StringBuilder name1;
+    // name2 example: Doe, John
+    StringBuilder name2;
+    for (Iterator iter = allAgents.iterator(); iter.hasNext(); ) {
+      AgentResults result = (AgentResults) iter.next();
+      // name1 example: John Doe
+      name1 = new StringBuilder(result.getFirstName());
+      name1.append(" ");
+      name1.append(result.getLastName());
+      // name2 example: Doe, John
+      name2 = new StringBuilder(result.getLastName());
+      name2.append(", ");
+      name2.append(result.getFirstName());
+      if (result.getFirstName().toLowerCase().startsWith(pattern.toLowerCase())
+          || result.getLastName().toLowerCase().startsWith(pattern.toLowerCase())
+          || result.getAgentEid().toLowerCase().startsWith(pattern.toLowerCase())
+          || name1.toString().toLowerCase().startsWith(pattern.toLowerCase())
+          || name2.toString().toLowerCase().startsWith(pattern.toLowerCase())) {
+        filteredList.add(result);
+      }
+    }
+    return filteredList;
+  }
+
+  /** @return */
+  public boolean isReleasedToGroups() {
+    if (releasedToGroups == null) {
+      PublishedAssessmentService publishedAssessmentService = new PublishedAssessmentService();
+      releasedToGroups = publishedAssessmentService.isReleasedToGroups(publishedId);
+    }
+    return releasedToGroups;
+  }
 
   public String getRbcsToken() {
     return rbcsToken;

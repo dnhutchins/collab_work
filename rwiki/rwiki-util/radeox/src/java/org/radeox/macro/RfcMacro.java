@@ -25,7 +25,6 @@ package org.radeox.macro;
 
 import java.io.IOException;
 import java.io.Writer;
-
 import org.radeox.Messages;
 import org.radeox.api.macro.MacroParameter;
 import org.radeox.util.Encoder;
@@ -33,54 +32,45 @@ import org.radeox.util.Encoder;
 /*
  * Macro to easily link to RFCs. The website to link to is currently hard wired.
  * @author stephan @team sonicteam
- * 
+ *
  * @version $Id$
  */
 
-public class RfcMacro extends BaseLocaleMacro
-{
+public class RfcMacro extends BaseLocaleMacro {
 
-	public String getLocaleKey()
-	{
-		return "macro.rfc"; //$NON-NLS-1$
-	}
+  public String getLocaleKey() {
+    return "macro.rfc"; // $NON-NLS-1$
+  }
 
-	public void execute(Writer writer, MacroParameter params)
-			throws IllegalArgumentException, IOException
-	{
+  public void execute(Writer writer, MacroParameter params)
+      throws IllegalArgumentException, IOException {
 
-		String number = params.get("0"); //$NON-NLS-1$
-		try {
-			Integer.parseInt(number);
-		} catch (NumberFormatException nfe) {
-			throw new IllegalArgumentException(Messages.getString("RfcMacro.3")); //$NON-NLS-1$
-		}
+    String number = params.get("0"); // $NON-NLS-1$
+    try {
+      Integer.parseInt(number);
+    } catch (NumberFormatException nfe) {
+      throw new IllegalArgumentException(Messages.getString("RfcMacro.3")); // $NON-NLS-1$
+    }
 
-		if (params.getLength() == 1)
-		{
-			String view = "RFC" + number; //$NON-NLS-1$
-			appendRfc(writer, number, view);
-			return;
-		}
-		else if (params.getLength() == 2)
-		{
-			String view = params.get(1);
-			appendRfc(writer, number, view);
-		}
-		else
-		{
-			throw new IllegalArgumentException(Messages.getString("RfcMacro.3")); //$NON-NLS-1$
-		}
-	}
+    if (params.getLength() == 1) {
+      String view = "RFC" + number; // $NON-NLS-1$
+      appendRfc(writer, number, view);
+      return;
+    } else if (params.getLength() == 2) {
+      String view = params.get(1);
+      appendRfc(writer, number, view);
+    } else {
+      throw new IllegalArgumentException(Messages.getString("RfcMacro.3")); // $NON-NLS-1$
+    }
+  }
 
-	public void appendRfc(Writer writer, String number, String view)
-			throws IOException, IllegalArgumentException
-	{
-		writer.write("<a href=\"https://www.rfc-editor.org/info/rfc"); //$NON-NLS-1$
-		writer.write(number);
-		writer.write("\">"); //$NON-NLS-1$
-		writer.write(Encoder.escape(view));
-		writer.write("</a>"); //$NON-NLS-1$
-		return;
-	}
+  public void appendRfc(Writer writer, String number, String view)
+      throws IOException, IllegalArgumentException {
+    writer.write("<a href=\"https://www.rfc-editor.org/info/rfc"); // $NON-NLS-1$
+    writer.write(number);
+    writer.write("\">"); // $NON-NLS-1$
+    writer.write(Encoder.escape(view));
+    writer.write("</a>"); // $NON-NLS-1$
+    return;
+  }
 }

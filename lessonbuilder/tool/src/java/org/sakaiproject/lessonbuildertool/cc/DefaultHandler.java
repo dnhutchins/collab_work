@@ -1,82 +1,85 @@
 /**
  * Copyright (c) 2003-2017 The Apereo Foundation
  *
- * Licensed under the Educational Community License, Version 2.0 (the "License");
- * you may not use this file except in compliance with the License.
- * You may obtain a copy of the License at
+ * <p>Licensed under the Educational Community License, Version 2.0 (the "License"); you may not use
+ * this file except in compliance with the License. You may obtain a copy of the License at
  *
- *             http://opensource.org/licenses/ecl2
+ * <p>http://opensource.org/licenses/ecl2
  *
- * Unless required by applicable law or agreed to in writing, software
- * distributed under the License is distributed on an "AS IS" BASIS,
- * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
- * See the License for the specific language governing permissions and
+ * <p>Unless required by applicable law or agreed to in writing, software distributed under the
+ * License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either
+ * express or implied. See the License for the specific language governing permissions and
  * limitations under the License.
  */
 package org.sakaiproject.lessonbuildertool.cc;
 
-/***********
- * This code is based on a reference implementation done for the IMS Consortium.
- * The copyright notice for that implementation is included below. 
- * All modifications are covered by the following copyright notice.
+/**
+ * ********* This code is based on a reference implementation done for the IMS Consortium. The
+ * copyright notice for that implementation is included below. All modifications are covered by the
+ * following copyright notice.
  *
- * Copyright (c) 2011 Rutgers, the State University of New Jersey
+ * <p>Copyright (c) 2011 Rutgers, the State University of New Jersey
  *
- * Licensed under the Educational Community License, Version 2.0 (the "License");                                                                
- * you may not use this file except in compliance with the License.
- * You may obtain a copy of the License at
+ * <p>Licensed under the Educational Community License, Version 2.0 (the "License"); you may not use
+ * this file except in compliance with the License. You may obtain a copy of the License at
  *
- *       http://www.opensource.org/licenses/ECL-2.0
+ * <p>http://www.opensource.org/licenses/ECL-2.0
  *
- * Unless required by applicable law or agreed to in writing, software
- * distributed under the License is distributed on an "AS IS" BASIS,
- * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
- * See the License for the specific language governing permissions and
+ * <p>Unless required by applicable law or agreed to in writing, software distributed under the
+ * License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either
+ * express or implied. See the License for the specific language governing permissions and
  * limitations under the License.
  */
 
-/**********************************************************************************
- * $URL: http://ims-dev.googlecode.com/svn/trunk/cc/IMS_CCParser_v1p0/src/main/java/org/imsglobal/cc/DefaultHandler.java $
- * $Id: DefaultHandler.java 227 2011-01-08 18:26:55Z drchuck $
- **********************************************************************************
+/**
+ * ******************************************************************************** $URL:
+ * http://ims-dev.googlecode.com/svn/trunk/cc/IMS_CCParser_v1p0/src/main/java/org/imsglobal/cc/DefaultHandler.java
+ * $ $Id: DefaultHandler.java 227 2011-01-08 18:26:55Z drchuck $
+ * *********************************************************************************
  *
- * Copyright (c) 2010 IMS GLobal Learning Consortium
+ * <p>Copyright (c) 2010 IMS GLobal Learning Consortium
  *
- * Licensed under the Apache License, Version 2.0 (the "License");
- * you may not use this file except in compliance with the License.
- * You may obtain a copy of the License at
+ * <p>Licensed under the Apache License, Version 2.0 (the "License"); you may not use this file
+ * except in compliance with the License. You may obtain a copy of the License at
  *
- * http://www.apache.org/licenses/LICENSE-2.0
+ * <p>http://www.apache.org/licenses/LICENSE-2.0
  *
- * Unless required by applicable law or agreed to in writing, software
- * distributed under the License is distributed on an "AS IS" BASIS,
- * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or
- * implied. See the License for the specific language governing
- * permissions and limitations under the License. 
+ * <p>Unless required by applicable law or agreed to in writing, software distributed under the
+ * License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either
+ * express or implied. See the License for the specific language governing permissions and
+ * limitations under the License.
  *
- **********************************************************************************/
+ * <p>********************************************************************************
+ */
 
 import org.jdom2.Element;
 import org.sakaiproject.lessonbuildertool.tool.beans.SimplePageBean;
 
-public class DefaultHandler implements AssessmentHandler, DiscussionHandler, AuthorizationHandler,
-                                       MetadataHandler, LearningApplicationResourceHandler, 
-                                       QuestionBankHandler, LtiHandler,
-                                       WebContentHandler, WebLinkHandler {
+public class DefaultHandler
+    implements AssessmentHandler,
+        DiscussionHandler,
+        AuthorizationHandler,
+        MetadataHandler,
+        LearningApplicationResourceHandler,
+        QuestionBankHandler,
+        LtiHandler,
+        WebContentHandler,
+        WebLinkHandler {
 
   Ns ns = null;
+
   public void setNs(Ns n) {
-      ns = n;
+    ns = n;
   }
 
   public Ns getNs() {
-      return ns;
+    return ns;
   }
 
   SimplePageBean simplePageBean = null;
-  
+
   public SimplePageBean getSimplePageBean() {
-      return simplePageBean;
+    return simplePageBean;
   }
 
   public void endAssessment() {}
@@ -95,27 +98,27 @@ public class DefaultHandler implements AssessmentHandler, DiscussionHandler, Aut
 
   public void startAssessment(String the_file_name, boolean isProtected) {}
 
-  //public void addQTIItemFeedbackXml(Element the_feedback) {}
+  // public void addQTIItemFeedbackXml(Element the_feedback) {}
 
- // public void addQTIItemResponseProcessingXml(Element the_resp) {}
+  // public void addQTIItemResponseProcessingXml(Element the_resp) {}
 
   public void addQTIMetadataField(String label, String entry) {}
 
   public void addQTIMetadataXml(Element the_md) {}
 
-  //public void endQTIItem() {}
+  // public void endQTIItem() {}
 
   public void endQTIMetadata() {}
 
   public void setQuestionBankDetails(String id) {}
 
-  //public void setQTIItemMetadataXml(Element the_md) {}
+  // public void setQTIItemMetadataXml(Element the_md) {}
 
-  //public void setQTIItemPresentationXml(Element the_md) {}
+  // public void setQTIItemPresentationXml(Element the_md) {}
 
-  //public void setQTIItemXml(Element xmltext) {}
+  // public void setQTIItemXml(Element xmltext) {}
 
-  //public void startQTIItem(String id, String title) {}
+  // public void startQTIItem(String id, String title) {}
 
   public void startQTIMetadata() {}
 
@@ -129,7 +132,12 @@ public class DefaultHandler implements AssessmentHandler, DiscussionHandler, Aut
 
   public void endResource() {}
 
-  public void setCCItemXml(Element the_xml, Element resource, AbstractParser parser, CartridgeLoader loader, boolean nopage) {}
+  public void setCCItemXml(
+      Element the_xml,
+      Element resource,
+      AbstractParser parser,
+      CartridgeLoader loader,
+      boolean nopage) {}
 
   public void setManifestXml(Element the_xml) {}
 
@@ -147,13 +155,12 @@ public class DefaultHandler implements AssessmentHandler, DiscussionHandler, Aut
 
   public void addAttachment(String attachment_path) {}
 
-  public void startDiscussion(String topic_name, String text_type, String text,
-      boolean isProtected) {}
+  public void startDiscussion(
+      String topic_name, String text_type, String text, boolean isProtected) {}
 
   public void endDiscussion() {}
 
-  public void startLti(String topic_name, String text_type, String text,
-      boolean isProtected) {}
+  public void startLti(String topic_name, String text_type, String text, boolean isProtected) {}
 
   public void endLti() {}
 
@@ -163,8 +170,8 @@ public class DefaultHandler implements AssessmentHandler, DiscussionHandler, Aut
 
   public void endAuthorization() {}
 
-  public void startAuthorization(boolean isCartridgeScope,
-      boolean isResourceScope, boolean isImportScope) {}
+  public void startAuthorization(
+      boolean isCartridgeScope, boolean isResourceScope, boolean isImportScope) {}
 
   public void checkCurriculum(Element the_md) {}
 
@@ -184,8 +191,7 @@ public class DefaultHandler implements AssessmentHandler, DiscussionHandler, Aut
 
   public void endLearningApplicationResource() {}
 
-  public void startLearningApplicationResource(String entry_point,
-      boolean isProtected) {}
+  public void startLearningApplicationResource(String entry_point, boolean isProtected) {}
 
   public void endQuestionBank() {}
 
@@ -201,8 +207,12 @@ public class DefaultHandler implements AssessmentHandler, DiscussionHandler, Aut
 
   public void setWebLinkXml(Element the_xml) {}
 
-  public void startWebLink(String the_title, String the_url, String the_target,
-      String the_window_features, boolean isProtected) {}
+  public void startWebLink(
+      String the_title,
+      String the_url,
+      String the_target,
+      String the_window_features,
+      boolean isProtected) {}
 
   public void setAssessmentDetails(String the_ident, String the_title) {}
 
@@ -213,5 +223,4 @@ public class DefaultHandler implements AssessmentHandler, DiscussionHandler, Aut
   public void setDiscussionXml(Element the_element) {}
 
   public void setLtiXml(Element the_element) {}
-  
 }

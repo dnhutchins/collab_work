@@ -61,19 +61,13 @@ package org.apache.commons.jrcs.diff;
  * Base class for all exceptions emanating from this package.
  *
  * @version $Revision$ $Date$
- *
  * @author <a href="mailto:juanco@suigeneris.org">Juanco Anez</a>
  */
-public class DiffException extends Exception
-{
+public class DiffException extends Exception {
 
-    public DiffException()
-    {
-    }
+  public DiffException() {}
 
-    public DiffException(String msg)
-    {
-        super(msg);
-    }
+  public DiffException(String msg) {
+    super(msg);
+  }
 }
-

@@ -25,59 +25,47 @@ package org.radeox.engine.context;
 
 import java.util.HashMap;
 import java.util.Map;
-
 import org.radeox.api.engine.RenderEngine;
 import org.radeox.api.engine.context.RenderContext;
 
 /**
  * Base impementation for RenderContext
- * 
+ *
  * @author Stephan J. Schmidt
- * @version $Id: BaseRenderContext.java 7707 2006-04-12 17:30:19Z
- *          ian@caret.cam.ac.uk $
+ * @version $Id: BaseRenderContext.java 7707 2006-04-12 17:30:19Z ian@caret.cam.ac.uk $
  */
+public class BaseRenderContext implements RenderContext {
+  private RenderEngine engine;
 
-public class BaseRenderContext implements RenderContext
-{
-	private RenderEngine engine;
+  private Map params;
 
-	private Map params;
+  private Map values;
 
-	private Map values;
+  public BaseRenderContext() {
+    values = new HashMap();
+  }
 
-	public BaseRenderContext()
-	{
-		values = new HashMap();
-	}
+  public Object get(String key) {
+    return values.get(key);
+  }
 
-	public Object get(String key)
-	{
-		return values.get(key);
-	}
+  public void set(String key, Object value) {
+    values.put(key, value);
+  }
 
-	public void set(String key, Object value)
-	{
-		values.put(key, value);
-	}
+  public Map getParameters() {
+    return params;
+  }
 
-	public Map getParameters()
-	{
-		return params;
-	}
+  public void setParameters(Map parameters) {
+    this.params = parameters;
+  }
 
-	public void setParameters(Map parameters)
-	{
-		this.params = parameters;
-	}
+  public RenderEngine getRenderEngine() {
+    return engine;
+  }
 
-	public RenderEngine getRenderEngine()
-	{
-		return engine;
-	}
-
-	public void setRenderEngine(RenderEngine engine)
-	{
-		this.engine = engine;
-	}
-
+  public void setRenderEngine(RenderEngine engine) {
+    this.engine = engine;
+  }
 }

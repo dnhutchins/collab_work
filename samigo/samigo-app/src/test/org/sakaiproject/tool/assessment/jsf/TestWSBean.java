@@ -1,79 +1,67 @@
-/**********************************************************************************
-* $URL$
-* $Id$
-***********************************************************************************
-*
- * Copyright (c) 2005, 2006, 2008 The Sakai Foundation
+/**
+ * ******************************************************************************** $URL$ $Id$
+ * **********************************************************************************
  *
- * Licensed under the Educational Community License, Version 2.0 (the "License");
- * you may not use this file except in compliance with the License.
- * You may obtain a copy of the License at
+ * <p>Copyright (c) 2005, 2006, 2008 The Sakai Foundation
  *
- *       http://www.opensource.org/licenses/ECL-2.0
+ * <p>Licensed under the Educational Community License, Version 2.0 (the "License"); you may not use
+ * this file except in compliance with the License. You may obtain a copy of the License at
  *
- * Unless required by applicable law or agreed to in writing, software
- * distributed under the License is distributed on an "AS IS" BASIS,
- * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
- * See the License for the specific language governing permissions and
+ * <p>http://www.opensource.org/licenses/ECL-2.0
+ *
+ * <p>Unless required by applicable law or agreed to in writing, software distributed under the
+ * License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either
+ * express or implied. See the License for the specific language governing permissions and
  * limitations under the License.
-*
-**********************************************************************************/
-
+ *
+ * <p>********************************************************************************
+ */
 package org.sakaiproject.tool.assessment.jsf;
 
 import java.io.Serializable;
-
 import javax.faces.bean.ManagedBean;
 import javax.faces.bean.SessionScoped;
 import javax.faces.context.FacesContext;
-
 import lombok.extern.slf4j.Slf4j;
-
 import org.sakaiproject.tool.assessment.facade.ItemFacade;
 import org.sakaiproject.tool.assessment.services.ItemService;
 import org.sakaiproject.tool.assessment.ui.bean.delivery.ItemContentsBean;
 import org.sakaiproject.tool.assessment.ui.listener.util.ContextUtil;
 
-
-/**
- * <p>Description: Test Bean with some properties</p>
- */
+/** Description: Test Bean with some properties */
 @Slf4j
-@ManagedBean(name="testwsbean")
+@ManagedBean(name = "testwsbean")
 @SessionScoped
 public class TestWSBean implements Serializable {
   private String itemid;
   private String itembankxml;
 
-  public TestWSBean()
-  {
+  public TestWSBean() {
     itemid = "itemid";
   }
 
-  public String getItemid()
-  {
+  public String getItemid() {
     ItemContentsBean itemContentsBean = (ItemContentsBean) ContextUtil.lookupBean("itemContents");
-    String itemId = (String)  FacesContext.getCurrentInstance().
-        getExternalContext().getRequestParameterMap().get("itemid");
-     log.debug("Getting Item Id=  "+ itemId);
-    if (itemId != null && !itemId.equals(""))
-    {
-     ItemService itemService = new ItemService();
-     ItemFacade item = itemService.getItem(itemId);
-     itemContentsBean.setItemData(item.getData());
+    String itemId =
+        (String)
+            FacesContext.getCurrentInstance()
+                .getExternalContext()
+                .getRequestParameterMap()
+                .get("itemid");
+    log.debug("Getting Item Id=  " + itemId);
+    if (itemId != null && !itemId.equals("")) {
+      ItemService itemService = new ItemService();
+      ItemFacade item = itemService.getItem(itemId);
+      itemContentsBean.setItemData(item.getData());
     }
     return itemid;
   }
 
-  public void setItemid(String p)
-  {
-    itemid= p;
+  public void setItemid(String p) {
+    itemid = p;
   }
 
-  public void setItembankxml(String p)
-  {
-    itembankxml= p;
+  public void setItembankxml(String p) {
+    itembankxml = p;
   }
-
-
 }

@@ -19,6 +19,7 @@
  **********************************************************************************/
 
 package org.sakaiproject.tool.assessment.facade;
+
 import java.io.IOException;
 import java.io.Serializable;
 import java.util.ArrayList;
@@ -29,9 +30,7 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-
 import lombok.extern.slf4j.Slf4j;
-
 import org.apache.commons.lang3.BooleanUtils;
 import org.osid.assessment.AssessmentException;
 import org.osid.shared.Type;
@@ -40,22 +39,18 @@ import org.sakaiproject.tool.assessment.data.dao.assessment.ItemFeedback;
 import org.sakaiproject.tool.assessment.data.dao.assessment.ItemMetaData;
 import org.sakaiproject.tool.assessment.data.dao.assessment.ItemTag;
 import org.sakaiproject.tool.assessment.data.dao.assessment.ItemText;
-import org.sakaiproject.tool.assessment.data.ifc.assessment.ItemTagIfc;
-import org.sakaiproject.tool.assessment.data.ifc.assessment.ItemTextIfc;
-import org.sakaiproject.tool.assessment.data.ifc.assessment.ItemDataIfc;
 import org.sakaiproject.tool.assessment.data.ifc.assessment.ItemAttachmentIfc;
+import org.sakaiproject.tool.assessment.data.ifc.assessment.ItemDataIfc;
 import org.sakaiproject.tool.assessment.data.ifc.assessment.ItemFeedbackIfc;
 import org.sakaiproject.tool.assessment.data.ifc.assessment.ItemMetaDataIfc;
+import org.sakaiproject.tool.assessment.data.ifc.assessment.ItemTagIfc;
+import org.sakaiproject.tool.assessment.data.ifc.assessment.ItemTextIfc;
 import org.sakaiproject.tool.assessment.data.ifc.assessment.SectionDataIfc;
 import org.sakaiproject.tool.assessment.data.ifc.shared.TypeIfc;
 import org.sakaiproject.tool.assessment.osid.assessment.impl.ItemImpl;
 import org.sakaiproject.tool.assessment.services.PersistenceService;
 
-/**
- *
- * ItemFacade implements ItemDataIfc that encapsulates our out of bound (OOB)
- * agreement.
- */
+/** ItemFacade implements ItemDataIfc that encapsulates our out of bound (OOB) agreement. */
 @Slf4j
 public class ItemFacade implements Serializable, ItemDataIfc, Comparable<ItemDataIfc> {
 
@@ -105,44 +100,38 @@ public class ItemFacade implements Serializable, ItemDataIfc, Comparable<ItemDat
   protected Integer answerOptionsRichCount;
   protected Integer answerOptionsSimpleOrRich;
 
-  
-  /** ItemFacade is the class that is exposed to developer
-   *  It contains some of the useful methods specified in
-   *  org.osid.assessment.Item and it implements
-   *  org.sakaiproject.tool.assessment.ifc.
-   *  When new methods is added to osid api, this code is still workable.
-   *  If signature in any of the osid methods that we mirrored changes,
-   *  we only need to modify those particular methods.
-   *  - daisyf
+  /**
+   * ItemFacade is the class that is exposed to developer It contains some of the useful methods
+   * specified in org.osid.assessment.Item and it implements org.sakaiproject.tool.assessment.ifc.
+   * When new methods is added to osid api, this code is still workable. If signature in any of the
+   * osid methods that we mirrored changes, we only need to modify those particular methods. -
+   * daisyf
    */
-
-  public ItemFacade(){
-  // need to hook ItemFacade.data to ItemData, our POJO for Hibernate
-  // persistence
-   this.data = new ItemData();
-   this.item = new ItemImpl(); //<-- place holder
-   try {
-     this.item.updateData(this.data);
-   }
-   catch (AssessmentException ex) {
-     throw new DataFacadeException(ex.getMessage());
-   }
+  public ItemFacade() {
+    // need to hook ItemFacade.data to ItemData, our POJO for Hibernate
+    // persistence
+    this.data = new ItemData();
+    this.item = new ItemImpl(); // <-- place holder
+    try {
+      this.item.updateData(this.data);
+    } catch (AssessmentException ex) {
+      throw new DataFacadeException(ex.getMessage());
+    }
   }
 
   /**
-   * This is a very important constructor. Please make sure that you have
-   * set all the properties (declared above as private) of ItemFacade using
-   * the "data" supplied. "data" is a org.osid.assessment.Item properties
-   * and I use it to store info about an item.
+   * This is a very important constructor. Please make sure that you have set all the properties
+   * (declared above as private) of ItemFacade using the "data" supplied. "data" is a
+   * org.osid.assessment.Item properties and I use it to store info about an item.
+   *
    * @param data
    */
-  public ItemFacade(ItemDataIfc data){
+  public ItemFacade(ItemDataIfc data) {
     this.data = data;
     this.item = new ItemImpl(); // place holder
     try {
       this.item.updateData(this.data);
-    }
-    catch (AssessmentException ex) {
+    } catch (AssessmentException ex) {
       throw new DataFacadeException(ex.getMessage());
     }
     this.id = getId();
@@ -152,7 +141,7 @@ public class ItemFacade implements Serializable, ItemDataIfc, Comparable<ItemDat
     this.itemMetaDataSet = getItemMetaDataSet();
     this.itemTagSet = getItemTagSet();
     this.itemFeedbackSet = getItemFeedbackSet();
-    this.hasRationale= data.getHasRationale();//rshastri :SAK-1824
+    this.hasRationale = data.getHasRationale(); // rshastri :SAK-1824
     this.itemAttachmentSet = getItemAttachmentSet();
     this.answerOptionsRichCount = getAnswerOptionsRichCount();
     this.answerOptionsSimpleOrRich = getAnswerOptionsSimpleOrRich();
@@ -160,13 +149,13 @@ public class ItemFacade implements Serializable, ItemDataIfc, Comparable<ItemDat
 
   /**
    * Get the Id for this ItemFacade.
+   *
    * @return org.osid.shared.Id
    */
-  org.osid.shared.Id getId(){
+  org.osid.shared.Id getId() {
     try {
       this.data = (ItemDataIfc) item.getData();
-    }
-    catch (AssessmentException ex) {
+    } catch (AssessmentException ex) {
       throw new DataFacadeException(ex.getMessage());
     }
     ItemFacadeQueriesAPI itemFacadeQueries = new ItemFacadeQueries();
@@ -175,16 +164,17 @@ public class ItemFacade implements Serializable, ItemDataIfc, Comparable<ItemDat
 
   /**
    * Get the Type for this ItemFacade.
+   *
    * @return org.osid.shared.Type
    */
   Type getItemType() {
     try {
       this.data = (ItemDataIfc) item.getData();
-    }
-    catch (AssessmentException ex) {
+    } catch (AssessmentException ex) {
       throw new DataFacadeException(ex.getMessage());
     }
-    TypeFacadeQueriesAPI typeFacadeQueries = PersistenceService.getInstance().getTypeFacadeQueries();
+    TypeFacadeQueriesAPI typeFacadeQueries =
+        PersistenceService.getInstance().getTypeFacadeQueries();
     return typeFacadeQueries.getTypeById(this.data.getTypeId());
   }
 
@@ -195,36 +185,39 @@ public class ItemFacade implements Serializable, ItemDataIfc, Comparable<ItemDat
   public TypeFacade getItemTypeFacade() {
     try {
       this.data = (ItemDataIfc) item.getData();
-    }
-    catch (AssessmentException ex) {
+    } catch (AssessmentException ex) {
       throw new DataFacadeException(ex.getMessage());
     }
-    TypeFacadeQueriesAPI typeFacadeQueries = PersistenceService.getInstance().getTypeFacadeQueries();
+    TypeFacadeQueriesAPI typeFacadeQueries =
+        PersistenceService.getInstance().getTypeFacadeQueries();
     return typeFacadeQueries.getTypeFacadeById(this.data.getTypeId());
   }
 
   /**
    * Get the data for this ItemFacade.
+   *
    * @return ItemDataIfc
    */
-  public ItemDataIfc getData(){
+  public ItemDataIfc getData() {
     return this.data;
   }
 
   /**
    * Call setDate() to update data in ItemFacade
+   *
    * @param data
    */
   public void updateData(ItemDataIfc data) {
-      setData(data);
+    setData(data);
   }
 
   /**
    * Set data for ItemFacade
+   *
    * @param data
    */
   public void setData(ItemDataIfc data) {
-      this.data = data;
+    this.data = data;
     try {
       this.item.updateData(data);
     } catch (AssessmentException e) {
@@ -237,8 +230,7 @@ public class ItemFacade implements Serializable, ItemDataIfc, Comparable<ItemDat
   public Long getItemId() throws DataFacadeException {
     try {
       this.data = (ItemDataIfc) item.getData();
-    }
-    catch (AssessmentException ex) {
+    } catch (AssessmentException ex) {
       throw new DataFacadeException(ex.getMessage());
     }
     return this.data.getItemId();
@@ -246,6 +238,7 @@ public class ItemFacade implements Serializable, ItemDataIfc, Comparable<ItemDat
 
   /**
    * Set itemId for ItemFacade
+   *
    * @param itemId
    */
   public void setItemId(Long itemId) {
@@ -259,8 +252,7 @@ public class ItemFacade implements Serializable, ItemDataIfc, Comparable<ItemDat
   public String getItemIdString() throws DataFacadeException {
     try {
       this.data = (ItemDataIfc) item.getData();
-    }
-    catch (AssessmentException ex) {
+    } catch (AssessmentException ex) {
       throw new DataFacadeException(ex.getMessage());
     }
     return this.data.getItemIdString();
@@ -268,6 +260,7 @@ public class ItemFacade implements Serializable, ItemDataIfc, Comparable<ItemDat
 
   /**
    * Set itemId for ItemFacade
+   *
    * @param itemId
    */
   public void setItemIdString(String itemIdString) {
@@ -279,14 +272,12 @@ public class ItemFacade implements Serializable, ItemDataIfc, Comparable<ItemDat
   public SectionDataIfc getSection() throws DataFacadeException {
     try {
       this.data = (ItemDataIfc) item.getData();
-    }
-    catch (AssessmentException ex) {
+    } catch (AssessmentException ex) {
       throw new DataFacadeException(ex.getMessage());
     }
-    if (this.data.getSection()!= null) {
+    if (this.data.getSection() != null) {
       return new SectionFacade(this.data.getSection());
-    }
-    else {
+    } else {
       return null;
     }
   }
@@ -296,22 +287,19 @@ public class ItemFacade implements Serializable, ItemDataIfc, Comparable<ItemDat
     this.section = (SectionFacade) section;
     if (this.section != null) {
       this.data.setSection(this.section.getData());
-    }
-    else {
+    } else {
       this.data.setSection(null);
     }
   }
 
   public Integer getSequence() throws DataFacadeException {
-  try {
-    this.data = (ItemDataIfc) item.getData();
+    try {
+      this.data = (ItemDataIfc) item.getData();
+    } catch (AssessmentException ex) {
+      throw new DataFacadeException(ex.getMessage());
+    }
+    return this.data.getSequence();
   }
-  catch (AssessmentException ex) {
-    throw new DataFacadeException(ex.getMessage());
-  }
-   return this.data.getSequence();
-  }
-
 
   public void setSequence(Integer sequence) {
     this.sequence = sequence;
@@ -319,17 +307,17 @@ public class ItemFacade implements Serializable, ItemDataIfc, Comparable<ItemDat
   }
 
   public Integer getDuration() throws DataFacadeException {
-  try {
-    this.data = (ItemDataIfc) item.getData();
-  }
-  catch (AssessmentException ex) {
-    throw new DataFacadeException(ex.getMessage());
-  }
-   return this.data.getDuration();
+    try {
+      this.data = (ItemDataIfc) item.getData();
+    } catch (AssessmentException ex) {
+      throw new DataFacadeException(ex.getMessage());
+    }
+    return this.data.getDuration();
   }
 
   /**
    * Set duration for ItemFacade
+   *
    * @param duration
    */
   public void setDuration(Integer duration) {
@@ -340,17 +328,16 @@ public class ItemFacade implements Serializable, ItemDataIfc, Comparable<ItemDat
   public String getInstruction() throws DataFacadeException {
     try {
       this.data = (ItemDataIfc) item.getData();
-    }
-    catch (AssessmentException ex) {
+    } catch (AssessmentException ex) {
       throw new DataFacadeException(ex.getMessage());
     }
     return this.data.getInstruction();
   }
 
   /**
-   * Set instruction for ItemFacade
-   * e.g. "Match the following sentences", "In the score between 1-5, specify
-   * your preference"
+   * Set instruction for ItemFacade e.g. "Match the following sentences", "In the score between 1-5,
+   * specify your preference"
+   *
    * @param instruction
    */
   public void setInstruction(String instruction) {
@@ -361,8 +348,7 @@ public class ItemFacade implements Serializable, ItemDataIfc, Comparable<ItemDat
   public String getDescription() throws DataFacadeException {
     try {
       this.data = (ItemDataIfc) item.getData();
-    }
-    catch (AssessmentException ex) {
+    } catch (AssessmentException ex) {
       throw new DataFacadeException(ex.getMessage());
     }
     return this.data.getDescription();
@@ -370,6 +356,7 @@ public class ItemFacade implements Serializable, ItemDataIfc, Comparable<ItemDat
 
   /**
    * Set description for ItemFacade
+   *
    * @param description
    */
   public void setDescription(String description) {
@@ -380,17 +367,16 @@ public class ItemFacade implements Serializable, ItemDataIfc, Comparable<ItemDat
   public Long getTypeId() throws DataFacadeException {
     try {
       this.data = (ItemDataIfc) item.getData();
-    }
-    catch (AssessmentException ex) {
+    } catch (AssessmentException ex) {
       throw new DataFacadeException(ex.getMessage());
     }
     return this.data.getTypeId();
   }
 
   /**
-   * Set TypeId for ItemType. This property is used to indicate question type.
-   * e.g. 1 = Multiple Choice, 2 = Multiple Correct. Please check out
-   * ddl/02_TypeData.sql and table "type".
+   * Set TypeId for ItemType. This property is used to indicate question type. e.g. 1 = Multiple
+   * Choice, 2 = Multiple Correct. Please check out ddl/02_TypeData.sql and table "type".
+   *
    * @param typeId
    */
   public void setTypeId(Long typeId) {
@@ -400,14 +386,14 @@ public class ItemFacade implements Serializable, ItemDataIfc, Comparable<ItemDat
 
   /**
    * Get Grade for ItemFacade
+   *
    * @return
    * @throws DataFacadeException
    */
   public String getGrade() throws DataFacadeException {
     try {
       this.data = (ItemDataIfc) item.getData();
-    }
-    catch (AssessmentException ex) {
+    } catch (AssessmentException ex) {
       throw new DataFacadeException(ex.getMessage());
     }
     return this.data.getGrade();
@@ -415,6 +401,7 @@ public class ItemFacade implements Serializable, ItemDataIfc, Comparable<ItemDat
 
   /**
    * Set Grade for ItemFacade
+   *
    * @param grade
    */
   public void setGrade(String grade) {
@@ -424,14 +411,14 @@ public class ItemFacade implements Serializable, ItemDataIfc, Comparable<ItemDat
 
   /**
    * Get Score for ItemFacade
+   *
    * @return
    * @throws DataFacadeException
    */
   public Double getScore() throws DataFacadeException {
     try {
       this.data = (ItemDataIfc) item.getData();
-    }
-    catch (AssessmentException ex) {
+    } catch (AssessmentException ex) {
       throw new DataFacadeException(ex.getMessage());
     }
     return this.data.getScore();
@@ -439,6 +426,7 @@ public class ItemFacade implements Serializable, ItemDataIfc, Comparable<ItemDat
 
   /**
    * Set Score for ItemFacade
+   *
    * @param score
    */
   public void setScore(Double score) {
@@ -448,38 +436,39 @@ public class ItemFacade implements Serializable, ItemDataIfc, Comparable<ItemDat
 
   /**
    * Get Discount for ItemFacade
+   *
    * @return
    * @throws DataFacadeException
    */
   public Double getDiscount() throws DataFacadeException {
-	  try {
-		  this.data = (ItemDataIfc) item.getData();
-	  }
-	  catch (AssessmentException ex) {
-		  throw new DataFacadeException(ex.getMessage());
-	  }
-	  return this.data.getDiscount();
+    try {
+      this.data = (ItemDataIfc) item.getData();
+    } catch (AssessmentException ex) {
+      throw new DataFacadeException(ex.getMessage());
+    }
+    return this.data.getDiscount();
   }
 
   /**
    * Set Discount for ItemFacade
+   *
    * @param discount
    */
   public void setDiscount(Double discount) {
-	  this.discount = discount;
-	  this.data.setDiscount(discount);
+    this.discount = discount;
+    this.data.setDiscount(discount);
   }
-  
+
   /**
    * Get Hint for ItemFacade
+   *
    * @return
    * @throws DataFacadeException
    */
   public String getHint() throws DataFacadeException {
     try {
       this.data = (ItemDataIfc) item.getData();
-    }
-    catch (AssessmentException ex) {
+    } catch (AssessmentException ex) {
       throw new DataFacadeException(ex.getMessage());
     }
     return this.data.getHint();
@@ -487,6 +476,7 @@ public class ItemFacade implements Serializable, ItemDataIfc, Comparable<ItemDat
 
   /**
    * Set Hint for ItemFacade
+   *
    * @param hint
    */
   public void setHint(String hint) {
@@ -496,14 +486,14 @@ public class ItemFacade implements Serializable, ItemDataIfc, Comparable<ItemDat
 
   /**
    * Get Hash for ItemFacade
+   *
    * @return
    * @throws DataFacadeException
    */
   public String getHash() throws DataFacadeException {
     try {
       this.data = (ItemDataIfc) item.getData();
-    }
-    catch (AssessmentException ex) {
+    } catch (AssessmentException ex) {
       throw new DataFacadeException(ex.getMessage());
     }
     return this.data.getHash();
@@ -511,6 +501,7 @@ public class ItemFacade implements Serializable, ItemDataIfc, Comparable<ItemDat
 
   /**
    * Set Hash for ItemFacade
+   *
    * @param hash
    */
   public void setHash(String hash) {
@@ -518,17 +509,16 @@ public class ItemFacade implements Serializable, ItemDataIfc, Comparable<ItemDat
     this.data.setHash(hash);
   }
 
-
   /**
    * Check if item (question) require rationale in answer
+   *
    * @return
    * @throws DataFacadeException
    */
   public Boolean getHasRationale() throws DataFacadeException {
     try {
       this.data = (ItemDataIfc) item.getData();
-    }
-    catch (AssessmentException ex) {
+    } catch (AssessmentException ex) {
       throw new DataFacadeException(ex.getMessage());
     }
     return this.data.getHasRationale();
@@ -536,6 +526,7 @@ public class ItemFacade implements Serializable, ItemDataIfc, Comparable<ItemDat
 
   /**
    * Set preference if rationale should be collected in answer
+   *
    * @param hasRationale
    */
   public void setHasRationale(Boolean hasRationale) {
@@ -545,14 +536,14 @@ public class ItemFacade implements Serializable, ItemDataIfc, Comparable<ItemDat
 
   /**
    * Get status of ItemFacade. 1 = active, 0 = inactive
+   *
    * @return
    * @throws DataFacadeException
    */
   public Integer getStatus() throws DataFacadeException {
     try {
       this.data = (ItemDataIfc) item.getData();
-    }
-    catch (AssessmentException ex) {
+    } catch (AssessmentException ex) {
       throw new DataFacadeException(ex.getMessage());
     }
     return this.data.getStatus();
@@ -560,6 +551,7 @@ public class ItemFacade implements Serializable, ItemDataIfc, Comparable<ItemDat
 
   /**
    * Set status for ItemFacade. 1 = active, 0 = inactive
+   *
    * @param status
    */
   public void setStatus(Integer status) {
@@ -568,24 +560,23 @@ public class ItemFacade implements Serializable, ItemDataIfc, Comparable<ItemDat
   }
 
   /**
-   * Get createdBy for ItemFacade. This represents the agentId of the person
-   * who created the record
+   * Get createdBy for ItemFacade. This represents the agentId of the person who created the record
+   *
    * @return
    * @throws DataFacadeException
    */
   public String getCreatedBy() throws DataFacadeException {
     try {
       this.data = (ItemDataIfc) item.getData();
-    }
-    catch (AssessmentException ex) {
+    } catch (AssessmentException ex) {
       throw new DataFacadeException(ex.getMessage());
     }
     return this.data.getCreatedBy();
   }
 
   /**
-   * Set createdBy for ItemFacade. This represents the agentId of the person
-   * who created the record
+   * Set createdBy for ItemFacade. This represents the agentId of the person who created the record
+   *
    * @param createdBy
    */
   public void setCreatedBy(String createdBy) {
@@ -593,17 +584,16 @@ public class ItemFacade implements Serializable, ItemDataIfc, Comparable<ItemDat
     this.data.setCreatedBy(createdBy);
   }
 
-
   /**
    * Get the creation date of ItemFacade.
+   *
    * @return
    * @throws DataFacadeException
    */
   public Date getCreatedDate() throws DataFacadeException {
     try {
       this.data = (ItemDataIfc) item.getData();
-    }
-    catch (AssessmentException ex) {
+    } catch (AssessmentException ex) {
       throw new DataFacadeException(ex.getMessage());
     }
     return this.data.getCreatedDate();
@@ -611,6 +601,7 @@ public class ItemFacade implements Serializable, ItemDataIfc, Comparable<ItemDat
 
   /**
    * Set the creation date of ItemFacade
+   *
    * @param createdDate
    */
   public void setCreatedDate(Date createdDate) {
@@ -620,14 +611,14 @@ public class ItemFacade implements Serializable, ItemDataIfc, Comparable<ItemDat
 
   /**
    * Get the agentId of the person who last modified ItemFacade
+   *
    * @return
    * @throws DataFacadeException
    */
   public String getLastModifiedBy() throws DataFacadeException {
     try {
       this.data = (ItemDataIfc) item.getData();
-    }
-    catch (AssessmentException ex) {
+    } catch (AssessmentException ex) {
       throw new DataFacadeException(ex.getMessage());
     }
     return this.data.getLastModifiedBy();
@@ -635,6 +626,7 @@ public class ItemFacade implements Serializable, ItemDataIfc, Comparable<ItemDat
 
   /**
    * set the agentId of the person who last modified itemFacade
+   *
    * @param lastModifiedBy
    */
   public void setLastModifiedBy(String lastModifiedBy) {
@@ -644,14 +636,14 @@ public class ItemFacade implements Serializable, ItemDataIfc, Comparable<ItemDat
 
   /**
    * Get the date when ItemFacade where last modified By
+   *
    * @return
    * @throws DataFacadeException
    */
   public Date getLastModifiedDate() throws DataFacadeException {
     try {
       this.data = (ItemDataIfc) item.getData();
-    }
-    catch (AssessmentException ex) {
+    } catch (AssessmentException ex) {
       throw new DataFacadeException(ex.getMessage());
     }
     return this.data.getLastModifiedDate();
@@ -659,6 +651,7 @@ public class ItemFacade implements Serializable, ItemDataIfc, Comparable<ItemDat
 
   /**
    * Set the last modified date
+   *
    * @param lastModifiedBy
    */
   public void setLastModifiedDate(Date lastModifiedDate) {
@@ -673,24 +666,24 @@ public class ItemFacade implements Serializable, ItemDataIfc, Comparable<ItemDat
   }
 
   public Boolean getIsExtraCredit() throws DataFacadeException {
-      try {
-          this.data = (ItemDataIfc) item.getData();
-      } catch (AssessmentException ex) {
-          throw new DataFacadeException(ex.getMessage());
-      }
-      return this.data.getIsExtraCredit();
+    try {
+      this.data = (ItemDataIfc) item.getData();
+    } catch (AssessmentException ex) {
+      throw new DataFacadeException(ex.getMessage());
+    }
+    return this.data.getIsExtraCredit();
   }
 
   /**
    * Get item text set (question text set) from ItemFacade.data
+   *
    * @return
    * @throws DataFacadeException
    */
   public Set<ItemTextIfc> getItemTextSet() throws DataFacadeException {
     try {
       this.data = (ItemDataIfc) item.getData();
-    }
-    catch (AssessmentException ex) {
+    } catch (AssessmentException ex) {
       throw new DataFacadeException(ex.getMessage());
     }
     return this.data.getItemTextSet();
@@ -698,6 +691,7 @@ public class ItemFacade implements Serializable, ItemDataIfc, Comparable<ItemDat
 
   /**
    * Set item text (question text) in ItemFacade.data
+   *
    * @param itemTextSet
    */
   public void setItemTextSet(Set itemTextSet) {
@@ -708,8 +702,7 @@ public class ItemFacade implements Serializable, ItemDataIfc, Comparable<ItemDat
   public Set getItemMetaDataSet() throws DataFacadeException {
     try {
       this.data = (ItemDataIfc) item.getData();
-    }
-    catch (AssessmentException ex) {
+    } catch (AssessmentException ex) {
       throw new DataFacadeException(ex.getMessage());
     }
     return this.data.getItemMetaDataSet();
@@ -717,6 +710,7 @@ public class ItemFacade implements Serializable, ItemDataIfc, Comparable<ItemDat
 
   /**
    * Set item metadata set in ItemFacade and ItemFacade.data
+   *
    * @param itemMetaDataSet
    */
   public void setItemMetaDataSet(Set itemMetaDataSet) {
@@ -727,8 +721,7 @@ public class ItemFacade implements Serializable, ItemDataIfc, Comparable<ItemDat
   public Set getItemTagSet() throws DataFacadeException {
     try {
       this.data = (ItemDataIfc) item.getData();
-    }
-    catch (AssessmentException ex) {
+    } catch (AssessmentException ex) {
       throw new DataFacadeException(ex.getMessage());
     }
     return this.data.getItemTagSet();
@@ -736,6 +729,7 @@ public class ItemFacade implements Serializable, ItemDataIfc, Comparable<ItemDat
 
   /**
    * Set item tag set in ItemFacade and ItemFacade.data
+   *
    * @param itemTagSet
    */
   public void setItemTagSet(Set itemTagSet) {
@@ -743,32 +737,34 @@ public class ItemFacade implements Serializable, ItemDataIfc, Comparable<ItemDat
     this.data.setItemTagSet(itemTagSet);
   }
 
-  public void addItemTag(String tagId, String tagLabel, String tagCollectionId, String tagCollectionName) {
+  public void addItemTag(
+      String tagId, String tagLabel, String tagCollectionId, String tagCollectionName) {
     if (getItemTagSet() == null) {
       setItemTagSet(new HashSet());
     }
-    getItemTagSet().add(new ItemTag(this.data, tagId, tagLabel, tagCollectionId, tagCollectionName));
+    getItemTagSet()
+        .add(new ItemTag(this.data, tagId, tagLabel, tagCollectionId, tagCollectionName));
     this.itemTextSet = getItemTagSet();
   }
 
   public void removeItemTagByTagId(String tagId) {
     final Set itemTagSet = getItemTagSet();
-    if ( itemTagSet == null || itemTagSet.isEmpty() ) {
+    if (itemTagSet == null || itemTagSet.isEmpty()) {
       return;
     }
-    itemTagSet.removeIf(itemTag -> tagId.equals(((ItemTagIfc)itemTag).getTagId()));
+    itemTagSet.removeIf(itemTag -> tagId.equals(((ItemTagIfc) itemTag).getTagId()));
     this.itemTagSet = getItemTagSet();
   }
 
   /**
    * Set the item feedback set for ItemFacade using the "data"
+   *
    * @return
    */
   public Set getItemFeedbackSet() {
     try {
       this.data = (ItemDataIfc) item.getData();
-    }
-    catch (AssessmentException ex) {
+    } catch (AssessmentException ex) {
       throw new DataFacadeException(ex.getMessage());
     }
     return this.data.getItemFeedbackSet();
@@ -776,15 +772,17 @@ public class ItemFacade implements Serializable, ItemDataIfc, Comparable<ItemDat
 
   /**
    * Set the item feedback set for ItemFacade and ItemFacade.data
+   *
    * @param itemFeedbackSet
    */
-   public void setItemFeedbackSet(Set itemFeedbackSet) {
-     this.itemFeedbackSet = itemFeedbackSet;
-     this.data.setItemFeedbackSet(itemFeedbackSet);
-   }
+  public void setItemFeedbackSet(Set itemFeedbackSet) {
+    this.itemFeedbackSet = itemFeedbackSet;
+    this.data.setItemFeedbackSet(itemFeedbackSet);
+  }
 
   /**
    * implements Serializable method
+   *
    * @param out
    * @throws IOException
    */
@@ -794,20 +792,20 @@ public class ItemFacade implements Serializable, ItemDataIfc, Comparable<ItemDat
 
   /**
    * implements Serializable method
+   *
    * @param in
    * @throws IOException
    * @throws java.lang.ClassNotFoundException
    */
-  private void readObject(java.io.ObjectInputStream in) throws IOException,
-      ClassNotFoundException {
+  private void readObject(java.io.ObjectInputStream in) throws IOException, ClassNotFoundException {
     in.defaultReadObject();
   }
 
   /**
-   * Add item text (question text) to ItemFacade (question). For multiple
-   * choice, multiple correct, survey, matching & fill in the blank, you can
-   * specify a set of acceptable answers. Usually, the purpose for this is
-   * to facilitate auto-grading.
+   * Add item text (question text) to ItemFacade (question). For multiple choice, multiple correct,
+   * survey, matching & fill in the blank, you can specify a set of acceptable answers. Usually, the
+   * purpose for this is to facilitate auto-grading.
+   *
    * @param text
    * @param answerSet
    */
@@ -815,32 +813,33 @@ public class ItemFacade implements Serializable, ItemDataIfc, Comparable<ItemDat
     if (this.data.getItemTextSet() == null) {
       this.data.setItemTextSet(new HashSet());
     }
-    Long sequence = Long.valueOf(this.data.getItemTextSet().size()+1);
-    ItemText itemText = new ItemText((ItemData)this.data, sequence,
-                                     text, answerSet);
+    Long sequence = Long.valueOf(this.data.getItemTextSet().size() + 1);
+    ItemText itemText = new ItemText((ItemData) this.data, sequence, text, answerSet);
     this.data.getItemTextSet().add(itemText);
     this.itemTextSet = this.data.getItemTextSet();
   }
 
   /**
    * Get meta data by label
+   *
    * @param label
    * @return
    */
   public String getItemMetaDataByLabel(String label) {
-	  if (this.itemMetaDataSet != null) {
-		  for (Iterator i = this.itemMetaDataSet.iterator(); i.hasNext(); ) {
-			  ItemMetaDataIfc itemMetaData = (ItemMetaDataIfc) i.next();
-			  if (itemMetaData.getLabel().equals(label)) {
-				  return itemMetaData.getEntry();
-			  }
-		  }
-	  }
-	  return null;
+    if (this.itemMetaDataSet != null) {
+      for (Iterator i = this.itemMetaDataSet.iterator(); i.hasNext(); ) {
+        ItemMetaDataIfc itemMetaData = (ItemMetaDataIfc) i.next();
+        if (itemMetaData.getLabel().equals(label)) {
+          return itemMetaData.getEntry();
+        }
+      }
+    }
+    return null;
   }
 
   /**
    * Add a Meta Data to ItemFacade
+   *
    * @param label
    * @param entry
    */
@@ -848,20 +847,22 @@ public class ItemFacade implements Serializable, ItemDataIfc, Comparable<ItemDat
     if (this.itemMetaDataSet == null) {
       setItemMetaDataSet(new HashSet());
     }
-    this.data.getItemMetaDataSet().add(new ItemMetaData((ItemData)this.data, label, entry));
+    this.data.getItemMetaDataSet().add(new ItemMetaData((ItemData) this.data, label, entry));
     this.itemMetaDataSet = this.data.getItemMetaDataSet();
   }
 
- /**
-  * Get General Feedback
-  * @return
-  */
+  /**
+   * Get General Feedback
+   *
+   * @return
+   */
   public String getGeneralItemFeedback() {
     return getItemFeedback(ItemFeedbackIfc.GENERAL_FEEDBACK);
   }
 
   /**
    * Set General Feedback
+   *
    * @param text
    */
   public void setGeneralItemFeedback(String text) {
@@ -869,17 +870,18 @@ public class ItemFacade implements Serializable, ItemDataIfc, Comparable<ItemDat
     addItemFeedback(ItemFeedbackIfc.GENERAL_FEEDBACK, text);
   }
 
-
- /**
-  * Get Correct Feedback
-  * @return
-  */
+  /**
+   * Get Correct Feedback
+   *
+   * @return
+   */
   public String getCorrectItemFeedback() {
     return getItemFeedback(ItemFeedbackIfc.CORRECT_FEEDBACK);
   }
 
   /**
    * Set Correct Feedback
+   *
    * @param text
    */
   public void setCorrectItemFeedback(String text) {
@@ -889,6 +891,7 @@ public class ItemFacade implements Serializable, ItemDataIfc, Comparable<ItemDat
 
   /**
    * Get Incorrect Feedback
+   *
    * @return
    */
   public String getInCorrectItemFeedback() {
@@ -897,6 +900,7 @@ public class ItemFacade implements Serializable, ItemDataIfc, Comparable<ItemDat
 
   /**
    * Set InCorrect Feedback
+   *
    * @param text
    */
   public void setInCorrectItemFeedback(String text) {
@@ -906,6 +910,7 @@ public class ItemFacade implements Serializable, ItemDataIfc, Comparable<ItemDat
 
   /**
    * Get feedback based on feedback type (e.g. CORRECT, INCORRECT)
+   *
    * @param feedbackTypeId
    * @return
    */
@@ -920,8 +925,8 @@ public class ItemFacade implements Serializable, ItemDataIfc, Comparable<ItemDat
   }
 
   /**
-   * Add feedback of a specified feedback type (e.g. CORRECT, INCORRECT)
-   * to ItemFacade
+   * Add feedback of a specified feedback type (e.g. CORRECT, INCORRECT) to ItemFacade
+   *
    * @param feedbackTypeId
    * @param text
    */
@@ -929,12 +934,15 @@ public class ItemFacade implements Serializable, ItemDataIfc, Comparable<ItemDat
     if (this.itemFeedbackSet == null) {
       setItemFeedbackSet(new HashSet());
     }
-    this.data.getItemFeedbackSet().add(new ItemFeedback((ItemData)this.data, feedbackTypeId, text));
+    this.data
+        .getItemFeedbackSet()
+        .add(new ItemFeedback((ItemData) this.data, feedbackTypeId, text));
     this.itemFeedbackSet = this.data.getItemFeedbackSet();
   }
 
   /**
    * Remove Feedback by feedback typeId (e.g. CORRECT, INCORRECT)
+   *
    * @param feedbackTypeId
    */
   public void removeFeedbackByType(String feedbackTypeId) {
@@ -944,55 +952,48 @@ public class ItemFacade implements Serializable, ItemDataIfc, Comparable<ItemDat
       for (Iterator i = this.itemFeedbackSet.iterator(); i.hasNext(); ) {
         ItemFeedbackIfc itemFeedback = (ItemFeedbackIfc) i.next();
         if (itemFeedback.getTypeId().equals(feedbackTypeId)) {
-        	toBeRemovedSet.add(itemFeedback);
-          //this.itemFeedbackSet.remove(itemFeedback);
+          toBeRemovedSet.add(itemFeedback);
+          // this.itemFeedbackSet.remove(itemFeedback);
         }
       }
       this.itemFeedbackSet.removeAll(toBeRemovedSet);
     }
   }
 
-
   /**
-   * If this is a true-false question return true if it is true, else false.
-   * If it is not a true-false question return false.
+   * If this is a true-false question return true if it is true, else false. If it is not a
+   * true-false question return false.
+   *
    * @return true if this is a true true-false question
    */
-  public Boolean getIsTrue()  throws DataFacadeException
-  {
+  public Boolean getIsTrue() throws DataFacadeException {
     try {
       this.data = (ItemDataIfc) item.getData();
-    }
-    catch (AssessmentException ex) {
+    } catch (AssessmentException ex) {
       throw new DataFacadeException(ex.getMessage());
     }
     return this.data.getIsTrue();
   }
 
   /**
-   * Utility method.
-   * In the case of an ordinary question, this will obtain the a set of text with
-   * one element and return it; in FIB or FIN return multiple elements separated by
-   * underscores.
+   * Utility method. In the case of an ordinary question, this will obtain the a set of text with
+   * one element and return it; in FIB or FIN return multiple elements separated by underscores.
+   *
    * @return text of question
    */
-
-  public String getText() throws DataFacadeException
-  {
+  public String getText() throws DataFacadeException {
     try {
       this.data = (ItemDataIfc) item.getData();
-    }
-    catch (AssessmentException ex) {
+    } catch (AssessmentException ex) {
       throw new DataFacadeException(ex.getMessage());
     }
     return this.data.getText();
   }
 
-  
   public ArrayList getItemTextArray() {
     ArrayList list = new ArrayList();
     Iterator iter = itemTextSet.iterator();
-    while (iter.hasNext()){
+    while (iter.hasNext()) {
       list.add(iter.next());
     }
     return list;
@@ -1005,17 +1006,17 @@ public class ItemFacade implements Serializable, ItemDataIfc, Comparable<ItemDat
   }
 
   public Integer getTriesAllowed() throws DataFacadeException {
-  try {
-    this.data = (ItemDataIfc) item.getData();
-  }
-  catch (AssessmentException ex) {
-    throw new DataFacadeException(ex.getMessage());
-  }
-   return this.data.getTriesAllowed();
+    try {
+      this.data = (ItemDataIfc) item.getData();
+    } catch (AssessmentException ex) {
+      throw new DataFacadeException(ex.getMessage());
+    }
+    return this.data.getTriesAllowed();
   }
 
   /**
    * Set duration for ItemFacade
+   *
    * @param duration
    */
   public void setTriesAllowed(Integer triesAllowed) {
@@ -1023,42 +1024,38 @@ public class ItemFacade implements Serializable, ItemDataIfc, Comparable<ItemDat
     this.data.setTriesAllowed(triesAllowed);
   }
 
-    public void removeMetaDataByType(String label) {
-	try {
-	    if (itemMetaDataSet!= null) {
-		for (Iterator i = this.itemMetaDataSet.iterator(); i.hasNext(); ) {
-		    ItemMetaDataIfc itemMetaData= (ItemMetaDataIfc) i.next();
-		    if (itemMetaData.getLabel().equals(label)) {
-			//this.itemMetaDataSet.remove(itemMetaData);
-			i.remove();
-		    }
-		}
-	    }
-	}
-	catch (Exception e) {
-	    log.error(e.getMessage(), e);
-	}
+  public void removeMetaDataByType(String label) {
+    try {
+      if (itemMetaDataSet != null) {
+        for (Iterator i = this.itemMetaDataSet.iterator(); i.hasNext(); ) {
+          ItemMetaDataIfc itemMetaData = (ItemMetaDataIfc) i.next();
+          if (itemMetaData.getLabel().equals(label)) {
+            // this.itemMetaDataSet.remove(itemMetaData);
+            i.remove();
+          }
+        }
+      }
+    } catch (Exception e) {
+      log.error(e.getMessage(), e);
     }
-
+  }
 
   /**
-   * This method return the answerKey for a matching question
-   * e.g. A:2, B:3, C:1, D:4 (where A, B & C is the answer label and 1,2 &3
-   * are the itemText sequence
+   * This method return the answerKey for a matching question e.g. A:2, B:3, C:1, D:4 (where A, B &
+   * C is the answer label and 1,2 &3 are the itemText sequence
    */
-  public String getAnswerKey(){
-   return ((ItemData)this.data).getAnswerKey();
+  public String getAnswerKey() {
+    return ((ItemData) this.data).getAnswerKey();
   }
 
   public int compareTo(ItemDataIfc o) {
-      return sequence.compareTo(o.getSequence());
+    return sequence.compareTo(o.getSequence());
   }
 
   public Set getItemAttachmentSet() {
     try {
       this.data = (ItemDataIfc) item.getData();
-    }
-    catch (AssessmentException ex) {
+    } catch (AssessmentException ex) {
       throw new DataFacadeException(ex.getMessage());
     }
     return this.data.getItemAttachmentSet();
@@ -1095,209 +1092,199 @@ public class ItemFacade implements Serializable, ItemDataIfc, Comparable<ItemDat
   }
 
   public void addItemAttachmentMetaData(String entry) {
-	  itemAttachmentMetaData = entry;
+    itemAttachmentMetaData = entry;
   }
-  
+
   public String getItemAttachmentMetaData() {
-	  return itemAttachmentMetaData;
+    return itemAttachmentMetaData;
   }
-  
+
   public String getLeadInText() {
     try {
-        this.data = (ItemDataIfc) item.getData();
-    }
-    catch (AssessmentException ex) {
-        throw new DataFacadeException(ex.getMessage());
+      this.data = (ItemDataIfc) item.getData();
+    } catch (AssessmentException ex) {
+      throw new DataFacadeException(ex.getMessage());
     }
     this.leadInText = data.getLeadInText();
-	return leadInText;
+    return leadInText;
   }
 
   public String getThemeText() {
     try {
-        this.data = (ItemDataIfc) item.getData();
+      this.data = (ItemDataIfc) item.getData();
+    } catch (AssessmentException ex) {
+      throw new DataFacadeException(ex.getMessage());
     }
-    catch (AssessmentException ex) {
-        throw new DataFacadeException(ex.getMessage());
-    }
-	this.themeText = data.getThemeText();
-	return themeText;
+    this.themeText = data.getThemeText();
+    return themeText;
   }
 
   // total number of correct EMI answers
-	public int getNumberOfCorrectEmiOptions() {
-	   try {
-	        this.data = (ItemDataIfc) item.getData();
-	    }
-	    catch (AssessmentException ex) {
-	        throw new DataFacadeException(ex.getMessage());
-	   }
- 	   return data.getNumberOfCorrectEmiOptions();
-	}  
-  
-	// available option labels for EMI answers
-	public String getEmiAnswerOptionLabels() {
-		   try {
-		        this.data = (ItemDataIfc) item.getData();
-		    }
-		    catch (AssessmentException ex) {
-		        throw new DataFacadeException(ex.getMessage());
-		   }
-	 	   return data.getEmiAnswerOptionLabels();
-	}
-	
-	public boolean isValidEmiAnswerOptionLabel(String label) {
-		   try {
-		        this.data = (ItemDataIfc) item.getData();
-		    }
-		    catch (AssessmentException ex) {
-		        throw new DataFacadeException(ex.getMessage());
-		   }
-	 	   return data.isValidEmiAnswerOptionLabel(label);
-	}
-	
-  public void setPartialCreditFlag(Boolean partialCreditFlag){
-	  this.partialCreditFlag=partialCreditFlag;
-	  this.data.setPartialCreditFlag(partialCreditFlag);
-
+  public int getNumberOfCorrectEmiOptions() {
+    try {
+      this.data = (ItemDataIfc) item.getData();
+    } catch (AssessmentException ex) {
+      throw new DataFacadeException(ex.getMessage());
+    }
+    return data.getNumberOfCorrectEmiOptions();
   }
 
-  public Boolean getPartialCreditFlag(){
-	  try {
-		  this.data = (ItemDataIfc) item.getData();
-	  }
-	  catch (AssessmentException ex) {
-		  throw new DataFacadeException(ex.getMessage());
-	  }
-	  return this.data.getPartialCreditFlag();
+  // available option labels for EMI answers
+  public String getEmiAnswerOptionLabels() {
+    try {
+      this.data = (ItemDataIfc) item.getData();
+    } catch (AssessmentException ex) {
+      throw new DataFacadeException(ex.getMessage());
+    }
+    return data.getEmiAnswerOptionLabels();
   }
-  
+
+  public boolean isValidEmiAnswerOptionLabel(String label) {
+    try {
+      this.data = (ItemDataIfc) item.getData();
+    } catch (AssessmentException ex) {
+      throw new DataFacadeException(ex.getMessage());
+    }
+    return data.isValidEmiAnswerOptionLabel(label);
+  }
+
+  public void setPartialCreditFlag(Boolean partialCreditFlag) {
+    this.partialCreditFlag = partialCreditFlag;
+    this.data.setPartialCreditFlag(partialCreditFlag);
+  }
+
+  public Boolean getPartialCreditFlag() {
+    try {
+      this.data = (ItemDataIfc) item.getData();
+    } catch (AssessmentException ex) {
+      throw new DataFacadeException(ex.getMessage());
+    }
+    return this.data.getPartialCreditFlag();
+  }
+
   public String getImageMapSrc() {
-	  return getItemMetaDataByLabel(ItemMetaDataIfc.IMAGE_MAP_SRC);
+    return getItemMetaDataByLabel(ItemMetaDataIfc.IMAGE_MAP_SRC);
   }
 
   public String getImageMapAltText() {
-      return getItemMetaDataByLabel(ItemMetaDataIfc.IMAGE_MAP_ALT_TEXT);
+    return getItemMetaDataByLabel(ItemMetaDataIfc.IMAGE_MAP_ALT_TEXT);
   }
 
-	public List getEmiAnswerOptions() {
-		try {
-			this.data = (ItemDataIfc) item.getData();
-		} catch (AssessmentException ex) {
-			throw new DataFacadeException(ex.getMessage());
-		}
-		return this.data.getEmiAnswerOptions();
-	}
+  public List getEmiAnswerOptions() {
+    try {
+      this.data = (ItemDataIfc) item.getData();
+    } catch (AssessmentException ex) {
+      throw new DataFacadeException(ex.getMessage());
+    }
+    return this.data.getEmiAnswerOptions();
+  }
 
-	public List getEmiQuestionAnswerCombinations() {
-		try {
-			this.data = (ItemDataIfc) item.getData();
-		} catch (AssessmentException ex) {
-			throw new DataFacadeException(ex.getMessage());
-		}
-		return this.data.getEmiQuestionAnswerCombinations();
-	}
+  public List getEmiQuestionAnswerCombinations() {
+    try {
+      this.data = (ItemDataIfc) item.getData();
+    } catch (AssessmentException ex) {
+      throw new DataFacadeException(ex.getMessage());
+    }
+    return this.data.getEmiQuestionAnswerCombinations();
+  }
 
-	public ItemTextIfc getItemTextBySequence(Long itemTextSequence) {
-		try {
-			this.data = (ItemDataIfc) item.getData();
-		} catch (AssessmentException ex) {
-			throw new DataFacadeException(ex.getMessage());
-		}
-		return this.data.getItemTextBySequence(itemTextSequence);
-	}
-	
-	public Integer getAnswerOptionsRichCount() {
-		try {
-			this.data = (ItemDataIfc) item.getData();
-		} catch (AssessmentException ex) {
-			throw new DataFacadeException(ex.getMessage());
-		}
-		return this.data.getAnswerOptionsRichCount();
-	}
+  public ItemTextIfc getItemTextBySequence(Long itemTextSequence) {
+    try {
+      this.data = (ItemDataIfc) item.getData();
+    } catch (AssessmentException ex) {
+      throw new DataFacadeException(ex.getMessage());
+    }
+    return this.data.getItemTextBySequence(itemTextSequence);
+  }
 
-	public void setAnswerOptionsRichCount(Integer answerOptionsRichCount) {
-		this.answerOptionsRichCount = answerOptionsRichCount;
-		this.data.setAnswerOptionsRichCount(answerOptionsRichCount);
-	}	  
-	  
-	public Integer getAnswerOptionsSimpleOrRich() {
-		try {
-			this.data = (ItemDataIfc) item.getData();
-		} catch (AssessmentException ex) {
-			throw new DataFacadeException(ex.getMessage());
-		}
-		return this.data.getAnswerOptionsSimpleOrRich();
-	}
+  public Integer getAnswerOptionsRichCount() {
+    try {
+      this.data = (ItemDataIfc) item.getData();
+    } catch (AssessmentException ex) {
+      throw new DataFacadeException(ex.getMessage());
+    }
+    return this.data.getAnswerOptionsRichCount();
+  }
 
-	public void setAnswerOptionsSimpleOrRich(Integer answerOptionsSimpleOrRich) {
-		this.answerOptionsSimpleOrRich = answerOptionsSimpleOrRich;
-		this.data.setAnswerOptionsSimpleOrRich(answerOptionsSimpleOrRich);
-	}
+  public void setAnswerOptionsRichCount(Integer answerOptionsRichCount) {
+    this.answerOptionsRichCount = answerOptionsRichCount;
+    this.data.setAnswerOptionsRichCount(answerOptionsRichCount);
+  }
 
-	public String getEmiAnswerOptionsRichText() {
-		try {
-			this.data = (ItemDataIfc) item.getData();
-		} catch (AssessmentException ex) {
-			throw new DataFacadeException(ex.getMessage());
-		}
-		return this.data.getEmiAnswerOptionsRichText();
-	}
-	
-	  public boolean getIsAnswerOptionsSimple() {
-			try {
-				this.data = (ItemDataIfc) item.getData();
-			} catch (AssessmentException ex) {
-				throw new DataFacadeException(ex.getMessage());
-			}
-			return this.data.getIsAnswerOptionsSimple();
-	  }
+  public Integer getAnswerOptionsSimpleOrRich() {
+    try {
+      this.data = (ItemDataIfc) item.getData();
+    } catch (AssessmentException ex) {
+      throw new DataFacadeException(ex.getMessage());
+    }
+    return this.data.getAnswerOptionsSimpleOrRich();
+  }
 
-	  public boolean getIsAnswerOptionsRich() {
-			try {
-				this.data = (ItemDataIfc) item.getData();
-			} catch (AssessmentException ex) {
-				throw new DataFacadeException(ex.getMessage());
-			}
-			return this.data.getIsAnswerOptionsRich();
-	  }
+  public void setAnswerOptionsSimpleOrRich(Integer answerOptionsSimpleOrRich) {
+    this.answerOptionsSimpleOrRich = answerOptionsSimpleOrRich;
+    this.data.setAnswerOptionsSimpleOrRich(answerOptionsSimpleOrRich);
+  }
+
+  public String getEmiAnswerOptionsRichText() {
+    try {
+      this.data = (ItemDataIfc) item.getData();
+    } catch (AssessmentException ex) {
+      throw new DataFacadeException(ex.getMessage());
+    }
+    return this.data.getEmiAnswerOptionsRichText();
+  }
+
+  public boolean getIsAnswerOptionsSimple() {
+    try {
+      this.data = (ItemDataIfc) item.getData();
+    } catch (AssessmentException ex) {
+      throw new DataFacadeException(ex.getMessage());
+    }
+    return this.data.getIsAnswerOptionsSimple();
+  }
+
+  public boolean getIsAnswerOptionsRich() {
+    try {
+      this.data = (ItemDataIfc) item.getData();
+    } catch (AssessmentException ex) {
+      throw new DataFacadeException(ex.getMessage());
+    }
+    return this.data.getIsAnswerOptionsRich();
+  }
 
   public Double getMinScore() {
-	  try {
-		  this.data = (ItemDataIfc) item.getData();
-	  }
-	  catch (AssessmentException ex) {
-		  throw new DataFacadeException(ex.getMessage());
-	  }
-	  return this.data.getMinScore();
+    try {
+      this.data = (ItemDataIfc) item.getData();
+    } catch (AssessmentException ex) {
+      throw new DataFacadeException(ex.getMessage());
+    }
+    return this.data.getMinScore();
   }
 
   public void setMinScore(Double minScore) {
-	  this.minScore = minScore;
-	  this.data.setMinScore(minScore);
+    this.minScore = minScore;
+    this.data.setMinScore(minScore);
   }
 
   public Boolean getScoreDisplayFlag() {
-	  try{
-		  this.data = (ItemDataIfc) item.getData();
-	  }
-	  catch (AssessmentException ex) {
-		  throw new DataFacadeException(ex.getMessage());
-	  }
-	  return this.data.getScoreDisplayFlag();
+    try {
+      this.data = (ItemDataIfc) item.getData();
+    } catch (AssessmentException ex) {
+      throw new DataFacadeException(ex.getMessage());
+    }
+    return this.data.getScoreDisplayFlag();
   }
 
   public void setScoreDisplayFlag(Boolean scoreDisplayFlag) {
-	  this.scoreDisplayFlag = scoreDisplayFlag;
-	  this.data.setScoreDisplayFlag(scoreDisplayFlag);
+    this.scoreDisplayFlag = scoreDisplayFlag;
+    this.data.setScoreDisplayFlag(scoreDisplayFlag);
   }
 
   public String getTagListToJsonString() {
-    return  this.data.getTagListToJsonString();
+    return this.data.getTagListToJsonString();
   }
 
   public void setTagListToJsonString(String tagListToJsonString) {
     this.data.setTagListToJsonString(tagListToJsonString);
   }
-
 }

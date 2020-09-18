@@ -1,23 +1,21 @@
 /**
  * Copyright (c) 2008-2012 The Sakai Foundation
  *
- * Licensed under the Educational Community License, Version 2.0 (the "License");
- * you may not use this file except in compliance with the License.
- * You may obtain a copy of the License at
+ * <p>Licensed under the Educational Community License, Version 2.0 (the "License"); you may not use
+ * this file except in compliance with the License. You may obtain a copy of the License at
  *
- *             http://www.osedu.org/licenses/ECL-2.0
+ * <p>http://www.osedu.org/licenses/ECL-2.0
  *
- * Unless required by applicable law or agreed to in writing, software
- * distributed under the License is distributed on an "AS IS" BASIS,
- * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
- * See the License for the specific language governing permissions and
+ * <p>Unless required by applicable law or agreed to in writing, software distributed under the
+ * License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either
+ * express or implied. See the License for the specific language governing permissions and
  * limitations under the License.
  */
 package org.sakaiproject.profile2.tool.pages.panels;
 
 import java.util.ArrayList;
 import java.util.List;
-
+import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.wicket.Component;
 import org.apache.wicket.ajax.AjaxRequestTarget;
@@ -36,135 +34,123 @@ import org.sakaiproject.profile2.model.CompanyProfile;
 import org.sakaiproject.profile2.model.UserProfile;
 import org.sakaiproject.profile2.util.ProfileUtils;
 
-import lombok.extern.slf4j.Slf4j;
-
-/**
- * Panel for displaying business profile data.
- */
+/** Panel for displaying business profile data. */
 @Slf4j
 public class MyBusinessDisplay extends Panel {
 
-	private static final long serialVersionUID = 1L;
+  private static final long serialVersionUID = 1L;
 
-	@SpringBean(name="org.sakaiproject.profile2.logic.SakaiProxy")
-	private SakaiProxy sakaiProxy;
-	
-	public MyBusinessDisplay(final String id, final UserProfile userProfile) {
-		super(id);
+  @SpringBean(name = "org.sakaiproject.profile2.logic.SakaiProxy")
+  private SakaiProxy sakaiProxy;
 
-		log.debug("MyBusinessDisplay()");
+  public MyBusinessDisplay(final String id, final UserProfile userProfile) {
+    super(id);
 
-		setDefaultModel(new Model<String>("businessDisplayModel"));
+    log.debug("MyBusinessDisplay()");
 
-		int visibleFieldCount = 0;
+    setDefaultModel(new Model<String>("businessDisplayModel"));
 
-		add(new Label("heading", new ResourceModel("heading.business")));
+    int visibleFieldCount = 0;
 
-		visibleFieldCount = addBusinessBiography(userProfile, visibleFieldCount);
+    add(new Label("heading", new ResourceModel("heading.business")));
 
-		visibleFieldCount = addCompanyProfiles(userProfile, visibleFieldCount);
+    visibleFieldCount = addBusinessBiography(userProfile, visibleFieldCount);
 
-		addEditButton(id, userProfile);
+    visibleFieldCount = addCompanyProfiles(userProfile, visibleFieldCount);
 
-		// no fields message
-		Label noFieldsMessage = new Label("noFieldsMessage", new ResourceModel(
-				"text.no.fields"));
-		add(noFieldsMessage);
-		if (visibleFieldCount > 0) {
-			noFieldsMessage.setVisible(false);
-		}
-	}
+    addEditButton(id, userProfile);
 
-	private int addBusinessBiography(final UserProfile userProfile,
-			int visibleFieldCount) {
+    // no fields message
+    Label noFieldsMessage = new Label("noFieldsMessage", new ResourceModel("text.no.fields"));
+    add(noFieldsMessage);
+    if (visibleFieldCount > 0) {
+      noFieldsMessage.setVisible(false);
+    }
+  }
 
-		WebMarkupContainer businessBiographyContainer = new WebMarkupContainer(
-				"businessBiographyContainer");
-		businessBiographyContainer.add(new Label("businessBiographyLabel",
-				new ResourceModel("profile.business.bio")));
-		businessBiographyContainer.add(new Label("businessBiography",
-				ProfileUtils.processHtml(userProfile.getBusinessBiography()))
-				.setEscapeModelStrings(false));
-		add(businessBiographyContainer);
+  private int addBusinessBiography(final UserProfile userProfile, int visibleFieldCount) {
 
-		if (StringUtils.isBlank(userProfile.getBusinessBiography())) {
-			businessBiographyContainer.setVisible(false);
-		} else {
-			visibleFieldCount++;
-		}
-		return visibleFieldCount;
-	}
+    WebMarkupContainer businessBiographyContainer =
+        new WebMarkupContainer("businessBiographyContainer");
+    businessBiographyContainer.add(
+        new Label("businessBiographyLabel", new ResourceModel("profile.business.bio")));
+    businessBiographyContainer.add(
+        new Label("businessBiography", ProfileUtils.processHtml(userProfile.getBusinessBiography()))
+            .setEscapeModelStrings(false));
+    add(businessBiographyContainer);
 
-	private int addCompanyProfiles(final UserProfile userProfile,
-			int visibleFieldCount) {
-		
-		WebMarkupContainer companyProfilesContainer = new WebMarkupContainer(
-				"companyProfilesContainer");
+    if (StringUtils.isBlank(userProfile.getBusinessBiography())) {
+      businessBiographyContainer.setVisible(false);
+    } else {
+      visibleFieldCount++;
+    }
+    return visibleFieldCount;
+  }
 
-		companyProfilesContainer.add(new Label("companyProfilesLabel",
-				new ResourceModel("profile.business.company.profiles")));
-		
-		List<ITab> tabs = new ArrayList<ITab>();
+  private int addCompanyProfiles(final UserProfile userProfile, int visibleFieldCount) {
 
-		if (null != userProfile.getCompanyProfiles()) {
+    WebMarkupContainer companyProfilesContainer =
+        new WebMarkupContainer("companyProfilesContainer");
 
-			for (final CompanyProfile companyProfile : userProfile
-					.getCompanyProfiles()) {
+    companyProfilesContainer.add(
+        new Label("companyProfilesLabel", new ResourceModel("profile.business.company.profiles")));
 
-				tabs.add(new AbstractTab(new ResourceModel("profile.business.company.profile")) {
+    List<ITab> tabs = new ArrayList<ITab>();
 
-					private static final long serialVersionUID = 1L;
+    if (null != userProfile.getCompanyProfiles()) {
 
-					@Override
-					public Panel getPanel(String panelId) {
+      for (final CompanyProfile companyProfile : userProfile.getCompanyProfiles()) {
 
-						return new CompanyProfileDisplay(panelId, companyProfile);
-					}
+        tabs.add(
+            new AbstractTab(new ResourceModel("profile.business.company.profile")) {
 
-				});
-			}
-		}
+              private static final long serialVersionUID = 1L;
 
-		companyProfilesContainer.add(new AjaxTabbedPanel("companyProfiles", tabs));
-		add(companyProfilesContainer);
-		
-		if (0 == tabs.size()) {			
-			companyProfilesContainer.setVisible(false);
-		} else {
-			visibleFieldCount++;
-		}
+              @Override
+              public Panel getPanel(String panelId) {
 
-		return visibleFieldCount;
-	}
+                return new CompanyProfileDisplay(panelId, companyProfile);
+              }
+            });
+      }
+    }
 
-	private void addEditButton(final String id, final UserProfile userProfile) {
-		AjaxFallbackLink editButton = new AjaxFallbackLink("editButton",
-				new ResourceModel("button.edit")) {
+    companyProfilesContainer.add(new AjaxTabbedPanel("companyProfiles", tabs));
+    add(companyProfilesContainer);
 
-			private static final long serialVersionUID = 1L;
+    if (0 == tabs.size()) {
+      companyProfilesContainer.setVisible(false);
+    } else {
+      visibleFieldCount++;
+    }
 
-			public void onClick(AjaxRequestTarget target) {
-				Component newPanel = new MyBusinessEdit(id, userProfile);
-				newPanel.setOutputMarkupId(true);
-				MyBusinessDisplay.this.replaceWith(newPanel);
-				if (target != null) {
-					target.add(newPanel);
-					// resize iframe
-					target.appendJavaScript("setMainFrameHeight(window.name);");
-				}
+    return visibleFieldCount;
+  }
 
-			}
+  private void addEditButton(final String id, final UserProfile userProfile) {
+    AjaxFallbackLink editButton =
+        new AjaxFallbackLink("editButton", new ResourceModel("button.edit")) {
 
-		};
-		editButton.add(new Label("editButtonLabel", new ResourceModel(
-				"button.edit")));
-		editButton.setOutputMarkupId(true);
+          private static final long serialVersionUID = 1L;
 
-		if (userProfile.isLocked() && !sakaiProxy.isSuperUser()) {
-			editButton.setVisible(false);
-		}
+          public void onClick(AjaxRequestTarget target) {
+            Component newPanel = new MyBusinessEdit(id, userProfile);
+            newPanel.setOutputMarkupId(true);
+            MyBusinessDisplay.this.replaceWith(newPanel);
+            if (target != null) {
+              target.add(newPanel);
+              // resize iframe
+              target.appendJavaScript("setMainFrameHeight(window.name);");
+            }
+          }
+        };
+    editButton.add(new Label("editButtonLabel", new ResourceModel("button.edit")));
+    editButton.setOutputMarkupId(true);
 
-		add(editButton);
-	}
-	
+    if (userProfile.isLocked() && !sakaiProxy.isSuperUser()) {
+      editButton.setVisible(false);
+    }
+
+    add(editButton);
+  }
 }

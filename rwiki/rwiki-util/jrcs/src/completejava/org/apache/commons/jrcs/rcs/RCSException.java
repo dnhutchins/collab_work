@@ -57,20 +57,15 @@
 
 package org.apache.commons.jrcs.rcs;
 
-public class RCSException extends Exception
-{
+public class RCSException extends Exception {
 
-    public RCSException()
-    {
-    }
+  public RCSException() {}
 
-    public RCSException(String v)
-    {
-        super(v);
-    }
+  public RCSException(String v) {
+    super(v);
+  }
 
-    public RCSException(Version v)
-    {
-        super(v.toString());
-    }
+  public RCSException(Version v) {
+    super(v.toString());
+  }
 }

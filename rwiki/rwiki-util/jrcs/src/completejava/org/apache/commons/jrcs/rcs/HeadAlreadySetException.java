@@ -58,29 +58,22 @@
 package org.apache.commons.jrcs.rcs;
 
 /**
- * Thrown if the ArchiveParser finds that the head node is set more than once.
- * This class is NOT thread safe.
+ * Thrown if the ArchiveParser finds that the head node is set more than once. This class is NOT
+ * thread safe.
  *
  * @see Archive
  * @see ArchiveParser
- *
  * @author <a href="mailto:juanco@suigeneris.org">Juanco Anez</a>
  * @version $Id$
  */
-public class HeadAlreadySetException
-        extends IllegalArgumentException
-{
-    public HeadAlreadySetException()
-    {
-    }
+public class HeadAlreadySetException extends IllegalArgumentException {
+  public HeadAlreadySetException() {}
 
-    public HeadAlreadySetException(String v)
-    {
-        super(v);
-    }
+  public HeadAlreadySetException(String v) {
+    super(v);
+  }
 
-    public HeadAlreadySetException(Version v)
-    {
-        super(v.toString());
-    }
+  public HeadAlreadySetException(Version v) {
+    super(v.toString());
+  }
 }

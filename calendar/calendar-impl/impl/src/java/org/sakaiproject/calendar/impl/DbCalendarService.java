@@ -1,32 +1,27 @@
-/**********************************************************************************
- * $URL$
- * $Id$
- ***********************************************************************************
+/**
+ * ******************************************************************************** $URL$ $Id$
+ * **********************************************************************************
  *
- * Copyright (c) 2003, 2004, 2005, 2006, 2007, 2008 The Sakai Foundation
+ * <p>Copyright (c) 2003, 2004, 2005, 2006, 2007, 2008 The Sakai Foundation
  *
- * Licensed under the Educational Community License, Version 2.0 (the "License");
- * you may not use this file except in compliance with the License.
- * You may obtain a copy of the License at
+ * <p>Licensed under the Educational Community License, Version 2.0 (the "License"); you may not use
+ * this file except in compliance with the License. You may obtain a copy of the License at
  *
- *       http://www.opensource.org/licenses/ECL-2.0
+ * <p>http://www.opensource.org/licenses/ECL-2.0
  *
- * Unless required by applicable law or agreed to in writing, software
- * distributed under the License is distributed on an "AS IS" BASIS,
- * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
- * See the License for the specific language governing permissions and
+ * <p>Unless required by applicable law or agreed to in writing, software distributed under the
+ * License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either
+ * express or implied. See the License for the specific language governing permissions and
  * limitations under the License.
  *
- **********************************************************************************/
-
+ * <p>********************************************************************************
+ */
 package org.sakaiproject.calendar.impl;
 
 import java.sql.Date;
 import java.util.ArrayList;
 import java.util.List;
-
 import lombok.extern.slf4j.Slf4j;
-
 import org.sakaiproject.calendar.api.Calendar;
 import org.sakaiproject.calendar.api.CalendarEdit;
 import org.sakaiproject.calendar.api.CalendarEvent;
@@ -37,239 +32,264 @@ import org.sakaiproject.util.BaseDbDoubleStorage;
 import org.sakaiproject.util.DoubleStorageUser;
 
 /**
-* <p>DbCalendarService fills out the BaseCalendarService with a database implementation.</p>
-* <p>The sql scripts in src/sql/chef_calendar.sql must be run on the database.</p>
-*/
+ * DbCalendarService fills out the BaseCalendarService with a database implementation.
+ *
+ * <p>The sql scripts in src/sql/chef_calendar.sql must be run on the database.
+ */
 @Slf4j
-public class DbCalendarService
-	extends BaseCalendarService
-{
-	/** The name of the db table holding calendar calendars. */
-	protected String m_cTableName = "CALENDAR_CALENDAR";
+public class DbCalendarService extends BaseCalendarService {
+  /** The name of the db table holding calendar calendars. */
+  protected String m_cTableName = "CALENDAR_CALENDAR";
 
-	/** The name of the db table holding calendar events. */
-	protected String m_rTableName = "CALENDAR_EVENT";
+  /** The name of the db table holding calendar events. */
+  protected String m_rTableName = "CALENDAR_EVENT";
 
-	/** If true, we do our locks in the remote database, otherwise we do them here. */
-	protected boolean m_locksInDb = true;
+  /** If true, we do our locks in the remote database, otherwise we do them here. */
+  protected boolean m_locksInDb = true;
 
-	protected static final String[] FIELDS = { "EVENT_START", "EVENT_END", "RANGE_START", "RANGE_END" };
+  protected static final String[] FIELDS = {"EVENT_START", "EVENT_END", "RANGE_START", "RANGE_END"};
 
-	/*******************************************************************************
-	* Constructors, Dependencies and their setter methods
-	*******************************************************************************/
+  /**
+   * ***************************************************************************** Constructors,
+   * Dependencies and their setter methods
+   * *****************************************************************************
+   */
 
-	/** Dependency: SqlService */
-	protected SqlService m_sqlService = null;
+  /** Dependency: SqlService */
+  protected SqlService m_sqlService = null;
 
-	/**
-	 * Dependency: SqlService.
-	 * @param service The SqlService.
-	 */
-	public void setSqlService(SqlService service)
-	{
-		m_sqlService = service;
-	}
+  /**
+   * Dependency: SqlService.
+   *
+   * @param service The SqlService.
+   */
+  public void setSqlService(SqlService service) {
+    m_sqlService = service;
+  }
 
-	/**
-	 * Configuration: set the table name for the container.
-	 * @param path The table name for the container.
-	 */
-	public void setContainerTableName(String name)
-	{
-		m_cTableName = name;
-	}
+  /**
+   * Configuration: set the table name for the container.
+   *
+   * @param path The table name for the container.
+   */
+  public void setContainerTableName(String name) {
+    m_cTableName = name;
+  }
 
-	/**
-	 * Configuration: set the table name for the resource.
-	 * @param path The table name for the resource.
-	 */
-	public void setResourceTableName(String name)
-	{
-		m_rTableName = name;
-	}
+  /**
+   * Configuration: set the table name for the resource.
+   *
+   * @param path The table name for the resource.
+   */
+  public void setResourceTableName(String name) {
+    m_rTableName = name;
+  }
 
-	/**
-	 * Configuration: set the locks-in-db
-	 * @param path The storage path.
-	 */
-	public void setLocksInDb(String value)
-	{
-		m_locksInDb = Boolean.valueOf(value).booleanValue();
-	}
+  /**
+   * Configuration: set the locks-in-db
+   *
+   * @param path The storage path.
+   */
+  public void setLocksInDb(String value) {
+    m_locksInDb = Boolean.valueOf(value).booleanValue();
+  }
 
-	/** Configuration: to run the ddl on init or not. */
-	protected boolean m_autoDdl = false;
+  /** Configuration: to run the ddl on init or not. */
+  protected boolean m_autoDdl = false;
 
-	/**
-	 * Configuration: to run the ddl on init or not.
-	 * 
-	 * @param value
-	 *        the auto ddl value.
-	 */
-	public void setAutoDdl(String value)
-	{
-		m_autoDdl = Boolean.valueOf(value).booleanValue();
-	}
+  /**
+   * Configuration: to run the ddl on init or not.
+   *
+   * @param value the auto ddl value.
+   */
+  public void setAutoDdl(String value) {
+    m_autoDdl = Boolean.valueOf(value).booleanValue();
+  }
 
-	/*******************************************************************************
-	* Init and Destroy
-	*******************************************************************************/
+  /**
+   * ***************************************************************************** Init and Destroy
+   * *****************************************************************************
+   */
 
-	/**
-	 * Final initialization, once all dependencies are set.
-	 */
-	public void init()
-	{
-		try
-		{
-			// if we are auto-creating our schema, check and create
-			if (m_autoDdl)
-			{
-				m_sqlService.ddl(this.getClass().getClassLoader(), "sakai_calendar");
-			}
+  /** Final initialization, once all dependencies are set. */
+  public void init() {
+    try {
+      // if we are auto-creating our schema, check and create
+      if (m_autoDdl) {
+        m_sqlService.ddl(this.getClass().getClassLoader(), "sakai_calendar");
+      }
 
-			super.init();
-			
-			SAK11204Fix sf =  new SAK11204Fix(this);
-			sf.apply(m_autoDdl);
+      super.init();
 
-			log.info("init(): tables: " + m_cTableName + " " + m_rTableName + " locks-in-db: " + m_locksInDb);
-		}
-		catch (Throwable t)
-		{
-			log.warn("init(): ", t);
-		}
-	}
+      SAK11204Fix sf = new SAK11204Fix(this);
+      sf.apply(m_autoDdl);
 
-	/*******************************************************************************
-	* BaseCalendarService extensions
-	*******************************************************************************/
+      log.info(
+          "init(): tables: " + m_cTableName + " " + m_rTableName + " locks-in-db: " + m_locksInDb);
+    } catch (Throwable t) {
+      log.warn("init(): ", t);
+    }
+  }
 
-	/**
-	* Construct a Storage object.
-	* @return The new storage object.
-	*/
-	protected Storage newStorage()
-	{
-		return new DbStorage(this);
+  /**
+   * *****************************************************************************
+   * BaseCalendarService extensions
+   * *****************************************************************************
+   */
 
-	}	// newStorage
+  /**
+   * Construct a Storage object.
+   *
+   * @return The new storage object.
+   */
+  protected Storage newStorage() {
+    return new DbStorage(this);
+  } // newStorage
 
-	/*******************************************************************************
-	* Storage implementation
-	*******************************************************************************/
+  /**
+   * ***************************************************************************** Storage
+   * implementation *****************************************************************************
+   */
 
-	/**
-	* Covers for the BaseDbStorage, providing Chat parameters
-	* Note: base class containers are reference based, this service is still id based - converted here %%%
-	*/
-	protected class DbStorage
-		extends BaseDbDoubleStorage
-		implements Storage
-	{
-		/**
-		* Construct.
-		* @param user The StorageUser class to call back for creation of Resource and Edit objects.
-		*/
-		public DbStorage(DoubleStorageUser user)
-		{
-			// TODO: what about owner, draft?
-			super(m_cTableName, "CALENDAR_ID", m_rTableName, "EVENT_ID", "CALENDAR_ID",
-					"EVENT_START", /* owner, draft, pubview */null, null, null, FIELDS, m_locksInDb, "calendar", "event", user, m_sqlService);
+  /**
+   * Covers for the BaseDbStorage, providing Chat parameters Note: base class containers are
+   * reference based, this service is still id based - converted here %%%
+   */
+  protected class DbStorage extends BaseDbDoubleStorage implements Storage {
+    /**
+     * Construct.
+     *
+     * @param user The StorageUser class to call back for creation of Resource and Edit objects.
+     */
+    public DbStorage(DoubleStorageUser user) {
+      // TODO: what about owner, draft?
+      super(
+          m_cTableName,
+          "CALENDAR_ID",
+          m_rTableName,
+          "EVENT_ID",
+          "CALENDAR_ID",
+          "EVENT_START", /* owner, draft, pubview */
+          null,
+          null,
+          null,
+          FIELDS,
+          m_locksInDb,
+          "calendar",
+          "event",
+          user,
+          m_sqlService);
+    } // DbStorage
 
-		}	// DbStorage
+    /** Calendar * */
+    public boolean checkCalendar(String ref) {
+      return super.getContainer(ref) != null;
+    }
 
-		/** Calendar **/
-		
-		public boolean checkCalendar(String ref) { return super.getContainer(ref) != null; }
+    public Calendar getCalendar(String ref) {
+      return (Calendar) super.getContainer(ref);
+    }
 
-		public Calendar getCalendar(String ref) { return (Calendar) super.getContainer(ref); }
+    public List getCalendars() {
+      return super.getAllContainers();
+    }
 
-		public List getCalendars() { return super.getAllContainers(); }
+    public CalendarEdit putCalendar(String ref) {
+      return (CalendarEdit) super.putContainer(ref);
+    }
 
-		public CalendarEdit putCalendar(String ref)
-			{ return (CalendarEdit) super.putContainer(ref); }
+    public CalendarEdit editCalendar(String ref) {
+      return (CalendarEdit) super.editContainer(ref);
+    }
 
-		public CalendarEdit editCalendar(String ref)
-			{ return (CalendarEdit) super.editContainer(ref); }
+    public void commitCalendar(CalendarEdit edit) {
+      super.commitContainer(edit);
+    }
 
-		public void commitCalendar(CalendarEdit edit)
-			{ super.commitContainer(edit); }
+    public void cancelCalendar(CalendarEdit edit) {
+      super.cancelContainer(edit);
+    }
 
-		public void cancelCalendar(CalendarEdit edit)
-			{ super.cancelContainer(edit); }
+    public void removeCalendar(CalendarEdit edit) {
+      super.removeContainer(edit);
+    }
 
-		public void removeCalendar(CalendarEdit edit)
-			{ super.removeContainer(edit); }
+    /** Event * */
+    public boolean checkEvent(Calendar calendar, String messageId) {
+      return super.checkResource(calendar, messageId);
+    }
 
-		/** Event **/
-		
-		public boolean checkEvent(Calendar calendar, String messageId)
-			{ return super.checkResource(calendar, messageId); }
+    public CalendarEvent getEvent(Calendar calendar, String id) {
+      return (CalendarEvent) super.getResource(calendar, id);
+    }
 
-		public CalendarEvent getEvent(Calendar calendar, String id)
-			{ return (CalendarEvent) super.getResource(calendar, id); }
+    public List getEvents(Calendar calendar) {
+      return super.getAllResources(calendar);
+    }
 
-		public List getEvents(Calendar calendar)
-			{ return super.getAllResources(calendar); }
+    public List getEvents(Calendar calendar, long startDate, long endDate) {
+      // we dont have acurate timezone information at this point, so we will make certain that we
+      // are at the start of the GMT day
+      long oneHour = 60L * 60L * 1000L;
+      long oneDay = 24L * oneHour;
+      // get to the start of the GMT day
+      startDate = startDate - (startDate % oneDay);
+      // get to the end of the GMT day
+      endDate = endDate + (oneDay - (endDate % oneDay));
+      // this will work untill 9 Oct 246953 07:00:00
+      Integer startDateHours = (int) (startDate / oneHour);
+      Integer endDateHours = (int) (endDate / oneHour);
 
-		public List getEvents(Calendar calendar, long startDate, long endDate)
-         { 
-			// we dont have acurate timezone information at this point, so we will make certain that we are at the start of the GMT day
-			long oneHour = 60L*60L*1000L;
-			long oneDay = 24L*oneHour;
-			// get to the start of the GMT day
-			startDate = startDate - (startDate%oneDay);
-			// get to the end of the GMT day
-			endDate = endDate + (oneDay-(endDate%oneDay));  
-			// this will work untill 9 Oct 246953 07:00:00
-			Integer startDateHours = (int)(startDate/oneHour);
-			Integer endDateHours = (int)(endDate/oneHour);
-			
-			if ( log.isDebugEnabled() ) {
-				log.debug("Selecting Range from "+(new Date(startDate)).toGMTString()+" to "+(new Date(endDate)).toGMTString());
-			}
-			
-            String filter = "((RANGE_START > ? and RANGE_START < ? ) " +
-            		"or (  RANGE_END > ? and RANGE_END < ? ) " +
-            		"or ( RANGE_START < ? and RANGE_END > ? ))";
-            
-			List<Object> rangeValues = new ArrayList<Object>();
-			rangeValues.add(startDateHours);
-			rangeValues.add(endDateHours);
-			rangeValues.add(startDateHours);
-			rangeValues.add(endDateHours);
-			rangeValues.add(startDateHours);
-			rangeValues.add(endDateHours);
-			
-            return super.getAllResources(calendar, null, filter, true, null, rangeValues);
-         }
+      if (log.isDebugEnabled()) {
+        log.debug(
+            "Selecting Range from "
+                + (new Date(startDate)).toGMTString()
+                + " to "
+                + (new Date(endDate)).toGMTString());
+      }
 
-		public CalendarEventEdit putEvent(Calendar calendar,String id)
-			{ return (CalendarEventEdit) super.putResource(calendar, id, null); }
+      String filter =
+          "((RANGE_START > ? and RANGE_START < ? ) "
+              + "or (  RANGE_END > ? and RANGE_END < ? ) "
+              + "or ( RANGE_START < ? and RANGE_END > ? ))";
 
-		public CalendarEventEdit editEvent(Calendar calendar, String messageId)
-			{ return (CalendarEventEdit) super.editResource(calendar, messageId); }
+      List<Object> rangeValues = new ArrayList<Object>();
+      rangeValues.add(startDateHours);
+      rangeValues.add(endDateHours);
+      rangeValues.add(startDateHours);
+      rangeValues.add(endDateHours);
+      rangeValues.add(startDateHours);
+      rangeValues.add(endDateHours);
 
-		public void commitEvent(Calendar calendar, CalendarEventEdit edit)
-			{ super.commitResource(calendar, edit); }
+      return super.getAllResources(calendar, null, filter, true, null, rangeValues);
+    }
 
-		public void cancelEvent(Calendar calendar, CalendarEventEdit edit)
-			{ super.cancelResource(calendar, edit); }
+    public CalendarEventEdit putEvent(Calendar calendar, String id) {
+      return (CalendarEventEdit) super.putResource(calendar, id, null);
+    }
 
-		public void removeEvent(Calendar calendar, CalendarEventEdit edit)
-			{ super.removeResource(calendar, edit); }
-		
-		public Entity readContainerTest(String xml) {
-			return readContainer(xml);
-		}
-		public Entity readResourceTest(Entity container, String xml) {
-			return readResource(container, xml);
-		}
+    public CalendarEventEdit editEvent(Calendar calendar, String messageId) {
+      return (CalendarEventEdit) super.editResource(calendar, messageId);
+    }
 
-	}   // DbStorage
-}	// DbCachedCalendarService
+    public void commitEvent(Calendar calendar, CalendarEventEdit edit) {
+      super.commitResource(calendar, edit);
+    }
 
+    public void cancelEvent(Calendar calendar, CalendarEventEdit edit) {
+      super.cancelResource(calendar, edit);
+    }
 
+    public void removeEvent(Calendar calendar, CalendarEventEdit edit) {
+      super.removeResource(calendar, edit);
+    }
 
+    public Entity readContainerTest(String xml) {
+      return readContainer(xml);
+    }
+
+    public Entity readResourceTest(Entity container, String xml) {
+      return readResource(container, xml);
+    }
+  } // DbStorage
+} // DbCachedCalendarService

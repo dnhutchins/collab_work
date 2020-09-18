@@ -1,24 +1,21 @@
-/**********************************************************************************
- * $URL$
- * $Id$
- ***********************************************************************************
+/**
+ * ******************************************************************************** $URL$ $Id$
+ * **********************************************************************************
  *
- * Copyright (c) 2006, 2008, 2009 The Sakai Foundation
+ * <p>Copyright (c) 2006, 2008, 2009 The Sakai Foundation
  *
- * Licensed under the Educational Community License, Version 2.0 (the "License");
- * you may not use this file except in compliance with the License.
- * You may obtain a copy of the License at
+ * <p>Licensed under the Educational Community License, Version 2.0 (the "License"); you may not use
+ * this file except in compliance with the License. You may obtain a copy of the License at
  *
- *       http://www.opensource.org/licenses/ECL-2.0
+ * <p>http://www.opensource.org/licenses/ECL-2.0
  *
- * Unless required by applicable law or agreed to in writing, software
- * distributed under the License is distributed on an "AS IS" BASIS,
- * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
- * See the License for the specific language governing permissions and
+ * <p>Unless required by applicable law or agreed to in writing, software distributed under the
+ * License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either
+ * express or implied. See the License for the specific language governing permissions and
  * limitations under the License.
  *
- **********************************************************************************/
-
+ * <p>********************************************************************************
+ */
 package org.sakaiproject.tool.assessment.ui.bean.questionpool;
 
 import java.io.Serializable;
@@ -26,12 +23,11 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Iterator;
 import java.util.List;
-
 import javax.faces.bean.ManagedBean;
 import javax.faces.bean.SessionScoped;
 import javax.faces.context.FacesContext;
-
 import lombok.extern.slf4j.Slf4j;
+import org.sakaiproject.tool.assessment.business.questionpool.QuestionPoolTreeImpl;
 import org.sakaiproject.tool.assessment.data.dao.questionpool.QuestionPoolData;
 import org.sakaiproject.tool.assessment.data.model.Tree;
 import org.sakaiproject.tool.assessment.facade.AgentFacade;
@@ -40,228 +36,232 @@ import org.sakaiproject.tool.assessment.facade.QuestionPoolIteratorFacade;
 import org.sakaiproject.tool.assessment.services.QuestionPoolService;
 import org.sakaiproject.tool.assessment.ui.listener.util.ContextUtil;
 import org.sakaiproject.tool.assessment.util.BeanSort;
-import org.sakaiproject.tool.assessment.business.questionpool.QuestionPoolTreeImpl;
 
 /* Question Pool share backing bean. */
 @Slf4j
-@ManagedBean(name="questionpoolshare")
+@ManagedBean(name = "questionpoolshare")
 @SessionScoped
 public class QuestionPoolShareBean implements Serializable {
 
-	private static final long serialVersionUID = -1154189308380595101L;
+  private static final long serialVersionUID = -1154189308380595101L;
 
-	// QuestionPool
-	private Long questionPoolId;
-	private String questionPoolOwnerId;
-	private String questionPoolName;
+  // QuestionPool
+  private Long questionPoolId;
+  private String questionPoolOwnerId;
+  private String questionPoolName;
 
-	private String[] destPools = {  }; // for multibox jsf
-  
-	// for sorting
-	private String sortPropertyWith = "displayName";
-	private boolean sortAscendingWith = true;
-	private String sortPropertyWithout = "displayName";
-	private boolean sortAscendingWithout = true;
-  
-	// collections of Agents
-	private Collection<AgentFacade> agentsWithAccess;
-	private Collection<AgentFacade> agentsWithoutAccess;
+  private String[] destPools = {}; // for multibox jsf
 
+  // for sorting
+  private String sortPropertyWith = "displayName";
+  private boolean sortAscendingWith = true;
+  private String sortPropertyWithout = "displayName";
+  private boolean sortAscendingWithout = true;
 
-  	/**
-  	 * Creates a new QuestionPoolShareBean object.
-  	 */
-  	public QuestionPoolShareBean()
-  	{
-  	}
+  // collections of Agents
+  private Collection<AgentFacade> agentsWithAccess;
+  private Collection<AgentFacade> agentsWithoutAccess;
 
-  	public String startSharePool()
-  	{
-  		log.debug("inside startSharePool()");  
-	
-  		String qpid = (String) FacesContext.getCurrentInstance().getExternalContext().getRequestParameterMap().get("qpid");
+  /** Creates a new QuestionPoolShareBean object. */
+  public QuestionPoolShareBean() {}
 
-  		QuestionPoolService delegate = new QuestionPoolService();
-    
-  		QuestionPoolFacade thepool = delegate.getPool(new Long(qpid), AgentFacade.getAgentString());
-         
-  		setAgentsWithAccess(delegate.getAgentsWithAccess(new Long(qpid)));
-  		setAgentsWithoutAccess(delegate.getAgentsWithoutAccess(new Long(qpid), AgentFacade.getCurrentSiteId()));
-  		setQuestionPoolId(new Long(qpid));
-  		setQuestionPoolOwnerId(thepool.getOwnerId());
-  		setQuestionPoolName(thepool.getDisplayName());
+  public String startSharePool() {
+    log.debug("inside startSharePool()");
 
-  		List<Long> poolsWithAccess = delegate.getPoolIdsByAgent(AgentFacade.getAgentString());
-  		if (!poolsWithAccess.contains(this.getQuestionPoolId()) ) {
-  			throw new IllegalArgumentException("User " + AgentFacade.getAgentString() + " does not have access to question pool id " + this.getQuestionPoolId() + " for sharing");
-  		}
+    String qpid =
+        (String)
+            FacesContext.getCurrentInstance()
+                .getExternalContext()
+                .getRequestParameterMap()
+                .get("qpid");
 
-  		// order by default
-  		sortAgentsWithAccess();
-  		sortAgentsWithoutAccess();
-  		
-  		return "sharePool";
-  	}
-  
-  	public String sharePool() {
+    QuestionPoolService delegate = new QuestionPoolService();
 
-  		QuestionPoolService delegate = new QuestionPoolService();
-  		Tree tree = null;
-  		try { 		
-  			tree= new QuestionPoolTreeImpl((QuestionPoolIteratorFacade) delegate.getAllPoolsWithAccess(AgentFacade.getAgentString()));
-  		}
-  		catch(Exception e) {
-  			log.error(e.getMessage(), e);
-  			throw new RuntimeException(e);
-  		}
-  		
-  		ArrayList<String> revoke = ContextUtil.paramArrayValueLike("revokeCheckbox");
- 	
-  		Iterator<String> iter = revoke.iterator();
-  		while(iter.hasNext()) {
-  			String agentId = (String) iter.next();
-          
-  			try {
-  				delegate.removeQuestionPoolAccess(tree, agentId, getQuestionPoolId(), QuestionPoolData.READ_COPY);
-  			}
-  			catch(Exception e) {
-  				log.error(e.getMessage(), e);
-  				throw new RuntimeException(e);
-  			}
-  		}
-	  
-  		ArrayList<String> grant = ContextUtil.paramArrayValueLike("grantCheckbox");
-	 	
-  		iter = grant.iterator();
-  		while(iter.hasNext()) {
-  			String agentId = (String) iter.next();
-          
-  			try {
-  				delegate.addQuestionPoolAccess(tree, agentId, this.getQuestionPoolId(), QuestionPoolData.READ_COPY);
-  			}
-  			catch(Exception e) {
-  				log.error(e.getMessage(), e);
-  				throw new RuntimeException(e);
-  			}
-  		}
+    QuestionPoolFacade thepool = delegate.getPool(new Long(qpid), AgentFacade.getAgentString());
 
-  		return "poolList";
-  	}
+    setAgentsWithAccess(delegate.getAgentsWithAccess(new Long(qpid)));
+    setAgentsWithoutAccess(
+        delegate.getAgentsWithoutAccess(new Long(qpid), AgentFacade.getCurrentSiteId()));
+    setQuestionPoolId(new Long(qpid));
+    setQuestionPoolOwnerId(thepool.getOwnerId());
+    setQuestionPoolName(thepool.getDisplayName());
 
-  	public String sortByColumnHeader() {
-  		String sortString = ContextUtil.lookupParam("orderBy");
-  		String ascending = ContextUtil.lookupParam("ascending");
-  		String list = ContextUtil.lookupParam("list");
-  		
-  		if ("agentsWithAccess".equals(list)) {
-  			this.setSortPropertyWith(sortString);
-  	  		this.setSortAscendingWith((Boolean.valueOf(ascending)).booleanValue());
-  			
-  			sortAgentsWithAccess();
-  		}
-  		else { 
-  			this.setSortPropertyWithout(sortString);
-  	  		this.setSortAscendingWithout((Boolean.valueOf(ascending)).booleanValue());
-  	  		
-  	  		sortAgentsWithoutAccess();
-  		}
-        
-  		return "shareList";
-  	}
-  	
-  	public void sortAgentsWithAccess() {
-  		BeanSort sort = new BeanSort(agentsWithAccess, sortPropertyWith);
-		sort.toStringSort();
-	        
-		agentsWithAccess = sortAscendingWith ? (ArrayList)sort.sort() : (ArrayList)sort.sortDesc();
-  	}
+    List<Long> poolsWithAccess = delegate.getPoolIdsByAgent(AgentFacade.getAgentString());
+    if (!poolsWithAccess.contains(this.getQuestionPoolId())) {
+      throw new IllegalArgumentException(
+          "User "
+              + AgentFacade.getAgentString()
+              + " does not have access to question pool id "
+              + this.getQuestionPoolId()
+              + " for sharing");
+    }
 
-  	public void sortAgentsWithoutAccess() {
-  		BeanSort sort = new BeanSort(agentsWithoutAccess, sortPropertyWithout);
-		sort.toStringSort();
-	        
-		agentsWithoutAccess = sortAscendingWithout ? (ArrayList)sort.sort() : (ArrayList)sort.sortDesc();
-  	}
+    // order by default
+    sortAgentsWithAccess();
+    sortAgentsWithoutAccess();
 
-  	  
-	public Collection<AgentFacade> getAgentsWithAccess() {
-		return agentsWithAccess;
-	}
+    return "sharePool";
+  }
 
-	public void setAgentsWithAccess(Collection<AgentFacade> agentsWithAccess) {
-		this.agentsWithAccess = agentsWithAccess;
-	}
+  public String sharePool() {
 
-	public Collection<AgentFacade> getAgentsWithoutAccess() {
-		return agentsWithoutAccess;
-	}
+    QuestionPoolService delegate = new QuestionPoolService();
+    Tree tree = null;
+    try {
+      tree =
+          new QuestionPoolTreeImpl(
+              (QuestionPoolIteratorFacade)
+                  delegate.getAllPoolsWithAccess(AgentFacade.getAgentString()));
+    } catch (Exception e) {
+      log.error(e.getMessage(), e);
+      throw new RuntimeException(e);
+    }
 
-	public void setAgentsWithoutAccess(Collection<AgentFacade> agentsWithoutAccess) {
-		this.agentsWithoutAccess = agentsWithoutAccess;
-	}
+    ArrayList<String> revoke = ContextUtil.paramArrayValueLike("revokeCheckbox");
 
-	public String getQuestionPoolOwnerId() {
-		return questionPoolOwnerId;
-	}
+    Iterator<String> iter = revoke.iterator();
+    while (iter.hasNext()) {
+      String agentId = (String) iter.next();
 
-	public void setQuestionPoolOwnerId(String questionPoolOwnerId) {
-		this.questionPoolOwnerId = questionPoolOwnerId;
-	}
+      try {
+        delegate.removeQuestionPoolAccess(
+            tree, agentId, getQuestionPoolId(), QuestionPoolData.READ_COPY);
+      } catch (Exception e) {
+        log.error(e.getMessage(), e);
+        throw new RuntimeException(e);
+      }
+    }
 
-	public Long getQuestionPoolId() {
-		return questionPoolId;
-	}
+    ArrayList<String> grant = ContextUtil.paramArrayValueLike("grantCheckbox");
 
-	public void setQuestionPoolId(Long questionPoolId) {
-		this.questionPoolId = questionPoolId;
-	}
+    iter = grant.iterator();
+    while (iter.hasNext()) {
+      String agentId = (String) iter.next();
 
-	public String getQuestionPoolName() {
-		return questionPoolName;
-	}
+      try {
+        delegate.addQuestionPoolAccess(
+            tree, agentId, this.getQuestionPoolId(), QuestionPoolData.READ_COPY);
+      } catch (Exception e) {
+        log.error(e.getMessage(), e);
+        throw new RuntimeException(e);
+      }
+    }
 
-	public void setQuestionPoolName(String questionPoolName) {
-		this.questionPoolName = questionPoolName;
-	}
+    return "poolList";
+  }
 
-	public void setDestPools(String[] destPools) {
-		this.destPools = destPools;
-	}
+  public String sortByColumnHeader() {
+    String sortString = ContextUtil.lookupParam("orderBy");
+    String ascending = ContextUtil.lookupParam("ascending");
+    String list = ContextUtil.lookupParam("list");
 
-	public String[] getDestPools() {
-		return destPools;
-	}
+    if ("agentsWithAccess".equals(list)) {
+      this.setSortPropertyWith(sortString);
+      this.setSortAscendingWith((Boolean.valueOf(ascending)).booleanValue());
 
-	public void setSortPropertyWith(String sortPropertyWith) {
-		this.sortPropertyWith = sortPropertyWith;
-	}
+      sortAgentsWithAccess();
+    } else {
+      this.setSortPropertyWithout(sortString);
+      this.setSortAscendingWithout((Boolean.valueOf(ascending)).booleanValue());
 
-	public String getSortPropertyWith() {
-		return sortPropertyWith;
-	}
+      sortAgentsWithoutAccess();
+    }
 
-	public void setSortAscendingWith(boolean sortAscendingWith) {
-		this.sortAscendingWith = sortAscendingWith;
-	}
+    return "shareList";
+  }
 
-	public boolean isSortAscendingWith() {
-		return sortAscendingWith;
-	}
+  public void sortAgentsWithAccess() {
+    BeanSort sort = new BeanSort(agentsWithAccess, sortPropertyWith);
+    sort.toStringSort();
 
-	public void setSortPropertyWithout(String sortPropertyWithout) {
-		this.sortPropertyWithout = sortPropertyWithout;
-	}
+    agentsWithAccess = sortAscendingWith ? (ArrayList) sort.sort() : (ArrayList) sort.sortDesc();
+  }
 
-	public String getSortPropertyWithout() {
-		return sortPropertyWithout;
-	}
+  public void sortAgentsWithoutAccess() {
+    BeanSort sort = new BeanSort(agentsWithoutAccess, sortPropertyWithout);
+    sort.toStringSort();
 
-	public void setSortAscendingWithout(boolean sortAscendingWithout) {
-		this.sortAscendingWithout = sortAscendingWithout;
-	}
+    agentsWithoutAccess =
+        sortAscendingWithout ? (ArrayList) sort.sort() : (ArrayList) sort.sortDesc();
+  }
 
-	public boolean isSortAscendingWithout() {
-		return sortAscendingWithout;
-	}
+  public Collection<AgentFacade> getAgentsWithAccess() {
+    return agentsWithAccess;
+  }
 
+  public void setAgentsWithAccess(Collection<AgentFacade> agentsWithAccess) {
+    this.agentsWithAccess = agentsWithAccess;
+  }
+
+  public Collection<AgentFacade> getAgentsWithoutAccess() {
+    return agentsWithoutAccess;
+  }
+
+  public void setAgentsWithoutAccess(Collection<AgentFacade> agentsWithoutAccess) {
+    this.agentsWithoutAccess = agentsWithoutAccess;
+  }
+
+  public String getQuestionPoolOwnerId() {
+    return questionPoolOwnerId;
+  }
+
+  public void setQuestionPoolOwnerId(String questionPoolOwnerId) {
+    this.questionPoolOwnerId = questionPoolOwnerId;
+  }
+
+  public Long getQuestionPoolId() {
+    return questionPoolId;
+  }
+
+  public void setQuestionPoolId(Long questionPoolId) {
+    this.questionPoolId = questionPoolId;
+  }
+
+  public String getQuestionPoolName() {
+    return questionPoolName;
+  }
+
+  public void setQuestionPoolName(String questionPoolName) {
+    this.questionPoolName = questionPoolName;
+  }
+
+  public void setDestPools(String[] destPools) {
+    this.destPools = destPools;
+  }
+
+  public String[] getDestPools() {
+    return destPools;
+  }
+
+  public void setSortPropertyWith(String sortPropertyWith) {
+    this.sortPropertyWith = sortPropertyWith;
+  }
+
+  public String getSortPropertyWith() {
+    return sortPropertyWith;
+  }
+
+  public void setSortAscendingWith(boolean sortAscendingWith) {
+    this.sortAscendingWith = sortAscendingWith;
+  }
+
+  public boolean isSortAscendingWith() {
+    return sortAscendingWith;
+  }
+
+  public void setSortPropertyWithout(String sortPropertyWithout) {
+    this.sortPropertyWithout = sortPropertyWithout;
+  }
+
+  public String getSortPropertyWithout() {
+    return sortPropertyWithout;
+  }
+
+  public void setSortAscendingWithout(boolean sortAscendingWithout) {
+    this.sortAscendingWithout = sortAscendingWithout;
+  }
+
+  public boolean isSortAscendingWithout() {
+    return sortAscendingWithout;
+  }
 }

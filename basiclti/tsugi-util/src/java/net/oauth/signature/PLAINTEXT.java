@@ -19,46 +19,42 @@ package net.oauth.signature;
 import net.oauth.OAuth;
 import net.oauth.OAuthException;
 
-/**
- * @author John Kristian
- */
+/** @author John Kristian */
 class PLAINTEXT extends OAuthSignatureMethod {
 
-    @Override
-    public String getSignature(String baseString) {
-        return getSignature();
+  @Override
+  public String getSignature(String baseString) {
+    return getSignature();
+  }
+
+  @Override
+  protected boolean isValid(String signature, String baseString) throws OAuthException {
+    return signature.equals(getSignature());
+  }
+
+  private synchronized String getSignature() {
+    if (signature == null) {
+      signature =
+          OAuth.percentEncode(getConsumerSecret()) + '&' + OAuth.percentEncode(getTokenSecret());
     }
+    return signature;
+  }
 
-    @Override
-    protected boolean isValid(String signature, String baseString)
-            throws OAuthException {
-        return signature.equals(getSignature());
+  private String signature = null;
+
+  @Override
+  public void setConsumerSecret(String consumerSecret) {
+    synchronized (this) {
+      signature = null;
     }
+    super.setConsumerSecret(consumerSecret);
+  }
 
-    private synchronized String getSignature() {
-        if (signature == null) {
-            signature = OAuth.percentEncode(getConsumerSecret()) + '&'
-                    + OAuth.percentEncode(getTokenSecret());
-        }
-        return signature;
+  @Override
+  public void setTokenSecret(String tokenSecret) {
+    synchronized (this) {
+      signature = null;
     }
-
-    private String signature = null;
-
-    @Override
-    public void setConsumerSecret(String consumerSecret) {
-        synchronized (this) {
-            signature = null;
-        }
-        super.setConsumerSecret(consumerSecret);
-    }
-
-    @Override
-    public void setTokenSecret(String tokenSecret) {
-        synchronized (this) {
-            signature = null;
-        }
-        super.setTokenSecret(tokenSecret);
-    }
-
+    super.setTokenSecret(tokenSecret);
+  }
 }

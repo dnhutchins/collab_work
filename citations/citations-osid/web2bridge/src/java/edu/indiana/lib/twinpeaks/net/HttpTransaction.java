@@ -1,104 +1,96 @@
-/**********************************************************************************
-*
- * Copyright (c) 2003, 2004, 2007, 2008 The Sakai Foundation
+/**
+ * ********************************************************************************
  *
- * Licensed under the Educational Community License, Version 2.0 (the "License");
- * you may not use this file except in compliance with the License.
- * You may obtain a copy of the License at
+ * <p>Copyright (c) 2003, 2004, 2007, 2008 The Sakai Foundation
  *
- *       http://www.opensource.org/licenses/ECL-2.0
+ * <p>Licensed under the Educational Community License, Version 2.0 (the "License"); you may not use
+ * this file except in compliance with the License. You may obtain a copy of the License at
  *
- * Unless required by applicable law or agreed to in writing, software
- * distributed under the License is distributed on an "AS IS" BASIS,
- * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
- * See the License for the specific language governing permissions and
+ * <p>http://www.opensource.org/licenses/ECL-2.0
+ *
+ * <p>Unless required by applicable law or agreed to in writing, software distributed under the
+ * License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either
+ * express or implied. See the License for the specific language governing permissions and
  * limitations under the License.
-*
-**********************************************************************************/
+ *
+ * <p>********************************************************************************
+ */
 package edu.indiana.lib.twinpeaks.net;
 
 import edu.indiana.lib.twinpeaks.util.*;
-import lombok.extern.slf4j.Slf4j;
-
 import java.io.*;
 import java.net.*;
 import java.util.*;
+import lombok.extern.slf4j.Slf4j;
 
 /**
- * Handle HTTP based search operations.  Send (POST or GET) a query to the
- * server, read up the response.
+ * Handle HTTP based search operations. Send (POST or GET) a query to the server, read up the
+ * response.
  *
- * The response text and HTTP details (status, character set, etc) are made
- * available to caller.
+ * <p>The response text and HTTP details (status, character set, etc) are made available to caller.
  */
 @Slf4j
 public class HttpTransaction {
-  /**
-   * Agent identification, HTTP form submission types
-   */
-  private final static String 	AGENT 			= "TwinPeaksAgent/1.0";
-  public  final static String		METHOD_GET	= "GET";
-  public  final static String		METHOD_POST = "POST";
-	/*
-	 * Character set constants
-	 */
-	private static final String		CHARSETEQ	= "charset=";
-	public  static final String 	DEFAULTCS = HttpTransactionUtils.DEFAULTCS;
+  /** Agent identification, HTTP form submission types */
+  private static final String AGENT = "TwinPeaksAgent/1.0";
 
-  private URL               url;
-  private ParameterMap      parameters;
+  public static final String METHOD_GET = "GET";
+  public static final String METHOD_POST = "POST";
+  /*
+   * Character set constants
+   */
+  private static final String CHARSETEQ = "charset=";
+  public static final String DEFAULTCS = HttpTransactionUtils.DEFAULTCS;
+
+  private URL url;
+  private ParameterMap parameters;
   private HttpURLConnection connection;
 
-  private String            username;
-  private String            password;
+  private String username;
+  private String password;
 
-  private int               responseCode;
-  private byte[]            responseRaw;
-  private String            responseString;
-  private CaseBlindHashMap  responseHeaders;
-  private List              responseCookies;
+  private int responseCode;
+  private byte[] responseRaw;
+  private String responseString;
+  private CaseBlindHashMap responseHeaders;
+  private List responseCookies;
 
-	private String						inputCharacterSet;
-	private String						defaultCharacterSet;
+  private String inputCharacterSet;
+  private String defaultCharacterSet;
 
-  private boolean           doPost;
-  private boolean           doRedirects;
-  private boolean           transactionDone;
-  private boolean						preserveBaseUrlFile;
+  private boolean doPost;
+  private boolean doRedirects;
+  private boolean transactionDone;
+  private boolean preserveBaseUrlFile;
 
-  /**
-   * Default constructor
-   */
+  /** Default constructor */
   public HttpTransaction() {
     this.responseHeaders = new CaseBlindHashMap();
   }
 
-  /**
-   * Initialize.
-   */
+  /** Initialize. */
   public void initialize(URL url, List cookieList) {
 
-    this.url              		= url;
-    this.responseCookies  		= cookieList;
-    this.parameters       		= null;
-    this.doPost           		= true;
-    this.doRedirects      		= false;
-    this.preserveBaseUrlFile	= false;
-    this.responseCode     		= 0;
-    this.transactionDone  		= false;
-    this.defaultCharacterSet	= DEFAULTCS;
-    this.inputCharacterSet		= DEFAULTCS;
+    this.url = url;
+    this.responseCookies = cookieList;
+    this.parameters = null;
+    this.doPost = true;
+    this.doRedirects = false;
+    this.preserveBaseUrlFile = false;
+    this.responseCode = 0;
+    this.transactionDone = false;
+    this.defaultCharacterSet = DEFAULTCS;
+    this.inputCharacterSet = DEFAULTCS;
   }
 
-  /**
-   * Initialize
-   */
+  /** Initialize */
   public void initialize(List cookieList) {
     initialize(null, cookieList);
   }
 
   /**
    * Set the transaction type
+   *
    * @param type (GET or POST)
    */
   public void setTransactionType(String type) {
@@ -117,6 +109,7 @@ public class HttpTransaction {
 
   /**
    * Honor redirects?
+   *
    * @param follow Set as true to follow any redirects suggested
    */
   public void setFollowRedirects(boolean follow) {
@@ -125,6 +118,7 @@ public class HttpTransaction {
 
   /**
    * Set up a name=value pair
+   *
    * @param name Parameter name
    * @param value Parameter value
    */
@@ -132,27 +126,27 @@ public class HttpTransaction {
     addParameter(name, value);
   }
 
-	/**
-	 * Get a named parameter
+  /**
+   * Get a named parameter
+   *
    * @param name Parameter name
    * @return Parameter value
-	 */
-	public String getParameter(String name) {
-		return parameters.getParameterMapValue(name);
-	}
-
-	/**
-	 * Get parameter the name of first occurance of the supplied value
-   * @param value Parameter value
-   * @return Parameter name
-	 */
-	public String getParameterName(String value) {
-		return parameters.getParameterMapName(value);
-	}
+   */
+  public String getParameter(String name) {
+    return parameters.getParameterMapValue(name);
+  }
 
   /**
-   * Empty the parameter list
+   * Get parameter the name of first occurance of the supplied value
+   *
+   * @param value Parameter value
+   * @return Parameter name
    */
+  public String getParameterName(String value) {
+    return parameters.getParameterMapName(value);
+  }
+
+  /** Empty the parameter list */
   public void clearParameters() {
 
     if (parameters != null) {
@@ -160,14 +154,12 @@ public class HttpTransaction {
     }
   }
 
-  /**
-   * Initialize for a new transaction
-   */
+  /** Initialize for a new transaction */
   private void reset() throws DomException {
 
-    connection  		= null;
-    responseString	= null;
-    responseRaw 		= null;
+    connection = null;
+    responseString = null;
+    responseRaw = null;
     transactionDone = false;
 
     responseHeaders.clear();
@@ -175,6 +167,7 @@ public class HttpTransaction {
 
   /**
    * Get the response status
+   *
    * @return The HTTP response code
    */
   public int getResponseCode() {
@@ -184,6 +177,7 @@ public class HttpTransaction {
 
   /**
    * Get the URL text sent to the server
+   *
    * @return URL string
    */
   public String getUrl() {
@@ -193,6 +187,7 @@ public class HttpTransaction {
 
   /**
    * Set the "preserve URL file" flag
+   *
    * @param state true to preserve the URL file portion (default is false)
    */
   public void setPreserveBaseUrlFile(boolean state) {
@@ -201,15 +196,17 @@ public class HttpTransaction {
 
   /**
    * Get the basic url specification for this connection
+   *
    * @return protocol://hostname[:port][/file]
    */
   public String getBaseUrlSpecification() throws MalformedURLException {
-  	verifyServerResponseSeen();
-		return HttpTransactionUtils.formatUrl(connection.getURL(), preserveBaseUrlFile);
+    verifyServerResponseSeen();
+    return HttpTransactionUtils.formatUrl(connection.getURL(), preserveBaseUrlFile);
   }
 
   /**
    * Get the unfiltered response as sent by the server (debug)
+   *
    * @return Response text as recieved
    */
   public byte[] getResponseBytes() {
@@ -219,6 +216,7 @@ public class HttpTransaction {
 
   /**
    * Get the character-set-encoded String rendition of the server response
+   *
    * @return Response text as recieved
    */
   public String getResponseString() {
@@ -228,6 +226,7 @@ public class HttpTransaction {
 
   /**
    * Get all HTTP response headers
+   *
    * @return CaseBlindHashMap of response-field/value pairs
    */
   public CaseBlindHashMap getResponseHeaders() {
@@ -237,6 +236,7 @@ public class HttpTransaction {
 
   /**
    * Get a named HTTP response
+   *
    * @return Response value
    */
   public String getResponseHeader(String key) {
@@ -246,6 +246,7 @@ public class HttpTransaction {
 
   /**
    * Get all provided cookies
+   *
    * @return CaseBlindHashMap of response-field/value pairs
    */
   public List getResponseCookies() {
@@ -253,97 +254,102 @@ public class HttpTransaction {
     return responseCookies;
   }
 
-	/**
-	 * Get the response document character set (supplied by the server)
-	 * @return The character set (as a String, default to iso-8859-1)
-	 */
-	public String getResponseCharacterSet() {
-		return getResponseCharacterSet(false);
-	}
+  /**
+   * Get the response document character set (supplied by the server)
+   *
+   * @return The character set (as a String, default to iso-8859-1)
+   */
+  public String getResponseCharacterSet() {
+    return getResponseCharacterSet(false);
+  }
 
-	/**
-	 * Set the default character set
-	 * @param cs Character set (utf-8, etc)
-	 * Note: the character set defaults to DEFAULTCS (above) if not overridden
-	 */
-	public void setDefaultCharacterSet(String cs) {
-		defaultCharacterSet = cs;
-	}
+  /**
+   * Set the default character set
+   *
+   * @param cs Character set (utf-8, etc) Note: the character set defaults to DEFAULTCS (above) if
+   *     not overridden
+   */
+  public void setDefaultCharacterSet(String cs) {
+    defaultCharacterSet = cs;
+  }
 
-	/**
-	 * Get the default character set (use if none supplied by server)
-	 * @return The character set (iso-8859-1, utf-8, etc)
-	 */
-	public String getDefaultCharacterSet() {
-		return defaultCharacterSet;
-	}
+  /**
+   * Get the default character set (use if none supplied by server)
+   *
+   * @return The character set (iso-8859-1, utf-8, etc)
+   */
+  public String getDefaultCharacterSet() {
+    return defaultCharacterSet;
+  }
 
-	/**
-	 * Set the input character set
-	 * @param cs Character set (utf-8, etc)
-	 * Note: the character set defaults to DEFAULTCS (above) if not overridden
-	 */
-	public void setInputCharacterSet(String cs) {
-		inputCharacterSet = cs;
-	}
+  /**
+   * Set the input character set
+   *
+   * @param cs Character set (utf-8, etc) Note: the character set defaults to DEFAULTCS (above) if
+   *     not overridden
+   */
+  public void setInputCharacterSet(String cs) {
+    inputCharacterSet = cs;
+  }
 
-	/**
-	 * Get the default character set (use if none supplied by server)
-	 * @return The character set (iso-8859-1, utf-8, etc)
-	 */
-	public String getInputCharacterSet() {
-		return inputCharacterSet;
-	}
+  /**
+   * Get the default character set (use if none supplied by server)
+   *
+   * @return The character set (iso-8859-1, utf-8, etc)
+   */
+  public String getInputCharacterSet() {
+    return inputCharacterSet;
+  }
 
-	/**
-	 * Get the response document character set (supplied by the server)
-	 * @param verify Validate server state (transaction complete)?
-	 * @return The character set (as a String, default to iso-8859-1)
-	 */
-	private String getResponseCharacterSet(boolean verify) {
-		String				contentType;
-		StringBuilder	buffer;
-		int						index;
+  /**
+   * Get the response document character set (supplied by the server)
+   *
+   * @param verify Validate server state (transaction complete)?
+   * @return The character set (as a String, default to iso-8859-1)
+   */
+  private String getResponseCharacterSet(boolean verify) {
+    String contentType;
+    StringBuilder buffer;
+    int index;
 
-		if (verify) {
-			verifyServerResponseSeen();
-		}
+    if (verify) {
+      verifyServerResponseSeen();
+    }
 
-		contentType	= connection.getContentType();
+    contentType = connection.getContentType();
     log.debug("ContentType = " + contentType);
 
-		index = (contentType == null) ? -1 : contentType.toLowerCase().indexOf(CHARSETEQ);
+    index = (contentType == null) ? -1 : contentType.toLowerCase().indexOf(CHARSETEQ);
 
-		if (index == -1) {
-			log.debug("return default character set: "
-											 + getDefaultCharacterSet());
-			return getDefaultCharacterSet();
-		}
+    if (index == -1) {
+      log.debug("return default character set: " + getDefaultCharacterSet());
+      return getDefaultCharacterSet();
+    }
 
-		buffer = new StringBuilder();
-		for (int i = (index + CHARSETEQ.length()); i < contentType.length(); i++) {
+    buffer = new StringBuilder();
+    for (int i = (index + CHARSETEQ.length()); i < contentType.length(); i++) {
 
-			switch (contentType.charAt(i)) {
-				case ' ':
-				case '\t':
-				case ';':
-					break;
+      switch (contentType.charAt(i)) {
+        case ' ':
+        case '\t':
+        case ';':
+          break;
 
-				default:
-					buffer.append(contentType.charAt(i));
-					break;
-			}
-		}
-		log.debug("character set = "
-											+ ((buffer.length() == 0) ? getDefaultCharacterSet()
-																								: buffer.toString()));
-		return (buffer.length() == 0) ? getDefaultCharacterSet() : buffer.toString();
-	}
+        default:
+          buffer.append(contentType.charAt(i));
+          break;
+      }
+    }
+    log.debug(
+        "character set = "
+            + ((buffer.length() == 0) ? getDefaultCharacterSet() : buffer.toString()));
+    return (buffer.length() == 0) ? getDefaultCharacterSet() : buffer.toString();
+  }
 
   /**
    * Add a <code>name=value</code> pair to the parameter list
    *
-   * @param name  Parameter name
+   * @param name Parameter name
    * @param value Parameter content
    */
   private void addParameter(String name, String value) {
@@ -357,32 +363,34 @@ public class HttpTransaction {
     }
   }
 
-	/**
-	 * Create a URL object from the provided url text.  If this is a GET operation
-	 * and parameters have been set up, add them to the url text first.
-	 * @param url URL text (eg http://xx/yy/zz)
-	 */
+  /**
+   * Create a URL object from the provided url text. If this is a GET operation and parameters have
+   * been set up, add them to the url text first.
+   *
+   * @param url URL text (eg http://xx/yy/zz)
+   */
   private URL addParametersAndCreateUrl(String url)
-  																				throws MalformedURLException,
-  																						   UnsupportedEncodingException {
-	 	StringBuilder	urlBuffer	= new StringBuilder(url);
+      throws MalformedURLException, UnsupportedEncodingException {
+    StringBuilder urlBuffer = new StringBuilder(url);
 
     if ((!doPost) && (parameters != null)) {
-	    String  	separator 	= "?";
-	    String		cs					= getInputCharacterSet();
-	    Iterator	it;
+      String separator = "?";
+      String cs = getInputCharacterSet();
+      Iterator it;
 
-			if (url.indexOf('?') != -1) {
-				separator = "&";
-			}
+      if (url.indexOf('?') != -1) {
+        separator = "&";
+      }
 
-			it = parameters.getParameterMapIterator();
-			while (parameters.nextParameterMapEntry(it)) {
+      it = parameters.getParameterMapIterator();
+      while (parameters.nextParameterMapEntry(it)) {
 
-        urlBuffer.append(HttpTransactionUtils.formatParameter
-        										(parameters.getParameterNameFromIterator(),
-        										 parameters.getParameterValueFromIterator(),
-        										 separator, cs));
+        urlBuffer.append(
+            HttpTransactionUtils.formatParameter(
+                parameters.getParameterNameFromIterator(),
+                parameters.getParameterValueFromIterator(),
+                separator,
+                cs));
 
         if (separator.equals("?")) {
           separator = "&";
@@ -392,30 +400,28 @@ public class HttpTransaction {
     return new URL(urlBuffer.toString());
   }
 
-  /**
-   * POST provided parameters
-   */
+  /** POST provided parameters */
   private void postParameters() throws IOException {
 
     Writer writer = null;
-    String cs			= getInputCharacterSet();
+    String cs = getInputCharacterSet();
 
     connection.setDoOutput(true);
     try {
       writer = new OutputStreamWriter(connection.getOutputStream(), cs);
 
       if (parameters != null) {
-        String    separator = "";
-        Iterator	it;
+        String separator = "";
+        Iterator it;
 
-				it = parameters.getParameterMapIterator();
-				while (parameters.nextParameterMapEntry(it)) {
+        it = parameters.getParameterMapIterator();
+        while (parameters.nextParameterMapEntry(it)) {
 
-          writer.write(separator
-          				+ 	 parameters.getParameterNameFromIterator()
-          				+ 	 "="
-          				+    URLEncoder.encode
-          									(parameters.getParameterValueFromIterator(), cs));
+          writer.write(
+              separator
+                  + parameters.getParameterNameFromIterator()
+                  + "="
+                  + URLEncoder.encode(parameters.getParameterValueFromIterator(), cs));
 
           if (separator.equals("")) {
             separator = "&";
@@ -424,20 +430,20 @@ public class HttpTransaction {
       }
 
     } finally {
-      try { if (writer != null) writer.close(); } catch (Exception ignore) { }
+      try {
+        if (writer != null) writer.close();
+      } catch (Exception ignore) {
+      }
     }
   }
 
-  /**
-   * Read the server response
-   */
-  private void readResponse()
-               throws IOException, DomException, UnsupportedEncodingException {
+  /** Read the server response */
+  private void readResponse() throws IOException, DomException, UnsupportedEncodingException {
 
-    ByteArrayOutputStream   content = new ByteArrayOutputStream();
-    BufferedInputStream     input   = null;
+    ByteArrayOutputStream content = new ByteArrayOutputStream();
+    BufferedInputStream input = null;
 
-    byte[] buffer	= new byte[1024 * 8];
+    byte[] buffer = new byte[1024 * 8];
     int count;
 
     /*
@@ -451,13 +457,16 @@ public class HttpTransaction {
       }
 
     } finally {
-      try { if (input != null) input.close(); } catch (Exception ignore) { }
+      try {
+        if (input != null) input.close();
+      } catch (Exception ignore) {
+      }
     }
     /*
      * Save the response text
      */
     responseString = content.toString(getResponseCharacterSet(false));
-    responseRaw    = content.toByteArray();
+    responseRaw = content.toByteArray();
     /*
      * Pick up the HTTP status, headers, cookies
      */
@@ -465,10 +474,10 @@ public class HttpTransaction {
 
     responseHeaders.clear();
     for (int i = 0; ; i++) {
-      CookieData  cookie;
-      String			key, value;
+      CookieData cookie;
+      String key, value;
 
-      key   = connection.getHeaderFieldKey(i);
+      key = connection.getHeaderFieldKey(i);
       value = connection.getHeaderField(i);
 
       if ((key == null) && (value == null)) {
@@ -486,12 +495,13 @@ public class HttpTransaction {
     }
   }
 
-	/**
-	 * Append a cookie attribute to the current cookie text
-	 * @param sb Cookie text (StringBuilder)
-	 * @param attribute Attribute name
-	 * @param value Attribute value
-	 */
+  /**
+   * Append a cookie attribute to the current cookie text
+   *
+   * @param sb Cookie text (StringBuilder)
+   * @param attribute Attribute name
+   * @param value Attribute value
+   */
   private void append(StringBuilder sb, String attribute, String value, boolean writeSeperator) {
     if (value != null) {
 
@@ -500,35 +510,31 @@ public class HttpTransaction {
       sb.append(value);
 
       if (writeSeperator) {
-      	sb.append( "; ");
+        sb.append("; ");
       }
     }
   }
 
-  /**
-   * Set request (client-side) cookies
-   */
+  /** Set request (client-side) cookies */
   private String setRequestCookies() {
-    List          cookieList;
-    StringBuilder  cookieValues;
-    Iterator      iterator;
-    String        value;
+    List cookieList;
+    StringBuilder cookieValues;
+    Iterator iterator;
+    String value;
 
-    cookieValues  = new StringBuilder();
-    cookieList    = CookieUtils.findCookiesForServer(responseCookies, url);
-    iterator      = cookieList.iterator();
+    cookieValues = new StringBuilder();
+    cookieList = CookieUtils.findCookiesForServer(responseCookies, url);
+    iterator = cookieList.iterator();
 
     while (iterator.hasNext()) {
       CookieData cookie = (CookieData) iterator.next();
 
       append(cookieValues, cookie.getName(), cookie.getValue(), iterator.hasNext());
     }
-		return cookieValues.toString();
+    return cookieValues.toString();
   }
 
-  /**
-   * Get an HttpURLConnection for this transaction
-   */
+  /** Get an HttpURLConnection for this transaction */
   public HttpURLConnection getConnection() throws IOException {
     HttpURLConnection urlConnection = (HttpURLConnection) url.openConnection();
     /*
@@ -539,17 +545,19 @@ public class HttpTransaction {
 
   /**
    * Perform one command transaction - add parameters and build the URL
+   *
    * @param url URL string to server-side resource
    * @return HTTP response code
    */
   public int doTransaction(String url) throws IOException, DomException {
 
-  	this.url = addParametersAndCreateUrl(url);
+    this.url = addParametersAndCreateUrl(url);
     return doTransaction();
   }
 
   /**
    * Perform one command transaction
+   *
    * @param url URL for server-side
    * @return HTTP response code
    */
@@ -560,14 +568,15 @@ public class HttpTransaction {
 
   /**
    * Perform one command transaction
+   *
    * @return HTTP response code
    */
   public int doTransaction() throws IOException, DomException {
-  	String clientCookie;
+    String clientCookie;
     /*
      * Get connection, set transaction characteristics
      */
-		log.debug("*** CONNECTING to URL: " + this.url.toString());
+    log.debug("*** CONNECTING to URL: " + this.url.toString());
 
     reset();
     connection = getConnection();
@@ -575,17 +584,17 @@ public class HttpTransaction {
     connection.setRequestProperty("User-Agent", AGENT);
     connection.setRequestProperty("Accept", "text/xml, text/html, text/*;q=0.5");
     connection.setRequestProperty("Accept-Charset", "iso-8859-1, utf-8, *;q=0.5");
-		/*
-		 * Send along any appropriate cookies
-		 */
+    /*
+     * Send along any appropriate cookies
+     */
     clientCookie = setRequestCookies();
-		if (clientCookie.length() > 0) {
-			log.debug("Cookie: " + clientCookie);
-    	connection.setRequestProperty("Cookie", clientCookie);
-	  }
-		/*
-		 * Handle HTTP redirects as requested
-		 */
+    if (clientCookie.length() > 0) {
+      log.debug("Cookie: " + clientCookie);
+      connection.setRequestProperty("Cookie", clientCookie);
+    }
+    /*
+     * Handle HTTP redirects as requested
+     */
     connection.setInstanceFollowRedirects(doRedirects);
     /*
      * POST or GET?
@@ -596,9 +605,9 @@ public class HttpTransaction {
     if (doPost) {
       postParameters();
     }
-		/*
-		 * Get the server response, "close" the connection, return HTTP status
-		 */
+    /*
+     * Get the server response, "close" the connection, return HTTP status
+     */
     readResponse();
 
     connection.disconnect();
@@ -607,9 +616,7 @@ public class HttpTransaction {
     return getResponseCode();
   }
 
-  /**
-   * Verify we've recieved some sort of server response, even if invalid
-   */
+  /** Verify we've recieved some sort of server response, even if invalid */
   private void verifyServerResponseSeen() {
 
     if (!transactionDone) {

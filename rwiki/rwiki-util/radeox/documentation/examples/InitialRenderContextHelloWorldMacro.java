@@ -23,15 +23,14 @@
 
 package examples;
 
-import org.radeox.macro.BaseMacro;
-import org.radeox.macro.parameter.MacroParameter;
-import org.radeox.api.engine.context.InitialRenderContext;
-
 import java.io.IOException;
 import java.io.Writer;
+import org.radeox.api.engine.context.InitialRenderContext;
+import org.radeox.macro.BaseMacro;
+import org.radeox.macro.parameter.MacroParameter;
 
 public class InitialRenderContextHelloWorldMacro extends BaseMacro {
-// cut:start-1
+  // cut:start-1
   private String name;
 
   public void setInitialContext(InitialRenderContext context) {
@@ -40,10 +39,10 @@ public class InitialRenderContextHelloWorldMacro extends BaseMacro {
   }
 
   public void execute(Writer writer, MacroParameter params)
-    throws IllegalArgumentException, IOException {
-    writer.write("hello "+name);
+      throws IllegalArgumentException, IOException {
+    writer.write("hello " + name);
   }
-// cut:end-1
+  // cut:end-1
 
   public String getName() {
     return "hello";

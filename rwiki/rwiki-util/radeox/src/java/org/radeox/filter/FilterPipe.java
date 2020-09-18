@@ -27,9 +27,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Iterator;
 import java.util.List;
-
 import lombok.extern.slf4j.Slf4j;
-
 import org.radeox.api.engine.context.InitialRenderContext;
 import org.radeox.api.engine.context.RenderContext;
 import org.radeox.engine.context.BaseInitialRenderContext;
@@ -38,173 +36,139 @@ import org.radeox.filter.context.FilterContext;
 /*
  * FilterPipe is a collection of Filters which are applied one by one to an
  * input to generate output @author stephan @team sonicteam
- * 
+ *
  * @version $Id$
  */
 @Slf4j
-public class FilterPipe
-{
+public class FilterPipe {
 
-	public final static String FIRST_IN_PIPE = "all";
+  public static final String FIRST_IN_PIPE = "all";
 
-	public final static String LAST_IN_PIPE = "none";
+  public static final String LAST_IN_PIPE = "none";
 
-	public final static String[] EMPTY_BEFORE = new String[] {};
+  public static final String[] EMPTY_BEFORE = new String[] {};
 
-	public final static String[] NO_REPLACES = new String[] {};
+  public static final String[] NO_REPLACES = new String[] {};
 
-	public final static String[] FIRST_BEFORE = new String[] { FIRST_IN_PIPE };
+  public static final String[] FIRST_BEFORE = new String[] {FIRST_IN_PIPE};
 
-	private InitialRenderContext initialContext;
+  private InitialRenderContext initialContext;
 
-	private List filterList = null;
+  private List filterList = null;
 
-	private static Object[] noArguments = new Object[] {};
+  private static Object[] noArguments = new Object[] {};
 
-	public FilterPipe()
-	{
-		this(new BaseInitialRenderContext());
-	}
+  public FilterPipe() {
+    this(new BaseInitialRenderContext());
+  }
 
-	public FilterPipe(InitialRenderContext context)
-	{
-		filterList = new ArrayList();
-		initialContext = context;
-	}
+  public FilterPipe(InitialRenderContext context) {
+    filterList = new ArrayList();
+    initialContext = context;
+  }
 
-	public void init()
-	{
-		Iterator iterator = new ArrayList(filterList).iterator();
-		while (iterator.hasNext())
-		{
-			Filter filter = (Filter) iterator.next();
-			String[] replaces = filter.replaces();
-			for (int i = 0; i < replaces.length; i++)
-			{
-				String replace = replaces[i];
-				removeFilter(replace);
-			}
-		}
-	}
+  public void init() {
+    Iterator iterator = new ArrayList(filterList).iterator();
+    while (iterator.hasNext()) {
+      Filter filter = (Filter) iterator.next();
+      String[] replaces = filter.replaces();
+      for (int i = 0; i < replaces.length; i++) {
+        String replace = replaces[i];
+        removeFilter(replace);
+      }
+    }
+  }
 
-	public void removeFilter(String filterClass)
-	{
-		Iterator iterator = filterList.iterator();
-		while (iterator.hasNext())
-		{
-			Filter filter = (Filter) iterator.next();
-			if (filter.getClass().getName().equals(filterClass))
-			{
-				iterator.remove();
-			}
-		}
-	}
+  public void removeFilter(String filterClass) {
+    Iterator iterator = filterList.iterator();
+    while (iterator.hasNext()) {
+      Filter filter = (Filter) iterator.next();
+      if (filter.getClass().getName().equals(filterClass)) {
+        iterator.remove();
+      }
+    }
+  }
 
-	/**
-	 * Add a filter to the pipe
-	 * 
-	 * @param filter
-	 *        Filter to add
-	 */
-	public void addFilter(Filter filter)
-	{
-		filter.setInitialContext(initialContext);
+  /**
+   * Add a filter to the pipe
+   *
+   * @param filter Filter to add
+   */
+  public void addFilter(Filter filter) {
+    filter.setInitialContext(initialContext);
 
-		int minIndex = Integer.MAX_VALUE;
-		String[] before = filter.before();
-		for (int i = 0; i < before.length; i++)
-		{
-			String s = before[i];
-			int index = index(filterList, s);
-			if (index < minIndex)
-			{
-				minIndex = index;
-			}
-		}
-		if (minIndex == Integer.MAX_VALUE)
-		{
-			// -1 is more usable for not-found than MAX_VALUE
-			minIndex = -1;
-		}
+    int minIndex = Integer.MAX_VALUE;
+    String[] before = filter.before();
+    for (int i = 0; i < before.length; i++) {
+      String s = before[i];
+      int index = index(filterList, s);
+      if (index < minIndex) {
+        minIndex = index;
+      }
+    }
+    if (minIndex == Integer.MAX_VALUE) {
+      // -1 is more usable for not-found than MAX_VALUE
+      minIndex = -1;
+    }
 
-		if (contains(filter.before(), FIRST_IN_PIPE))
-		{
-			filterList.add(0, filter);
-		}
-		else if (minIndex != -1)
-		{
-			filterList.add(minIndex, filter);
-			// } else if (contains(filter.before(), LAST_IN_PIPE)) {
-			// filterList.add(-1, filter);
-		}
-		else
-		{
-			filterList.add(filter);
-		}
-	}
+    if (contains(filter.before(), FIRST_IN_PIPE)) {
+      filterList.add(0, filter);
+    } else if (minIndex != -1) {
+      filterList.add(minIndex, filter);
+      // } else if (contains(filter.before(), LAST_IN_PIPE)) {
+      // filterList.add(-1, filter);
+    } else {
+      filterList.add(filter);
+    }
+  }
 
-	public int index(String filterName)
-	{
-		return FilterPipe.index(filterList, filterName);
-	}
+  public int index(String filterName) {
+    return FilterPipe.index(filterList, filterName);
+  }
 
-	public static int index(List list, final String filterName)
-	{
-		for (int i = 0; i < list.size(); i++)
-		{
-			if (filterName.equals(list.get(i).getClass().getName())) return i;
-		}
-		return -1;
-	}
+  public static int index(List list, final String filterName) {
+    for (int i = 0; i < list.size(); i++) {
+      if (filterName.equals(list.get(i).getClass().getName())) return i;
+    }
+    return -1;
+  }
 
-	public static boolean contains(Object[] array, Object value)
-	{
-		return (Arrays.binarySearch(array, value) != -1);
-	}
+  public static boolean contains(Object[] array, Object value) {
+    return (Arrays.binarySearch(array, value) != -1);
+  }
 
-	/**
-	 * Filter some input and generate ouput. FilterPipe pipes the string input
-	 * through every filter in the pipe and returns the resulting string.
-	 * 
-	 * @param input
-	 *        Input string which should be transformed
-	 * @param context
-	 *        FilterContext with information about the enviroment
-	 * @return result Filtered output
-	 */
-	public String filter(String input, FilterContext context)
-	{
-		// Logger.debug("FilterPipe.filter: context = "+context);
-		String output = input;
-		Iterator filterIterator = filterList.iterator();
-		RenderContext renderContext = context.getRenderContext();
+  /**
+   * Filter some input and generate ouput. FilterPipe pipes the string input through every filter in
+   * the pipe and returns the resulting string.
+   *
+   * @param input Input string which should be transformed
+   * @param context FilterContext with information about the enviroment
+   * @return result Filtered output
+   */
+  public String filter(String input, FilterContext context) {
+    // Logger.debug("FilterPipe.filter: context = "+context);
+    String output = input;
+    Iterator filterIterator = filterList.iterator();
+    RenderContext renderContext = context.getRenderContext();
 
-		// Apply every filter in filterList to input string
-		while (filterIterator.hasNext())
-		{
-			Filter f = (Filter) filterIterator.next();
-			try
-			{
-				String tmp = f.filter(output, context);
-				if (null == tmp)
-				{
-					log.warn("FilterPipe.filter: error while filtering: " + f);
-				}
-				else
-				{
-					output = tmp;
-				}
-			}
-			catch (Exception e)
-			{
-				log.warn("Filtering exception: " + f, e);
-			}
-		}
-		return output;
-	}
+    // Apply every filter in filterList to input string
+    while (filterIterator.hasNext()) {
+      Filter f = (Filter) filterIterator.next();
+      try {
+        String tmp = f.filter(output, context);
+        if (null == tmp) {
+          log.warn("FilterPipe.filter: error while filtering: " + f);
+        } else {
+          output = tmp;
+        }
+      } catch (Exception e) {
+        log.warn("Filtering exception: " + f, e);
+      }
+    }
+    return output;
+  }
 
-	public Filter getFilter(int index)
-	{
-		return (Filter) filterList.get(index);
-	}
+  public Filter getFilter(int index) {
+    return (Filter) filterList.get(index);
+  }
 }

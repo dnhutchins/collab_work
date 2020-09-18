@@ -38,6 +38,6 @@ public class AllTests extends TestCase {
     s.addTestSuite(MyRenderEngineExample.class);
     s.addTestSuite(MacroExample.class);
     s.addTestSuite(FilterExample.class);
-     return s;
+    return s;
   }
 }

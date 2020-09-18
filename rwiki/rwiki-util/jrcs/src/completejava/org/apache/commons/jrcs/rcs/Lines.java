@@ -61,93 +61,73 @@ import java.text.Format;
 import java.text.MessageFormat;
 import java.util.ArrayList;
 import java.util.Iterator;
-
 import org.apache.commons.jrcs.diff.Diff;
 
 /**
- * A list of the lines in the text of a revision annotated with the
- * version that corresponds to each line.
+ * A list of the lines in the text of a revision annotated with the version that corresponds to each
+ * line.
  *
  * @see Line
  * @see Archive
- *
  * @author <a href="mailto:juanco@suigeneris.org">Juanco Anez</a>
  * @version $Id$
  */
-class Lines
-        extends ArrayList
-{
+class Lines extends ArrayList {
 
-    public static final Format annotationFormat = new MessageFormat(
-            "{0,,        } ({1} {2,  date,dd-MMM-yyyy}):"
-    );
+  public static final Format annotationFormat =
+      new MessageFormat("{0,,        } ({1} {2,  date,dd-MMM-yyyy}):");
 
-    public Lines()
-    {
+  public Lines() {}
+
+  public Lines(String text) {
+    this(null, Diff.stringToArray(text));
+  }
+
+  public Lines(Node release, String text) {
+    this(release, Diff.stringToArray(text));
+  }
+
+  public Lines(Object[] text) {
+    this(null, text);
+  }
+
+  public Lines(Node release, Object[] text) {
+    for (int i = 0; i < text.length; i++) {
+      super.add(new Line(release, text[i]));
     }
+  }
 
-    public Lines(String text)
-    {
-        this(null, Diff.stringToArray(text));
-    }
+  public boolean add(Object o) {
+    return super.add((Line) o);
+  }
 
-    public Lines(Node release, String text)
-    {
-        this(release, Diff.stringToArray(text));
-    }
+  public Object[] toArray() {
+    return toArray(false);
+  }
 
-    public Lines(Object[] text)
-    {
-        this(null, text);
+  public Object[] toArray(boolean annotate) {
+    Object[] result = new Object[this.size()];
+    Iterator r = this.iterator();
+    int i = 0;
+    while (r.hasNext()) {
+      Line l = (Line) r.next();
+      Object o = l.getText();
+      if (annotate) {
+        Node rev = l.getRevision();
+        o =
+            annotationFormat.format(
+                new Object[] {rev.getVersion(), rev.getAuthor(), rev.getDate()});
+      }
+      result[i++] = o;
     }
+    return result;
+  }
 
-    public Lines(Node release, Object[] text)
-    {
-        for (int i = 0; i < text.length; i++)
-        {
-            super.add(new Line(release, text[i]));
-        }
-    }
+  public String toString() {
+    return toString(false);
+  }
 
-    public boolean add(Object o)
-    {
-        return super.add((Line) o);
-    }
-
-    public Object[] toArray()
-    {
-        return toArray(false);
-    }
-
-    public Object[] toArray(boolean annotate)
-    {
-        Object[] result = new Object[this.size()];
-        Iterator r = this.iterator();
-        int i = 0;
-        while (r.hasNext())
-        {
-            Line l = (Line) r.next();
-            Object o = l.getText();
-            if (annotate)
-            {
-                Node rev = l.getRevision();
-                o = annotationFormat.format(new Object[]{rev.getVersion(), rev.getAuthor(), rev.getDate()});
-            }
-            result[i++] = o;
-        }
-        return result;
-    }
-
-    public String toString()
-    {
-        return toString(false);
-    }
-
-    public String toString(boolean annotate)
-    {
-        return Diff.arrayToString(this.toArray(annotate));
-    }
+  public String toString(boolean annotate) {
+    return Diff.arrayToString(this.toArray(annotate));
+  }
 }
-
-
-

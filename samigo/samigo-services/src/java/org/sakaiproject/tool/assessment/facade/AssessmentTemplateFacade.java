@@ -1,39 +1,32 @@
-/**********************************************************************************
- * $URL$
- * $Id$
- ***********************************************************************************
+/**
+ * ******************************************************************************** $URL$ $Id$
+ * **********************************************************************************
  *
- * Copyright (c) 2004, 2005, 2006, 2008 The Sakai Foundation
+ * <p>Copyright (c) 2004, 2005, 2006, 2008 The Sakai Foundation
  *
- * Licensed under the Educational Community License, Version 2.0 (the "License");
- * you may not use this file except in compliance with the License.
- * You may obtain a copy of the License at
+ * <p>Licensed under the Educational Community License, Version 2.0 (the "License"); you may not use
+ * this file except in compliance with the License. You may obtain a copy of the License at
  *
- *       http://www.opensource.org/licenses/ECL-2.0
+ * <p>http://www.opensource.org/licenses/ECL-2.0
  *
- * Unless required by applicable law or agreed to in writing, software
- * distributed under the License is distributed on an "AS IS" BASIS,
- * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
- * See the License for the specific language governing permissions and
+ * <p>Unless required by applicable law or agreed to in writing, software distributed under the
+ * License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either
+ * express or implied. See the License for the specific language governing permissions and
  * limitations under the License.
  *
- **********************************************************************************/
-
+ * <p>********************************************************************************
+ */
 package org.sakaiproject.tool.assessment.facade;
 
 import java.util.Date;
-
 import org.osid.assessment.Assessment;
 import org.osid.assessment.AssessmentException;
 import org.sakaiproject.tool.assessment.data.dao.assessment.AssessmentTemplateData;
 import org.sakaiproject.tool.assessment.data.ifc.assessment.AssessmentTemplateIfc;
 import org.sakaiproject.tool.assessment.osid.assessment.impl.AssessmentImpl;
 
-
-public class AssessmentTemplateFacade
-    extends AssessmentBaseFacade
-    implements java.io.Serializable, AssessmentTemplateIfc
-{
+public class AssessmentTemplateFacade extends AssessmentBaseFacade
+    implements java.io.Serializable, AssessmentTemplateIfc {
   private static final long serialVersionUID = 7526471155622776147L;
   public static final String AUTHORS = "ASSESSMENTTEMPLATE_AUTHORS";
   public static final String KEYWORDS = "ASSESSMENTTEMPLATE_KEYWORDS";
@@ -51,21 +44,20 @@ public class AssessmentTemplateFacade
   public AssessmentTemplateFacade() {
     super();
     this.data = new AssessmentTemplateData();
-    AssessmentImpl assessmentImpl = new AssessmentImpl(); //<-- place holder
-    assessment = (Assessment)assessmentImpl;
+    AssessmentImpl assessmentImpl = new AssessmentImpl(); // <-- place holder
+    assessment = (Assessment) assessmentImpl;
     try {
       assessment.updateData(this.data);
-    }
-    catch (AssessmentException ex) {
+    } catch (AssessmentException ex) {
       throw new DataFacadeException(ex.getMessage());
     }
   }
 
   /**
-   * IMPORTANT: this constructor do not have "data", this constructor is
-   * merely used for holding assessmentBaseId (which is the templateId) & Title
-   * for displaying purpose.
-   * This constructor does not persist data (which it has none) to DB
+   * IMPORTANT: this constructor do not have "data", this constructor is merely used for holding
+   * assessmentBaseId (which is the templateId) & Title for displaying purpose. This constructor
+   * does not persist data (which it has none) to DB
+   *
    * @param id
    * @param title
    */
@@ -77,10 +69,10 @@ public class AssessmentTemplateFacade
   }
 
   /**
-   * IMPORTANT: this constructor do not have "data", this constructor is
-   * merely used for holding assessmentBaseId (which is the assessmentId), Title
-   * & lastModifiedDate for displaying purpose.
+   * IMPORTANT: this constructor do not have "data", this constructor is merely used for holding
+   * assessmentBaseId (which is the assessmentId), Title & lastModifiedDate for displaying purpose.
    * This constructor does not persist data (which it has none) to DB
+   *
    * @param id
    * @param title
    * @param lastModifiedDate
@@ -98,11 +90,10 @@ public class AssessmentTemplateFacade
     super(data);
     this.data = data;
     AssessmentImpl assessmentImpl = new AssessmentImpl(); // place holder
-    assessment = (Assessment)assessmentImpl;
+    assessment = (Assessment) assessmentImpl;
     try {
       assessment.updateData(this.data);
-    }
-    catch (AssessmentException ex) {
+    } catch (AssessmentException ex) {
       throw new DataFacadeException(ex.getMessage());
     }
     this.assessmentTemplateId = data.getAssessmentTemplateId();
@@ -111,21 +102,18 @@ public class AssessmentTemplateFacade
   public Long getAssessmentTemplateId() {
     try {
       this.data = (AssessmentTemplateIfc) assessment.getData();
-    }
-    catch (AssessmentException ex) {
+    } catch (AssessmentException ex) {
       throw new DataFacadeException(ex.getMessage());
     }
     return this.data.getAssessmentTemplateId();
- }
+  }
 
   public void setAssessmentTemplateId(Long newId) {
     try {
       this.data = (AssessmentTemplateIfc) assessment.getData();
-    }
-    catch (AssessmentException ex) {
+    } catch (AssessmentException ex) {
       throw new DataFacadeException(ex.getMessage());
     }
     this.data.setAssessmentTemplateId(newId);
   }
-
 }

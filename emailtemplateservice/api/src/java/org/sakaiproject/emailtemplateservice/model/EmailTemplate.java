@@ -1,196 +1,181 @@
-/**********************************************************************************
- * $URL$
- * $Id$
- ***********************************************************************************
+/**
+ * ******************************************************************************** $URL$ $Id$
+ * **********************************************************************************
  *
- * Copyright 2006, 2007 Sakai Foundation
+ * <p>Copyright 2006, 2007 Sakai Foundation
  *
- * Licensed under the Educational Community License, Version 2.0 (the "License");
- * you may not use this file except in compliance with the License. 
- * You may obtain a copy of the License at
+ * <p>Licensed under the Educational Community License, Version 2.0 (the "License"); you may not use
+ * this file except in compliance with the License.  You may obtain a copy of the License at
  *
- *       http://www.opensource.org/licenses/ECL-2.0
+ * <p>http://www.opensource.org/licenses/ECL-2.0
  *
- * Unless required by applicable law or agreed to in writing, software 
- * distributed under the License is distributed on an "AS IS" BASIS, 
- * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. 
- * See the License for the specific language governing permissions and 
+ * <p>Unless required by applicable law or agreed to in writing, software  distributed under the
+ * License is distributed on an "AS IS" BASIS,  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either
+ * express or implied.  See the License for the specific language governing permissions and
  * limitations under the License.
  *
- **********************************************************************************/
-
+ * <p>********************************************************************************
+ */
 package org.sakaiproject.emailtemplateservice.model;
 
 import java.util.Date;
-
-import org.simpleframework.xml.Root;
 import org.simpleframework.xml.Element;
+import org.simpleframework.xml.Root;
 
 /**
- * EmailTemplate is an email template, though it could actually be used for anything,
- * identified by a unique key and set to be locale specific if desired
+ * EmailTemplate is an email template, though it could actually be used for anything, identified by
+ * a unique key and set to be locale specific if desired
  */
 @Root
 public class EmailTemplate implements java.io.Serializable {
 
-	// Fields
-	/**
-	 * The locale used to indicate the default locale
-	 */
-	public static final String DEFAULT_LOCALE = "default";
-	/**
-	 * 
-	 */
-	private static final long serialVersionUID = -8697605573015358433L;
+  // Fields
+  /** The locale used to indicate the default locale */
+  public static final String DEFAULT_LOCALE = "default";
+  /** */
+  private static final long serialVersionUID = -8697605573015358433L;
 
-	private Long id;
+  private Long id;
 
-	private Date lastModified;
+  private Date lastModified;
 
-	@Element
-	private String key;
+  @Element private String key;
 
-	@Element(required = false)
-	private String locale;
+  @Element(required = false)
+  private String locale;
 
-	@Element
-	private String owner;
+  @Element private String owner;
 
-	@Element
-	private String subject;
+  @Element private String subject;
 
-	@Element
-	private String message;
+  @Element private String message;
 
-	@Element(required = false)
-	private String htmlMessage;
+  @Element(required = false)
+  private String htmlMessage;
 
-	@Element
-	private Integer version;
+  @Element private Integer version;
 
-	private String from;
+  private String from;
 
+  private String defaultType;
 
+  // Constructors
 
-	private String defaultType;
+  /** default constructor */
+  public EmailTemplate() {}
 
-	// Constructors
+  /**
+   * minimal constructor
+   *
+   * @param key TODO
+   */
+  public EmailTemplate(String key, String owner, String message) {
+    if (this.lastModified == null) {
+      this.lastModified = new Date();
+    }
+    this.owner = owner;
+    this.message = message;
+  }
 
-	/** default constructor */
-	public EmailTemplate() {
-	}
+  /** full constructor */
+  public EmailTemplate(
+      String key, String owner, String message, String defaultType, String locale) {
+    if (this.lastModified == null) {
+      this.lastModified = new Date();
+    }
+    this.key = key;
+    this.locale = locale;
+    this.owner = owner;
+    this.message = message;
+    this.defaultType = defaultType;
+  }
 
-	/** minimal constructor 
-	 * @param key TODO*/
-	public EmailTemplate(String key, String owner, String message) {
-		if (this.lastModified == null) {
-			this.lastModified = new Date();
-		}
-		this.owner = owner;
-		this.message = message;
-	}
+  // Property accessors
+  public Long getId() {
+    return this.id;
+  }
 
-	/** full constructor */
-	public EmailTemplate(String key, String owner, String message, String defaultType, String locale) {
-		if (this.lastModified == null) {
-			this.lastModified = new Date();
-		}
-		this.key = key;
-		this.locale = locale;
-		this.owner = owner;
-		this.message = message;
-		this.defaultType = defaultType;
-	}
+  public void setId(Long id) {
+    this.id = id;
+  }
 
-	// Property accessors
-	public Long getId() {
-		return this.id;
-	}
+  public Date getLastModified() {
+    return this.lastModified;
+  }
 
-	public void setId(Long id) {
-		this.id = id;
-	}
+  public void setLastModified(Date lastModified) {
+    this.lastModified = lastModified;
+  }
 
-	public Date getLastModified() {
-		return this.lastModified;
-	}
+  public String getOwner() {
+    return this.owner;
+  }
 
-	public void setLastModified(Date lastModified) {
-		this.lastModified = lastModified;
-	}
+  public void setOwner(String owner) {
+    this.owner = owner;
+  }
 
-	public String getOwner() {
-		return this.owner;
-	}
+  public String getMessage() {
+    return this.message;
+  }
 
-	public void setOwner(String owner) {
-		this.owner = owner;
-	}
+  public void setMessage(String message) {
+    this.message = message;
+  }
 
-	public String getMessage() {
-		return this.message;
-	}
+  public String getDefaultType() {
+    return this.defaultType;
+  }
 
-	public void setMessage(String message) {
-		this.message = message;
-	}
+  public void setDefaultType(String defaultType) {
+    this.defaultType = defaultType;
+  }
 
-	public String getDefaultType() {
-		return this.defaultType;
-	}
+  public String getKey() {
+    return key;
+  }
 
-	public void setDefaultType(String defaultType) {
-		this.defaultType = defaultType;
-	}
+  public void setKey(String key) {
+    this.key = key;
+  }
 
-	public String getKey() {
-		return key;
-	}
+  public String getLocale() {
+    return locale;
+  }
 
-	public void setKey(String key) {
-		this.key = key;
-	}
+  public void setLocale(String locale) {
+    this.locale = locale;
+  }
 
-	public String getLocale() {
-		return locale;
-	}
+  public String getSubject() {
+    return subject;
+  }
 
-	public void setLocale(String locale) {
-		this.locale = locale;
-	}
+  public void setSubject(String subject) {
+    this.subject = subject;
+  }
 
-	public String getSubject() {
-		return subject;
-	}
+  public String getHtmlMessage() {
+    return htmlMessage;
+  }
 
-	public void setSubject(String subject) {
-		this.subject = subject;
-	}
+  public void setHtmlMessage(String htmlMessge) {
+    this.htmlMessage = htmlMessge;
+  }
 
+  public void setVersion(Integer version) {
+    this.version = version;
+  }
 
-	public String getHtmlMessage() {
-		return htmlMessage;
-	}
+  public Integer getVersion() {
+    return version;
+  }
 
-	public void setHtmlMessage(String htmlMessge) {
-		this.htmlMessage = htmlMessge;
-	}
+  public String getFrom() {
+    return from;
+  }
 
-	public void setVersion(Integer version) {
-		this.version = version;
-	}
-
-	public Integer getVersion() {
-		return version;
-	}
-
-	public String getFrom() {
-		return from;
-	}
-
-	public void setFrom(String from) {
-		this.from = from;
-	}
-
-
+  public void setFrom(String from) {
+    this.from = from;
+  }
 }

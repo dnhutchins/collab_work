@@ -1,30 +1,29 @@
-/**********************************************************************************
- * $URL: https://source.sakaiproject.org/svn/msgcntr/trunk/messageforums-app/src/java/org/sakaiproject/tool/messageforums/jsf/HideDivisionTag.java $
- * $Id: HideDivisionTag.java 9227 2006-05-15 15:02:42Z cwen@iupui.edu $
- ***********************************************************************************
+/**
+ * ******************************************************************************** $URL:
+ * https://source.sakaiproject.org/svn/msgcntr/trunk/messageforums-app/src/java/org/sakaiproject/tool/messageforums/jsf/HideDivisionTag.java
+ * $ $Id: HideDivisionTag.java 9227 2006-05-15 15:02:42Z cwen@iupui.edu $
+ * **********************************************************************************
  *
- * Copyright (c) 2003, 2004, 2005, 2006, 2008 The Sakai Foundation
+ * <p>Copyright (c) 2003, 2004, 2005, 2006, 2008 The Sakai Foundation
  *
- * Licensed under the Educational Community License, Version 2.0 (the "License");
- * you may not use this file except in compliance with the License.
- * You may obtain a copy of the License at
+ * <p>Licensed under the Educational Community License, Version 2.0 (the "License"); you may not use
+ * this file except in compliance with the License. You may obtain a copy of the License at
  *
- *       http://www.opensource.org/licenses/ECL-2.0
+ * <p>http://www.opensource.org/licenses/ECL-2.0
  *
- * Unless required by applicable law or agreed to in writing, software
- * distributed under the License is distributed on an "AS IS" BASIS,
- * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
- * See the License for the specific language governing permissions and
+ * <p>Unless required by applicable law or agreed to in writing, software distributed under the
+ * License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either
+ * express or implied. See the License for the specific language governing permissions and
  * limitations under the License.
  *
- **********************************************************************************/
+ * <p>********************************************************************************
+ */
 package org.sakaiproject.tool.messageforums.jsf;
 
 import javax.faces.component.UIComponent;
 import javax.faces.webapp.UIComponentTag;
 
-public class HideDivisionTag extends UIComponentTag
-{
+public class HideDivisionTag extends UIComponentTag {
   private String title = null;
   private String id = null;
   private String first;
@@ -44,140 +43,108 @@ public class HideDivisionTag extends UIComponentTag
   private String onmouseup;
   private String hideByDefault;
 
-  public void setTitle(String title)
-  {
+  public void setTitle(String title) {
     this.title = title;
   }
 
-  public String getTitle()
-  {
+  public String getTitle() {
     return title;
   }
 
-  public void setId(String id)
-  {
+  public void setId(String id) {
     this.id = id;
   }
 
-  public String getId()
-  {
+  public String getId() {
     return id;
   }
 
-  public String getComponentType()
-  {
+  public String getComponentType() {
     return ("HideDivision");
   }
 
-  public String getRendererType()
-  {
+  public String getRendererType() {
     return "org.sakaiproject.HideDivision";
   }
 
-  /**
-   * @param first
-   */
-  public void setFirst(String first)
-  {
+  /** @param first */
+  public void setFirst(String first) {
     this.first = first;
   }
 
   /**
    * The rows property refers to rows in the mini-model, NOT table rows.
-   * 
+   *
    * @param rows
    */
-  public void setRows(String rows)
-  {
+  public void setRows(String rows) {
     this.rows = rows;
   }
 
-  /**
-   * @param value
-   */
-  public void setValue(String value)
-  {
+  /** @param value */
+  public void setValue(String value) {
     this.value = value;
   }
 
-  /**
-   * @param var
-   */
-  public void setVar(String var)
-  {
+  /** @param var */
+  public void setVar(String var) {
     this.var = var;
   }
 
-  /**
-   * @param separator
-   */
-  public void setSeparator(String separator)
-  {
+  /** @param separator */
+  public void setSeparator(String separator) {
     this.separator = separator;
   }
 
-  public void setOnclick(String onclick)
-  {
+  public void setOnclick(String onclick) {
     this.onclick = onclick;
   }
 
-  public void setOndblclick(String ondblclick)
-  {
+  public void setOndblclick(String ondblclick) {
     this.ondblclick = ondblclick;
   }
 
-  public void setOnkeydown(String onkeydown)
-  {
+  public void setOnkeydown(String onkeydown) {
     this.onkeydown = onkeydown;
   }
 
-  public void setOnkeypress(String onkeypress)
-  {
+  public void setOnkeypress(String onkeypress) {
     this.onkeypress = onkeypress;
   }
 
-  public void setOnkeyup(String onkeyup)
-  {
+  public void setOnkeyup(String onkeyup) {
     this.onkeyup = onkeyup;
   }
 
-  public void setOnmousedown(String onmousedown)
-  {
+  public void setOnmousedown(String onmousedown) {
     this.onmousedown = onmousedown;
   }
 
-  public void setOnmousemove(String onmousemove)
-  {
+  public void setOnmousemove(String onmousemove) {
     this.onmousemove = onmousemove;
   }
 
-  public void setOnmouseout(String onmouseout)
-  {
+  public void setOnmouseout(String onmouseout) {
     this.onmouseout = onmouseout;
   }
 
-  public void setOnmouseover(String onmouseover)
-  {
+  public void setOnmouseover(String onmouseover) {
     this.onmouseover = onmouseover;
   }
 
-  public void setOnmouseup(String onmouseup)
-  {
+  public void setOnmouseup(String onmouseup) {
     this.onmouseup = onmouseup;
   }
 
-  public String getHideByDefault()
-  {
+  public String getHideByDefault() {
     return hideByDefault;
   }
 
-  public void setHideByDefault(String hideByDefault)
-  {
+  public void setHideByDefault(String hideByDefault) {
     this.hideByDefault = hideByDefault;
   }
 
-  protected void setProperties(UIComponent component)
-  {
+  protected void setProperties(UIComponent component) {
     super.setProperties(component);
     TagUtil.setString(component, "title", title);
     TagUtil.setString(component, "ondblclick", ondblclick);
@@ -192,5 +159,4 @@ public class HideDivisionTag extends UIComponentTag
     TagUtil.setString(component, "onmouseup", onmouseup);
     TagUtil.setString(component, "hideByDefault", hideByDefault);
   }
-
 }

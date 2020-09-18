@@ -23,6 +23,7 @@
 
 package examples;
 
+import java.util.Locale;
 import junit.framework.Test;
 import junit.framework.TestSuite;
 import org.radeox.api.engine.context.InitialRenderContext;
@@ -31,15 +32,12 @@ import org.radeox.engine.context.BaseInitialRenderContext;
 import org.radeox.filter.Filter;
 import org.radeox.filter.context.BaseFilterContext;
 
-import java.util.Locale;
-
 /**
  * Example for filters
  *
  * @author Stephan J. Schmidt
  * @version $Id$
  */
-
 public class FilterExample extends RadeoxTestSupport {
   public FilterExample(String name) {
     super(name);

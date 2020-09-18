@@ -1,32 +1,30 @@
-/**********************************************************************************
- * $URL: https://source.sakaiproject.org/svn/msgcntr/trunk/messageforums-component-impl/src/java/org/sakaiproject/component/app/messageforums/DummyDataHelper.java $
- * $Id: DummyDataHelper.java 9227 2006-05-15 15:02:42Z cwen@iupui.edu $
- ***********************************************************************************
+/**
+ * ******************************************************************************** $URL:
+ * https://source.sakaiproject.org/svn/msgcntr/trunk/messageforums-component-impl/src/java/org/sakaiproject/component/app/messageforums/DummyDataHelper.java
+ * $ $Id: DummyDataHelper.java 9227 2006-05-15 15:02:42Z cwen@iupui.edu $
+ * **********************************************************************************
  *
- * Copyright (c) 2003, 2004, 2005, 2006, 2007, 2008 The Sakai Foundation
+ * <p>Copyright (c) 2003, 2004, 2005, 2006, 2007, 2008 The Sakai Foundation
  *
- * Licensed under the Educational Community License, Version 2.0 (the "License");
- * you may not use this file except in compliance with the License.
- * You may obtain a copy of the License at
+ * <p>Licensed under the Educational Community License, Version 2.0 (the "License"); you may not use
+ * this file except in compliance with the License. You may obtain a copy of the License at
  *
- *       http://www.opensource.org/licenses/ECL-2.0
+ * <p>http://www.opensource.org/licenses/ECL-2.0
  *
- * Unless required by applicable law or agreed to in writing, software
- * distributed under the License is distributed on an "AS IS" BASIS,
- * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
- * See the License for the specific language governing permissions and
+ * <p>Unless required by applicable law or agreed to in writing, software distributed under the
+ * License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either
+ * express or implied. See the License for the specific language governing permissions and
  * limitations under the License.
  *
- **********************************************************************************/
+ * <p>********************************************************************************
+ */
 package org.sakaiproject.component.app.messageforums;
 
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.Iterator;
 import java.util.List;
-
 import lombok.extern.slf4j.Slf4j;
-
 import org.sakaiproject.api.app.messageforums.ActorPermissions;
 import org.sakaiproject.api.app.messageforums.Area;
 import org.sakaiproject.api.app.messageforums.Attachment;
@@ -60,18 +58,15 @@ import org.sakaiproject.component.app.messageforums.dao.hibernate.PrivateMessage
  * objects on the interface. They also uses List rather than Set, which play nice in JSF tags.
  */
 @Slf4j
-public class DummyDataHelper implements DummyDataHelperApi
-{
+public class DummyDataHelper implements DummyDataHelperApi {
   private MessageForumsTypeManager typeMgr;
 
-  public void init()
-  {
-     log.info("init()");
+  public void init() {
+    log.info("init()");
     ;
   }
 
-  public Area getPrivateArea()
-  {
+  public Area getPrivateArea() {
     Area a1 = new AreaImpl();
     a1.setContextId("context1");
     a1.setHidden(Boolean.FALSE);
@@ -82,12 +77,11 @@ public class DummyDataHelper implements DummyDataHelperApi
     a1.setModifiedBy("admin");
     a1.setId(Long.valueOf(1));
     a1.setUuid("1");
-    //a1.setPrivateForums(getPrivateForums());
+    // a1.setPrivateForums(getPrivateForums());
     return a1;
   }
 
-  private List getPrivateForums()
-  {
+  private List getPrivateForums() {
     List privateForums = new ArrayList();
     PrivateForum pfm1 = new PrivateForumImpl();
     pfm1.setAttachments(getAttachments());
@@ -113,9 +107,7 @@ public class DummyDataHelper implements DummyDataHelperApi
     return privateForums;
   }
 
- 
-  private List getPrivateTopics()
-  {
+  private List getPrivateTopics() {
     List discussionTopics = new ArrayList();
     DiscussionTopic dtm = new DiscussionTopicImpl();
     dtm.setActorPermissions(getActorPermissions());
@@ -175,7 +167,7 @@ public class DummyDataHelper implements DummyDataHelperApi
     dtm2.setLabels(getLabels());
     dtm2.setLocked(Boolean.TRUE);
     dtm2.setModerated(Boolean.FALSE);
-    dtm2.setPostFirst(Boolean.FALSE);  
+    dtm2.setPostFirst(Boolean.FALSE);
     dtm2.setModified(new Date());
     dtm2.setModifiedBy("the moderator");
     dtm2.setShortDescription("sort desc here...");
@@ -208,7 +200,7 @@ public class DummyDataHelper implements DummyDataHelperApi
     dtm3.setMutable(Boolean.FALSE);
     dtm3.setSortIndex(Integer.valueOf(2));
     dtm3.setMessages(getDraftedPrivateMessages());
- 
+
     DiscussionTopic dtm13 = new DiscussionTopicImpl();
     dtm13.setActorPermissions(getActorPermissions());
     dtm13.setAttachments(getAttachments());
@@ -230,7 +222,7 @@ public class DummyDataHelper implements DummyDataHelperApi
     dtm13.setMutable(Boolean.TRUE);
     dtm13.setSortIndex(Integer.valueOf(2));
     dtm13.setMessages(null);
- 
+
     discussionTopics.add(dtm);
     discussionTopics.add(dtm1);
     discussionTopics.add(dtm2);
@@ -240,8 +232,7 @@ public class DummyDataHelper implements DummyDataHelperApi
     return discussionTopics;
   }
 
-  private List getDraftedPrivateMessages()
-  {
+  private List getDraftedPrivateMessages() {
     List privateMessages = new ArrayList();
     PrivateMessage pmm1 = new PrivateMessageImpl();
     pmm1.setApproved(Boolean.TRUE);
@@ -281,11 +272,9 @@ public class DummyDataHelper implements DummyDataHelperApi
     privateMessages.add(pmm1);
     privateMessages.add(pmm2);
     return privateMessages;
-
   }
 
-  private List getDeletedPrivateMessages()
-  {
+  private List getDeletedPrivateMessages() {
     List privateMessages = new ArrayList();
     PrivateMessage pmm1 = new PrivateMessageImpl();
     pmm1.setApproved(Boolean.TRUE);
@@ -325,55 +314,9 @@ public class DummyDataHelper implements DummyDataHelperApi
     privateMessages.add(pmm1);
     privateMessages.add(pmm2);
     return privateMessages;
-
   }
 
-  private List getSentPrivateMessages()
-  {
-    List privateMessages = new ArrayList();
-    PrivateMessage pmm1 = new PrivateMessageImpl();
-    pmm1.setApproved(Boolean.TRUE);
-    pmm1.setAttachments(getAttachments());
-    pmm1.setAuthor("suzie q.");
-    pmm1.setBody("this is the body 1");
-    pmm1.setCreated(new Date());
-    pmm1.setCreatedBy("john smith");
-    pmm1.setId(Long.valueOf(13));
-    pmm1.setInReplyTo(null);
-    pmm1.setLabel("Normal");
-    pmm1.setModified(new Date());
-    pmm1.setModifiedBy("joe davis");
-    pmm1.setTitle("the first message posted");
-    pmm1.setUuid("3");
-    pmm1.setExternalEmail(Boolean.TRUE);
-    pmm1.setExternalEmailAddress("fun@hotmail.com");
-    pmm1.setRecipients(new ArrayList()); // TODO: Real sakai users needed
-
-    PrivateMessage pmm2 = new PrivateMessageImpl();
-    pmm2.setApproved(Boolean.TRUE);
-    pmm2.setAttachments(getAttachments());
-    pmm2.setAuthor("suzie q.");
-    pmm2.setBody("this is the body 2");
-    pmm2.setCreated(new Date());
-    pmm2.setCreatedBy("john smith");
-    pmm2.setId(Long.valueOf(4));
-    pmm2.setInReplyTo(pmm1);
-    pmm2.setLabel("Normal");
-    pmm2.setModified(new Date());
-    pmm2.setModifiedBy("joe davis");
-    pmm2.setTitle("the second message posted");
-    pmm2.setUuid("14");
-    pmm2.setExternalEmail(Boolean.FALSE);
-    pmm2.setExternalEmailAddress(null);
-    pmm2.setRecipients(new ArrayList()); // TODO: Real sakai users needed
-    privateMessages.add(pmm1);
-    privateMessages.add(pmm2);
-    return privateMessages;
-
-  }
-
-  private List getReceivedPrivateMessages()
-  {
+  private List getSentPrivateMessages() {
     List privateMessages = new ArrayList();
     PrivateMessage pmm1 = new PrivateMessageImpl();
     pmm1.setApproved(Boolean.TRUE);
@@ -415,9 +358,50 @@ public class DummyDataHelper implements DummyDataHelperApi
     return privateMessages;
   }
 
-//**********************************************************************************
-  public Area getDiscussionForumArea()
-  {
+  private List getReceivedPrivateMessages() {
+    List privateMessages = new ArrayList();
+    PrivateMessage pmm1 = new PrivateMessageImpl();
+    pmm1.setApproved(Boolean.TRUE);
+    pmm1.setAttachments(getAttachments());
+    pmm1.setAuthor("suzie q.");
+    pmm1.setBody("this is the body 1");
+    pmm1.setCreated(new Date());
+    pmm1.setCreatedBy("john smith");
+    pmm1.setId(Long.valueOf(13));
+    pmm1.setInReplyTo(null);
+    pmm1.setLabel("Normal");
+    pmm1.setModified(new Date());
+    pmm1.setModifiedBy("joe davis");
+    pmm1.setTitle("the first message posted");
+    pmm1.setUuid("3");
+    pmm1.setExternalEmail(Boolean.TRUE);
+    pmm1.setExternalEmailAddress("fun@hotmail.com");
+    pmm1.setRecipients(new ArrayList()); // TODO: Real sakai users needed
+
+    PrivateMessage pmm2 = new PrivateMessageImpl();
+    pmm2.setApproved(Boolean.TRUE);
+    pmm2.setAttachments(getAttachments());
+    pmm2.setAuthor("suzie q.");
+    pmm2.setBody("this is the body 2");
+    pmm2.setCreated(new Date());
+    pmm2.setCreatedBy("john smith");
+    pmm2.setId(Long.valueOf(4));
+    pmm2.setInReplyTo(pmm1);
+    pmm2.setLabel("Normal");
+    pmm2.setModified(new Date());
+    pmm2.setModifiedBy("joe davis");
+    pmm2.setTitle("the second message posted");
+    pmm2.setUuid("14");
+    pmm2.setExternalEmail(Boolean.FALSE);
+    pmm2.setExternalEmailAddress(null);
+    pmm2.setRecipients(new ArrayList()); // TODO: Real sakai users needed
+    privateMessages.add(pmm1);
+    privateMessages.add(pmm2);
+    return privateMessages;
+  }
+
+  // **********************************************************************************
+  public Area getDiscussionForumArea() {
     Area a2 = new AreaImpl();
     a2.setContextId("context2");
     a2.setHidden(Boolean.FALSE);
@@ -428,28 +412,26 @@ public class DummyDataHelper implements DummyDataHelperApi
     a2.setModifiedBy("mary jane");
     a2.setId(Long.valueOf(2));
     a2.setUuid("2");
-    //a2.setDiscussionForums(getDiscussionForums());
+    // a2.setDiscussionForums(getDiscussionForums());
     return a2;
   }
 
-  private List getDiscussionForums()
-  {
+  private List getDiscussionForums() {
     List dicussionForums = new ArrayList();
     dicussionForums.add(getDiscussionForumByID5());
-   dicussionForums.add(getDiscussionForumByID6());
+    dicussionForums.add(getDiscussionForumByID6());
     return dicussionForums;
   }
 
-  private DiscussionForum getDiscussionForumByID5()
-  {
+  private DiscussionForum getDiscussionForumByID5() {
     DiscussionForum dfm1 = new DiscussionForumImpl();
     dfm1.setActorPermissions(getActorPermissions());
     dfm1.setAttachments(getAttachments());
     dfm1.setCreated(new Date());
     dfm1.setCreatedBy("admin");
     dfm1.setDateRestrictions(getDateRestrictions());
-    dfm1
-        .setExtendedDescription("This forum is used to discuss assigned case studies. You should follow the case study preparation instructions before posting.");
+    dfm1.setExtendedDescription(
+        "This forum is used to discuss assigned case studies. You should follow the case study preparation instructions before posting.");
     dfm1.setId(Long.valueOf(5));
     dfm1.setUuid("5");
     dfm1.setLabels(getLabels());
@@ -458,15 +440,14 @@ public class DummyDataHelper implements DummyDataHelperApi
     dfm1.setPostFirst(Boolean.FALSE);
     dfm1.setModified(new Date());
     dfm1.setModifiedBy("admin");
-    dfm1
-        .setShortDescription("This forum is used to discuss assigned case studies. You should follow the case study preparation instructions before posting.");
+    dfm1.setShortDescription(
+        "This forum is used to discuss assigned case studies. You should follow the case study preparation instructions before posting.");
     dfm1.setTitle("Case Studies");
     dfm1.setTopics(list2set(getDiscussionTopics()));
     return dfm1;
   }
 
-  private DiscussionForum getDiscussionForumByID6()
-  {
+  private DiscussionForum getDiscussionForumByID6() {
     DiscussionForum dfm2 = new DiscussionForumImpl();
     dfm2.setActorPermissions(getActorPermissions());
     dfm2.setAttachments(getAttachments());
@@ -488,15 +469,14 @@ public class DummyDataHelper implements DummyDataHelperApi
     return dfm2;
   }
 
-  private List getForumMessages()
-  {
+  private List getForumMessages() {
     List forumMessages = new ArrayList();
     forumMessages.add(getMessageByID3());
     forumMessages.add(getMessageByID4());
     return forumMessages;
   }
-  private Message getMessageByID3()
-  {
+
+  private Message getMessageByID3() {
     Message mm1 = new MessageImpl();
     mm1.setApproved(Boolean.TRUE);
     mm1.setAttachments(getAttachments());
@@ -513,8 +493,8 @@ public class DummyDataHelper implements DummyDataHelperApi
     mm1.setUuid("3");
     return mm1;
   }
-  private Message getMessageByID4()
-  {
+
+  private Message getMessageByID4() {
     Message mm2 = new MessageImpl();
     mm2.setApproved(Boolean.TRUE);
     mm2.setAttachments(getAttachments());
@@ -529,10 +509,10 @@ public class DummyDataHelper implements DummyDataHelperApi
     mm2.setModifiedBy("joe davis");
     mm2.setTitle("the second message posted");
     mm2.setUuid("4");
-     return mm2;
+    return mm2;
   }
-  private List getDiscussionTopics()
-  {
+
+  private List getDiscussionTopics() {
     List discussionTopics = new ArrayList();
     discussionTopics.add(getDiscussionTopicByID11());
     discussionTopics.add(getDiscussionTopicByID511());
@@ -540,18 +520,17 @@ public class DummyDataHelper implements DummyDataHelperApi
     return discussionTopics;
   }
 
-  //parent 5
-  private DiscussionTopic getDiscussionTopicByID11()
-  {
+  // parent 5
+  private DiscussionTopic getDiscussionTopicByID11() {
     DiscussionTopic dtm1 = new DiscussionTopicImpl();
-    //dtm1.setBaseForum(getForumById("5"));
+    // dtm1.setBaseForum(getForumById("5"));
     dtm1.setActorPermissions(getActorPermissions());
     dtm1.setAttachments(getAttachments());
-     dtm1.setCreated(new Date());
+    dtm1.setCreated(new Date());
     dtm1.setCreatedBy("admin");
     dtm1.setDateRestrictions(getDateRestrictions());
-    dtm1
-        .setExtendedDescription("Extended: The case requires at lease two decisions in setting your strategy to advance the project: 1. Which customer groups to include in the project scope? 2. Should Customs be included as a development partner?");
+    dtm1.setExtendedDescription(
+        "Extended: The case requires at lease two decisions in setting your strategy to advance the project: 1. Which customer groups to include in the project scope? 2. Should Customs be included as a development partner?");
     dtm1.setId(Long.valueOf(11));
     dtm1.setUuid("11");
     dtm1.setLabels(getLabels());
@@ -573,19 +552,18 @@ public class DummyDataHelper implements DummyDataHelperApi
     dtm1.setMessages(getForumMessages());
     return dtm1;
   }
-  
-  //parent 5
-  private DiscussionTopic getDiscussionTopicByID511()
-  {
+
+  // parent 5
+  private DiscussionTopic getDiscussionTopicByID511() {
     DiscussionTopic dtm1 = new DiscussionTopicImpl();
-   // dtm1.setBaseForum(getForumById("5"));
+    // dtm1.setBaseForum(getForumById("5"));
     dtm1.setActorPermissions(getActorPermissions());
     dtm1.setAttachments(getAttachments());
     dtm1.setCreated(new Date());
     dtm1.setCreatedBy("admin");
     dtm1.setDateRestrictions(getDateRestrictions());
-    dtm1
-        .setExtendedDescription("Extended: The case requires at lease two decisions in setting your strategy to advance the project: 1. Which customer groups to include in the project scope? 2. Should Customs be included as a development partner?");
+    dtm1.setExtendedDescription(
+        "Extended: The case requires at lease two decisions in setting your strategy to advance the project: 1. Which customer groups to include in the project scope? 2. Should Customs be included as a development partner?");
     dtm1.setId(Long.valueOf(11));
     dtm1.setUuid("511");
     dtm1.setLabels(getLabels());
@@ -594,7 +572,8 @@ public class DummyDataHelper implements DummyDataHelperApi
     dtm1.setPostFirst(Boolean.FALSE);
     dtm1.setModified(new Date());
     dtm1.setModifiedBy("the moderator");
-    dtm1.setShortDescription("Assess the technical choices rode by KPMG following the choice not to fund the Shadow Partner project. Do you believe they made wise or risky decisions? Why?");
+    dtm1.setShortDescription(
+        "Assess the technical choices rode by KPMG following the choice not to fund the Shadow Partner project. Do you believe they made wise or risky decisions? Why?");
     dtm1.setTitle("KPMG: One Giant Brain Case");
     // dtm1.setType(new TypeImpl());
     dtm1.setConfidentialResponses(Boolean.TRUE);
@@ -607,19 +586,18 @@ public class DummyDataHelper implements DummyDataHelperApi
     dtm1.setMessages(getForumMessages());
     return dtm1;
   }
-  
-  //parent 5
-  private DiscussionTopic getDiscussionTopicByID521()
-  {
+
+  // parent 5
+  private DiscussionTopic getDiscussionTopicByID521() {
     DiscussionTopic dtm1 = new DiscussionTopicImpl();
-    //dtm1.setBaseForum(getForumById("5"));
+    // dtm1.setBaseForum(getForumById("5"));
     dtm1.setActorPermissions(getActorPermissions());
     dtm1.setAttachments(getAttachments());
     dtm1.setCreated(new Date());
     dtm1.setCreatedBy("admin");
     dtm1.setDateRestrictions(getDateRestrictions());
-    dtm1
-        .setExtendedDescription("Extended: The case requires at lease two decisions in setting your strategy to advance the project: 1. Which customer groups to include in the project scope? 2. Should Customs be included as a development partner?");
+    dtm1.setExtendedDescription(
+        "Extended: The case requires at lease two decisions in setting your strategy to advance the project: 1. Which customer groups to include in the project scope? 2. Should Customs be included as a development partner?");
     dtm1.setId(Long.valueOf(11));
     dtm1.setUuid("521");
     dtm1.setLabels(getLabels());
@@ -628,7 +606,8 @@ public class DummyDataHelper implements DummyDataHelperApi
     dtm1.setPostFirst(Boolean.FALSE);
     dtm1.setModified(new Date());
     dtm1.setModifiedBy("the moderator");
-    dtm1.setShortDescription("What lessons, if any, should the Company learn from the Maxfli experience regarding future development?");
+    dtm1.setShortDescription(
+        "What lessons, if any, should the Company learn from the Maxfli experience regarding future development?");
     dtm1.setTitle("Maxfli Case");
     // dtm1.setType(new TypeImpl());
     dtm1.setConfidentialResponses(Boolean.TRUE);
@@ -639,15 +618,14 @@ public class DummyDataHelper implements DummyDataHelperApi
     dtm1.setMutable(Boolean.TRUE);
     dtm1.setSortIndex(Integer.valueOf(1));
     dtm1.setMessages(getForumMessages());
-     return dtm1;
+    return dtm1;
   }
 
   // helpers -- if someone needs to get access to one of these
   // just make it public... they were created so these object are
   // easy to still in the lists above
 
-  private List getAttachments()
-  {
+  private List getAttachments() {
     List attachments = new ArrayList();
     Attachment a1 = new AttachmentImpl();
     a1.setAttachmentId("attach1");
@@ -666,8 +644,7 @@ public class DummyDataHelper implements DummyDataHelperApi
     return attachments;
   }
 
-  private List getLabels()
-  {
+  private List getLabels() {
     List labels = new ArrayList();
     Label l1 = new LabelImpl();
     l1.setKey("group-key");
@@ -684,8 +661,7 @@ public class DummyDataHelper implements DummyDataHelperApi
     return labels;
   }
 
-  private ActorPermissions getActorPermissions()
-  {
+  private ActorPermissions getActorPermissions() {
     ActorPermissions apm = new ActorPermissionsImpl();
     // TODO: Not sure how sakai handles users - empty lists for now
     apm.setAccessors(new ArrayList());
@@ -695,8 +671,7 @@ public class DummyDataHelper implements DummyDataHelperApi
     return null;
   }
 
-  private ControlPermissions getControlPermissions()
-  {
+  private ControlPermissions getControlPermissions() {
     ControlPermissions cpm = new ControlPermissionsImpl();
     cpm.setChangeSettings(Boolean.TRUE);
     cpm.setId(Long.valueOf(234));
@@ -708,8 +683,7 @@ public class DummyDataHelper implements DummyDataHelperApi
     return cpm;
   }
 
-  private DateRestrictions getDateRestrictions()
-  {
+  private DateRestrictions getDateRestrictions() {
     DateRestrictions drm = new DateRestrictionsImpl();
     drm.setHidden(new Date());
     drm.setHiddenPostOnSchedule(Boolean.TRUE);
@@ -723,8 +697,7 @@ public class DummyDataHelper implements DummyDataHelperApi
     return drm;
   }
 
-  private MessagePermissions getMessgePermissions()
-  {
+  private MessagePermissions getMessgePermissions() {
     MessagePermissions mpm = new MessagePermissionsImpl();
     mpm.setDeleteAny(Boolean.TRUE);
     mpm.setDeleteOwn(Boolean.TRUE);
@@ -737,118 +710,89 @@ public class DummyDataHelper implements DummyDataHelperApi
     return mpm;
   }
 
-  private List list2set(List list)
-  {
+  private List list2set(List list) {
     List set = new ArrayList();
-    for (Iterator iter = list.iterator(); iter.hasNext();)
-    {
+    for (Iterator iter = list.iterator(); iter.hasNext(); ) {
       Object object = (Object) iter.next();
       set.add(object);
     }
     return set;
   }
 
-  public boolean isPrivateAreaUnabled()
-  {
+  public boolean isPrivateAreaUnabled() {
     return true;
   }
 
-  public void setTypeMgr(MessageForumsTypeManager typeMgr)
-  {
+  public void setTypeMgr(MessageForumsTypeManager typeMgr) {
     this.typeMgr = typeMgr;
   }
 
-  public DiscussionForum getForumById(Long forumId)
-  {
-    if (forumId != null && forumId.equals(Long.valueOf(5)))
-    {
+  public DiscussionForum getForumById(Long forumId) {
+    if (forumId != null && forumId.equals(Long.valueOf(5))) {
 
       return getDiscussionForumByID5();
-    }
-    else
-    {
+    } else {
       return getDiscussionForumByID6();
     }
   }
 
-  public List getMessagesByTopicId(Long topicId)
-  {
+  public List getMessagesByTopicId(Long topicId) {
     // TODO Auto-generated method stub
     return null;
   }
 
-  public DiscussionTopic getTopicById(Long topicId)
-  {
-    if(topicId.equals(Long.valueOf(511)))
-    {
+  public DiscussionTopic getTopicById(Long topicId) {
+    if (topicId.equals(Long.valueOf(511))) {
       return getDiscussionTopicByID511();
     }
-    if(topicId.equals(Long.valueOf(521)))
-    {
+    if (topicId.equals(Long.valueOf(521))) {
       return getDiscussionTopicByID521();
     }
     return getDiscussionTopicByID11();
   }
 
-  public boolean hasNextTopic(DiscussionTopic topic)
-  {
-    if(topic.getUuid().equals("11"))
-    {
+  public boolean hasNextTopic(DiscussionTopic topic) {
+    if (topic.getUuid().equals("11")) {
       return true;
     }
-    if(topic.getUuid().equals("511"))
-    {
+    if (topic.getUuid().equals("511")) {
       return true;
     }
     return false;
   }
 
-  public boolean hasPreviousTopic(DiscussionTopic topic)
-  {
-    if(topic.getUuid().equals("521"))
-    {
+  public boolean hasPreviousTopic(DiscussionTopic topic) {
+    if (topic.getUuid().equals("521")) {
       return true;
     }
-    if(topic.getUuid().equals("511"))
-    {
+    if (topic.getUuid().equals("511")) {
       return true;
     }
     return false;
   }
 
-  public DiscussionTopic getNextTopic(DiscussionTopic topic)
-  {
-    if(topic.getUuid().equals("11"))
-    {
+  public DiscussionTopic getNextTopic(DiscussionTopic topic) {
+    if (topic.getUuid().equals("11")) {
       return getDiscussionTopicByID511();
     }
-    if(topic.getUuid().equals("511"))
-    {
+    if (topic.getUuid().equals("511")) {
       return getDiscussionTopicByID521();
     }
     return null;
   }
 
-  public DiscussionTopic getPreviousTopic(DiscussionTopic topic)
-  {
-    if(topic.getUuid().equals("512"))
-    {
+  public DiscussionTopic getPreviousTopic(DiscussionTopic topic) {
+    if (topic.getUuid().equals("512")) {
       return getDiscussionTopicByID511();
     }
-    if(topic.getUuid().equals("511"))
-    {
+    if (topic.getUuid().equals("511")) {
       return getDiscussionTopicByID11();
     }
     return null;
   }
 
-  public Message getMessageById(Long id)
-  {
-    if(id.equals(Long.valueOf(3)))
-      return getMessageByID3();
-    else
-      return getMessageByID4();
+  public Message getMessageById(Long id) {
+    if (id.equals(Long.valueOf(3))) return getMessageByID3();
+    else return getMessageByID4();
   }
-  
-
 }

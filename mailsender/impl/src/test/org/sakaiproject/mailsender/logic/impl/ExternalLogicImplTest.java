@@ -1,19 +1,19 @@
-/**********************************************************************************
- * Copyright 2010 Sakai Foundation
- * 
- * Licensed under the Educational Community License, Version 2.0 (the
- * "License"); you may not use this file except in compliance with the License.
- * You may obtain a copy of the License at
- * 
- * http://www.opensource.org/licenses/ECL-2.0
- * 
- * Unless required by applicable law or agreed to in writing, software
- * distributed under the License is distributed on an "AS IS" BASIS, WITHOUT
- * WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See the
- * License for the specific language governing permissions and limitations under
- * the License.
- * 
- **********************************************************************************/
+/**
+ * ******************************************************************************** Copyright 2010
+ * Sakai Foundation
+ *
+ * <p>Licensed under the Educational Community License, Version 2.0 (the "License"); you may not use
+ * this file except in compliance with the License. You may obtain a copy of the License at
+ *
+ * <p>http://www.opensource.org/licenses/ECL-2.0
+ *
+ * <p>Unless required by applicable law or agreed to in writing, software distributed under the
+ * License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either
+ * express or implied. See the License for the specific language governing permissions and
+ * limitations under the License.
+ *
+ * <p>********************************************************************************
+ */
 package org.sakaiproject.mailsender.logic.impl;
 
 import static org.junit.Assert.assertEquals;
@@ -32,7 +32,7 @@ import java.io.ByteArrayInputStream;
 import java.io.InputStream;
 import java.util.Collections;
 import java.util.HashMap;
-
+import javax.activation.DataSource;
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -68,308 +68,298 @@ import org.sakaiproject.user.api.User;
 import org.sakaiproject.user.api.UserDirectoryService;
 import org.sakaiproject.user.api.UserNotDefinedException;
 
-import javax.activation.DataSource;
-
-/**
- * @author chall
- * 
- */
+/** @author chall */
 @RunWith(MockitoJUnitRunner.class)
 public class ExternalLogicImplTest {
-	ExternalLogicImpl impl;
+  ExternalLogicImpl impl;
 
-	@Mock
-	FunctionManager functionManager;
-	@Mock
-	MailArchiveService mailArchiveService;
-	@Mock
-	SecurityService securityService;
-	@Mock
-	SessionManager sessionManager;
-	@Mock(answer = Answers.RETURNS_DEEP_STUBS)
-	SiteService siteService;
-	@Mock(answer = Answers.RETURNS_DEEP_STUBS)
-	ToolManager toolManager;
-	@Mock
-	UserDirectoryService userDirectoryService;
-	@Mock
-	Site site;
-	@Mock
-	User user;
-    @Mock
-    EmailService emailService;
-    @Mock
-    ServerConfigurationService configService;
-    @Mock
-    EventTrackingService eventService;
-    @Mock
-    EntityManager entityManager;
-    @Mock
-    ContentHostingService contentHostingService;
+  @Mock FunctionManager functionManager;
+  @Mock MailArchiveService mailArchiveService;
+  @Mock SecurityService securityService;
+  @Mock SessionManager sessionManager;
 
-	static final String LOCATION_ID = "locationId";
-	static final String LOCATION_TITLE = "Location Title";
-	static final String USER_ID = "userId";
-	static final String USER_DISPLAY_NAME = "User Displayname";
-	static final String SITE_TYPE = "project";
+  @Mock(answer = Answers.RETURNS_DEEP_STUBS)
+  SiteService siteService;
 
-	@Before
-	public void setUp() throws Exception {
+  @Mock(answer = Answers.RETURNS_DEEP_STUBS)
+  ToolManager toolManager;
 
-		when(toolManager.getCurrentPlacement().getContext()).thenReturn(
-				LOCATION_ID);
-		when(site.getTitle()).thenReturn(LOCATION_TITLE);
-		when(site.getReference()).thenReturn(LOCATION_ID);
-		when(siteService.getSite(LOCATION_ID)).thenReturn(site);
-		when(siteService.getSite(LOCATION_ID).getType()).thenReturn(SITE_TYPE);
-		when(userDirectoryService.getCurrentUser()).thenReturn(user);
-		when(sessionManager.getCurrentSessionUserId()).thenReturn(USER_ID);
-		when(userDirectoryService.getUser(USER_ID)).thenReturn(user);
-		when(user.getDisplayName()).thenReturn(USER_DISPLAY_NAME);
+  @Mock UserDirectoryService userDirectoryService;
+  @Mock Site site;
+  @Mock User user;
+  @Mock EmailService emailService;
+  @Mock ServerConfigurationService configService;
+  @Mock EventTrackingService eventService;
+  @Mock EntityManager entityManager;
+  @Mock ContentHostingService contentHostingService;
 
-		impl = new ExternalLogicImpl();
-        impl.setEmailService(emailService);
-		impl.setFunctionManager(functionManager);
-		impl.setMailArchiveService(mailArchiveService);
-		impl.setSecurityService(securityService);
-		impl.setSessionManager(sessionManager);
-		impl.setSiteService(siteService);
-		impl.setToolManager(toolManager);
-		impl.setUserDirectoryService(userDirectoryService);
-		impl.setServerConfigurationService(configService);
-		impl.setEventTrackingService(eventService);
-		impl.setEntityManager(entityManager);
-		impl.setContentHostingService(contentHostingService);
+  static final String LOCATION_ID = "locationId";
+  static final String LOCATION_TITLE = "Location Title";
+  static final String USER_ID = "userId";
+  static final String USER_DISPLAY_NAME = "User Displayname";
+  static final String SITE_TYPE = "project";
 
-		impl.init();
-	}
+  @Before
+  public void setUp() throws Exception {
 
-	@Test
-	public void init() throws Exception {
-		verify(functionManager).registerFunction(ExternalLogic.PERM_ADMIN);
-		verify(functionManager).registerFunction(ExternalLogic.PERM_SEND);
-	}
+    when(toolManager.getCurrentPlacement().getContext()).thenReturn(LOCATION_ID);
+    when(site.getTitle()).thenReturn(LOCATION_TITLE);
+    when(site.getReference()).thenReturn(LOCATION_ID);
+    when(siteService.getSite(LOCATION_ID)).thenReturn(site);
+    when(siteService.getSite(LOCATION_ID).getType()).thenReturn(SITE_TYPE);
+    when(userDirectoryService.getCurrentUser()).thenReturn(user);
+    when(sessionManager.getCurrentSessionUserId()).thenReturn(USER_ID);
+    when(userDirectoryService.getUser(USER_ID)).thenReturn(user);
+    when(user.getDisplayName()).thenReturn(USER_DISPLAY_NAME);
 
-	@Test
-	public void getCurrentLocationId() throws Exception {
-		assertEquals(LOCATION_ID, impl.getCurrentLocationId());
-	}
+    impl = new ExternalLogicImpl();
+    impl.setEmailService(emailService);
+    impl.setFunctionManager(functionManager);
+    impl.setMailArchiveService(mailArchiveService);
+    impl.setSecurityService(securityService);
+    impl.setSessionManager(sessionManager);
+    impl.setSiteService(siteService);
+    impl.setToolManager(toolManager);
+    impl.setUserDirectoryService(userDirectoryService);
+    impl.setServerConfigurationService(configService);
+    impl.setEventTrackingService(eventService);
+    impl.setEntityManager(entityManager);
+    impl.setContentHostingService(contentHostingService);
 
-	@Test
-	public void getCurrentSite() throws Exception {
-		Site s = impl.getCurrentSite();
-		assertNotNull(impl.getCurrentSite());
-		assertEquals(site, s);
-	}
+    impl.init();
+  }
 
-	@Test
-	public void cantGetCurrentSite() throws Exception {
-		reset(siteService);
+  @Test
+  public void init() throws Exception {
+    verify(functionManager).registerFunction(ExternalLogic.PERM_ADMIN);
+    verify(functionManager).registerFunction(ExternalLogic.PERM_SEND);
+  }
 
-		when(siteService.getSite(LOCATION_ID)).thenThrow(
-				new IdUnusedException(LOCATION_ID));
+  @Test
+  public void getCurrentLocationId() throws Exception {
+    assertEquals(LOCATION_ID, impl.getCurrentLocationId());
+  }
 
-		Site s = impl.getCurrentSite();
-		assertNull(s);
-	}
+  @Test
+  public void getCurrentSite() throws Exception {
+    Site s = impl.getCurrentSite();
+    assertNotNull(impl.getCurrentSite());
+    assertEquals(site, s);
+  }
 
-	@Test
-	public void getCurrentSiteTitle() throws Exception {
-		assertEquals(LOCATION_TITLE, impl.getCurrentSiteTitle());
-	}
+  @Test
+  public void cantGetCurrentSite() throws Exception {
+    reset(siteService);
 
-	@Test
-	public void getCurrentUser() throws Exception {
-		assertEquals(user, impl.getCurrentUser());
-	}
+    when(siteService.getSite(LOCATION_ID)).thenThrow(new IdUnusedException(LOCATION_ID));
 
-	@Test
-	public void getCurrentUserId() throws Exception {
-		assertEquals(USER_ID, impl.getCurrentUserId());
-	}
+    Site s = impl.getCurrentSite();
+    assertNull(s);
+  }
 
-	@Test
-	public void getSiteId() throws Exception {
-		assertEquals(LOCATION_ID, impl.getSiteID());
-	}
+  @Test
+  public void getCurrentSiteTitle() throws Exception {
+    assertEquals(LOCATION_TITLE, impl.getCurrentSiteTitle());
+  }
 
-	@Test
-	public void getSiteRealmId() throws Exception {
-		assertEquals("/site/" + LOCATION_ID, impl.getSiteRealmID());
-	}
+  @Test
+  public void getCurrentUser() throws Exception {
+    assertEquals(user, impl.getCurrentUser());
+  }
 
-	@Test
-	public void getSiteType() throws Exception {
-		assertEquals(SITE_TYPE, impl.getSiteType());
-	}
+  @Test
+  public void getCurrentUserId() throws Exception {
+    assertEquals(USER_ID, impl.getCurrentUserId());
+  }
 
-	@Test
-	public void cantGetSiteType() throws Exception {
-		reset(siteService);
-		when(siteService.getSite(LOCATION_ID)).thenThrow(
-				new IdUnusedException(LOCATION_ID));
+  @Test
+  public void getSiteId() throws Exception {
+    assertEquals(LOCATION_ID, impl.getSiteID());
+  }
 
-		String type = impl.getSiteType();
+  @Test
+  public void getSiteRealmId() throws Exception {
+    assertEquals("/site/" + LOCATION_ID, impl.getSiteRealmID());
+  }
 
-		assertNull(type);
-	}
+  @Test
+  public void getSiteType() throws Exception {
+    assertEquals(SITE_TYPE, impl.getSiteType());
+  }
 
-	@Test
-	public void getUser() throws Exception {
-		User u = impl.getUser(USER_ID);
-		assertNotNull(u);
-		assertEquals(user, u);
-	}
+  @Test
+  public void cantGetSiteType() throws Exception {
+    reset(siteService);
+    when(siteService.getSite(LOCATION_ID)).thenThrow(new IdUnusedException(LOCATION_ID));
 
-	@Test
-	public void cantGetUser() throws Exception {
-		reset(userDirectoryService);
-		when(userDirectoryService.getUser(USER_ID)).thenThrow(
-				new UserNotDefinedException(USER_ID));
-		User u = impl.getUser(USER_ID);
-		assertNull(u);
-	}
+    String type = impl.getSiteType();
 
-	@Test
-	public void getUserDisplayName() throws Exception {
-		assertEquals(USER_DISPLAY_NAME, impl.getUserDisplayName(USER_ID));
-	}
+    assertNull(type);
+  }
 
-	@Test
-	public void isUserSiteAdmin() {
-		when(
-				securityService
-						.unlock(USER_ID,
-								org.sakaiproject.site.api.SiteService.SECURE_UPDATE_SITE,
-								LOCATION_ID)).thenReturn(true)
-				.thenReturn(false);
-		assertTrue(impl.isUserSiteAdmin(USER_ID, LOCATION_ID));
-		assertFalse(impl.isUserSiteAdmin(USER_ID, LOCATION_ID));
-	}
+  @Test
+  public void getUser() throws Exception {
+    User u = impl.getUser(USER_ID);
+    assertNotNull(u);
+    assertEquals(user, u);
+  }
 
-	@Test
-	public void isUserAllowedInLocation() {
-		when(
-				securityService.unlock(isA(String.class), isA(String.class),
-						isA(String.class))).thenReturn(true).thenReturn(false);
-		assertTrue(impl.isUserAllowedInLocation(USER_ID, "perm1", LOCATION_ID));
-		assertFalse(impl.isUserAllowedInLocation(USER_ID, "perm2", LOCATION_ID));
-	}
+  @Test
+  public void cantGetUser() throws Exception {
+    reset(userDirectoryService);
+    when(userDirectoryService.getUser(USER_ID)).thenThrow(new UserNotDefinedException(USER_ID));
+    User u = impl.getUser(USER_ID);
+    assertNull(u);
+  }
 
-	@Test
-	public void isUserAdmin() {
-		when(securityService.isSuperUser(isA(String.class))).thenReturn(true)
-				.thenReturn(false);
-		assertTrue(impl.isUserAdmin(USER_ID));
-		assertFalse(impl.isUserAdmin(USER_ID));
-	}
+  @Test
+  public void getUserDisplayName() throws Exception {
+    assertEquals(USER_DISPLAY_NAME, impl.getUserDisplayName(USER_ID));
+  }
 
-	@Test
-	public void getPermissionKeys() {
-		assertNotNull(impl.getPermissionKeys());
-	}
+  @Test
+  public void isUserSiteAdmin() {
+    when(securityService.unlock(
+            USER_ID, org.sakaiproject.site.api.SiteService.SECURE_UPDATE_SITE, LOCATION_ID))
+        .thenReturn(true)
+        .thenReturn(false);
+    assertTrue(impl.isUserSiteAdmin(USER_ID, LOCATION_ID));
+    assertFalse(impl.isUserSiteAdmin(USER_ID, LOCATION_ID));
+  }
 
-	@Test(expected = MailsenderException.class)
-	public void sendMailNullFrom() throws Exception {
-		impl.sendEmail(null, null, null, null, null, null, null);
-		fail("Must define 'from'");
-	}
+  @Test
+  public void isUserAllowedInLocation() {
+    when(securityService.unlock(isA(String.class), isA(String.class), isA(String.class)))
+        .thenReturn(true)
+        .thenReturn(false);
+    assertTrue(impl.isUserAllowedInLocation(USER_ID, "perm1", LOCATION_ID));
+    assertFalse(impl.isUserAllowedInLocation(USER_ID, "perm2", LOCATION_ID));
+  }
 
-	@Test(expected = MailsenderException.class)
-	public void sendMailEmptyFrom() throws Exception {
-		impl.sendEmail(null, "", null, null, null, null, null);
-		fail("Must define 'from'");
-	}
+  @Test
+  public void isUserAdmin() {
+    when(securityService.isSuperUser(isA(String.class))).thenReturn(true).thenReturn(false);
+    assertTrue(impl.isUserAdmin(USER_ID));
+    assertFalse(impl.isUserAdmin(USER_ID));
+  }
 
-	@Test(expected = MailsenderException.class)
-	public void sendMailNullTo() throws Exception {
-		impl.sendEmail(null, "from@example.com", null, null, null, null,
-				null);
-		fail("Must define 'to'");
-	}
+  @Test
+  public void getPermissionKeys() {
+    assertNotNull(impl.getPermissionKeys());
+  }
 
-	@Test(expected = MailsenderException.class)
-	public void sendMailEmptyTo() throws Exception {
-		impl.sendEmail(null, "from@example.com", null,
-				new HashMap<String, String>(), null, null, null);
-		fail("Must define 'to'");
-	}
+  @Test(expected = MailsenderException.class)
+  public void sendMailNullFrom() throws Exception {
+    impl.sendEmail(null, null, null, null, null, null, null);
+    fail("Must define 'from'");
+  }
 
-	@Test
-	public void sendMailRequiredArgs() throws Exception {
-		HashMap<String, String> to = new HashMap<String, String>();
-		to.put("test", "test");
-		impl.sendEmail(null, "from@example.com", null, to, null, null, null);
-	}
+  @Test(expected = MailsenderException.class)
+  public void sendMailEmptyFrom() throws Exception {
+    impl.sendEmail(null, "", null, null, null, null, null);
+    fail("Must define 'from'");
+  }
 
-	@Test
-	public void emailArchiveIsNotAddedToSite() throws Exception {
-		MailArchiveChannel channel = mock(MailArchiveChannel.class);
-		MailArchiveMessageEdit msg = mock(MailArchiveMessageEdit.class);
-		MailArchiveMessageHeaderEdit header = mock(MailArchiveMessageHeaderEdit.class);
+  @Test(expected = MailsenderException.class)
+  public void sendMailNullTo() throws Exception {
+    impl.sendEmail(null, "from@example.com", null, null, null, null, null);
+    fail("Must define 'to'");
+  }
 
-		when(mailArchiveService.getMailArchiveChannel("channel"))
-				.thenThrow(new PermissionException(null, null, null)) // #1
-				.thenReturn(null) // #2
-				.thenReturn(channel); // #3
-		when(channel.addMessage())
-				.thenThrow(new PermissionException(null, null, null)) // #3
-				.thenReturn(msg); // #4
-		when(msg.getMailArchiveHeaderEdit()).thenReturn(header);
+  @Test(expected = MailsenderException.class)
+  public void sendMailEmptyTo() throws Exception {
+    impl.sendEmail(null, "from@example.com", null, new HashMap<String, String>(), null, null, null);
+    fail("Must define 'to'");
+  }
 
-		// #1
-		assertFalse("Permission exception from getMailArchiveChannel() should return false",
-				impl.addToArchive(null, "channel", null, null, null, null));
-		// #2
-		assertFalse("Need a non-null channel",
-				impl.addToArchive(null, "channel", null, null, null, null));
-		// #3
-		assertFalse("Permission exception from addMessage() should return false",
-				impl.addToArchive(null, "channel", null, null, null, null));
-		// #4
-		assertTrue(impl.addToArchive(null, "channel", null, null, null, null));
+  @Test
+  public void sendMailRequiredArgs() throws Exception {
+    HashMap<String, String> to = new HashMap<String, String>();
+    to.put("test", "test");
+    impl.sendEmail(null, "from@example.com", null, to, null, null, null);
+  }
 
-		verify(channel).commitMessage(eq(msg), eq(NotificationService.NOTI_NONE));
-	}
+  @Test
+  public void emailArchiveIsNotAddedToSite() throws Exception {
+    MailArchiveChannel channel = mock(MailArchiveChannel.class);
+    MailArchiveMessageEdit msg = mock(MailArchiveMessageEdit.class);
+    MailArchiveMessageHeaderEdit header = mock(MailArchiveMessageHeaderEdit.class);
 
-	@Test
-	public void sendEmailToArchiveWithAttachments() throws Exception {
-		// Simple test of adding email to archive.
-		MailArchiveChannel channel = mock(MailArchiveChannel.class);
-		MailArchiveMessageEdit message = mock(MailArchiveMessageEdit.class);
-		MailArchiveMessageHeaderEdit headers = mock(MailArchiveMessageHeaderEdit.class);
+    when(mailArchiveService.getMailArchiveChannel("channel"))
+        .thenThrow(new PermissionException(null, null, null)) // #1
+        .thenReturn(null) // #2
+        .thenReturn(channel); // #3
+    when(channel.addMessage())
+        .thenThrow(new PermissionException(null, null, null)) // #3
+        .thenReturn(msg); // #4
+    when(msg.getMailArchiveHeaderEdit()).thenReturn(header);
 
-		when(channel.addMessage()).thenReturn(message);
-		when(message.getMailArchiveHeaderEdit()).thenReturn(headers);
-		when(message.getId()).thenReturn("messageId");
+    // #1
+    assertFalse(
+        "Permission exception from getMailArchiveChannel() should return false",
+        impl.addToArchive(null, "channel", null, null, null, null));
+    // #2
+    assertFalse(
+        "Need a non-null channel", impl.addToArchive(null, "channel", null, null, null, null));
+    // #3
+    assertFalse(
+        "Permission exception from addMessage() should return false",
+        impl.addToArchive(null, "channel", null, null, null, null));
+    // #4
+    assertTrue(impl.addToArchive(null, "channel", null, null, null, null));
 
-		when(channel.getContext()).thenReturn("siteId");
+    verify(channel).commitMessage(eq(msg), eq(NotificationService.NOTI_NONE));
+  }
 
-		ContentResource resource = mock(ContentResource.class);
-		ResourcePropertiesEdit attachmentProperties = mock(ResourcePropertiesEdit.class);
+  @Test
+  public void sendEmailToArchiveWithAttachments() throws Exception {
+    // Simple test of adding email to archive.
+    MailArchiveChannel channel = mock(MailArchiveChannel.class);
+    MailArchiveMessageEdit message = mock(MailArchiveMessageEdit.class);
+    MailArchiveMessageHeaderEdit headers = mock(MailArchiveMessageHeaderEdit.class);
 
-		when(contentHostingService.newResourceProperties()).thenReturn(attachmentProperties);
-		when(contentHostingService.addAttachmentResource(
-				anyString(), anyString(), eq(null), anyString(), any(InputStream.class), any(ResourceProperties.class)
-		)).thenReturn(resource);
-		when(resource.getReference()).thenReturn("attachmentReference");
+    when(channel.addMessage()).thenReturn(message);
+    when(message.getMailArchiveHeaderEdit()).thenReturn(headers);
+    when(message.getId()).thenReturn("messageId");
 
-		Reference ref = mock(Reference.class);
-		when(entityManager.newReference("attachmentReference")).thenReturn(ref);
+    when(channel.getContext()).thenReturn("siteId");
 
-		when(mailArchiveService.getMailArchiveChannel("channel")).thenReturn(channel);
+    ContentResource resource = mock(ContentResource.class);
+    ResourcePropertiesEdit attachmentProperties = mock(ResourcePropertiesEdit.class);
 
-		DataSource dataSource = mock(DataSource.class);
-		when(dataSource.getInputStream()).thenReturn(new ByteArrayInputStream("Hello World".getBytes("UTF-8")));
-		Attachment attachment = mock(Attachment.class);
-		when(attachment.getContentTypeHeader()).thenReturn("text/plain");
-		when(attachment.getFilename()).thenReturn("test.txt");
-		when(attachment.getDataSource()).thenReturn(dataSource);
+    when(contentHostingService.newResourceProperties()).thenReturn(attachmentProperties);
+    when(contentHostingService.addAttachmentResource(
+            anyString(),
+            anyString(),
+            eq(null),
+            anyString(),
+            any(InputStream.class),
+            any(ResourceProperties.class)))
+        .thenReturn(resource);
+    when(resource.getReference()).thenReturn("attachmentReference");
 
-		impl.addToArchive(null, "channel", "sender@example.com", "Subject", "Body Message",
-				Collections.singletonList(attachment));
+    Reference ref = mock(Reference.class);
+    when(entityManager.newReference("attachmentReference")).thenReturn(ref);
 
-		verify(channel).commitMessage(message, NotificationService.NOTI_NONE);
-		verify(headers).addAttachment(ref);
-	}
+    when(mailArchiveService.getMailArchiveChannel("channel")).thenReturn(channel);
+
+    DataSource dataSource = mock(DataSource.class);
+    when(dataSource.getInputStream())
+        .thenReturn(new ByteArrayInputStream("Hello World".getBytes("UTF-8")));
+    Attachment attachment = mock(Attachment.class);
+    when(attachment.getContentTypeHeader()).thenReturn("text/plain");
+    when(attachment.getFilename()).thenReturn("test.txt");
+    when(attachment.getDataSource()).thenReturn(dataSource);
+
+    impl.addToArchive(
+        null,
+        "channel",
+        "sender@example.com",
+        "Subject",
+        "Body Message",
+        Collections.singletonList(attachment));
+
+    verify(channel).commitMessage(message, NotificationService.NOTI_NONE);
+    verify(headers).addAttachment(ref);
+  }
 }

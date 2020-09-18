@@ -1,24 +1,21 @@
-/**********************************************************************************
- * $URL$
- * $Id$
- ***********************************************************************************
+/**
+ * ******************************************************************************** $URL$ $Id$
+ * **********************************************************************************
  *
- * Copyright (c) 2006, 2008 The Sakai Foundation
+ * <p>Copyright (c) 2006, 2008 The Sakai Foundation
  *
- * Licensed under the Educational Community License, Version 2.0 (the "License");
- * you may not use this file except in compliance with the License.
- * You may obtain a copy of the License at
+ * <p>Licensed under the Educational Community License, Version 2.0 (the "License"); you may not use
+ * this file except in compliance with the License. You may obtain a copy of the License at
  *
- *       http://www.opensource.org/licenses/ECL-2.0
+ * <p>http://www.opensource.org/licenses/ECL-2.0
  *
- * Unless required by applicable law or agreed to in writing, software
- * distributed under the License is distributed on an "AS IS" BASIS,
- * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
- * See the License for the specific language governing permissions and
+ * <p>Unless required by applicable law or agreed to in writing, software distributed under the
+ * License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either
+ * express or implied. See the License for the specific language governing permissions and
  * limitations under the License.
  *
- **********************************************************************************/
-
+ * <p>********************************************************************************
+ */
 package org.sakaiproject.importer.impl.translators;
 
 import org.sakaiproject.importer.api.IMSResourceTranslator;
@@ -29,20 +26,19 @@ import org.w3c.dom.Node;
 
 public class CCAssessmentTranslator implements IMSResourceTranslator {
 
-	public String getTypeName() {
-		return "imsqti_xmlv1p2/imscc_xmlv1p0/assessment";
-	}
+  public String getTypeName() {
+    return "imsqti_xmlv1p2/imscc_xmlv1p0/assessment";
+  }
 
-	public Importable translate(Node resourceNode, Document descriptor,
-			String contextPath, String archiveBasePath) {
-		Assessment rv = new Assessment();
-		rv.setQti(descriptor);
-		rv.setVersion("1.2");
-		return rv;
-	}
+  public Importable translate(
+      Node resourceNode, Document descriptor, String contextPath, String archiveBasePath) {
+    Assessment rv = new Assessment();
+    rv.setQti(descriptor);
+    rv.setVersion("1.2");
+    return rv;
+  }
 
-	public boolean processResourceChildren() {
-		return false;
-	}
-
+  public boolean processResourceChildren() {
+    return false;
+  }
 }

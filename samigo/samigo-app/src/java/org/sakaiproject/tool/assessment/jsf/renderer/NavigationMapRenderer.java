@@ -1,91 +1,74 @@
-/**********************************************************************************
- * $URL$
- * $Id$
- ***********************************************************************************
+/**
+ * ******************************************************************************** $URL$ $Id$
+ * **********************************************************************************
  *
- * Copyright (c) 2004, 2005, 2006, 2008, 2009 The Sakai Foundation
+ * <p>Copyright (c) 2004, 2005, 2006, 2008, 2009 The Sakai Foundation
  *
- * Licensed under the Educational Community License, Version 2.0 (the "License");
- * you may not use this file except in compliance with the License.
- * You may obtain a copy of the License at
+ * <p>Licensed under the Educational Community License, Version 2.0 (the "License"); you may not use
+ * this file except in compliance with the License. You may obtain a copy of the License at
  *
- *       http://www.opensource.org/licenses/ECL-2.0
+ * <p>http://www.opensource.org/licenses/ECL-2.0
  *
- * Unless required by applicable law or agreed to in writing, software
- * distributed under the License is distributed on an "AS IS" BASIS,
- * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
- * See the License for the specific language governing permissions and
+ * <p>Unless required by applicable law or agreed to in writing, software distributed under the
+ * License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either
+ * express or implied. See the License for the specific language governing permissions and
  * limitations under the License.
  *
- **********************************************************************************/
-
-
-
-
+ * <p>********************************************************************************
+ */
 package org.sakaiproject.tool.assessment.jsf.renderer;
 
 import java.io.IOException;
+import java.util.Iterator;
+import java.util.Map;
 import javax.faces.component.UIComponent;
 import javax.faces.component.UIOutput;
 import javax.faces.context.FacesContext;
 import javax.faces.context.ResponseWriter;
-import javax.faces.render.Renderer;
 import javax.faces.el.ValueBinding;
-import java.util.Map;
-import java.util.Set;
-import java.util.Iterator;
+import javax.faces.render.Renderer;
 
 /**
- * <p>Description: </p>
- * <p>Render a stylesheet link for the value of our component's
- * <code>path</code> attribute, prefixed by the context path of this
- * web application.</p>
- * <p>  Based on example code by Sun Microsystems. </p>
- * <p>Copyright: Copyright (c) 2004</p>
- * <p>Organization: Sakai Project</p>
+ * Description:
+ *
+ * <p>Render a stylesheet link for the value of our component's <code>path</code> attribute,
+ * prefixed by the context path of this web application.
+ *
+ * <p>Based on example code by Sun Microsystems.
+ *
+ * <p>Copyright: Copyright (c) 2004
+ *
+ * <p>Organization: Sakai Project
+ *
  * @author Ed Smiley
  * @version $Id$
  */
+public class NavigationMapRenderer extends Renderer {
 
-public class NavigationMapRenderer extends Renderer
-{
-
-  public boolean supportsComponentType(UIComponent component)
-  {
+  public boolean supportsComponentType(UIComponent component) {
     return (component instanceof UIOutput);
   }
 
-  public void decode(FacesContext context, UIComponent component)
-  {
-  }
+  public void decode(FacesContext context, UIComponent component) {}
 
-  public void encodeBegin(FacesContext context, UIComponent component)
-    throws IOException
-  {
+  public void encodeBegin(FacesContext context, UIComponent component) throws IOException {
     ;
   }
 
-  public void encodeChildren(FacesContext context, UIComponent component)
-    throws IOException
-  {
+  public void encodeChildren(FacesContext context, UIComponent component) throws IOException {
     ;
   }
 
   /**
-   * <p>Render a relative HTML <code>&lt;link&gt;</code> element for a
-   * <code>text/css</code> stylesheet at the specified context-relative
-   * path.</p>
+   * Render a relative HTML <code>&lt;link&gt;</code> element for a <code>text/css</code> stylesheet
+   * at the specified context-relative path.
    *
-   * @param context   FacesContext for the request we are processing
+   * @param context FacesContext for the request we are processing
    * @param component UIComponent to be rendered
-   *
-     * @throws IOException          if an input/output error occurs while rendering
-   * @throws NullPointerException if <code>context</code>
-   *                              or <code>component</code> is null
+   * @throws IOException if an input/output error occurs while rendering
+   * @throws NullPointerException if <code>context</code> or <code>component</code> is null
    */
-  public void encodeEnd(FacesContext context, UIComponent component)
-    throws IOException
-  {
+  public void encodeEnd(FacesContext context, UIComponent component) throws IOException {
 
     ResponseWriter writer = context.getResponseWriter();
     Map map = (Map) get(context, component, "map");
@@ -99,31 +82,29 @@ public class NavigationMapRenderer extends Renderer
 
     String contextPath = context.getExternalContext().getRequestContextPath();
 
-    if (style!=null && style.length()!=0)
-    {
-      writer.write("<span class=\"" + style+ "\">");
+    if (style != null && style.length() != 0) {
+      writer.write("<span class=\"" + style + "\">");
     }
 
-    String sep = ""; 
+    String sep = "";
 
-    for (Iterator it = map.entrySet().iterator(); it.hasNext();) {
-    	writer.write(sep);
-    	Map.Entry entry = (Map.Entry) it.next();
-    	String key = (String)entry.getKey();
-    	String value = (String)entry.getValue();
-    	writeLink(writer, component, key, value, contextPath, linkStyle);
-    	sep = separator;
+    for (Iterator it = map.entrySet().iterator(); it.hasNext(); ) {
+      writer.write(sep);
+      Map.Entry entry = (Map.Entry) it.next();
+      String key = (String) entry.getKey();
+      String value = (String) entry.getValue();
+      writeLink(writer, component, key, value, contextPath, linkStyle);
+      sep = separator;
     }
 
-    if (style!=null && style.length()!=0)
-    {
+    if (style != null && style.length() != 0) {
       writer.write("</span>");
     }
-
   }
 
   /**
    * Write one link
+   *
    * @param writer the writer for output
    * @param component the component
    * @param text the text of the link
@@ -131,24 +112,25 @@ public class NavigationMapRenderer extends Renderer
    * @param path the context path
    * @throws IOException
    */
-  private void writeLink(ResponseWriter writer, UIComponent component,
-    String text, String link, String path, String styleClass) throws IOException
-  {
+  private void writeLink(
+      ResponseWriter writer,
+      UIComponent component,
+      String text,
+      String link,
+      String path,
+      String styleClass)
+      throws IOException {
     writer.write("&nbsp;");
     writer.startElement("a", component);
     // if javascript create onclick handler, else regular link
-    if (link.toLowerCase().startsWith("javascript"))
-    {
+    if (link.toLowerCase().startsWith("javascript")) {
       writer.writeAttribute("href", "#", null);
       writer.writeAttribute("onclick", link, null);
-    }
-    else
-    {
-      writer.writeAttribute("href", path  + "/" + link, null);
+    } else {
+      writer.writeAttribute("href", path + "/" + link, null);
     }
 
-    if (styleClass != null)
-    {
+    if (styleClass != null) {
       writer.writeAttribute("class", styleClass, "styleClass");
     }
     writer.writeText(text, null);
@@ -157,24 +139,17 @@ public class NavigationMapRenderer extends Renderer
   }
 
   /**
-   *
    * @param context FacesContext
    * @param component UIComponent
    * @param name String
    * @return Object
    */
-  private static Object get(FacesContext context, UIComponent component,
-    String name)
-  {
+  private static Object get(FacesContext context, UIComponent component, String name) {
     ValueBinding binding = component.getValueBinding(name);
-    if (binding != null)
-    {
+    if (binding != null) {
       return binding.getValue(context);
-    }
-    else
-    {
+    } else {
       return component.getAttributes().get(name);
     }
   }
-
 }

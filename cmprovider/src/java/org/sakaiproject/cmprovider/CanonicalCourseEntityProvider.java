@@ -1,22 +1,19 @@
 /**
  * Copyright (c) 2015 The Apereo Foundation
  *
- * Licensed under the Educational Community License, Version 2.0 (the "License");
- * you may not use this file except in compliance with the License.
- * You may obtain a copy of the License at
+ * <p>Licensed under the Educational Community License, Version 2.0 (the "License"); you may not use
+ * this file except in compliance with the License. You may obtain a copy of the License at
  *
- *             http://opensource.org/licenses/ecl2
+ * <p>http://opensource.org/licenses/ecl2
  *
- * Unless required by applicable law or agreed to in writing, software
- * distributed under the License is distributed on an "AS IS" BASIS,
- * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
- * See the License for the specific language governing permissions and
+ * <p>Unless required by applicable law or agreed to in writing, software distributed under the
+ * License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either
+ * express or implied. See the License for the specific language governing permissions and
  * limitations under the License.
  */
 package org.sakaiproject.cmprovider;
 
 import java.util.List;
-
 import org.sakaiproject.cmprovider.data.CanonicalCourseData;
 import org.sakaiproject.coursemanagement.api.CanonicalCourse;
 import org.sakaiproject.entitybroker.EntityReference;
@@ -24,15 +21,15 @@ import org.sakaiproject.entitybroker.entityprovider.search.Search;
 
 /**
  * Provides a REST API for working with canonical courses.
- * @see CanonicalCourse
  *
- * @author Christopher Schauer 
+ * @see CanonicalCourse
+ * @author Christopher Schauer
  */
 public class CanonicalCourseEntityProvider extends AbstractCmEntityProvider {
   public String getEntityPrefix() {
     return "cm-canonical-course";
   }
-  
+
   @Override
   public boolean entityExists(String id) {
     return cmService.isCanonicalCourseDefined(id);
@@ -51,6 +48,7 @@ public class CanonicalCourseEntityProvider extends AbstractCmEntityProvider {
 
   /**
    * Create a new canonical course. Wraps CourseManagementAdministration.createCanonicalCourse.
+   *
    * @see CourseManagementAdministration#createCanonicalCourse
    * @see CanonicalCourseData
    */
@@ -61,6 +59,7 @@ public class CanonicalCourseEntityProvider extends AbstractCmEntityProvider {
 
   /**
    * Update a canonical course. Wraps CourseManagementAdministration.updateCanonicalCourse.
+   *
    * @see CourseManagementAdministration#updateCanonicalCourse
    * @see CanonicalCourseData
    */
@@ -74,6 +73,7 @@ public class CanonicalCourseEntityProvider extends AbstractCmEntityProvider {
 
   /**
    * Get a canonical course by eid. Wraps CourseManageService.getCanonicalCourse.
+   *
    * @see CourseManagementService#getCanonicalCourse
    */
   public Object get(String eid) {
@@ -83,6 +83,7 @@ public class CanonicalCourseEntityProvider extends AbstractCmEntityProvider {
 
   /**
    * Delete a canonical course by eid. Wraps CourseManagementAdministration.removeCanonicalCourse.
+   *
    * @see CourseManagementAdministration#removeCanonicalCourse
    */
   public void delete(String eid) {

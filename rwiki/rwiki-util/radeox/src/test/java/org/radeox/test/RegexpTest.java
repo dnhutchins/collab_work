@@ -27,7 +27,6 @@ import java.io.FileInputStream;
 import java.io.InputStreamReader;
 import java.io.PrintStream;
 import java.io.UnsupportedEncodingException;
-
 import lombok.extern.slf4j.Slf4j;
 import org.radeox.EngineManager;
 import org.radeox.api.engine.RenderEngine;
@@ -35,51 +34,42 @@ import org.radeox.api.engine.context.RenderContext;
 import org.radeox.engine.context.BaseRenderContext;
 
 @Slf4j
-public class RegexpTest
-{
-	public static void main(String[] args)
-	{
-		// log.info("Press enter ...");
-		// try {
-		// new BufferedReader(new InputStreamReader(System.in)).readLine();
-		// } catch (IOException e) {
-		// // ignore errors
-		// }
+public class RegexpTest {
+  public static void main(String[] args) {
+    // log.info("Press enter ...");
+    // try {
+    // new BufferedReader(new InputStreamReader(System.in)).readLine();
+    // } catch (IOException e) {
+    // // ignore errors
+    // }
 
-		String file = args.length > 0 ? args[0] : "conf/wiki.txt";
-		try
-		{
-			System.setOut(new PrintStream(System.out, true, "UTF-8"));
-		}
-		catch (UnsupportedEncodingException e)
-		{
-			// this should never happen
-		}
+    String file = args.length > 0 ? args[0] : "conf/wiki.txt";
+    try {
+      System.setOut(new PrintStream(System.out, true, "UTF-8"));
+    } catch (UnsupportedEncodingException e) {
+      // this should never happen
+    }
 
-		StringBuffer tmp = new StringBuffer();
-		try
-		{
-			BufferedReader reader = new BufferedReader(new InputStreamReader(
-					new FileInputStream(file), "UTF-8"));
-			char[] buffer = new char[1024];
-			int n = 0;
-			while ((n = reader.read(buffer)) != -1)
-			{
-				tmp.append(buffer, 0, n);
-			}
-		}
-		catch (Exception e)
-		{
-			log.error("File not found: " + e.getMessage());
-		}
+    StringBuffer tmp = new StringBuffer();
+    try {
+      BufferedReader reader =
+          new BufferedReader(new InputStreamReader(new FileInputStream(file), "UTF-8"));
+      char[] buffer = new char[1024];
+      int n = 0;
+      while ((n = reader.read(buffer)) != -1) {
+        tmp.append(buffer, 0, n);
+      }
+    } catch (Exception e) {
+      log.error("File not found: " + e.getMessage());
+    }
 
-		String content = tmp.toString();
+    String content = tmp.toString();
 
-		log.info(content);
+    log.info(content);
 
-		RenderContext context = new BaseRenderContext();
-		RenderEngine engine = EngineManager.getInstance();
+    RenderContext context = new BaseRenderContext();
+    RenderEngine engine = EngineManager.getInstance();
 
-		log.info(engine.render(content, context));
-	}
+    log.info(engine.render(content, context));
+  }
 }

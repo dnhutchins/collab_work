@@ -1,23 +1,23 @@
-/**********************************************************************************
- * $URL: https://source.sakaiproject.org/svn/web/trunk/web-impl/impl/src/java/org/sakaiproject/web/impl/WebServiceImpl.java$
+/**
+ * ******************************************************************************** $URL:
+ * https://source.sakaiproject.org/svn/web/trunk/web-impl/impl/src/java/org/sakaiproject/web/impl/WebServiceImpl.java$
  * $Id: WebServiceImpl.java 39315 2007-12-15 18:08:26Z cwen@iupui.edu $
- ***********************************************************************************
+ * **********************************************************************************
  *
- * Copyright (c) 2003, 2004, 2005, 2006, 2007, 2008 The Sakai Foundation
+ * <p>Copyright (c) 2003, 2004, 2005, 2006, 2007, 2008 The Sakai Foundation
  *
- * Licensed under the Educational Community License, Version 2.0 (the "License");
- * you may not use this file except in compliance with the License.
- * You may obtain a copy of the License at
+ * <p>Licensed under the Educational Community License, Version 2.0 (the "License"); you may not use
+ * this file except in compliance with the License. You may obtain a copy of the License at
  *
- *       http://www.opensource.org/licenses/ECL-2.0
+ * <p>http://www.opensource.org/licenses/ECL-2.0
  *
- * Unless required by applicable law or agreed to in writing, software
- * distributed under the License is distributed on an "AS IS" BASIS,
- * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
- * See the License for the specific language governing permissions and
+ * <p>Unless required by applicable law or agreed to in writing, software distributed under the
+ * License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either
+ * express or implied. See the License for the specific language governing permissions and
  * limitations under the License.
  *
- **********************************************************************************/
+ * <p>********************************************************************************
+ */
 package org.sakaiproject.web.impl;
 
 import java.util.Collection;
@@ -27,15 +27,8 @@ import java.util.Map;
 import java.util.Set;
 import java.util.Stack;
 import java.util.Vector;
-
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.codec.binary.Base64;
-import org.w3c.dom.DOMException;
-import org.w3c.dom.Document;
-import org.w3c.dom.Element;
-import org.w3c.dom.Node;
-import org.w3c.dom.NodeList;
-
 import org.sakaiproject.entity.api.Entity;
 import org.sakaiproject.entity.api.EntityTransferrer;
 import org.sakaiproject.entity.api.HttpAccess;
@@ -46,503 +39,494 @@ import org.sakaiproject.exception.IdUnusedException;
 import org.sakaiproject.site.api.Site;
 import org.sakaiproject.site.api.SitePage;
 import org.sakaiproject.site.api.ToolConfiguration;
+import org.sakaiproject.site.cover.SiteService;
 import org.sakaiproject.tool.api.Tool;
 import org.sakaiproject.tool.api.ToolSession;
 import org.sakaiproject.tool.cover.SessionManager;
 import org.sakaiproject.tool.cover.ToolManager;
-import org.sakaiproject.site.cover.SiteService;
 import org.sakaiproject.web.api.WebService;
+import org.w3c.dom.DOMException;
+import org.w3c.dom.Document;
+import org.w3c.dom.Element;
+import org.w3c.dom.Node;
+import org.w3c.dom.NodeList;
 
 @Slf4j
-public class WebServiceImpl implements WebService, EntityTransferrer
-{
+public class WebServiceImpl implements WebService, EntityTransferrer {
 
-	private static final String TOOL_ID = "sakai.iframe";
-	
-	private static final String WEB_CONTENT = "web_content";
-	private static final String REDIRECT_TAB = "redirect_tab";
-	private static final String WEB_CONTENT_TITLE = "title";
-	private static final String WEB_CONTENT_URL = "url";
-	private static final String PAGE_TITLE = "page_title";
-	private static final String NEW_WINDOW = "open_in_new_window";
-	private static final String ARCHIVE_VERSION = "2.4"; // in case new features are added in future exports
-	
-	private static final String VERSION_ATTR = "version";
-	private static final String WEB_CONTENT_URL_PROP = "source";
-	private static final String HEIGHT_PROP = "height";
-	private static final String CUSTOM_ICON_PROP = "imsti.fa_icon";
-	private static final String PORTAL_VISIBLE_PROP = "sakai-portal:visible";
-	private static final String SPECIAL_PROP = "special";
-	
-	public static final String ATTR_TOP_REFRESH = "sakai.vppa.top.refresh";
-	
-	public void init()
-	{
-		log.debug("init()");
+  private static final String TOOL_ID = "sakai.iframe";
 
-		// register as an entity producer
-		EntityManager.registerEntityProducer(this, REFERENCE_ROOT);
+  private static final String WEB_CONTENT = "web_content";
+  private static final String REDIRECT_TAB = "redirect_tab";
+  private static final String WEB_CONTENT_TITLE = "title";
+  private static final String WEB_CONTENT_URL = "url";
+  private static final String PAGE_TITLE = "page_title";
+  private static final String NEW_WINDOW = "open_in_new_window";
+  private static final String ARCHIVE_VERSION =
+      "2.4"; // in case new features are added in future exports
 
-	} // init
-	
-	
-	public String archive(String siteId, Document doc, Stack stack, String archivePath, List attachments)
-	{
-		StringBuilder results = new StringBuilder();
+  private static final String VERSION_ATTR = "version";
+  private static final String WEB_CONTENT_URL_PROP = "source";
+  private static final String HEIGHT_PROP = "height";
+  private static final String CUSTOM_ICON_PROP = "imsti.fa_icon";
+  private static final String PORTAL_VISIBLE_PROP = "sakai-portal:visible";
+  private static final String SPECIAL_PROP = "special";
 
-		Base64 codec = new Base64();
-		try
-		{
-			int count = 0;
-			results.append("archiving " + getLabel() + " context "
-					+ Entity.SEPARATOR + siteId + Entity.SEPARATOR
-					+ SiteService.MAIN_CONTAINER + ".\n");
-			// start with an element with our very own (service) name
-			Element element = doc.createElement(SERVICE_NAME);
-			element.setAttribute(VERSION_ATTR, ARCHIVE_VERSION);
-			((Element) stack.peek()).appendChild(element);
-			stack.push(element);
-			if (siteId != null && siteId.trim().length() > 0)
-			{
-				Element webContentEl = doc.createElement(WEB_CONTENT);
+  public static final String ATTR_TOP_REFRESH = "sakai.vppa.top.refresh";
 
-				Site site = SiteService.getSite(siteId);
-				List sitePages = site.getPages();
+  public void init() {
+    log.debug("init()");
 
-				if (sitePages != null && !sitePages.isEmpty()) {
-					Iterator pageIter = sitePages.iterator();
-					while (pageIter.hasNext()) {
-						SitePage currPage = (SitePage) pageIter.next();
+    // register as an entity producer
+    EntityManager.registerEntityProducer(this, REFERENCE_ROOT);
+  } // init
 
-						List toolList = currPage.getTools();
-						Iterator toolIter = toolList.iterator();
-						while (toolIter.hasNext()) {
-							ToolConfiguration toolConfig = (ToolConfiguration)toolIter.next();
-							
-							// we do not want to archive "special" uses of sakai.iframe, such as worksite info
-							String special = toolConfig.getPlacementConfig().getProperty(SPECIAL_PROP);
+  public String archive(
+      String siteId, Document doc, Stack stack, String archivePath, List attachments) {
+    StringBuilder results = new StringBuilder();
 
-							if (toolConfig.getToolId().equals(TOOL_ID) && special == null) {
-								Element webContentData = doc.createElement(REDIRECT_TAB);
-								count++;
+    Base64 codec = new Base64();
+    try {
+      int count = 0;
+      results.append(
+          "archiving "
+              + getLabel()
+              + " context "
+              + Entity.SEPARATOR
+              + siteId
+              + Entity.SEPARATOR
+              + SiteService.MAIN_CONTAINER
+              + ".\n");
+      // start with an element with our very own (service) name
+      Element element = doc.createElement(SERVICE_NAME);
+      element.setAttribute(VERSION_ATTR, ARCHIVE_VERSION);
+      ((Element) stack.peek()).appendChild(element);
+      stack.push(element);
+      if (siteId != null && siteId.trim().length() > 0) {
+        Element webContentEl = doc.createElement(WEB_CONTENT);
 
-								String contentUrl = toolConfig.getPlacementConfig().getProperty(WEB_CONTENT_URL_PROP);
-								String toolTitle = toolConfig.getTitle();
-								String pageTitle = currPage.getTitle();
-								String height = toolConfig.getPlacementConfig().getProperty(HEIGHT_PROP);
+        Site site = SiteService.getSite(siteId);
+        List sitePages = site.getPages();
 
-								webContentData.setAttribute(NEW_WINDOW, new Boolean(currPage.isPopUp()).toString());
+        if (sitePages != null && !sitePages.isEmpty()) {
+          Iterator pageIter = sitePages.iterator();
+          while (pageIter.hasNext()) {
+            SitePage currPage = (SitePage) pageIter.next();
 
-								try {
-									String encoded = new String(codec.encode(contentUrl.getBytes("UTF-8")),"UTF-8");
-									webContentData.setAttribute(WEB_CONTENT_URL, encoded);
-								}
-								catch(Exception e) {
-									log.warn("Encode Web Content URL - " + e);
-								}
+            List toolList = currPage.getTools();
+            Iterator toolIter = toolList.iterator();
+            while (toolIter.hasNext()) {
+              ToolConfiguration toolConfig = (ToolConfiguration) toolIter.next();
 
-								try {
-									String encoded = new String(codec.encode(toolTitle.getBytes("UTF-8")),"UTF-8");
-									webContentData.setAttribute(WEB_CONTENT_TITLE, encoded);
-								}
-								catch(Exception e) {
-									log.warn("Encode Web Content Tool Title - " + e);
-								}
+              // we do not want to archive "special" uses of sakai.iframe, such as worksite info
+              String special = toolConfig.getPlacementConfig().getProperty(SPECIAL_PROP);
 
-								if (height != null) {
-									webContentData.setAttribute(HEIGHT_PROP, height);
-								}
+              if (toolConfig.getToolId().equals(TOOL_ID) && special == null) {
+                Element webContentData = doc.createElement(REDIRECT_TAB);
+                count++;
 
-								try {
-									String encoded = new String(codec.encode(pageTitle.getBytes("UTF-8")),"UTF-8");
-									webContentData.setAttribute(PAGE_TITLE, encoded);
-								}
-								catch(Exception e) {
-									log.warn("Encode Web Content Page Title - " + e);
-								}
+                String contentUrl =
+                    toolConfig.getPlacementConfig().getProperty(WEB_CONTENT_URL_PROP);
+                String toolTitle = toolConfig.getTitle();
+                String pageTitle = currPage.getTitle();
+                String height = toolConfig.getPlacementConfig().getProperty(HEIGHT_PROP);
 
-								if (height != null) {
-									webContentData.setAttribute(HEIGHT_PROP, height);
-								}
+                webContentData.setAttribute(NEW_WINDOW, new Boolean(currPage.isPopUp()).toString());
 
-								webContentEl.appendChild(webContentData);
-							}
-						}		  
-					}
-					results.append("archiving " + getLabel() + ": (" + count
-							+ ") web content items archived successfully.\n");
-				}
+                try {
+                  String encoded = new String(codec.encode(contentUrl.getBytes("UTF-8")), "UTF-8");
+                  webContentData.setAttribute(WEB_CONTENT_URL, encoded);
+                } catch (Exception e) {
+                  log.warn("Encode Web Content URL - " + e);
+                }
 
-				else {
-					results.append("archiving " + getLabel()
-							+ ": empty web content archived.\n");
-				}
+                try {
+                  String encoded = new String(codec.encode(toolTitle.getBytes("UTF-8")), "UTF-8");
+                  webContentData.setAttribute(WEB_CONTENT_TITLE, encoded);
+                } catch (Exception e) {
+                  log.warn("Encode Web Content Tool Title - " + e);
+                }
 
-				((Element) stack.peek()).appendChild(webContentEl);
-				stack.push(webContentEl);
-			}
-			stack.pop();
+                if (height != null) {
+                  webContentData.setAttribute(HEIGHT_PROP, height);
+                }
 
-		}
-		catch (DOMException e)
-		{
-			log.error(e.getMessage(), e);
-		}
-		catch (IdUnusedException e)
-		{
-			log.error(e.getMessage(), e);
-		}
-		catch (Exception e)
-		{
-			log.error(e.getMessage(), e);
-		}
-		return results.toString();
-	}
+                try {
+                  String encoded = new String(codec.encode(pageTitle.getBytes("UTF-8")), "UTF-8");
+                  webContentData.setAttribute(PAGE_TITLE, encoded);
+                } catch (Exception e) {
+                  log.warn("Encode Web Content Page Title - " + e);
+                }
 
-	public Entity getEntity(Reference ref)
-	{
-		// TODO Auto-generated method stub
-		return null;
-	}
+                if (height != null) {
+                  webContentData.setAttribute(HEIGHT_PROP, height);
+                }
 
-	public Collection getEntityAuthzGroups(Reference ref)
-	{
-		// TODO Auto-generated method stub
-		return null;
-	}
+                webContentEl.appendChild(webContentData);
+              }
+            }
+          }
+          results.append(
+              "archiving "
+                  + getLabel()
+                  + ": ("
+                  + count
+                  + ") web content items archived successfully.\n");
+        } else {
+          results.append("archiving " + getLabel() + ": empty web content archived.\n");
+        }
 
-	public String getEntityDescription(Reference ref)
-	{
-		// TODO Auto-generated method stub
-		return null;
-	}
+        ((Element) stack.peek()).appendChild(webContentEl);
+        stack.push(webContentEl);
+      }
+      stack.pop();
 
-	public ResourceProperties getEntityResourceProperties(Reference ref)
-	{
-		// TODO Auto-generated method stub
-		return null;
-	}
+    } catch (DOMException e) {
+      log.error(e.getMessage(), e);
+    } catch (IdUnusedException e) {
+      log.error(e.getMessage(), e);
+    } catch (Exception e) {
+      log.error(e.getMessage(), e);
+    }
+    return results.toString();
+  }
 
-	public String getEntityUrl(Reference ref)
-	{
-		// TODO Auto-generated method stub
-		return null;
-	}
+  public Entity getEntity(Reference ref) {
+    // TODO Auto-generated method stub
+    return null;
+  }
 
-	public HttpAccess getHttpAccess()
-	{
-		// TODO Auto-generated method stub
-		return null;
-	}
+  public Collection getEntityAuthzGroups(Reference ref) {
+    // TODO Auto-generated method stub
+    return null;
+  }
 
-	public String getLabel()
-	{
-		return "web";
-	}
+  public String getEntityDescription(Reference ref) {
+    // TODO Auto-generated method stub
+    return null;
+  }
 
-	public String merge(String siteId, Element root, String archivePath, String fromSiteId, Map attachmentNames, Map userIdTrans, Set userListAllowImport)
-	{
-		log.info("merge starts for Web Content...");
-		Base64 codec = new Base64();
-		if (siteId != null && siteId.trim().length() > 0)
-		{
-			try
-			{
-				Site site = SiteService.getSite(siteId);
-				NodeList allChildrenNodes = root.getChildNodes();
-				int length = allChildrenNodes.getLength();
-				for (int i = 0; i < length; i++)
-				{
-					Node siteNode = allChildrenNodes.item(i);
-					if (siteNode.getNodeType() == Node.ELEMENT_NODE)
-					{
-						Element siteElement = (Element) siteNode;
-						if (siteElement.getTagName().equals(WEB_CONTENT))
-						{
-							NodeList allContentNodes = siteElement.getChildNodes();
-							int lengthContent = allContentNodes.getLength();
-							for (int j = 0; j < lengthContent; j++)
-							{
-								Node child1 = allContentNodes.item(j);
-								if (child1.getNodeType() == Node.ELEMENT_NODE)
-								{
-									Element contentElement = (Element) child1;
-									if (contentElement.getTagName().equals(REDIRECT_TAB))
-									{
-										String toolTitle = contentElement.getAttribute(WEB_CONTENT_TITLE);
-										String trimBody = null;
-										if(toolTitle != null && toolTitle.length() >0)
-										{
-											trimBody = trimToNull(toolTitle);
-											if (trimBody != null && trimBody.length() >0)
-											{
-												byte[] decoded = codec.decode(trimBody.getBytes("UTF-8"));
-												toolTitle = new String(decoded, "UTF-8");
-											}
-										}
+  public ResourceProperties getEntityResourceProperties(Reference ref) {
+    // TODO Auto-generated method stub
+    return null;
+  }
 
-										String pageTitle = contentElement.getAttribute(PAGE_TITLE);
-										trimBody = null;
-										if(pageTitle != null && pageTitle.length() >0)
-										{
-											trimBody = trimToNull(pageTitle);
-											if (trimBody != null && trimBody.length() >0)
-											{
-												byte[] decoded = codec.decode(trimBody.getBytes("UTF-8"));
-												pageTitle = new String(decoded, "UTF-8");
-											}
-										}
-										
-										// if either tool or page title is missing, use the same for both
-										if ((toolTitle != null && toolTitle.length() > 0) && (pageTitle == null || pageTitle.length() == 0))
-											pageTitle = toolTitle;
-										if ((pageTitle != null && pageTitle.length() > 0) && (toolTitle == null || toolTitle.length() == 0))
-											toolTitle = pageTitle;
+  public String getEntityUrl(Reference ref) {
+    // TODO Auto-generated method stub
+    return null;
+  }
 
-										String contentUrl = contentElement.getAttribute(WEB_CONTENT_URL);
-										trimBody = null;
-										if(contentUrl != null && contentUrl.length() >0)
-										{
-											trimBody = trimToNull(contentUrl);
-											if (trimBody != null && trimBody.length() >0)
-											{
-												byte[] decoded = codec.decode(trimBody.getBytes("UTF-8"));
-												contentUrl = new String(decoded, "UTF-8");
-											}
-										}
+  public HttpAccess getHttpAccess() {
+    // TODO Auto-generated method stub
+    return null;
+  }
 
-										String height = contentElement.getAttribute(HEIGHT_PROP);
-										String openInNewWindow = contentElement.getAttribute(NEW_WINDOW);
+  public String getLabel() {
+    return "web";
+  }
 
-										if(toolTitle != null && contentUrl != null && toolTitle.length() >0 && contentUrl.length() >0
-												&& pageTitle !=null && pageTitle.length() > 0)
-										{
-											Tool tr = ToolManager.getTool(TOOL_ID);
-											SitePage page = null;
-											List<SitePage> pages = site.getPages();
-											for(SitePage p : pages)
-											{
-												String pTitle = p.getTitle();
-												if(pageTitle.equals(pTitle))
-												{
-													page = p;
-													break;
-												}
-											}
-											// Page is already there, do not add again.
-											if(page != null) {
-												log.warn("Web content page '" + pageTitle + "' not added because it is already present in Site ");
-												continue;
-											}
-											page = site.addPage(); 
-											page.setTitle(pageTitle);
-											ToolConfiguration tool = page.addTool();
-											tool.setTool(TOOL_ID, tr);
-											tool.setTitle(toolTitle);
-											tool.getPlacementConfig().setProperty(WEB_CONTENT_URL_PROP, contentUrl);
+  public String merge(
+      String siteId,
+      Element root,
+      String archivePath,
+      String fromSiteId,
+      Map attachmentNames,
+      Map userIdTrans,
+      Set userListAllowImport) {
+    log.info("merge starts for Web Content...");
+    Base64 codec = new Base64();
+    if (siteId != null && siteId.trim().length() > 0) {
+      try {
+        Site site = SiteService.getSite(siteId);
+        NodeList allChildrenNodes = root.getChildNodes();
+        int length = allChildrenNodes.getLength();
+        for (int i = 0; i < length; i++) {
+          Node siteNode = allChildrenNodes.item(i);
+          if (siteNode.getNodeType() == Node.ELEMENT_NODE) {
+            Element siteElement = (Element) siteNode;
+            if (siteElement.getTagName().equals(WEB_CONTENT)) {
+              NodeList allContentNodes = siteElement.getChildNodes();
+              int lengthContent = allContentNodes.getLength();
+              for (int j = 0; j < lengthContent; j++) {
+                Node child1 = allContentNodes.item(j);
+                if (child1.getNodeType() == Node.ELEMENT_NODE) {
+                  Element contentElement = (Element) child1;
+                  if (contentElement.getTagName().equals(REDIRECT_TAB)) {
+                    String toolTitle = contentElement.getAttribute(WEB_CONTENT_TITLE);
+                    String trimBody = null;
+                    if (toolTitle != null && toolTitle.length() > 0) {
+                      trimBody = trimToNull(toolTitle);
+                      if (trimBody != null && trimBody.length() > 0) {
+                        byte[] decoded = codec.decode(trimBody.getBytes("UTF-8"));
+                        toolTitle = new String(decoded, "UTF-8");
+                      }
+                    }
 
-											if (height != null) {
-												tool.getPlacementConfig().setProperty(HEIGHT_PROP, height);
-											}
+                    String pageTitle = contentElement.getAttribute(PAGE_TITLE);
+                    trimBody = null;
+                    if (pageTitle != null && pageTitle.length() > 0) {
+                      trimBody = trimToNull(pageTitle);
+                      if (trimBody != null && trimBody.length() > 0) {
+                        byte[] decoded = codec.decode(trimBody.getBytes("UTF-8"));
+                        pageTitle = new String(decoded, "UTF-8");
+                      }
+                    }
 
-											if (openInNewWindow.equalsIgnoreCase("true")) 
-												page.setPopup(true);
-											else
-												page.setPopup(false);
-										}
-										else
-										{
-											log.warn("Web content item not imported because page_title and title missing or url missing: " + "title: " + toolTitle + " page_title: " + pageTitle + " url: " + contentUrl);
-										}
-									}
-								}
-							}
-						}
-					}
-				}
-				SiteService.save(site);
-				ToolSession session = SessionManager.getCurrentToolSession();
+                    // if either tool or page title is missing, use the same for both
+                    if ((toolTitle != null && toolTitle.length() > 0)
+                        && (pageTitle == null || pageTitle.length() == 0)) pageTitle = toolTitle;
+                    if ((pageTitle != null && pageTitle.length() > 0)
+                        && (toolTitle == null || toolTitle.length() == 0)) toolTitle = pageTitle;
 
-				// During site import, ToolSession may not yet be established
-				if (session != null && session.getAttribute(ATTR_TOP_REFRESH) == null)
-				{
-					session.setAttribute(ATTR_TOP_REFRESH, Boolean.TRUE);
-				}
-			}
-			catch(Exception e)
-			{
-				log.error("errors in merge for WebServiceImpl");
-			}
-		}
+                    String contentUrl = contentElement.getAttribute(WEB_CONTENT_URL);
+                    trimBody = null;
+                    if (contentUrl != null && contentUrl.length() > 0) {
+                      trimBody = trimToNull(contentUrl);
+                      if (trimBody != null && trimBody.length() > 0) {
+                        byte[] decoded = codec.decode(trimBody.getBytes("UTF-8"));
+                        contentUrl = new String(decoded, "UTF-8");
+                      }
+                    }
 
-		return null;
-	}
+                    String height = contentElement.getAttribute(HEIGHT_PROP);
+                    String openInNewWindow = contentElement.getAttribute(NEW_WINDOW);
 
-	public boolean parseEntityReference(String reference, Reference ref)
-	{
-		// TODO Auto-generated method stub
-		return false;
-	}
+                    if (toolTitle != null
+                        && contentUrl != null
+                        && toolTitle.length() > 0
+                        && contentUrl.length() > 0
+                        && pageTitle != null
+                        && pageTitle.length() > 0) {
+                      Tool tr = ToolManager.getTool(TOOL_ID);
+                      SitePage page = null;
+                      List<SitePage> pages = site.getPages();
+                      for (SitePage p : pages) {
+                        String pTitle = p.getTitle();
+                        if (pageTitle.equals(pTitle)) {
+                          page = p;
+                          break;
+                        }
+                      }
+                      // Page is already there, do not add again.
+                      if (page != null) {
+                        log.warn(
+                            "Web content page '"
+                                + pageTitle
+                                + "' not added because it is already present in Site ");
+                        continue;
+                      }
+                      page = site.addPage();
+                      page.setTitle(pageTitle);
+                      ToolConfiguration tool = page.addTool();
+                      tool.setTool(TOOL_ID, tr);
+                      tool.setTitle(toolTitle);
+                      tool.getPlacementConfig().setProperty(WEB_CONTENT_URL_PROP, contentUrl);
 
-	public boolean willArchiveMerge()
-	{
-		// TODO Auto-generated method stub
-		return true;
-	}
+                      if (height != null) {
+                        tool.getPlacementConfig().setProperty(HEIGHT_PROP, height);
+                      }
 
-	public String[] myToolIds()
-	{
-		String[] toolIds = { TOOL_ID };
-		return toolIds;
-	}
+                      if (openInNewWindow.equalsIgnoreCase("true")) page.setPopup(true);
+                      else page.setPopup(false);
+                    } else {
+                      log.warn(
+                          "Web content item not imported because page_title and title missing or url missing: "
+                              + "title: "
+                              + toolTitle
+                              + " page_title: "
+                              + pageTitle
+                              + " url: "
+                              + contentUrl);
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+        SiteService.save(site);
+        ToolSession session = SessionManager.getCurrentToolSession();
 
-	public Map<String, String> transferCopyEntities(String fromContext, String toContext, List<String> ids, List<String> transferOptions)
-	{
-		log.debug("web content transferCopyEntities");
-		try
-		{				
-			// retrieve all of the web content tools to copy
-			Site fromSite = SiteService.getSite(fromContext);
-			Site toSite = SiteService.getSite(toContext);
-			
-			List<SitePage> fromSitePages = fromSite.getOrderedPages();
+        // During site import, ToolSession may not yet be established
+        if (session != null && session.getAttribute(ATTR_TOP_REFRESH) == null) {
+          session.setAttribute(ATTR_TOP_REFRESH, Boolean.TRUE);
+        }
+      } catch (Exception e) {
+        log.error("errors in merge for WebServiceImpl");
+      }
+    }
 
-			if (fromSitePages != null && !fromSitePages.isEmpty()) {
-				for (SitePage currPage : fromSitePages) {
-					List<ToolConfiguration> toolList = currPage.getTools();
-					for (ToolConfiguration toolConfig : toolList) {
-						 // we do not want to import "special" uses of sakai.iframe, such as worksite info
-						String special = toolConfig.getPlacementConfig().getProperty(SPECIAL_PROP);
+    return null;
+  }
 
-						if (toolConfig.getToolId().equals(TOOL_ID) && special == null) {
-							String contentUrl = toolConfig.getPlacementConfig().getProperty(WEB_CONTENT_URL_PROP);
-							String toolTitle = toolConfig.getTitle();
-							final String pageTitle = currPage.getTitle();
-							final int pagePosition = currPage.getPosition();
-							final boolean pagePopup = currPage.isPopUp();
-							final String height = toolConfig.getPlacementConfig().getProperty(HEIGHT_PROP);
-							final String customIcon = toolConfig.getPlacementConfig().getProperty(CUSTOM_ICON_PROP);
-							final String visibility = toolConfig.getPlacementConfig().getProperty(PORTAL_VISIBLE_PROP);
+  public boolean parseEntityReference(String reference, Reference ref) {
+    // TODO Auto-generated method stub
+    return false;
+  }
 
-							// in some cases the new site already has all of this. so make
-							// sure we don't make a duplicate
-							boolean skip = false;
+  public boolean willArchiveMerge() {
+    // TODO Auto-generated method stub
+    return true;
+  }
 
-							Collection<ToolConfiguration> toolConfs = toSite.getTools(TOOL_ID);
-							if (toolConfs != null && !toolConfs.isEmpty())  {
-							    for (ToolConfiguration config: toolConfs) {
-									if (config.getToolId().equals(TOOL_ID)) {
-									    SitePage p = config.getContainingPage();
-									    if (pageTitle != null && pageTitle.equals(p.getTitle()) &&
-											contentUrl != null && contentUrl.equals(config.getPlacementConfig().getProperty(WEB_CONTENT_URL_PROP))) {
-											skip = true;
-											break;
-									    }
-									}
-							    }
-							}
+  public String[] myToolIds() {
+    String[] toolIds = {TOOL_ID};
+    return toolIds;
+  }
 
-							if(!skip && toolTitle != null && toolTitle.length() >0 && pageTitle !=null && pageTitle.length() > 0) {
-								Tool tr = ToolManager.getTool(TOOL_ID);
-								SitePage page = toSite.addPage(); 
-								page.setTitle(pageTitle);
-								page.setPosition(pagePosition);
-								page.setPopup(pagePopup);
-								ToolConfiguration tool = page.addTool();
-								tool.setTool(TOOL_ID, tr);
-								tool.setTitle(toolTitle);
-								if (contentUrl != null) {
-									// Replace references to the site we're copying from.
-									contentUrl = contentUrl.replace(fromContext, toContext);
-									tool.getPlacementConfig().setProperty(WEB_CONTENT_URL_PROP, contentUrl);
-								}
-								if (height != null) {
-									tool.getPlacementConfig().setProperty(HEIGHT_PROP, height);
-								}
-								if (customIcon != null) {
-									tool.getPlacementConfig().setProperty(CUSTOM_ICON_PROP, customIcon);
-								}
-								if (visibility != null) {
-									tool.getPlacementConfig().setProperty(PORTAL_VISIBLE_PROP, visibility);
-								}
-							}
-						}
-					}
-				}
-			}
-			SiteService.save(toSite);
-			ToolSession session = SessionManager.getCurrentToolSession();
+  public Map<String, String> transferCopyEntities(
+      String fromContext, String toContext, List<String> ids, List<String> transferOptions) {
+    log.debug("web content transferCopyEntities");
+    try {
+      // retrieve all of the web content tools to copy
+      Site fromSite = SiteService.getSite(fromContext);
+      Site toSite = SiteService.getSite(toContext);
 
-			if (session != null && session.getAttribute(ATTR_TOP_REFRESH) == null)
-			{
-				session.setAttribute(ATTR_TOP_REFRESH, Boolean.TRUE);
-			}
-		}
+      List<SitePage> fromSitePages = fromSite.getOrderedPages();
 
-		catch (Exception any)
-		{
-			log.warn("transferCopyEntities(): exception in handling webcontent data: ", any);
-		}
+      if (fromSitePages != null && !fromSitePages.isEmpty()) {
+        for (SitePage currPage : fromSitePages) {
+          List<ToolConfiguration> toolList = currPage.getTools();
+          for (ToolConfiguration toolConfig : toolList) {
+            // we do not want to import "special" uses of sakai.iframe, such as worksite info
+            String special = toolConfig.getPlacementConfig().getProperty(SPECIAL_PROP);
 
-		return null;
-	}
+            if (toolConfig.getToolId().equals(TOOL_ID) && special == null) {
+              String contentUrl = toolConfig.getPlacementConfig().getProperty(WEB_CONTENT_URL_PROP);
+              String toolTitle = toolConfig.getTitle();
+              final String pageTitle = currPage.getTitle();
+              final int pagePosition = currPage.getPosition();
+              final boolean pagePopup = currPage.isPopUp();
+              final String height = toolConfig.getPlacementConfig().getProperty(HEIGHT_PROP);
+              final String customIcon =
+                  toolConfig.getPlacementConfig().getProperty(CUSTOM_ICON_PROP);
+              final String visibility =
+                  toolConfig.getPlacementConfig().getProperty(PORTAL_VISIBLE_PROP);
 
-	public String trimToNull(String value)
-	{
-		if (value == null) return null;
-		value = value.trim();
-		if (value.length() == 0) return null;
-		return value;
-	}
+              // in some cases the new site already has all of this. so make
+              // sure we don't make a duplicate
+              boolean skip = false;
 
-	public Collection getEntityAuthzGroups(Reference ref, String userId)
-	{
-		// TODO Auto-generated method stub
-		return null;
-	}
+              Collection<ToolConfiguration> toolConfs = toSite.getTools(TOOL_ID);
+              if (toolConfs != null && !toolConfs.isEmpty()) {
+                for (ToolConfiguration config : toolConfs) {
+                  if (config.getToolId().equals(TOOL_ID)) {
+                    SitePage p = config.getContainingPage();
+                    if (pageTitle != null
+                        && pageTitle.equals(p.getTitle())
+                        && contentUrl != null
+                        && contentUrl.equals(
+                            config.getPlacementConfig().getProperty(WEB_CONTENT_URL_PROP))) {
+                      skip = true;
+                      break;
+                    }
+                  }
+                }
+              }
 
-	public Map<String, String> transferCopyEntities(String fromContext, String toContext, List<String> ids, List<String> transferOptions, boolean cleanup) {
-		try {
-			if (cleanup) {
-				Vector<String> removePageIds = new Vector<>();
-				Site toSite = SiteService.getSite(toContext);
+              if (!skip
+                  && toolTitle != null
+                  && toolTitle.length() > 0
+                  && pageTitle != null
+                  && pageTitle.length() > 0) {
+                Tool tr = ToolManager.getTool(TOOL_ID);
+                SitePage page = toSite.addPage();
+                page.setTitle(pageTitle);
+                page.setPosition(pagePosition);
+                page.setPopup(pagePopup);
+                ToolConfiguration tool = page.addTool();
+                tool.setTool(TOOL_ID, tr);
+                tool.setTitle(toolTitle);
+                if (contentUrl != null) {
+                  // Replace references to the site we're copying from.
+                  contentUrl = contentUrl.replace(fromContext, toContext);
+                  tool.getPlacementConfig().setProperty(WEB_CONTENT_URL_PROP, contentUrl);
+                }
+                if (height != null) {
+                  tool.getPlacementConfig().setProperty(HEIGHT_PROP, height);
+                }
+                if (customIcon != null) {
+                  tool.getPlacementConfig().setProperty(CUSTOM_ICON_PROP, customIcon);
+                }
+                if (visibility != null) {
+                  tool.getPlacementConfig().setProperty(PORTAL_VISIBLE_PROP, visibility);
+                }
+              }
+            }
+          }
+        }
+      }
+      SiteService.save(toSite);
+      ToolSession session = SessionManager.getCurrentToolSession();
 
-				List<SitePage> toSitePages = toSite.getOrderedPages();
-				if (toSitePages != null && !toSitePages.isEmpty()) {
-					for (SitePage currPage : toSitePages) {
-						List<ToolConfiguration> toolList = currPage.getTools();
-						for (ToolConfiguration toolConfig : toolList) {
-							 // we do not want to import "special" uses of sakai.iframe, such as worksite info
-							String special = toolConfig.getPlacementConfig().getProperty(SPECIAL_PROP);
+      if (session != null && session.getAttribute(ATTR_TOP_REFRESH) == null) {
+        session.setAttribute(ATTR_TOP_REFRESH, Boolean.TRUE);
+      }
+    } catch (Exception any) {
+      log.warn("transferCopyEntities(): exception in handling webcontent data: ", any);
+    }
 
-							if (toolConfig.getToolId().equals(TOOL_ID) && special == null) {
-								removePageIds.add(toolConfig.getPageId());
-							}
-						}
-					}
+    return null;
+  }
 
-					for (String removeId : removePageIds) {
-						SitePage sitePage = toSite.getPage(removeId);
-						toSite.removePage(sitePage);
-					}
-				}
+  public String trimToNull(String value) {
+    if (value == null) return null;
+    value = value.trim();
+    if (value.length() == 0) return null;
+    return value;
+  }
 
-				// Only save if pages were actually removed
-				if (!removePageIds.isEmpty()) {
-					SiteService.save(toSite);
-					ToolSession session = SessionManager.getCurrentToolSession();
+  public Collection getEntityAuthzGroups(Reference ref, String userId) {
+    // TODO Auto-generated method stub
+    return null;
+  }
 
-					if (session != null && session.getAttribute(ATTR_TOP_REFRESH) == null) {
-						session.setAttribute(ATTR_TOP_REFRESH, Boolean.TRUE);
-					}
-				}
-			}
-			return transferCopyEntities(fromContext, toContext, ids, transferOptions);
-		}
-		catch (Exception e) {
-			log.info("WebContent transferCopyEntities Error" + e);
-		}
+  public Map<String, String> transferCopyEntities(
+      String fromContext,
+      String toContext,
+      List<String> ids,
+      List<String> transferOptions,
+      boolean cleanup) {
+    try {
+      if (cleanup) {
+        Vector<String> removePageIds = new Vector<>();
+        Site toSite = SiteService.getSite(toContext);
 
-		return null;
-	}
+        List<SitePage> toSitePages = toSite.getOrderedPages();
+        if (toSitePages != null && !toSitePages.isEmpty()) {
+          for (SitePage currPage : toSitePages) {
+            List<ToolConfiguration> toolList = currPage.getTools();
+            for (ToolConfiguration toolConfig : toolList) {
+              // we do not want to import "special" uses of sakai.iframe, such as worksite info
+              String special = toolConfig.getPlacementConfig().getProperty(SPECIAL_PROP);
+
+              if (toolConfig.getToolId().equals(TOOL_ID) && special == null) {
+                removePageIds.add(toolConfig.getPageId());
+              }
+            }
+          }
+
+          for (String removeId : removePageIds) {
+            SitePage sitePage = toSite.getPage(removeId);
+            toSite.removePage(sitePage);
+          }
+        }
+
+        // Only save if pages were actually removed
+        if (!removePageIds.isEmpty()) {
+          SiteService.save(toSite);
+          ToolSession session = SessionManager.getCurrentToolSession();
+
+          if (session != null && session.getAttribute(ATTR_TOP_REFRESH) == null) {
+            session.setAttribute(ATTR_TOP_REFRESH, Boolean.TRUE);
+          }
+        }
+      }
+      return transferCopyEntities(fromContext, toContext, ids, transferOptions);
+    } catch (Exception e) {
+      log.info("WebContent transferCopyEntities Error" + e);
+    }
+
+    return null;
+  }
 }

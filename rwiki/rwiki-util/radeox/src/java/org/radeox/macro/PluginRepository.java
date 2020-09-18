@@ -30,44 +30,36 @@ import java.util.Map;
 
 /**
  * Repository for plugins
- * 
+ *
  * @author Stephan J. Schmidt
- * @version $Id: PluginRepository.java 7707 2006-04-12 17:30:19Z
- *          ian@caret.cam.ac.uk $
+ * @version $Id: PluginRepository.java 7707 2006-04-12 17:30:19Z ian@caret.cam.ac.uk $
  */
+public class PluginRepository implements Repository {
+  protected Map plugins;
 
-public class PluginRepository implements Repository
-{
-	protected Map plugins;
+  protected List list;
 
-	protected List list;
+  protected static Repository instance;
 
-	protected static Repository instance;
+  public PluginRepository() {
+    plugins = new HashMap();
+    list = new ArrayList();
+  }
 
-	public PluginRepository()
-	{
-		plugins = new HashMap();
-		list = new ArrayList();
-	}
+  public boolean containsKey(String key) {
+    return plugins.containsKey(key);
+  }
 
-	public boolean containsKey(String key)
-	{
-		return plugins.containsKey(key);
-	}
+  public Object get(String key) {
+    return plugins.get(key);
+  }
 
-	public Object get(String key)
-	{
-		return plugins.get(key);
-	}
+  public List getPlugins() {
+    return new ArrayList(plugins.values());
+  }
 
-	public List getPlugins()
-	{
-		return new ArrayList(plugins.values());
-	}
-
-	public void put(String key, Object value)
-	{
-		plugins.put(key, value);
-		list.add(value);
-	}
+  public void put(String key, Object value) {
+    plugins.put(key, value);
+    list.add(value);
+  }
 }

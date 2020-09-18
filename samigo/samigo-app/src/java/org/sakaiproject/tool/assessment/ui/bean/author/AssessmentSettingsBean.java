@@ -29,7 +29,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
-
 import javax.annotation.Resource;
 import javax.faces.application.FacesMessage;
 import javax.faces.bean.ManagedBean;
@@ -37,7 +36,9 @@ import javax.faces.bean.SessionScoped;
 import javax.faces.context.ExternalContext;
 import javax.faces.context.FacesContext;
 import javax.faces.model.SelectItem;
-
+import lombok.Getter;
+import lombok.Setter;
+import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.sakaiproject.content.api.ContentResource;
 import org.sakaiproject.content.api.FilePickerHelper;
@@ -90,31 +91,25 @@ import org.sakaiproject.util.api.FormattedText;
 import org.springframework.web.context.ContextLoader;
 import org.springframework.web.context.WebApplicationContext;
 
-import lombok.Getter;
-import lombok.Setter;
-import lombok.extern.slf4j.Slf4j;
-
-/**
- * For author: Assessment Settings backing bean.
- */
+/** For author: Assessment Settings backing bean. */
 @Slf4j
-@ManagedBean(name="assessmentSettings")
+@ManagedBean(name = "assessmentSettings")
 @SessionScoped
 public class AssessmentSettingsBean implements Serializable {
 
-    private static final IntegrationContextFactory integrationContextFactory =
+  private static final IntegrationContextFactory integrationContextFactory =
       IntegrationContextFactory.getInstance();
-    private static final GradebookServiceHelper gbsHelper =
+  private static final GradebookServiceHelper gbsHelper =
       integrationContextFactory.getGradebookServiceHelper();
-    private static final PublishingTargetHelper ptHelper =
+  private static final PublishingTargetHelper ptHelper =
       integrationContextFactory.getPublishingTargetHelper();
-    private static final boolean integrated =
-      integrationContextFactory.isIntegrated();
+  private static final boolean integrated = integrationContextFactory.isIntegrated();
 
   /** Use serialVersionUID for interoperability. */
-  private final static long serialVersionUID = -630950053380808339L;
-    private String outcomeSave;
-    private String outcomePublish;
+  private static final long serialVersionUID = -630950053380808339L;
+
+  private String outcomeSave;
+  private String outcomePublish;
   private AssessmentFacade assessment;
   private Long assessmentId;
   private String title;
@@ -129,7 +124,7 @@ public class AssessmentSettingsBean implements Serializable {
   private String keywords;
   private String rubrics;
   private String authors;
-  
+
   // these are properties in AssessmentAccessControl
   private Date startDate;
   private Date dueDate;
@@ -152,7 +147,11 @@ public class AssessmentSettingsBean implements Serializable {
   private String submissionsAllowed;
   private String submissionsSaved; // bad name, this is autoSaved
   private String lateHandling;
-  private String instructorNotification = Integer.toString( SamigoConstants.NOTI_PREF_INSTRUCTOR_EMAIL_DEFAULT ); // Default is 'No - I do not want to receive any emails';
+  private String instructorNotification =
+      Integer.toString(
+          SamigoConstants
+              .NOTI_PREF_INSTRUCTOR_EMAIL_DEFAULT); // Default is 'No - I do not want to receive any
+  // emails';
   private String submissionMessage;
   private String releaseTo;
   private SelectItem[] publishingTargets;
@@ -168,9 +167,9 @@ public class AssessmentSettingsBean implements Serializable {
 
   // properties of AssesmentFeedback
   private String feedbackDelivery; // immediate, on specific date , no feedback
-  private String feedbackComponentOption; // 2 = select options, 1 = total scores only 
+  private String feedbackComponentOption; // 2 = select options, 1 = total scores only
 
-//private String editComponents; // 0 = cannot
+  // private String editComponents; // 0 = cannot
   private boolean showQuestionText = true;
   private boolean showStudentResponse = false;
   private boolean showCorrectResponse = false;
@@ -206,13 +205,13 @@ public class AssessmentSettingsBean implements Serializable {
   private boolean isValidFeedbackDate = true;
   private boolean isValidFeedbackEndDate = true;
   private boolean isRetractAfterDue = true;
-  
+
   private String originalStartDateString;
   private String originalDueDateString;
   private String originalRetractDateString;
   private String originalFeedbackDateString;
   @Getter @Setter private String originalFeedbackEndDateString;
-  
+
   private boolean isMarkForReview;
   private boolean honorPledge;
   private String releaseToGroupsAsString;
@@ -221,12 +220,12 @@ public class AssessmentSettingsBean implements Serializable {
   private boolean categoriesEnabled;
   private List<SelectItem> categoriesSelectList;
   private String categorySelected;
-  
+
   private List<ExtendedTime> extendedTimes;
   private ExtendedTime extendedTime;
   private ExtendedTime transitoryExtendedTime;
   private boolean editingExtendedTime = false;
-  
+
   // SAM-2323 jQuery-UI datepicker
   private final TimeUtil tu = new TimeUtil();
   private final String HIDDEN_START_DATE_FIELD = "startDateISO8601";
@@ -234,19 +233,23 @@ public class AssessmentSettingsBean implements Serializable {
   private final String HIDDEN_RETRACT_DATE_FIELD = "retractDateISO8601";
   private final String HIDDEN_FEEDBACK_DATE_FIELD = "feedbackDateISO8601";
   private final String HIDDEN_FEEDBACK_END_DATE_FIELD = "feedbackEndDateISO8601";
-  
+
   private SimpleDateFormat displayFormat;
 
   private ResourceLoader assessmentSettingMessages;
 
   @Resource(name = "org.sakaiproject.service.gradebook.GradebookService")
   private GradebookService gradebookService;
+
   @Resource(name = "org.sakaiproject.tool.api.SessionManager")
   private SessionManager sessionManager;
+
   @Resource(name = "org.sakaiproject.tool.api.ToolManager")
   private ToolManager toolManager;
+
   @Resource(name = "org.sakaiproject.util.api.FormattedText")
   private FormattedText formattedText;
+
   @Resource(name = "org.sakaiproject.time.api.UserTimeService")
   private UserTimeService userTimeService;
 
@@ -259,7 +262,8 @@ public class AssessmentSettingsBean implements Serializable {
 
   public AssessmentSettingsBean(WebApplicationContext context) {
     context.getAutowireCapableBeanFactory().autowireBean(this);
-    this.assessmentSettingMessages = new ResourceLoader("org.sakaiproject.tool.assessment.bundle.AssessmentSettingsMessages");
+    this.assessmentSettingMessages =
+        new ResourceLoader("org.sakaiproject.tool.assessment.bundle.AssessmentSettingsMessages");
   }
 
   public AssessmentFacade getAssessment() {
@@ -268,22 +272,20 @@ public class AssessmentSettingsBean implements Serializable {
 
   public void setAssessment(AssessmentFacade assessment) {
     try {
-      //1.  set the template info
+      // 1.  set the template info
       AssessmentService service = new AssessmentService();
       AssessmentTemplateIfc template = null;
-      if (assessment.getAssessmentTemplateId()!=null){
-        template = service.getAssessmentTemplate(
-          assessment.getAssessmentTemplateId().toString());
+      if (assessment.getAssessmentTemplateId() != null) {
+        template = service.getAssessmentTemplate(assessment.getAssessmentTemplateId().toString());
       }
-      if (template != null){
+      if (template != null) {
         setNoTemplate(false);
         this.templateTitle = template.getTitle();
-        this.templateDescription = template.getDescription();        
-      }
-      else{
+        this.templateDescription = template.getDescription();
+      } else {
         setNoTemplate(true);
       }
-      //2. set the assessment info
+      // 2. set the assessment info
       this.assessment = assessment;
       // set the valueMap
       setValueMap(assessment.getAssessmentMetaDataMap());
@@ -292,32 +294,25 @@ public class AssessmentSettingsBean implements Serializable {
       this.creator = AgentFacade.getDisplayName(assessment.getCreatedBy());
       this.description = assessment.getDescription();
       // assessment meta data
-      this.authors = assessment.getAssessmentMetaDataByLabel(AssessmentMetaDataIfc.
-          AUTHORS);
-      this.objectives = assessment.getAssessmentMetaDataByLabel(
-          AssessmentMetaDataIfc.OBJECTIVES);
-      this.keywords = assessment.getAssessmentMetaDataByLabel(AssessmentMetaDataIfc.
-          KEYWORDS);
-      this.rubrics = assessment.getAssessmentMetaDataByLabel(AssessmentMetaDataIfc.
-          RUBRICS);
-      this.bgColor = assessment.getAssessmentMetaDataByLabel(AssessmentMetaDataIfc.
-          BGCOLOR);
-      this.bgImage = assessment.getAssessmentMetaDataByLabel(AssessmentMetaDataIfc.
-          BGIMAGE);
-      if((assessment.getAssessmentMetaDataByLabel(AssessmentMetaDataIfc.
-						    BGIMAGE)!=null )&&(!assessment.getAssessmentMetaDataByLabel(AssessmentMetaDataIfc.
-																										BGIMAGE).equals(""))){
-	    this.bgImageSelect="1";
-            this.bgColorSelect=null;
-	}
-	else{
-            this.bgImageSelect=null;
-	    this.bgColorSelect="1";
-	}
-        ExtendedTimeFacade extendedTimeFacade = PersistenceService.getInstance().getExtendedTimeFacade();
-        this.extendedTimes = extendedTimeFacade.getEntriesForAss(assessment.getData());
+      this.authors = assessment.getAssessmentMetaDataByLabel(AssessmentMetaDataIfc.AUTHORS);
+      this.objectives = assessment.getAssessmentMetaDataByLabel(AssessmentMetaDataIfc.OBJECTIVES);
+      this.keywords = assessment.getAssessmentMetaDataByLabel(AssessmentMetaDataIfc.KEYWORDS);
+      this.rubrics = assessment.getAssessmentMetaDataByLabel(AssessmentMetaDataIfc.RUBRICS);
+      this.bgColor = assessment.getAssessmentMetaDataByLabel(AssessmentMetaDataIfc.BGCOLOR);
+      this.bgImage = assessment.getAssessmentMetaDataByLabel(AssessmentMetaDataIfc.BGIMAGE);
+      if ((assessment.getAssessmentMetaDataByLabel(AssessmentMetaDataIfc.BGIMAGE) != null)
+          && (!assessment.getAssessmentMetaDataByLabel(AssessmentMetaDataIfc.BGIMAGE).equals(""))) {
+        this.bgImageSelect = "1";
+        this.bgColorSelect = null;
+      } else {
+        this.bgImageSelect = null;
+        this.bgColorSelect = "1";
+      }
+      ExtendedTimeFacade extendedTimeFacade =
+          PersistenceService.getInstance().getExtendedTimeFacade();
+      this.extendedTimes = extendedTimeFacade.getEntriesForAss(assessment.getData());
 
-        resetExtendedTime();
+      resetExtendedTime();
 
       // these are properties in AssessmentAccessControl
       AssessmentAccessControlIfc accessControl;
@@ -328,7 +323,10 @@ public class AssessmentSettingsBean implements Serializable {
         this.retractDate = accessControl.getRetractDate();
         this.feedbackDate = accessControl.getFeedbackDate();
         this.feedbackEndDate = accessControl.getFeedbackEndDate();
-        this.feedbackScoreThreshold = accessControl.getFeedbackScoreThreshold() != null ? String.valueOf(accessControl.getFeedbackScoreThreshold()) : StringUtils.EMPTY;
+        this.feedbackScoreThreshold =
+            accessControl.getFeedbackScoreThreshold() != null
+                ? String.valueOf(accessControl.getFeedbackScoreThreshold())
+                : StringUtils.EMPTY;
         this.feedbackScoreThresholdEnabled = StringUtils.isNotBlank(this.feedbackScoreThreshold);
         // deal with releaseTo
         this.releaseTo = accessControl.getReleaseTo(); // list of String
@@ -337,7 +335,7 @@ public class AssessmentSettingsBean implements Serializable {
         this.firstTargetSelected = getFirstTargetSelected(releaseTo);
         // SAK-1850 - when importing assessment forget to set releaseTo, we will catch it
         // and set it to host site
-        if (!validateTarget(firstTargetSelected)){
+        if (!validateTarget(firstTargetSelected)) {
           releaseTo = AgentFacade.getCurrentSiteName();
           firstTargetSelected = AgentFacade.getCurrentSiteName();
           targetSelected = getTargetSelected(releaseTo);
@@ -345,46 +343,50 @@ public class AssessmentSettingsBean implements Serializable {
         groupsAuthorized = null;
 
         this.timeLimit = accessControl.getTimeLimit(); // in seconds
-        if (timeLimit !=null && timeLimit>0)
-          setTimeLimitDisplay(timeLimit);
-        else 
-          resetTimeLimitDisplay();
+        if (timeLimit != null && timeLimit > 0) setTimeLimitDisplay(timeLimit);
+        else resetTimeLimitDisplay();
         if ((Integer.valueOf(1)).equals(accessControl.getTimedAssessment()))
           this.timedAssessment = true;
         this.autoSubmit = (Integer.valueOf(1)).equals(accessControl.getAutoSubmit());
-        if (accessControl.getAssessmentFormat()!=null)
-          this.assessmentFormat = accessControl.getAssessmentFormat().toString(); // question/part/assessment on separate page
-        if (accessControl.getItemNavigation()!=null)
+        if (accessControl.getAssessmentFormat() != null)
+          this.assessmentFormat =
+              accessControl
+                  .getAssessmentFormat()
+                  .toString(); // question/part/assessment on separate page
+        if (accessControl.getItemNavigation() != null)
           this.itemNavigation = accessControl.getItemNavigation().toString(); // linear or random
-        if (accessControl.getItemNumbering()!=null)
+        if (accessControl.getItemNumbering() != null)
           this.itemNumbering = accessControl.getItemNumbering().toString();
-        if (accessControl.getDisplayScoreDuringAssessments()!=null)
-        	this.displayScoreDuringAssessments=accessControl.getDisplayScoreDuringAssessments().toString();
-        if (accessControl.getSubmissionsSaved()!=null) // bad name, this is autoSaved
-          this.submissionsSaved = accessControl.getSubmissionsSaved().toString();
+        if (accessControl.getDisplayScoreDuringAssessments() != null)
+          this.displayScoreDuringAssessments =
+              accessControl.getDisplayScoreDuringAssessments().toString();
+        if (accessControl.getSubmissionsSaved() != null) // bad name, this is autoSaved
+        this.submissionsSaved = accessControl.getSubmissionsSaved().toString();
 
-        this.isMarkForReview = accessControl.getMarkForReview() != null && (Integer.valueOf(1)).equals(accessControl.getMarkForReview());
+        this.isMarkForReview =
+            accessControl.getMarkForReview() != null
+                && (Integer.valueOf(1)).equals(accessControl.getMarkForReview());
         if (accessControl.getHonorPledge() != null) {
           this.honorPledge = accessControl.getHonorPledge();
         } else {
           this.honorPledge = false;
         }
         // default to unlimited if control value is null
-        if (accessControl.getUnlimitedSubmissions()!=null && !accessControl.getUnlimitedSubmissions()){
-          this.unlimitedSubmissions=AssessmentAccessControlIfc.LIMITED_SUBMISSIONS.toString();
+        if (accessControl.getUnlimitedSubmissions() != null
+            && !accessControl.getUnlimitedSubmissions()) {
+          this.unlimitedSubmissions = AssessmentAccessControlIfc.LIMITED_SUBMISSIONS.toString();
           this.submissionsAllowed = accessControl.getSubmissionsAllowed().toString();
+        } else {
+          this.unlimitedSubmissions = AssessmentAccessControlIfc.UNLIMITED_SUBMISSIONS.toString();
+          this.submissionsAllowed = "";
         }
-        else{
-          this.unlimitedSubmissions=AssessmentAccessControlIfc.UNLIMITED_SUBMISSIONS.toString();
-          this.submissionsAllowed="";
-        }
-        if (accessControl.getLateHandling() !=null)
+        if (accessControl.getLateHandling() != null)
           this.lateHandling = accessControl.getLateHandling().toString();
         if (accessControl.getInstructorNotification() != null) {
           this.instructorNotification = accessControl.getInstructorNotification().toString();
           this.assessment.setInstructorNotification(Integer.valueOf(this.instructorNotification));
         }
-        if (accessControl.getSubmissionsSaved()!=null)
+        if (accessControl.getSubmissionsSaved() != null)
           this.submissionsSaved = accessControl.getSubmissionsSaved().toString();
         this.submissionMessage = accessControl.getSubmissionMessage();
         this.password = accessControl.getPassword();
@@ -394,22 +396,25 @@ public class AssessmentSettingsBean implements Serializable {
       // properties of AssesmentFeedback
       AssessmentFeedbackIfc feedback = assessment.getAssessmentFeedback();
       if (feedback != null) {
-        if (feedback.getFeedbackDelivery()!=null)
+        if (feedback.getFeedbackDelivery() != null)
           this.feedbackDelivery = feedback.getFeedbackDelivery().toString();
-        
-        if (feedback.getFeedbackComponentOption()!=null)
-            this.feedbackComponentOption = feedback.getFeedbackComponentOption().toString();
 
-        if (feedback.getFeedbackAuthoring()!=null)
+        if (feedback.getFeedbackComponentOption() != null)
+          this.feedbackComponentOption = feedback.getFeedbackComponentOption().toString();
+
+        if (feedback.getFeedbackAuthoring() != null)
           this.feedbackAuthoring = feedback.getFeedbackAuthoring().toString();
 
         this.showQuestionText = (Boolean.TRUE).equals(feedback.getShowQuestionText());
         this.showStudentResponse = (Boolean.TRUE).equals(feedback.getShowStudentResponse());
         this.showCorrectResponse = (Boolean.TRUE).equals(feedback.getShowCorrectResponse());
         this.showStudentScore = (Boolean.TRUE).equals(feedback.getShowStudentScore());
-        this.showStudentQuestionScore = (Boolean.TRUE).equals(feedback.getShowStudentQuestionScore());
-        this.showQuestionLevelFeedback = (Boolean.TRUE).equals(feedback.getShowQuestionLevelFeedback());
-        this.showSelectionLevelFeedback = (Boolean.TRUE).equals(feedback.getShowSelectionLevelFeedback()); // must be MC
+        this.showStudentQuestionScore =
+            (Boolean.TRUE).equals(feedback.getShowStudentQuestionScore());
+        this.showQuestionLevelFeedback =
+            (Boolean.TRUE).equals(feedback.getShowQuestionLevelFeedback());
+        this.showSelectionLevelFeedback =
+            (Boolean.TRUE).equals(feedback.getShowSelectionLevelFeedback()); // must be MC
         this.showGraderComments = (Boolean.TRUE).equals(feedback.getShowGraderComments());
         this.showStatistics = (Boolean.TRUE).equals(feedback.getShowStatistics());
       }
@@ -417,11 +422,11 @@ public class AssessmentSettingsBean implements Serializable {
       // properties of EvaluationModel
       EvaluationModelIfc evaluation = assessment.getEvaluationModel();
       if (evaluation != null) {
-        if (evaluation.getAnonymousGrading()!=null)
+        if (evaluation.getAnonymousGrading() != null)
           this.anonymousGrading = evaluation.getAnonymousGrading().toString().equals("1");
-        if (evaluation.getToGradeBook()!=null )
+        if (evaluation.getToGradeBook() != null)
           this.toDefaultGradebook = evaluation.getToGradeBook().equals("1");
-        if (evaluation.getScoringType()!=null)
+        if (evaluation.getScoringType() != null)
           this.scoringType = evaluation.getScoringType().toString();
 
         String currentSiteId = AgentFacade.getCurrentSiteId();
@@ -429,103 +434,105 @@ public class AssessmentSettingsBean implements Serializable {
 
         this.categoriesSelectList = populateCategoriesSelectList();
         this.categorySelected = initializeCategorySelected(assessment.getData().getCategoryId());
-
       }
 
       // ip addresses
       this.ipAddresses = "";
       Set ipAddressSet = assessment.getSecuredIPAddressSet();
-      if (ipAddressSet != null){
+      if (ipAddressSet != null) {
         Iterator iter = ipAddressSet.iterator();
         while (iter.hasNext()) {
           SecuredIPAddressIfc ip = (SecuredIPAddressIfc) iter.next();
-          if (ip.getIpAddress()!=null)
-            this.ipAddresses = ip.getIpAddress()+"\n"+this.ipAddresses;
+          if (ip.getIpAddress() != null)
+            this.ipAddresses = ip.getIpAddress() + "\n" + this.ipAddresses;
         }
       }
       // attachment
       this.attachmentList = assessment.getAssessmentAttachmentList();
-      
+
       // secure delivery
-      SecureDeliveryServiceAPI secureDeliveryService = SamigoApiFactory.getInstance().getSecureDeliveryServiceAPI(); 
+      SecureDeliveryServiceAPI secureDeliveryService =
+          SamigoApiFactory.getInstance().getSecureDeliveryServiceAPI();
       this.secureDeliveryAvailable = secureDeliveryService.isSecureDeliveryAvaliable();
       this.secureDeliveryModuleSelections = getSecureDeliverModuleSelections();
-      this.secureDeliveryModule = (String) assessment.getAssessmentMetaDataByLabel( SecureDeliveryServiceAPI.MODULE_KEY );
-      this.secureDeliveryModuleExitPassword = secureDeliveryService.decryptPassword( this.secureDeliveryModule, 
-    		  (String) assessment.getAssessmentMetaDataByLabel( SecureDeliveryServiceAPI.EXITPWD_KEY ) );
-      
-      if ( secureDeliveryModule == null || secureDeliveryModule.trim().length() == 0) {
-    	  this.secureDeliveryModule = SecureDeliveryServiceAPI.NONE_ID;
+      this.secureDeliveryModule =
+          (String) assessment.getAssessmentMetaDataByLabel(SecureDeliveryServiceAPI.MODULE_KEY);
+      this.secureDeliveryModuleExitPassword =
+          secureDeliveryService.decryptPassword(
+              this.secureDeliveryModule,
+              (String)
+                  assessment.getAssessmentMetaDataByLabel(SecureDeliveryServiceAPI.EXITPWD_KEY));
+
+      if (secureDeliveryModule == null || secureDeliveryModule.trim().length() == 0) {
+        this.secureDeliveryModule = SecureDeliveryServiceAPI.NONE_ID;
+      } else if (!secureDeliveryService.isSecureDeliveryModuleAvailable(secureDeliveryModule)) {
+        log.warn(
+            "Assessment "
+                + this.assessmentId
+                + " requires secure delivery module "
+                + this.secureDeliveryModule
+                + " but the module is no longer available. Secure delivery module will revert to NONE");
+        secureDeliveryModule = SecureDeliveryServiceAPI.NONE_ID;
       }
-      else if ( ! secureDeliveryService.isSecureDeliveryModuleAvailable( secureDeliveryModule ) ) {
-    	  log.warn( "Assessment " + this.assessmentId + " requires secure delivery module " + this.secureDeliveryModule + 
-    	  			" but the module is no longer available. Secure delivery module will revert to NONE" );
-    	  secureDeliveryModule = SecureDeliveryServiceAPI.NONE_ID;
-      }
-    }
-    catch (RuntimeException ex) {
-    	log.error(ex.getMessage(), ex);
+    } catch (RuntimeException ex) {
+      log.error(ex.getMessage(), ex);
     }
   }
 
-    /**
-     * Returns the saved category id if it's there. Otherwise returns
-     * "-1". This is needed to choose which select item is selected
-     * when the authorSettings page loads.
-     * @param categoryId
-     * @return
-     */
-    private String initializeCategorySelected(Long categoryId) {
+  /**
+   * Returns the saved category id if it's there. Otherwise returns "-1". This is needed to choose
+   * which select item is selected when the authorSettings page loads.
+   *
+   * @param categoryId
+   * @return
+   */
+  private String initializeCategorySelected(Long categoryId) {
 
-        String catSelected = "-1";
-        if (categoryId != null) {
-            String catId;
-            for (SelectItem catIdAndName : categoriesSelectList) {
-                catId = catIdAndName.getValue().toString();
-                if (catId.equals(categoryId.toString())) {
-                    catSelected = catId;
-                }
-            }
+    String catSelected = "-1";
+    if (categoryId != null) {
+      String catId;
+      for (SelectItem catIdAndName : categoriesSelectList) {
+        catId = catIdAndName.getValue().toString();
+        if (catId.equals(categoryId.toString())) {
+          catSelected = catId;
         }
-        return catSelected;
+      }
     }
+    return catSelected;
+  }
 
- public String getBgColorSelect()
-    {
-  return this.bgColorSelect;
-    }
-    public void setBgColorSelect(String bgColorSelect)
-    {
-	this.bgColorSelect=bgColorSelect;
-    }
+  public String getBgColorSelect() {
+    return this.bgColorSelect;
+  }
 
-    public String getBgImageSelect()
-    {
-  return this.bgImageSelect;
-    }
-    public void setBgImageSelect(String bgImageSelect)
-    {
-	this.bgImageSelect=bgImageSelect;
-    }
+  public void setBgColorSelect(String bgColorSelect) {
+    this.bgColorSelect = bgColorSelect;
+  }
 
-    //Huong adding for outcome error
-    public String getOutcomeSave()
-    {
-  return this.outcomeSave;
-    }
-    public void setOutcomeSave(String outcomeSave)
-    {
-  this.outcomeSave=outcomeSave;
-    }
-    
-    public String getOutcomePublish()
-    {
-  return this.outcomePublish;
-    }
-    public void setOutcomePublish(String outcomePublish)
-    {
-  this.outcomePublish=outcomePublish;
-    }
+  public String getBgImageSelect() {
+    return this.bgImageSelect;
+  }
+
+  public void setBgImageSelect(String bgImageSelect) {
+    this.bgImageSelect = bgImageSelect;
+  }
+
+  // Huong adding for outcome error
+  public String getOutcomeSave() {
+    return this.outcomeSave;
+  }
+
+  public void setOutcomeSave(String outcomeSave) {
+    this.outcomeSave = outcomeSave;
+  }
+
+  public String getOutcomePublish() {
+    return this.outcomePublish;
+  }
+
+  public void setOutcomePublish(String outcomePublish) {
+    this.outcomePublish = outcomePublish;
+  }
 
   // properties from Assessment
   public Long getAssessmentId() {
@@ -594,35 +601,27 @@ public class AssessmentSettingsBean implements Serializable {
   }
 
   public String getBgColor() {
-      if((this.getBgColorSelect()!=null) && (this.getBgColorSelect().equals("1")))
-    return this.bgColor;
-      else
-	  return "";
-    
+    if ((this.getBgColorSelect() != null) && (this.getBgColorSelect().equals("1")))
+      return this.bgColor;
+    else return "";
   }
 
   public void setBgColor(String bgColor) {
-    if((this.getBgColorSelect()!=null) && (this.getBgColorSelect().equals("1")))
-    this.bgColor = bgColor;
-    else
-	this.bgColor="";
-   
+    if ((this.getBgColorSelect() != null) && (this.getBgColorSelect().equals("1")))
+      this.bgColor = bgColor;
+    else this.bgColor = "";
   }
 
-
   public String getBgImage() {
-      if((this.getBgImageSelect()!=null) && (this.getBgImageSelect().equals("1")))
-	  return this.bgImage;
-      else return "";
-     
+    if ((this.getBgImageSelect() != null) && (this.getBgImageSelect().equals("1")))
+      return this.bgImage;
+    else return "";
   }
 
   public void setBgImage(String bgImage) {
- if((this.getBgImageSelect()!=null) && (this.getBgImageSelect().equals("1")))
-     
-    this.bgImage = bgImage;
- else this.bgImage="";
-     
+    if ((this.getBgImageSelect() != null) && (this.getBgImageSelect().equals("1")))
+      this.bgImage = bgImage;
+    else this.bgImage = "";
   }
 
   public boolean getHasQuestions() {
@@ -667,15 +666,12 @@ public class AssessmentSettingsBean implements Serializable {
   }
 
   public String getReleaseTo() {
-    this.releaseTo="";
-    if (targetSelected != null){
-        for( String user : targetSelected )
-        {
-            if (!"".equals(releaseTo))
-                releaseTo = releaseTo + ", " + user;
-            else
-                releaseTo = user;
-        }
+    this.releaseTo = "";
+    if (targetSelected != null) {
+      for (String user : targetSelected) {
+        if (!"".equals(releaseTo)) releaseTo = releaseTo + ", " + user;
+        else releaseTo = user;
+      }
     }
     return this.releaseTo;
   }
@@ -685,9 +681,7 @@ public class AssessmentSettingsBean implements Serializable {
   }
 
   public Integer getTimeLimit() {
-    return  timedHours*3600
-            + timedMinutes*60
-            + timedSeconds;
+    return timedHours * 3600 + timedMinutes * 60 + timedSeconds;
   }
 
   public void setTimeLimit(Integer timeLimit) {
@@ -695,7 +689,7 @@ public class AssessmentSettingsBean implements Serializable {
   }
 
   public void setTimedHours(Integer timedHours) {
-    this.timedHours = (timedHours==null)?0:timedHours;
+    this.timedHours = (timedHours == null) ? 0 : timedHours;
   }
 
   public Integer getTimedHours() {
@@ -703,7 +697,7 @@ public class AssessmentSettingsBean implements Serializable {
   }
 
   public void setTimedMinutes(Integer timedMinutes) {
-    this.timedMinutes =  (timedMinutes==null)?0:timedMinutes;
+    this.timedMinutes = (timedMinutes == null) ? 0 : timedMinutes;
   }
 
   public Integer getTimedMinutes() {
@@ -711,7 +705,7 @@ public class AssessmentSettingsBean implements Serializable {
   }
 
   public void setTimedSeconds(Integer timedSeconds) {
-    this.timedSeconds =  timedSeconds;
+    this.timedSeconds = timedSeconds;
   }
 
   public Integer getTimedSeconds() {
@@ -757,13 +751,13 @@ public class AssessmentSettingsBean implements Serializable {
   public void setItemNumbering(String itemNumbering) {
     this.itemNumbering = itemNumbering;
   }
-  
-  public String getDisplayScoreDuringAssessments(){
-	  return displayScoreDuringAssessments;
+
+  public String getDisplayScoreDuringAssessments() {
+    return displayScoreDuringAssessments;
   }
-  
-  public void setDisplayScoreDuringAssessments(String displayScoreDuringAssessments){
-	  this.displayScoreDuringAssessments = displayScoreDuringAssessments;
+
+  public void setDisplayScoreDuringAssessments(String displayScoreDuringAssessments) {
+    this.displayScoreDuringAssessments = displayScoreDuringAssessments;
   }
 
   public String getUnlimitedSubmissions() {
@@ -771,18 +765,16 @@ public class AssessmentSettingsBean implements Serializable {
   }
 
   public void setUnlimitedSubmissions(String unlimitedSubmissions) {
-	  String itemNavigationUpdated = ContextUtil.lookupParam("itemNavigationUpdated");
-	  if (itemNavigationUpdated != null && Boolean.parseBoolean(itemNavigationUpdated)) {
-		  if (itemNavigation != null && "1".equals(itemNavigation)) {
-			  this.unlimitedSubmissions = AssessmentAccessControlIfc.LIMITED_SUBMISSIONS.toString();
-		  }
-		  else {
-			  this.unlimitedSubmissions = unlimitedSubmissions;
-		  }
-	  }
-	  else {
-		  this.unlimitedSubmissions = unlimitedSubmissions;
-	  }
+    String itemNavigationUpdated = ContextUtil.lookupParam("itemNavigationUpdated");
+    if (itemNavigationUpdated != null && Boolean.parseBoolean(itemNavigationUpdated)) {
+      if (itemNavigation != null && "1".equals(itemNavigation)) {
+        this.unlimitedSubmissions = AssessmentAccessControlIfc.LIMITED_SUBMISSIONS.toString();
+      } else {
+        this.unlimitedSubmissions = unlimitedSubmissions;
+      }
+    } else {
+      this.unlimitedSubmissions = unlimitedSubmissions;
+    }
   }
 
   public String getSubmissionsAllowed() {
@@ -790,18 +782,16 @@ public class AssessmentSettingsBean implements Serializable {
   }
 
   public void setSubmissionsAllowed(String submissionsAllowed) {
-	  String itemNavigationUpdated = ContextUtil.lookupParam("itemNavigationUpdated");
-	  if (itemNavigationUpdated != null && Boolean.parseBoolean(itemNavigationUpdated)) {
-		  if (itemNavigation != null && "1".equals(itemNavigation)) {
-			  this.submissionsAllowed = "1";
-		  }
-		  else {
-			  this.submissionsAllowed = submissionsAllowed;
-		  }
-	  }
-	  else {
-		  this.submissionsAllowed = submissionsAllowed;
-	  }
+    String itemNavigationUpdated = ContextUtil.lookupParam("itemNavigationUpdated");
+    if (itemNavigationUpdated != null && Boolean.parseBoolean(itemNavigationUpdated)) {
+      if (itemNavigation != null && "1".equals(itemNavigation)) {
+        this.submissionsAllowed = "1";
+      } else {
+        this.submissionsAllowed = submissionsAllowed;
+      }
+    } else {
+      this.submissionsAllowed = submissionsAllowed;
+    }
   }
 
   public void setLateHandling(String lateHandling) {
@@ -863,13 +853,13 @@ public class AssessmentSettingsBean implements Serializable {
   }
 
   public String getFeedbackComponentOption() {
-		return feedbackComponentOption;
+    return feedbackComponentOption;
   }
 
   public void setFeedbackComponentOption(String feedbackComponentOption) {
-		this.feedbackComponentOption = feedbackComponentOption;
+    this.feedbackComponentOption = feedbackComponentOption;
   }
-	
+
   public boolean getShowQuestionText() {
     return showQuestionText;
   }
@@ -902,7 +892,7 @@ public class AssessmentSettingsBean implements Serializable {
     this.showStudentScore = showStudentScore;
   }
 
- public boolean getShowStudentQuestionScore() {
+  public boolean getShowStudentQuestionScore() {
     return showStudentQuestionScore;
   }
 
@@ -974,51 +964,53 @@ public class AssessmentSettingsBean implements Serializable {
     this.scoringType = scoringType;
   }
 
-  public boolean isHonorPledge() { return honorPledge; }
+  public boolean isHonorPledge() {
+    return honorPledge;
+  }
 
-  public void setHonorPledge(boolean honorPledge) { this.honorPledge = honorPledge; }
+  public void setHonorPledge(boolean honorPledge) {
+    this.honorPledge = honorPledge;
+  }
 
-    public void setValue(String key, Object value){
+  public void setValue(String key, Object value) {
     this.values.put(key, value);
   }
 
   // retrieve value in valueMap
-  public Boolean getValue(String key)
-  {
+  public Boolean getValue(String key) {
     Boolean returnValue = Boolean.FALSE;
     Object o = this.values.get(key);
 
-    if (("true").equals((String)o))
-       returnValue = Boolean.TRUE;
+    if (("true").equals((String) o)) returnValue = Boolean.TRUE;
     return returnValue;
   }
-  
+
   public String getSecureDeliveryModule() {
-	return secureDeliveryModule;
+    return secureDeliveryModule;
   }
-	    
+
   public void setSecureDeliveryModule(String secureDeliveryModule) {
-	this.secureDeliveryModule = secureDeliveryModule;
+    this.secureDeliveryModule = secureDeliveryModule;
   }
 
   public String getSecureDeliveryModuleExitPassword() {
-	return secureDeliveryModuleExitPassword;
+    return secureDeliveryModuleExitPassword;
   }
 
   public void setSecureDeliveryModuleExitPassword(String secureDeliveryModuleExitPassword) {
-	this.secureDeliveryModuleExitPassword = secureDeliveryModuleExitPassword;
+    this.secureDeliveryModuleExitPassword = secureDeliveryModuleExitPassword;
   }
-  
+
   public void setSecureDeliveryModuleSelections(SelectItem[] secureDeliveryModuleSelections) {
-	this.secureDeliveryModuleSelections = secureDeliveryModuleSelections;
+    this.secureDeliveryModuleSelections = secureDeliveryModuleSelections;
   }
-  
+
   public SelectItem[] getSecureDeliveryModuleSelections() {
-	return secureDeliveryModuleSelections;
+    return secureDeliveryModuleSelections;
   }
 
   public boolean isSecureDeliveryAvailable() {
-	return secureDeliveryAvailable;
+    return secureDeliveryAvailable;
   }
 
   public void setSecureDeliveryAvailable(boolean secureDeliveryAvailable) {
@@ -1028,35 +1020,35 @@ public class AssessmentSettingsBean implements Serializable {
   // newMap contains both the regular metadata such as "objectives" as well as
   // "can edit" element. However, we only want to have "can edit" elements inside
   // our valueMap, so we need to weed out the metadata
-  public void setValueMap(HashMap newMap){
-	  HashMap h = new HashMap();
+  public void setValueMap(HashMap newMap) {
+    HashMap h = new HashMap();
 
-	  for (Iterator it = newMap.entrySet().iterator(); it.hasNext();) {
-		  Map.Entry entry = (Map.Entry) it.next();
-		  String key = (String) entry.getKey();
-		  Object o = entry.getValue();
+    for (Iterator it = newMap.entrySet().iterator(); it.hasNext(); ) {
+      Map.Entry entry = (Map.Entry) it.next();
+      String key = (String) entry.getKey();
+      Object o = entry.getValue();
 
-		  if (("ASSESSMENT_AUTHORS".equals(key)) ||
-				  ("ASSESSMENT_KEYWORDS".equals(key)) ||
-				  ("ASSESSMENT_OBJECTIVES".equals(key)) ||
-				  ("ASSESSMENT_RUBRICS".equals(key)) ||
-				  ("ASSESSMENT_BGCOLOR".equals(key)) ||
-				  ("ASSESSMENT_BGIMAGE".equals(key)) || 
-				  (SecureDeliveryServiceAPI.MODULE_KEY.equals(key)) ||
-				  (SecureDeliveryServiceAPI.EXITPWD_KEY.equals(key)));
-		  else{
-			  h.put(key, o);
-		  }
-	  }
-	  this.values = h ;
+      if (("ASSESSMENT_AUTHORS".equals(key))
+          || ("ASSESSMENT_KEYWORDS".equals(key))
+          || ("ASSESSMENT_OBJECTIVES".equals(key))
+          || ("ASSESSMENT_RUBRICS".equals(key))
+          || ("ASSESSMENT_BGCOLOR".equals(key))
+          || ("ASSESSMENT_BGIMAGE".equals(key))
+          || (SecureDeliveryServiceAPI.MODULE_KEY.equals(key))
+          || (SecureDeliveryServiceAPI.EXITPWD_KEY.equals(key))) ;
+      else {
+        h.put(key, o);
+      }
+    }
+    this.values = h;
   }
 
-  public HashMap getValueMap(){
+  public HashMap getValueMap() {
     return values;
   }
 
   public String getDateString(Date date) {
-    if (date!=null){
+    if (date != null) {
       Calendar c = Calendar.getInstance();
       c.setTime(date);
       int mon = c.get(Calendar.MONTH);
@@ -1064,19 +1056,17 @@ public class AssessmentSettingsBean implements Serializable {
       int year = c.get(Calendar.YEAR);
       String dateString = mon + "/" + day + "/" + year;
       return dateString;
-    }
-    else
-      return "";
+    } else return "";
   }
 
-  public void setTimeLimitDisplay(int time){
-    this.timedHours=time/60/60;
-    this.timedMinutes = (time/60)%60;
+  public void setTimeLimitDisplay(int time) {
+    this.timedHours = time / 60 / 60;
+    this.timedMinutes = (time / 60) % 60;
     this.timedSeconds = time % 60;
   }
 
-  public void resetTimeLimitDisplay(){
-    this.timedHours=0;
+  public void resetTimeLimitDisplay() {
+    this.timedHours = 0;
     this.timedMinutes = 0;
     this.timedSeconds = 0;
   }
@@ -1087,7 +1077,7 @@ public class AssessmentSettingsBean implements Serializable {
   }
 
   public static void setHours(SelectItem[] hours) {
-    AssessmentSettingsBean.hours =  hours;
+    AssessmentSettingsBean.hours = hours;
   }
 
   public SelectItem[] getMins() {
@@ -1095,7 +1085,7 @@ public class AssessmentSettingsBean implements Serializable {
   }
 
   public static void setMins(SelectItem[] mins) {
-    AssessmentSettingsBean.mins =  mins;
+    AssessmentSettingsBean.mins = mins;
   }
 
   private static List months;
@@ -1103,30 +1093,26 @@ public class AssessmentSettingsBean implements Serializable {
   private static SelectItem[] mins;
   private static SelectItem[] hours;
   // don't know what this is for, had to add it --esmiley
-  private String feedbackAuthoring;// this was left out, but referenced in UI
+  private String feedbackAuthoring; // this was left out, but referenced in UI
 
-  static{
+  static {
     months = new ArrayList();
-    for (int i=1; i<=12; i++){
+    for (int i = 1; i <= 12; i++) {
       months.add(new SelectItem(Integer.valueOf(i)));
     }
     days = new ArrayList();
-    for (int i=1; i<32; i++){
+    for (int i = 1; i < 32; i++) {
       days.add(new SelectItem(Integer.valueOf(i)));
     }
     hours = new SelectItem[24];
-    for (int i=0; i<24; i++){
-      if (i < 10)
-        hours[i] = new SelectItem(Integer.valueOf(i),"0"+i);
-      else
-        hours[i] = new SelectItem(Integer.valueOf(i),i+"");
+    for (int i = 0; i < 24; i++) {
+      if (i < 10) hours[i] = new SelectItem(Integer.valueOf(i), "0" + i);
+      else hours[i] = new SelectItem(Integer.valueOf(i), i + "");
     }
     mins = new SelectItem[60];
-    for (int i=0; i<60; i++){
-      if (i < 10)
-        mins[i] = new SelectItem(Integer.valueOf(i),"0"+i);
-      else
-        mins[i] = new SelectItem(Integer.valueOf(i),i+"");
+    for (int i = 0; i < 60; i++) {
+      if (i < 10) mins[i] = new SelectItem(Integer.valueOf(i), "0" + i);
+      else mins[i] = new SelectItem(Integer.valueOf(i), i + "");
     }
   }
 
@@ -1144,20 +1130,23 @@ public class AssessmentSettingsBean implements Serializable {
 
   /**
    * date from internal string of calendar widget
+   *
    * @param date Date object
    * @return date String "MM-dd-yyyy hh:mm:ss a"
    */
   private String getDisplayFormatFromDate(Date date) {
     if (date == null) return StringUtils.EMPTY;
 
-    if (displayFormat == null) {   
-    	setDisplayFormat(ContextUtil.getLocalizedString("org.sakaiproject.tool.assessment.bundle.GeneralMessages","output_data_picker_w_sec"));
+    if (displayFormat == null) {
+      setDisplayFormat(
+          ContextUtil.getLocalizedString(
+              "org.sakaiproject.tool.assessment.bundle.GeneralMessages",
+              "output_data_picker_w_sec"));
     }
 
     try {
       return tu.getDisplayDateTime(displayFormat, date);
-    }
-    catch (Exception ex) {
+    } catch (Exception ex) {
       // we will leave it as an empty string
       log.warn("Unable to format date.", ex);
     }
@@ -1167,37 +1156,35 @@ public class AssessmentSettingsBean implements Serializable {
   public String getStartDateInClientTimezoneString() {
     if (!this.isValidStartDate) {
       return this.originalStartDateString;
-    }
-    else {
-      return userTimeService.dateTimeFormat(startDate, new ResourceLoader().getLocale(), DateFormat.MEDIUM);
+    } else {
+      return userTimeService.dateTimeFormat(
+          startDate, new ResourceLoader().getLocale(), DateFormat.MEDIUM);
     }
   }
 
   public String getStartDateString() {
-	if (!this.isValidStartDate) {
-		return this.originalStartDateString;
-	}
-	else {
+    if (!this.isValidStartDate) {
+      return this.originalStartDateString;
+    } else {
       return getDisplayFormatFromDate(startDate);
-	}
+    }
   }
-   
-  public void setStartDateString(String startDateString)
-  {
+
+  public void setStartDateString(String startDateString) {
     if (startDateString == null || startDateString.trim().equals("")) {
       this.isValidStartDate = true;
       this.startDate = null;
-    }
-    else {
+    } else {
 
       Date tempDate = tu.parseISO8601String(ContextUtil.lookupParam(HIDDEN_START_DATE_FIELD));
 
       if (tempDate != null) {
         this.isValidStartDate = true;
         this.startDate = tempDate;
-      }
-      else {
-        log.error("setStartDateString could not parse hidden start date: " + ContextUtil.lookupParam(HIDDEN_START_DATE_FIELD));
+      } else {
+        log.error(
+            "setStartDateString could not parse hidden start date: "
+                + ContextUtil.lookupParam(HIDDEN_START_DATE_FIELD));
         this.isValidStartDate = false;
         this.originalStartDateString = startDateString;
       }
@@ -1207,61 +1194,55 @@ public class AssessmentSettingsBean implements Serializable {
   public String getDueDateInClientTimezoneString() {
     if (!this.isValidDueDate) {
       return this.originalDueDateString;
-    }
-    else {
-      return userTimeService.dateTimeFormat(dueDate, new ResourceLoader().getLocale(), DateFormat.MEDIUM);
+    } else {
+      return userTimeService.dateTimeFormat(
+          dueDate, new ResourceLoader().getLocale(), DateFormat.MEDIUM);
     }
   }
 
   public String getDueDateString() {
     if (!this.isValidDueDate) {
-		return this.originalDueDateString;
-	}
-	else {
+      return this.originalDueDateString;
+    } else {
       return getDisplayFormatFromDate(dueDate);
-	}	  
+    }
   }
 
-  public void setDueDateString(String dueDateString)
-  {
+  public void setDueDateString(String dueDateString) {
     if (dueDateString == null || dueDateString.trim().equals("")) {
       this.isValidDueDate = true;
       this.dueDate = null;
-    }
-    else {
+    } else {
 
       Date tempDate = tu.parseISO8601String(ContextUtil.lookupParam(HIDDEN_END_DATE_FIELD));
 
       if (tempDate != null) {
         this.isValidDueDate = true;
         this.dueDate = tempDate;
-      }
-      else {
-        log.error("setDueDateString could not parse hidden date field: " + ContextUtil.lookupParam(HIDDEN_END_DATE_FIELD));
+      } else {
+        log.error(
+            "setDueDateString could not parse hidden date field: "
+                + ContextUtil.lookupParam(HIDDEN_END_DATE_FIELD));
         this.isValidDueDate = false;
         this.originalDueDateString = dueDateString;
       }
     }
   }
 
-  public String getRetractDateString()
-  {
+  public String getRetractDateString() {
     if (!this.isValidRetractDate) {
-		return this.originalRetractDateString;
-	}
-	else {
-		return getDisplayFormatFromDate(retractDate);
-	}	  	  
+      return this.originalRetractDateString;
+    } else {
+      return getDisplayFormatFromDate(retractDate);
+    }
   }
 
-  public void setRetractDateString(String retractDateString)
-  {
+  public void setRetractDateString(String retractDateString) {
     if (retractDateString == null || retractDateString.trim().equals("")) {
       this.isValidRetractDate = true;
       this.retractDate = null;
       this.isRetractAfterDue = true;
-    }
-    else {
+    } else {
 
       Date tempDate = tu.parseISO8601String(ContextUtil.lookupParam(HIDDEN_RETRACT_DATE_FIELD));
       Date tempDueDate = tu.parseISO8601String(ContextUtil.lookupParam(HIDDEN_END_DATE_FIELD));
@@ -1272,7 +1253,9 @@ public class AssessmentSettingsBean implements Serializable {
         this.retractDate = tempDate;
       } else {
 
-        log.error("setRetractDateString could not parse hidden date field: " + ContextUtil.lookupParam(HIDDEN_RETRACT_DATE_FIELD));
+        log.error(
+            "setRetractDateString could not parse hidden date field: "
+                + ContextUtil.lookupParam(HIDDEN_RETRACT_DATE_FIELD));
         this.isValidRetractDate = false;
         this.originalRetractDateString = retractDateString;
       }
@@ -1282,38 +1265,37 @@ public class AssessmentSettingsBean implements Serializable {
   public String getFeedbackDateInClientTimezoneString() {
     if (!this.isValidFeedbackDate) {
       return this.originalFeedbackDateString;
-    }
-    else {
-      return userTimeService.dateTimeFormat(feedbackDate, new ResourceLoader().getLocale(), DateFormat.MEDIUM);
+    } else {
+      return userTimeService.dateTimeFormat(
+          feedbackDate, new ResourceLoader().getLocale(), DateFormat.MEDIUM);
     }
   }
 
   public String getFeedbackDateString() {
     if (!this.isValidFeedbackDate) {
-		return this.originalFeedbackDateString;
-	}
-	else {
-		return getDisplayFormatFromDate(feedbackDate);
-	}	  	  	  
+      return this.originalFeedbackDateString;
+    } else {
+      return getDisplayFormatFromDate(feedbackDate);
+    }
   }
 
   public void setFeedbackDateString(String feedbackDateString) {
     if (feedbackDateString == null || feedbackDateString.trim().equals("")) {
       this.isValidFeedbackDate = true;
       this.feedbackDate = null;
-    }
-    else {
+    } else {
 
       Date tempDate = tu.parseISO8601String(ContextUtil.lookupParam(HIDDEN_FEEDBACK_DATE_FIELD));
 
       if (tempDate != null) {
         this.isValidFeedbackDate = true;
         this.feedbackDate = tempDate;
-      }
-      else {
-      log.error("setFeedbackDateString could not parse hidden date field: " + ContextUtil.lookupParam(HIDDEN_FEEDBACK_DATE_FIELD));
-      this.isValidFeedbackDate = false;
-      this.originalFeedbackDateString = feedbackDateString;
+      } else {
+        log.error(
+            "setFeedbackDateString could not parse hidden date field: "
+                + ContextUtil.lookupParam(HIDDEN_FEEDBACK_DATE_FIELD));
+        this.isValidFeedbackDate = false;
+        this.originalFeedbackDateString = feedbackDateString;
       }
     }
   }
@@ -1321,17 +1303,16 @@ public class AssessmentSettingsBean implements Serializable {
   public String getFeedbackEndDateInClientTimezoneString() {
     if (!this.isValidFeedbackEndDate) {
       return this.originalFeedbackEndDateString;
-    }
-    else {
-      return userTimeService.dateTimeFormat(feedbackEndDate, new ResourceLoader().getLocale(), DateFormat.MEDIUM);
+    } else {
+      return userTimeService.dateTimeFormat(
+          feedbackEndDate, new ResourceLoader().getLocale(), DateFormat.MEDIUM);
     }
   }
 
   public String getFeedbackEndDateString() {
     if (!this.isValidFeedbackEndDate) {
       return this.originalFeedbackEndDateString;
-    }
-    else {
+    } else {
       return getDisplayFormatFromDate(feedbackEndDate);
     }
   }
@@ -1342,13 +1323,16 @@ public class AssessmentSettingsBean implements Serializable {
       this.feedbackEndDate = null;
     } else {
 
-      Date tempDate = tu.parseISO8601String(ContextUtil.lookupParam(HIDDEN_FEEDBACK_END_DATE_FIELD));
+      Date tempDate =
+          tu.parseISO8601String(ContextUtil.lookupParam(HIDDEN_FEEDBACK_END_DATE_FIELD));
 
       if (tempDate != null) {
         this.isValidFeedbackEndDate = true;
         this.feedbackEndDate = tempDate;
       } else {
-        log.error("setFeedbackEndDateString could not parse hidden date field {}.", ContextUtil.lookupParam(HIDDEN_FEEDBACK_DATE_FIELD));
+        log.error(
+            "setFeedbackEndDateString could not parse hidden date field {}.",
+            ContextUtil.lookupParam(HIDDEN_FEEDBACK_DATE_FIELD));
         this.isValidFeedbackEndDate = false;
         this.originalFeedbackEndDateString = feedbackEndDateString;
       }
@@ -1387,64 +1371,61 @@ public class AssessmentSettingsBean implements Serializable {
     this.noTemplate = noTemplate;
   }
 
-  public boolean validateTarget(String firstTarget){
+  public boolean validateTarget(String firstTarget) {
     HashMap targets = ptHelper.getTargets();
     return targets.get(firstTarget) != null;
   }
 
-  public SelectItem[] getPublishingTargets(){
+  public SelectItem[] getPublishingTargets() {
     HashMap targets = ptHelper.getTargets();
     Set e = targets.keySet();
     Iterator iter = e.iterator();
     int numSelections = getNumberOfGroupsForSite() > 0 ? 3 : 2;
-   	SelectItem[] target = new SelectItem[numSelections];
+    SelectItem[] target = new SelectItem[numSelections];
 
-    while (iter.hasNext()){
-	    String t = (String)iter.next();
-	    if ("Anonymous Users".equals(t)) {
-	    	target[0] = new SelectItem(t, assessmentSettingMessages.getString("anonymous_users"));
-	    }
-	    else if (numSelections == 3 && t.equals(AssessmentAccessControl.RELEASE_TO_SELECTED_GROUPS)) {
-	      target[2] = new SelectItem(t, assessmentSettingMessages.getString("selected_groups"));
-	    }
-	    else if (t.equals(AgentFacade.getCurrentSiteName())) {
-	      target[1] = new SelectItem(t, assessmentSettingMessages.getString("entire_site"));
-	    }
+    while (iter.hasNext()) {
+      String t = (String) iter.next();
+      if ("Anonymous Users".equals(t)) {
+        target[0] = new SelectItem(t, assessmentSettingMessages.getString("anonymous_users"));
+      } else if (numSelections == 3
+          && t.equals(AssessmentAccessControl.RELEASE_TO_SELECTED_GROUPS)) {
+        target[2] = new SelectItem(t, assessmentSettingMessages.getString("selected_groups"));
+      } else if (t.equals(AgentFacade.getCurrentSiteName())) {
+        target[1] = new SelectItem(t, assessmentSettingMessages.getString("entire_site"));
+      }
     }
     return target;
   }
 
-
-  public void setTargetSelected(String[] targetSelected){
+  public void setTargetSelected(String[] targetSelected) {
     this.targetSelected = targetSelected;
   }
 
-  public String[] getTargetSelected(){
+  public String[] getTargetSelected() {
     return targetSelected;
   }
 
-  public String[] getTargetSelected(String releaseTo){
-	if (releaseTo != null){
-	  String [] releaseToArray = new String[1];
-	  releaseToArray[0] = releaseTo;
-	  this.targetSelected = releaseToArray;
+  public String[] getTargetSelected(String releaseTo) {
+    if (releaseTo != null) {
+      String[] releaseToArray = new String[1];
+      releaseToArray[0] = releaseTo;
+      this.targetSelected = releaseToArray;
     }
     return this.targetSelected;
   }
 
-
-  public void setFirstTargetSelected(String firstTargetSelected){
+  public void setFirstTargetSelected(String firstTargetSelected) {
     this.firstTargetSelected = firstTargetSelected.trim();
     this.targetSelected[0] = firstTargetSelected.trim();
   }
 
-  public String getFirstTargetSelected(){
+  public String getFirstTargetSelected() {
     return firstTargetSelected;
   }
 
-  public String getFirstTargetSelected(String releaseTo){
-	if (releaseTo != null){
-      String [] releaseToArray = new String[1];
+  public String getFirstTargetSelected(String releaseTo) {
+    if (releaseTo != null) {
+      String[] releaseToArray = new String[1];
       releaseToArray[0] = releaseTo;
       this.targetSelected = releaseToArray;
       this.firstTargetSelected = targetSelected[0].trim();
@@ -1468,29 +1449,26 @@ public class AssessmentSettingsBean implements Serializable {
     this.alias = alias;
   }
 
-    public String checkDate(){
-  FacesContext context=FacesContext.getCurrentInstance();
-  ResourceLoader rb = new ResourceLoader("org.sakaiproject.tool.assessment.bundle.AuthorMessages");
-        String err;
-  if(AssessmentSettingsBean.error)
-      {
-	err=rb.getString("deliveryDate_error");
-    context.addMessage(null,new FacesMessage(err));
-    log.error("START DATE ADD MESSAGE");
-    return "deliveryDate_error";
-      }
-  else
-      {
-    return "saveSettings";
-      }
-
+  public String checkDate() {
+    FacesContext context = FacesContext.getCurrentInstance();
+    ResourceLoader rb =
+        new ResourceLoader("org.sakaiproject.tool.assessment.bundle.AuthorMessages");
+    String err;
+    if (AssessmentSettingsBean.error) {
+      err = rb.getString("deliveryDate_error");
+      context.addMessage(null, new FacesMessage(err));
+      log.error("START DATE ADD MESSAGE");
+      return "deliveryDate_error";
+    } else {
+      return "saveSettings";
     }
-  public String getFeedbackAuthoring()
-  {
+  }
+
+  public String getFeedbackAuthoring() {
     return feedbackAuthoring;
   }
-  public void setFeedbackAuthoring(String feedbackAuthoring)
-  {
+
+  public void setFeedbackAuthoring(String feedbackAuthoring) {
     this.feedbackAuthoring = feedbackAuthoring;
   }
 
@@ -1498,110 +1476,99 @@ public class AssessmentSettingsBean implements Serializable {
     return attachmentList;
   }
 
-  public void setAttachmentList(List attachmentList)
-  {
+  public void setAttachmentList(List attachmentList) {
     this.attachmentList = attachmentList;
   }
 
   private boolean hasAttachment = false;
-  public boolean getHasAttachment(){
-    if (attachmentList!=null && attachmentList.size() >0)
-      this.hasAttachment = true;
+
+  public boolean getHasAttachment() {
+    if (attachmentList != null && attachmentList.size() > 0) this.hasAttachment = true;
     return this.hasAttachment;
   }
 
   public String addAttachmentsRedirect() {
     // 1. redirect to add attachment
-    try	{
+    try {
       List filePickerList = new ArrayList();
-      if (attachmentList != null){
+      if (attachmentList != null) {
         filePickerList = prepareReferenceList(attachmentList);
       }
       ToolSession currentToolSession = sessionManager.getCurrentToolSession();
       currentToolSession.setAttribute(FilePickerHelper.FILE_PICKER_ATTACHMENTS, filePickerList);
       ExternalContext context = FacesContext.getCurrentInstance().getExternalContext();
       context.redirect("sakai.filepicker.helper/tool");
-    }
-    catch(Exception e){
+    } catch (Exception e) {
       log.error("fail to redirect to attachment page: " + e.getMessage());
     }
     return "editAssessmentSettings";
   }
 
-  public void setAssessmentAttachment(){
+  public void setAssessmentAttachment() {
     SaveAssessmentAttachmentListener lis = new SaveAssessmentAttachmentListener(true);
     lis.processAction(null);
   }
 
-  private List prepareReferenceList(List attachmentList){
+  private List prepareReferenceList(List attachmentList) {
     List list = new ArrayList();
-    for (int i=0; i<attachmentList.size(); i++){
+    for (int i = 0; i < attachmentList.size(); i++) {
       ContentResource cr = null;
       AttachmentIfc attach = (AttachmentIfc) attachmentList.get(i);
-      try{
+      try {
         cr = AssessmentService.getContentHostingService().getResource(attach.getResourceId());
+      } catch (PermissionException e) {
+        log.warn("PermissionException from ContentHostingService:" + e.getMessage());
+      } catch (IdUnusedException e) {
+        log.warn("IdUnusedException from ContentHostingService:" + e.getMessage());
+        // <-- bad sign, some left over association of assessment and resource,
+        // use case: user remove resource in file picker, then exit modification without
+        // proper cancellation by clicking at the left nav instead of "cancel".
+        // Also in this use case, any added resource would be left orphan.
+        AssessmentService assessmentService = new AssessmentService();
+        assessmentService.removeAssessmentAttachment(attach.getAttachmentId().toString());
+      } catch (TypeException e) {
+        log.warn("TypeException from ContentHostingService:" + e.getMessage());
       }
-      catch (PermissionException e) {
-    	  log.warn("PermissionException from ContentHostingService:"+e.getMessage());
-      }
-      catch (IdUnusedException e) {
-    	  log.warn("IdUnusedException from ContentHostingService:"+e.getMessage());
-          // <-- bad sign, some left over association of assessment and resource, 
-          // use case: user remove resource in file picker, then exit modification without
-          // proper cancellation by clicking at the left nav instead of "cancel".
-          // Also in this use case, any added resource would be left orphan. 
-          AssessmentService assessmentService = new AssessmentService();
-          assessmentService.removeAssessmentAttachment(attach.getAttachmentId().toString());
-      }
-      catch (TypeException e) {
-    	  log.warn("TypeException from ContentHostingService:"+e.getMessage());
-      }
-      if (cr!=null){
-    	Reference ref = EntityManager.newReference(cr.getReference());
-        if (ref !=null ) list.add(ref);
+      if (cr != null) {
+        Reference ref = EntityManager.newReference(cr.getReference());
+        if (ref != null) list.add(ref);
       }
     }
     return list;
   }
 
   private HashMap resourceHash = new HashMap();
+
   public HashMap getResourceHash() {
-      return resourceHash;
+    return resourceHash;
   }
 
-  public void setResourceHash(HashMap resourceHash)
-  {
-      this.resourceHash = resourceHash;
-  }
-  
-  public void setDisplayFormat(String displayDateFormat)
-  {
-	  this.displayFormat = new SimpleDateFormat(displayDateFormat, new ResourceLoader().getLocale());
-  }
-  
-  public boolean getIsValidStartDate()
-  {
-	  return this.isValidStartDate;
-  }
-  
-  public boolean getIsValidDueDate()
-  {
-	  return this.isValidDueDate;
-  }
-  
-  public boolean getIsValidRetractDate()
-  {
-	  return this.isValidRetractDate;
+  public void setResourceHash(HashMap resourceHash) {
+    this.resourceHash = resourceHash;
   }
 
-  public boolean getIsRetractAfterDue()
-  {
-	  return this.isRetractAfterDue;
+  public void setDisplayFormat(String displayDateFormat) {
+    this.displayFormat = new SimpleDateFormat(displayDateFormat, new ResourceLoader().getLocale());
   }
-  
-  public boolean getIsValidFeedbackDate()
-  {
-	  return this.isValidFeedbackDate;
+
+  public boolean getIsValidStartDate() {
+    return this.isValidStartDate;
+  }
+
+  public boolean getIsValidDueDate() {
+    return this.isValidDueDate;
+  }
+
+  public boolean getIsValidRetractDate() {
+    return this.isValidRetractDate;
+  }
+
+  public boolean getIsRetractAfterDue() {
+    return this.isRetractAfterDue;
+  }
+
+  public boolean getIsValidFeedbackDate() {
+    return this.isValidFeedbackDate;
   }
 
   public boolean getIsValidFeedbackEndDate() {
@@ -1609,380 +1576,388 @@ public class AssessmentSettingsBean implements Serializable {
   }
 
   public void resetIsValidDate() {
-	  this.isValidStartDate = true;
-	  this.isValidDueDate = true;
-	  this.isValidRetractDate = true;
-	  this.isValidFeedbackDate = true;
-	  this.isValidFeedbackEndDate = true;
+    this.isValidStartDate = true;
+    this.isValidDueDate = true;
+    this.isValidRetractDate = true;
+    this.isValidFeedbackDate = true;
+    this.isValidFeedbackEndDate = true;
   }
-  
+
   public void resetOriginalDateString() {
-	  this.originalStartDateString = "";
-	  this.originalDueDateString = "";
-	  this.originalRetractDateString = "";
-	  this.originalFeedbackDateString = "";
-	  this.originalFeedbackEndDateString = "";
+    this.originalStartDateString = "";
+    this.originalDueDateString = "";
+    this.originalRetractDateString = "";
+    this.originalFeedbackDateString = "";
+    this.originalFeedbackEndDateString = "";
   }
-  
+
   /**
    * Returns all groups for site
+   *
    * @return
    */
-  public SelectItem[] getGroupsForSite(){
-      SelectItem[] groupSelectItems = new SelectItem[0];
-      TreeMap sortedSelectItems = new TreeMap();
-      Site site;
-      try {
-          site = SiteService.getSite(toolManager.getCurrentPlacement().getContext());
-          Collection groups = site.getGroups();
-          if (groups != null && groups.size() > 0) {
-              groupSelectItems = new SelectItem[groups.size()];
-              Iterator groupIter = groups.iterator();
-              while (groupIter.hasNext()) {
-                  Group group = (Group) groupIter.next();
-                  String title = group.getTitle();
-                  String groupId = group.getId();
-                  String uniqueTitle = title + groupId;
-                  sortedSelectItems.put(uniqueTitle.toUpperCase(), new SelectItem(group.getId(), title));
-              }
-              Set keySet = sortedSelectItems.keySet();
-              groupIter = keySet.iterator();
-              int i = 0;
-              while (groupIter.hasNext()) {
-                  groupSelectItems[i++] = (SelectItem) sortedSelectItems.get(groupIter.next());
-              }
-          }
-      } catch (IdUnusedException ex) {
-          // No site available
+  public SelectItem[] getGroupsForSite() {
+    SelectItem[] groupSelectItems = new SelectItem[0];
+    TreeMap sortedSelectItems = new TreeMap();
+    Site site;
+    try {
+      site = SiteService.getSite(toolManager.getCurrentPlacement().getContext());
+      Collection groups = site.getGroups();
+      if (groups != null && groups.size() > 0) {
+        groupSelectItems = new SelectItem[groups.size()];
+        Iterator groupIter = groups.iterator();
+        while (groupIter.hasNext()) {
+          Group group = (Group) groupIter.next();
+          String title = group.getTitle();
+          String groupId = group.getId();
+          String uniqueTitle = title + groupId;
+          sortedSelectItems.put(uniqueTitle.toUpperCase(), new SelectItem(group.getId(), title));
+        }
+        Set keySet = sortedSelectItems.keySet();
+        groupIter = keySet.iterator();
+        int i = 0;
+        while (groupIter.hasNext()) {
+          groupSelectItems[i++] = (SelectItem) sortedSelectItems.get(groupIter.next());
+        }
       }
-      return groupSelectItems;
+    } catch (IdUnusedException ex) {
+      // No site available
+    }
+    return groupSelectItems;
   }
 
   public SelectItem[] getGroupsForSiteWithNoGroup() {
-      SelectItem[] items = getGroupsForSite();
-      SelectItem[] itemsWithNoGroup = new SelectItem[items.length + 1];
-      itemsWithNoGroup[0] = new SelectItem("", assessmentSettingMessages.getString("extendedTime_select_group"));
-      for(int i = 1; i <= items.length; i++) {
-          itemsWithNoGroup[i] = items[i-1];
-      }
+    SelectItem[] items = getGroupsForSite();
+    SelectItem[] itemsWithNoGroup = new SelectItem[items.length + 1];
+    itemsWithNoGroup[0] =
+        new SelectItem("", assessmentSettingMessages.getString("extendedTime_select_group"));
+    for (int i = 1; i <= items.length; i++) {
+      itemsWithNoGroup[i] = items[i - 1];
+    }
 
-      return itemsWithNoGroup;
+    return itemsWithNoGroup;
   }
-  
-  
+
   /**
    * Returns the total number of groups for this site
+   *
    * @return
    */
-  public int getNumberOfGroupsForSite(){
-	  int numGroups = 0;
-	  try {
-		 Site site = SiteService.getSite(toolManager.getCurrentPlacement().getContext());
-		 Collection groups = site.getGroups();
-	     if (groups != null) {
-	    	 numGroups = groups.size();
-	     }
-	  }
-	  catch (IdUnusedException ex) {
-		  // No site available
-	  }
-	  return numGroups;
+  public int getNumberOfGroupsForSite() {
+    int numGroups = 0;
+    try {
+      Site site = SiteService.getSite(toolManager.getCurrentPlacement().getContext());
+      Collection groups = site.getGroups();
+      if (groups != null) {
+        numGroups = groups.size();
+      }
+    } catch (IdUnusedException ex) {
+      // No site available
+    }
+    return numGroups;
   }
 
-  /**
-   * The authorized groups
-   */
+  /** The authorized groups */
   private String[] groupsAuthorized;
+
   private boolean noGroupSelectedError;
-  
+
   /**
    * Returns the groups to which this assessment is released
+   *
    * @return
    */
   public String[] getGroupsAuthorized() {
-	 if (noGroupSelectedError || groupsAuthorized != null) {
-		 return groupsAuthorized;
-	 }
-	 AuthzQueriesFacadeAPI authz = PersistenceService.getInstance().getAuthzQueriesFacade();
-	 if (authz!=null){
-		 List authorizations = authz.getAuthorizationByFunctionAndQualifier("TAKE_ASSESSMENT", getAssessmentId().toString());
-		 if (authorizations != null && authorizations.size()>0) {
-			 groupsAuthorized = new String[authorizations.size()];
-			 Iterator authsIter = authorizations.iterator();
-			 int i = 0;
-			 while (authsIter.hasNext()) {
-				 AuthorizationData ad = (AuthorizationData) authsIter.next();
-				 groupsAuthorized[i++] = ad.getAgentIdString();
-			 }
-		 }
-	 }
-	 return groupsAuthorized;
+    if (noGroupSelectedError || groupsAuthorized != null) {
+      return groupsAuthorized;
+    }
+    AuthzQueriesFacadeAPI authz = PersistenceService.getInstance().getAuthzQueriesFacade();
+    if (authz != null) {
+      List authorizations =
+          authz.getAuthorizationByFunctionAndQualifier(
+              "TAKE_ASSESSMENT", getAssessmentId().toString());
+      if (authorizations != null && authorizations.size() > 0) {
+        groupsAuthorized = new String[authorizations.size()];
+        Iterator authsIter = authorizations.iterator();
+        int i = 0;
+        while (authsIter.hasNext()) {
+          AuthorizationData ad = (AuthorizationData) authsIter.next();
+          groupsAuthorized[i++] = ad.getAgentIdString();
+        }
+      }
+    }
+    return groupsAuthorized;
   }
-  
-  public void setGroupsAuthorized(String[] groupsAuthorized){
-	  this.groupsAuthorized = groupsAuthorized;
+
+  public void setGroupsAuthorized(String[] groupsAuthorized) {
+    this.groupsAuthorized = groupsAuthorized;
   }
-  
+
   public void setNoGroupSelectedError(boolean noGroupSelectedError) {
-	  this.noGroupSelectedError = noGroupSelectedError;
+    this.noGroupSelectedError = noGroupSelectedError;
   }
-  
-  /** 
+
+  /**
    * To compensate for strange stateful behaviour of this bean
-   * 
-   * TODO: troubleshoot stateful behaviour if time allows
-   * - found that it's due to the bean having "session" scope
-   * - but changing it to "request" scope causes other issues 
-   * 
+   *
+   * <p>TODO: troubleshoot stateful behaviour if time allows - found that it's due to the bean
+   * having "session" scope - but changing it to "request" scope causes other issues
+   *
    * @return
    */
   public String[] getGroupsAuthorizedToSave() {
-	  return groupsAuthorized;
-  }  
-  
-  public boolean getIsMarkForReview()
-  {
-	  return this.isMarkForReview;
-  }
-  
-  public void setIsMarkForReview(boolean isMarkForReview)
-  {
-	  this.isMarkForReview = isMarkForReview;
+    return groupsAuthorized;
   }
 
-    public List getCategoriesSelectList() {
-        return categoriesSelectList;
-    }
-
-    public void setCategoriesSelectList(List categoriesSelectList) {
-        this.categoriesSelectList = categoriesSelectList;
-    }
-
-    public String getCategorySelected() {
-        return categorySelected;
-    }
-
-    public void setCategorySelected(String categorySelected) {
-        this.categorySelected = categorySelected;
-    }
-  
-  public void setReleaseToGroupsAsString(String releaseToGroupsAsString){
-	  this.releaseToGroupsAsString = releaseToGroupsAsString;
+  public boolean getIsMarkForReview() {
+    return this.isMarkForReview;
   }
-  
+
+  public void setIsMarkForReview(boolean isMarkForReview) {
+    this.isMarkForReview = isMarkForReview;
+  }
+
+  public List getCategoriesSelectList() {
+    return categoriesSelectList;
+  }
+
+  public void setCategoriesSelectList(List categoriesSelectList) {
+    this.categoriesSelectList = categoriesSelectList;
+  }
+
+  public String getCategorySelected() {
+    return categorySelected;
+  }
+
+  public void setCategorySelected(String categorySelected) {
+    this.categorySelected = categorySelected;
+  }
+
+  public void setReleaseToGroupsAsString(String releaseToGroupsAsString) {
+    this.releaseToGroupsAsString = releaseToGroupsAsString;
+  }
+
   public String getReleaseToGroupsAsString() {
-	  return releaseToGroupsAsString;
+    return releaseToGroupsAsString;
   }
-  
+
   public String getReleaseToGroupsAsHtml() {
-	  return formattedText.escapeHtml(releaseToGroupsAsString,false);
+    return formattedText.escapeHtml(releaseToGroupsAsString, false);
   }
-  
-  public void setBlockDivs(String blockDivs){
-	  this.blockDivs = blockDivs;
+
+  public void setBlockDivs(String blockDivs) {
+    this.blockDivs = blockDivs;
   }
-  
+
   public String getBlockDivs() {
-	  return blockDivs;
+    return blockDivs;
   }
-  
+
   public SelectItem[] getSecureDeliverModuleSelections() {
-	  
-	  SecureDeliveryServiceAPI secureDeliveryService = SamigoApiFactory.getInstance().getSecureDeliveryServiceAPI(); 
-	  Set<RegisteredSecureDeliveryModuleIfc> modules = secureDeliveryService.getSecureDeliveryModules( new ResourceLoader().getLocale() );
- 
-	  SelectItem[] selections = new SelectItem[ modules.size() ];
-	  int index = 0;
-	  for ( RegisteredSecureDeliveryModuleIfc module : modules ) {
-		  
-		  selections[index] = new SelectItem( module.getId(), module.getName() );
-		  ++index;
-	  }
-	  
-	  return selections;
+
+    SecureDeliveryServiceAPI secureDeliveryService =
+        SamigoApiFactory.getInstance().getSecureDeliveryServiceAPI();
+    Set<RegisteredSecureDeliveryModuleIfc> modules =
+        secureDeliveryService.getSecureDeliveryModules(new ResourceLoader().getLocale());
+
+    SelectItem[] selections = new SelectItem[modules.size()];
+    int index = 0;
+    for (RegisteredSecureDeliveryModuleIfc module : modules) {
+
+      selections[index] = new SelectItem(module.getId(), module.getName());
+      ++index;
+    }
+
+    return selections;
   }
 
-    public void setCategoriesEnabled(boolean categoriesEnabled) {
-        this.categoriesEnabled = categoriesEnabled;
+  public void setCategoriesEnabled(boolean categoriesEnabled) {
+    this.categoriesEnabled = categoriesEnabled;
+  }
+
+  public boolean getCategoriesEnabled() {
+    return categoriesEnabled;
+  }
+
+  /**
+   * Populate the categoriesSelectList property with a list of string names of the categories in the
+   * gradebook
+   */
+  private List populateCategoriesSelectList() {
+    List<CategoryDefinition> categoryDefinitions;
+    List<SelectItem> selectList = new ArrayList<>();
+
+    if (this.gradebookExists) {
+      String gradebookUid = toolManager.getCurrentPlacement().getContext();
+      categoryDefinitions = gradebookService.getCategoryDefinitions(gradebookUid);
+
+      selectList.add(new SelectItem("-1", "Uncategorized")); // -1 for a cat id means unassigned
+      for (CategoryDefinition categoryDefinition : categoryDefinitions) {
+        selectList.add(
+            new SelectItem(categoryDefinition.getId().toString(), categoryDefinition.getName()));
+      }
+      // Also set if categories are enabled based on category type
+      GradebookInformation gbInfo = gradebookService.getGradebookInformation(gradebookUid);
+      if (gbInfo != null) {
+        this.categoriesEnabled =
+            gbInfo.getCategoryType() != GradebookService.CATEGORY_TYPE_NO_CATEGORY;
+      } else {
+        this.categoriesEnabled = false;
+      }
     }
+    return selectList;
+  }
 
-    public boolean getCategoriesEnabled() {
-        return categoriesEnabled;
-    }
+  public void setExtendedTimes(List<ExtendedTime> extendedTimes) {
+    this.extendedTimes = extendedTimes;
+  }
 
-    /**
-     * Populate the categoriesSelectList property with a list of string names
-     * of the categories in the gradebook
-     */
-    private List populateCategoriesSelectList() {
-        List<CategoryDefinition> categoryDefinitions;
-        List<SelectItem> selectList = new ArrayList<>();
+  public List<ExtendedTime> getExtendedTimes() {
+    return extendedTimes;
+  }
 
-        if (this.gradebookExists) {
-            String gradebookUid = toolManager.getCurrentPlacement().getContext();
-            categoryDefinitions = gradebookService.getCategoryDefinitions(gradebookUid);
+  public int getExtendedTimesSize() {
+    return this.extendedTimes.size();
+  }
 
-            selectList.add(new SelectItem("-1","Uncategorized")); // -1 for a cat id means unassigned
-            for (CategoryDefinition categoryDefinition: categoryDefinitions) {
-                selectList.add(new SelectItem(categoryDefinition.getId().toString(), categoryDefinition.getName()));
-            }
-            // Also set if categories are enabled based on category type
-            GradebookInformation gbInfo = gradebookService.getGradebookInformation(gradebookUid);
-            if (gbInfo != null) {
-                this.categoriesEnabled = gbInfo.getCategoryType() != GradebookService.CATEGORY_TYPE_NO_CATEGORY;
-            } else {
-                this.categoriesEnabled = false;
-            }
+  /** @return */
+  public SelectItem[] getUsersInSite() {
+    SelectItem[] usersInSite = null;
+    Site site;
+
+    try {
+      site = SiteService.getSite(toolManager.getCurrentPlacement().getContext());
+      SectionAwareness sectionAwareness = PersistenceService.getInstance().getSectionAwareness();
+      List enrollments = sectionAwareness.getSiteMembersInRole(site.getId(), Role.STUDENT);
+      Map<String, String> studentTargets = new HashMap<>();
+      Map<String, String> orderedStudents = new HashMap<>();
+
+      // Add students to target set
+      if (enrollments != null && enrollments.size() > 0) {
+        for (Iterator iter = enrollments.iterator(); iter.hasNext(); ) {
+          EnrollmentRecord enrollmentRecord = (EnrollmentRecord) iter.next();
+          String userId = enrollmentRecord.getUser().getUserUid();
+          String userDisplayName =
+              enrollmentRecord.getUser().getSortName()
+                  + " ("
+                  + enrollmentRecord.getUser().getDisplayId()
+                  + ")";
+          studentTargets.put(userId, userDisplayName);
         }
-        return selectList;
+      }
+
+      // Order students map
+      orderedStudents = ContextUtil.sortByValue(studentTargets);
+
+      // Add in students to select item list
+      int listSize = 1 + orderedStudents.size();
+      usersInSite = new SelectItem[listSize];
+      usersInSite[0] =
+          new SelectItem("", assessmentSettingMessages.getString("extendedTime_select_User"));
+      int selectCount = 1;
+      for (Map.Entry<String, String> student : orderedStudents.entrySet()) {
+        usersInSite[selectCount++] = new SelectItem(student.getKey(), student.getValue());
+      }
+
+    } catch (IdUnusedException ex) {
+      // No site available
     }
+    return usersInSite;
+  }
 
-	public void setExtendedTimes(List<ExtendedTime> extendedTimes) {
-		this.extendedTimes = extendedTimes;
-	}
+  public ExtendedTime getExtendedTime() {
+    return this.extendedTime;
+  }
 
-	public List<ExtendedTime> getExtendedTimes() {
-		return extendedTimes;
-	}
+  public String getExtendedTimeStartString() {
+    return tu.getDateTimeWithTimezoneConversion(this.extendedTime.getStartDate());
+  }
 
-	public int getExtendedTimesSize() {
-        return this.extendedTimes.size();
+  public void setExtendedTimeStartString(String exTimeStartString) {
+    Date tempDate = tu.parseISO8601String(ContextUtil.lookupParam("newEntry-start_date-iso8601"));
+    if (tempDate != null) {
+      this.extendedTime.setStartDate(tempDate);
     }
+  }
 
-	/**
-	 *
-	 * @return
-	 */
-	public SelectItem[] getUsersInSite() {
-		SelectItem[] usersInSite = null;
-		Site site;
+  public String getExtendedTimeDueString() {
+    return tu.getDateTimeWithTimezoneConversion(this.extendedTime.getDueDate());
+  }
 
-		try {
-			site = SiteService.getSite(toolManager.getCurrentPlacement().getContext());
-			SectionAwareness sectionAwareness = PersistenceService.getInstance().getSectionAwareness();
-			List enrollments = sectionAwareness.getSiteMembersInRole(site.getId(), Role.STUDENT);
-			Map<String, String> studentTargets = new HashMap<>();
-			Map<String, String> orderedStudents = new HashMap<>();
-
-			// Add students to target set
-			if (enrollments != null && enrollments.size() > 0) {
-				for (Iterator iter = enrollments.iterator(); iter.hasNext();) {
-					EnrollmentRecord enrollmentRecord = (EnrollmentRecord) iter.next();
-					String userId = enrollmentRecord.getUser().getUserUid();
-					String userDisplayName = enrollmentRecord.getUser().getSortName() + " (" + enrollmentRecord.getUser().getDisplayId() + ")";
-					studentTargets.put(userId, userDisplayName);
-				}
-			}
-
-			// Order students map
-			orderedStudents = ContextUtil.sortByValue(studentTargets);
-
-			// Add in students to select item list
-			int listSize = 1 + orderedStudents.size();
-			usersInSite = new SelectItem[listSize];
-			usersInSite[0] = new SelectItem("", assessmentSettingMessages.getString("extendedTime_select_User"));
-			int selectCount = 1;
-			for (Map.Entry<String,String> student : orderedStudents.entrySet()) {
-				usersInSite[selectCount++] = new SelectItem(student.getKey(), student.getValue());
-			}
-
-		} catch (IdUnusedException ex) {
-			// No site available
-		}
-		return usersInSite;
-	}
-
-	public ExtendedTime getExtendedTime() {
-        return this.extendedTime;
+  public void setExtendedTimeDueString(String exTimeDueString) {
+    Date tempDate = tu.parseISO8601String(ContextUtil.lookupParam("newEntry-due_date-iso8601"));
+    if (tempDate != null) {
+      this.extendedTime.setDueDate(tempDate);
     }
+  }
 
-    public String getExtendedTimeStartString() {
-        return tu.getDateTimeWithTimezoneConversion(this.extendedTime.getStartDate());
-    }
+  public String getExtendedTimeRetractString() {
+    return tu.getDateTimeWithTimezoneConversion(this.extendedTime.getRetractDate());
+  }
 
-    public void setExtendedTimeStartString(String exTimeStartString) {
-        Date tempDate = tu.parseISO8601String(ContextUtil.lookupParam("newEntry-start_date-iso8601"));
-        if(tempDate != null) {
-            this.extendedTime.setStartDate(tempDate);
-        }
+  public void setExtendedTimeRetractString(String exTimeRetractString) {
+    Date tempDate = tu.parseISO8601String(ContextUtil.lookupParam("newEntry-retract_date-iso8601"));
+    if (tempDate != null) {
+      this.extendedTime.setRetractDate(tempDate);
     }
+  }
 
-    public String getExtendedTimeDueString() {
-        return tu.getDateTimeWithTimezoneConversion(this.extendedTime.getDueDate());
-    }
+  public void setTransitoryExtendedTime(ExtendedTime newExTime) {
+    this.transitoryExtendedTime = newExTime;
+  }
 
-    public void setExtendedTimeDueString(String exTimeDueString) {
-        Date tempDate = tu.parseISO8601String(ContextUtil.lookupParam("newEntry-due_date-iso8601"));
-        if(tempDate != null) {
-            this.extendedTime.setDueDate(tempDate);
-        }
+  // Internal to be able to supress error easier
+  public void addExtendedTime() {
+    ExtendedTime entry = this.extendedTime;
+    if (StringUtils.isBlank(entry.getUser()) && StringUtils.isBlank(entry.getGroup())) {
+      FacesContext context = FacesContext.getCurrentInstance();
+      String errorString =
+          ContextUtil.getLocalizedString(
+              "org.sakaiproject.tool.assessment.bundle.AssessmentSettingsMessages",
+              "extended_time_user_and_group_set");
+      context.addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, errorString, null));
+    } else {
+      AssessmentAccessControlIfc accessControl = new AssessmentAccessControl();
+      accessControl.setStartDate(this.startDate);
+      accessControl.setDueDate(this.dueDate);
+      accessControl.setLateHandling(Integer.valueOf(this.lateHandling));
+      accessControl.setRetractDate(this.retractDate);
+      this.extendedTime.syncDates(accessControl);
+      this.extendedTimes.add(this.extendedTime);
+      resetExtendedTime();
     }
+  }
 
-    public String getExtendedTimeRetractString() {
-        return tu.getDateTimeWithTimezoneConversion(this.extendedTime.getRetractDate());
-    }
+  public void deleteExtendedTime() {
+    this.extendedTimes.remove(this.transitoryExtendedTime);
+    this.transitoryExtendedTime = null;
+  }
 
-    public void setExtendedTimeRetractString(String exTimeRetractString) {
-        Date tempDate = tu.parseISO8601String(ContextUtil.lookupParam("newEntry-retract_date-iso8601"));
-        if(tempDate != null) {
-            this.extendedTime.setRetractDate(tempDate);
-        }
-    }
+  public void editExtendedTime() {
+    this.editingExtendedTime = true;
+    this.extendedTime = new ExtendedTime(this.transitoryExtendedTime);
+    // Remove from the list but keep transitory available for cancel
+    this.extendedTimes.remove(this.transitoryExtendedTime);
+  }
 
-    public void setTransitoryExtendedTime(ExtendedTime newExTime) {
-        this.transitoryExtendedTime = newExTime;
-    }
+  public void saveEditedExtendedTime() {
+    // Re-add after editing
+    addExtendedTime();
+  }
 
-    //Internal to be able to supress error easier
-    public void addExtendedTime() {
-        ExtendedTime entry = this.extendedTime;
-        if (StringUtils.isBlank(entry.getUser()) && StringUtils.isBlank(entry.getGroup())) {
-            FacesContext context = FacesContext.getCurrentInstance();
-            String errorString = ContextUtil.getLocalizedString("org.sakaiproject.tool.assessment.bundle.AssessmentSettingsMessages", "extended_time_user_and_group_set");
-            context.addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, errorString, null));
-        }
-        else {
-            AssessmentAccessControlIfc accessControl = new AssessmentAccessControl();
-            accessControl.setStartDate(this.startDate);
-            accessControl.setDueDate(this.dueDate);
-            accessControl.setLateHandling(Integer.valueOf(this.lateHandling));
-            accessControl.setRetractDate(this.retractDate);
-            this.extendedTime.syncDates(accessControl);
-            this.extendedTimes.add(this.extendedTime);
-            resetExtendedTime();
-        }
-    }
+  public void cancelEdit() {
+    // Reset the time back again
+    this.extendedTime = this.transitoryExtendedTime;
+    addExtendedTime();
+  }
 
-    public void deleteExtendedTime() {
-        this.extendedTimes.remove(this.transitoryExtendedTime);
-        this.transitoryExtendedTime = null;
-    }
+  public boolean getEditingExtendedTime() {
+    return this.editingExtendedTime;
+  }
 
-    public void editExtendedTime() {
-      this.editingExtendedTime = true;
-      this.extendedTime = new ExtendedTime(this.transitoryExtendedTime);
-      //Remove from the list but keep transitory available for cancel
-      this.extendedTimes.remove(this.transitoryExtendedTime);
-    }
-
-    public void saveEditedExtendedTime() {
-      //Re-add after editing
-      addExtendedTime();
-    }
-
-    public void cancelEdit() {
-      //Reset the time back again
-      this.extendedTime = this.transitoryExtendedTime;
-      addExtendedTime();
-    }
-
-    public boolean getEditingExtendedTime() {
-      return this.editingExtendedTime;
-    }
-
-    private void resetExtendedTime() {
-        this.extendedTime = new ExtendedTime(this.getAssessment().getData());
-        this.transitoryExtendedTime = null;
-        this.editingExtendedTime = false;
-    }
+  private void resetExtendedTime() {
+    this.extendedTime = new ExtendedTime(this.getAssessment().getData());
+    this.transitoryExtendedTime = null;
+    this.editingExtendedTime = false;
+  }
 }

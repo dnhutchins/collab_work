@@ -1,217 +1,197 @@
-/**********************************************************************************
- * $URL$
- * $Id$
- ***********************************************************************************
+/**
+ * ******************************************************************************** $URL$ $Id$
+ * **********************************************************************************
  *
- * Copyright (c) 2003, 2004, 2005, 2006, 2008 The Sakai Foundation
+ * <p>Copyright (c) 2003, 2004, 2005, 2006, 2008 The Sakai Foundation
  *
- * Licensed under the Educational Community License, Version 2.0 (the "License");
- * you may not use this file except in compliance with the License.
- * You may obtain a copy of the License at
+ * <p>Licensed under the Educational Community License, Version 2.0 (the "License"); you may not use
+ * this file except in compliance with the License. You may obtain a copy of the License at
  *
- *       http://www.opensource.org/licenses/ECL-2.0
+ * <p>http://www.opensource.org/licenses/ECL-2.0
  *
- * Unless required by applicable law or agreed to in writing, software
- * distributed under the License is distributed on an "AS IS" BASIS,
- * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
- * See the License for the specific language governing permissions and
+ * <p>Unless required by applicable law or agreed to in writing, software distributed under the
+ * License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either
+ * express or implied. See the License for the specific language governing permissions and
  * limitations under the License.
  *
- **********************************************************************************/
-
-
+ * <p>********************************************************************************
+ */
 package org.sakaiproject.tool.podcasts;
 
 import javax.faces.application.FacesMessage;
 import javax.faces.context.FacesContext;
-
 import org.sakaiproject.api.app.podcasts.PodfeedService;
 import org.sakaiproject.util.ResourceLoader;
 
 public class podFeedBean {
 
-	/** Used to pull messages from the bundle **/
-	public static final String PODFEED_TITLE_MSG = "feed_title";
-	public static final String PODFEED_DESC1 = "feed_desc1";
-	public static final String PODFEED_DESC2 = "feed_desc2";
-	public static final String NO_TITLE_ALERT = "notitle";
+  /** Used to pull messages from the bundle * */
+  public static final String PODFEED_TITLE_MSG = "feed_title";
 
-	/** the resource bundle */
-	private static ResourceLoader rb = new ResourceLoader(FacesContext.getCurrentInstance().getApplication().getMessageBundle());
+  public static final String PODFEED_DESC1 = "feed_desc1";
+  public static final String PODFEED_DESC2 = "feed_desc2";
+  public static final String NO_TITLE_ALERT = "notitle";
 
-	// inject podfeedService into here to use
-	private PodfeedService podfeedService;
+  /** the resource bundle */
+  private static ResourceLoader rb =
+      new ResourceLoader(FacesContext.getCurrentInstance().getApplication().getMessageBundle());
 
-	// Used by podFeedRevise for global feed info
-	private String podfeedTitle;
-	private String podfeedDescription;
-	private String feedCopyright;
-	private String feedGenerator;
-	private String language;
+  // inject podfeedService into here to use
+  private PodfeedService podfeedService;
 
-	/**
-	 * Returns the global podcast title
-	 * 
-	 * @return String 
-	 *		The global podcast title
-	 */
-	public String getPodfeedTitle() {
-		podfeedTitle = podfeedService.getPodfeedTitle();
+  // Used by podFeedRevise for global feed info
+  private String podfeedTitle;
+  private String podfeedDescription;
+  private String feedCopyright;
+  private String feedGenerator;
+  private String language;
 
-		return podfeedTitle;
-	}
+  /**
+   * Returns the global podcast title
+   *
+   * @return String The global podcast title
+   */
+  public String getPodfeedTitle() {
+    podfeedTitle = podfeedService.getPodfeedTitle();
 
-	/**
-	 * Setter for global podcast title
-	 * 
-	 * @param podFeedTitle 
-	 * 				The podFeedTitle to set.
-	 */
-	public void setPodfeedTitle(String podFeedTitle) {
-		this.podfeedTitle = podFeedTitle;
+    return podfeedTitle;
+  }
 
-	}
+  /**
+   * Setter for global podcast title
+   *
+   * @param podFeedTitle The podFeedTitle to set.
+   */
+  public void setPodfeedTitle(String podFeedTitle) {
+    this.podfeedTitle = podFeedTitle;
+  }
 
-	/**
-	 * Returns the global podcast description
-	 * 
-	 * @return String
-	 * 				Returns the podFeedDescription.
-	 */
-	public String getPodfeedDescription() {
-		podfeedDescription = podfeedService.getPodfeedDescription();
+  /**
+   * Returns the global podcast description
+   *
+   * @return String Returns the podFeedDescription.
+   */
+  public String getPodfeedDescription() {
+    podfeedDescription = podfeedService.getPodfeedDescription();
 
-		return podfeedDescription;
-	}
+    return podfeedDescription;
+  }
 
-	/**
-	 * Setter for the global podcast description.
-	 * 
-	 * @param podFeedDescription 
-	 * 				The podFeedDescription to set.
-	 */
-	public void setPodfeedDescription(String podFeedDescription) {
-		this.podfeedDescription = podFeedDescription;
+  /**
+   * Setter for the global podcast description.
+   *
+   * @param podFeedDescription The podFeedDescription to set.
+   */
+  public void setPodfeedDescription(String podFeedDescription) {
+    this.podfeedDescription = podFeedDescription;
+  }
 
-	}
+  /**
+   * Determine if revisions made to global feed info and apply changes.
+   *
+   * @return String to control navigation
+   */
+  public String processRevisePodcast() {
+    String whereToGo = "cancel";
 
-	/**
-	 * Determine if revisions made to global feed info and apply changes.
-	 * 
-	 * @return String to control navigation
-	 */
-	public String processRevisePodcast() {
-		String whereToGo = "cancel";
-		
-		final String oldTitle = podfeedService.getPodfeedTitle();
-		
-		if (podfeedTitle != null && !podfeedTitle.equals(oldTitle)) {
-			if (podfeedTitle.equals("")) {
-				setErrorMessage(NO_TITLE_ALERT);
-				whereToGo = "podfeedRevise";
-			}
-			else {
-				// Replace with this title
-				podfeedService.setPodfeedTitle(podfeedTitle);
-			}
-		}
+    final String oldTitle = podfeedService.getPodfeedTitle();
 
-		final String oldDescription = podfeedService.getPodfeedDescription();
-		
-		if (podfeedDescription != null && !podfeedDescription.equals(oldDescription)) {
-			// Replace with this description
-			podfeedService.setPodfeedDescription(podfeedDescription);
-		}
-		
-		if (feedCopyright != null || ! "".equals(feedCopyright)) {
-			podfeedService.setPodfeedCopyright(feedCopyright);
-		}
-		
-		if (feedGenerator != null || ! "".equals(feedGenerator)) {
-			podfeedService.setPodfeedGenerator(feedGenerator);
-		}
+    if (podfeedTitle != null && !podfeedTitle.equals(oldTitle)) {
+      if (podfeedTitle.equals("")) {
+        setErrorMessage(NO_TITLE_ALERT);
+        whereToGo = "podfeedRevise";
+      } else {
+        // Replace with this title
+        podfeedService.setPodfeedTitle(podfeedTitle);
+      }
+    }
 
-		return whereToGo;
-	}
+    final String oldDescription = podfeedService.getPodfeedDescription();
 
-	/**
-	 * Cancels revising global podfeed information
-	 * 
-	 * @return String Sent to return to the main page
-	 */
-	public String processCancelPodfeedRevise() {
-		podfeedTitle = "";
-		podfeedDescription = "";
+    if (podfeedDescription != null && !podfeedDescription.equals(oldDescription)) {
+      // Replace with this description
+      podfeedService.setPodfeedDescription(podfeedDescription);
+    }
 
-		return "cancel";
-	}
+    if (feedCopyright != null || !"".equals(feedCopyright)) {
+      podfeedService.setPodfeedCopyright(feedCopyright);
+    }
 
-	/**
-	 * @return Returns the podfeedService.
-	 */
-	public PodfeedService getPodfeedService() {
-		return podfeedService;
-	}
+    if (feedGenerator != null || !"".equals(feedGenerator)) {
+      podfeedService.setPodfeedGenerator(feedGenerator);
+    }
 
-	/**
-	 * @param podfeedService The podfeedService to set.
-	 */
-	public void setPodfeedService(PodfeedService podfeedService) {
-		this.podfeedService = podfeedService;
-	}
+    return whereToGo;
+  }
 
-	/**
-	 * Passes an error message to the Spring framework to display on page.
-	 * 
-	 * @param alertMsg
-	 *            The key to get the message from the message bundle
-	 */
-	private void setErrorMessage(String alertMsg) {
-		FacesContext.getCurrentInstance().addMessage(null,
-				new FacesMessage("Alert: " + getErrorMessageString(alertMsg)));
-	}
+  /**
+   * Cancels revising global podfeed information
+   *
+   * @return String Sent to return to the main page
+   */
+  public String processCancelPodfeedRevise() {
+    podfeedTitle = "";
+    podfeedDescription = "";
 
-	/**
-	 * Sets the Faces error message by pulling the message from the
-	 * MessageBundle using the name passed in
-	 * 
-	 * @param key
-	 *           The name in the MessageBundle for the message wanted
-	 *            
-	 * @return String
-	 * 			The string that is the value of the message
-	 */
-	private String getErrorMessageString(String key) {
-		return rb.getString(key);
+    return "cancel";
+  }
 
-	}
+  /** @return Returns the podfeedService. */
+  public PodfeedService getPodfeedService() {
+    return podfeedService;
+  }
 
-	public String getFeedCopyright() {
-		feedCopyright = podfeedService.getPodfeedCopyright();
-		
-		return feedCopyright;
-	}
+  /** @param podfeedService The podfeedService to set. */
+  public void setPodfeedService(PodfeedService podfeedService) {
+    this.podfeedService = podfeedService;
+  }
 
-	public void setFeedCopyright(String feedCopyright) {
-		this.feedCopyright = feedCopyright;
-	}
+  /**
+   * Passes an error message to the Spring framework to display on page.
+   *
+   * @param alertMsg The key to get the message from the message bundle
+   */
+  private void setErrorMessage(String alertMsg) {
+    FacesContext.getCurrentInstance()
+        .addMessage(null, new FacesMessage("Alert: " + getErrorMessageString(alertMsg)));
+  }
 
-	public String getFeedGenerator() {
-		feedGenerator = podfeedService.getPodfeedGenerator();
-		
-		return feedGenerator;
-	}
+  /**
+   * Sets the Faces error message by pulling the message from the MessageBundle using the name
+   * passed in
+   *
+   * @param key The name in the MessageBundle for the message wanted
+   * @return String The string that is the value of the message
+   */
+  private String getErrorMessageString(String key) {
+    return rb.getString(key);
+  }
 
-	public void setFeedGenerator(String feedGenerator) {
-		this.feedGenerator = feedGenerator;
-	}
+  public String getFeedCopyright() {
+    feedCopyright = podfeedService.getPodfeedCopyright();
 
-	public String getLanguage() {
-		return language;
-	}
+    return feedCopyright;
+  }
 
-	public void setLanguage(String language) {
-		this.language = language;
-	}
+  public void setFeedCopyright(String feedCopyright) {
+    this.feedCopyright = feedCopyright;
+  }
 
+  public String getFeedGenerator() {
+    feedGenerator = podfeedService.getPodfeedGenerator();
+
+    return feedGenerator;
+  }
+
+  public void setFeedGenerator(String feedGenerator) {
+    this.feedGenerator = feedGenerator;
+  }
+
+  public String getLanguage() {
+    return language;
+  }
+
+  public void setLanguage(String language) {
+    this.language = language;
+  }
 }

@@ -58,23 +58,18 @@
 package org.apache.commons.jrcs.rcs;
 
 /**
- * Thrown if the ArchiveParser cannot parse a given archive.
- * This class is NOT thread safe.
+ * Thrown if the ArchiveParser cannot parse a given archive. This class is NOT thread safe.
  *
  * @author <a href="mailto:juanco@suigeneris.org">Juanco Anez</a>
  * @version $Id$
  */
-public class InvalidFileFormatException
-       extends RCSException
-{
+public class InvalidFileFormatException extends RCSException {
 
-    public InvalidFileFormatException()
-    {
-        super();
-    }
+  public InvalidFileFormatException() {
+    super();
+  }
 
-    public InvalidFileFormatException(String msg)
-    {
-        super(msg);
-    }
+  public InvalidFileFormatException(String msg) {
+    super(msg);
+  }
 }

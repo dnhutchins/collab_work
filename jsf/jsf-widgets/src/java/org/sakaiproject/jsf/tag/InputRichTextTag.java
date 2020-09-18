@@ -1,25 +1,21 @@
-/**********************************************************************************
-* $URL$
-* $Id$
-***********************************************************************************
-*
- * Copyright (c) 2003, 2004, 2005, 2006, 2007, 2008 The Sakai Foundation
+/**
+ * ******************************************************************************** $URL$ $Id$
+ * **********************************************************************************
  *
- * Licensed under the Educational Community License, Version 2.0 (the "License");
- * you may not use this file except in compliance with the License.
- * You may obtain a copy of the License at
+ * <p>Copyright (c) 2003, 2004, 2005, 2006, 2007, 2008 The Sakai Foundation
  *
- *       http://www.opensource.org/licenses/ECL-2.0
+ * <p>Licensed under the Educational Community License, Version 2.0 (the "License"); you may not use
+ * this file except in compliance with the License. You may obtain a copy of the License at
  *
- * Unless required by applicable law or agreed to in writing, software
- * distributed under the License is distributed on an "AS IS" BASIS,
- * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
- * See the License for the specific language governing permissions and
+ * <p>http://www.opensource.org/licenses/ECL-2.0
+ *
+ * <p>Unless required by applicable law or agreed to in writing, software distributed under the
+ * License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either
+ * express or implied. See the License for the specific language governing permissions and
  * limitations under the License.
-*
-**********************************************************************************/
-
-
+ *
+ * <p>********************************************************************************
+ */
 package org.sakaiproject.jsf.tag;
 
 import javax.faces.component.UIComponent;
@@ -27,34 +23,29 @@ import javax.faces.webapp.UIComponentTag;
 import org.sakaiproject.jsf.util.TagUtil;
 
 /**
- * <p>Formerly RichTextEditArea.java</p>
- *  * <p>Renders a rich text editor and toolbar within an HTML "textarea" element.</p>
-    <p>The textarea is decorated using the HTMLArea JavaScript library.</p>
-    <p>
-      HTMLArea is a free, customizable online editor.  It works inside your
-      browser.  It uses a non-standard feature implemented in Internet
-      Explorer 5.5 or better for Windows and Mozilla 1.3 or better (any
-      platform), therefore it will only work in one of these browsers.
-    </p>
-
-    <p>
-      HTMLArea is copyright <a
-      href="http://interactivetools.com">InteractiveTools.com</a> and
-      released under a BSD-style license.  HTMLArea is created and developed
-      upto version 2.03 by InteractiveTools.com.  Version 3.0 developed by
-      <a href="http://students.infoiasi.ro/~mishoo/">Mihai Bazon</a> for
-      InteractiveTools.  It contains code sponsored by other companies as
-      well.
-    </p>
- * <p>Copyright: Copyright (c) 2004 Sakai</p>
+ * Formerly RichTextEditArea.java *
+ *
+ * <p>Renders a rich text editor and toolbar within an HTML "textarea" element.
+ *
+ * <p>The textarea is decorated using the HTMLArea JavaScript library.
+ *
+ * <p>HTMLArea is a free, customizable online editor. It works inside your browser. It uses a
+ * non-standard feature implemented in Internet Explorer 5.5 or better for Windows and Mozilla 1.3
+ * or better (any platform), therefore it will only work in one of these browsers.
+ *
+ * <p>HTMLArea is copyright <a href="http://interactivetools.com">InteractiveTools.com</a> and
+ * released under a BSD-style license. HTMLArea is created and developed upto version 2.03 by
+ * InteractiveTools.com. Version 3.0 developed by <a
+ * href="http://students.infoiasi.ro/~mishoo/">Mihai Bazon</a> for InteractiveTools. It contains
+ * code sponsored by other companies as well.
+ *
+ * <p>Copyright: Copyright (c) 2004 Sakai
+ *
  * @author cwen@iu.edu
  * @author Ed Smiley esmiley@stanford.edu (modifications)
  * @version $Id$
  */
-
-public class InputRichTextTag
-  extends UIComponentTag
-{
+public class InputRichTextTag extends UIComponentTag {
   private String value;
   private String rows;
   private String justArea;
@@ -69,7 +60,7 @@ public class InputRichTextTag
   private String javascriptLibraryExtensionURL;
   private String showXPath;
   private String hideAble;
-  private String autoConfig; //????
+  private String autoConfig; // ????
   private String converter;
   private String immediate;
   private String required;
@@ -86,48 +77,39 @@ public class InputRichTextTag
   private String attachedFiles;
   private String collectionBase;
 
-  public void setValue(String newValue)
-  {
+  public void setValue(String newValue) {
     value = newValue;
   }
 
-  public String getValue()
-  {
+  public String getValue() {
     return value;
   }
 
-  public void setRows(String newRows)
-  {
+  public void setRows(String newRows) {
     rows = newRows;
   }
 
-  public String getRows()
-  {
+  public String getRows() {
     return rows;
   }
 
-  public void setJustArea(String newJ)
-  {
+  public void setJustArea(String newJ) {
     justArea = newJ;
   }
 
-  public String getJustArea()
-  {
+  public String getJustArea() {
     return justArea;
   }
 
-  public String getComponentType()
-  {
+  public String getComponentType() {
     return "org.sakaiproject.InputRichText";
   }
 
-  public String getRendererType()
-  {
+  public String getRendererType() {
     return "org.sakaiproject.InputRichText";
   }
 
-  protected void setProperties(UIComponent component)
-  {
+  protected void setProperties(UIComponent component) {
     super.setProperties(component);
     TagUtil.setInteger(component, "cols", cols);
     TagUtil.setInteger(component, "rows", rows);
@@ -141,7 +123,7 @@ public class InputRichTextTag
     TagUtil.setString(component, "javascriptLibraryExtensionURL", javascriptLibraryExtensionURL);
     TagUtil.setString(component, "showXPath", showXPath);
     TagUtil.setString(component, "hideAble", hideAble);
-    TagUtil.setString(component, "autoConfig", autoConfig); //????
+    TagUtil.setString(component, "autoConfig", autoConfig); // ????
     TagUtil.setString(component, "converter", converter);
     TagUtil.setString(component, "immediate", immediate);
     TagUtil.setString(component, "required", required);
@@ -161,8 +143,7 @@ public class InputRichTextTag
     TagUtil.setString(component, "collectionBase", collectionBase);
   }
 
-  public void release()
-  {
+  public void release() {
     super.release();
 
     value = null;
@@ -179,7 +160,7 @@ public class InputRichTextTag
     javascriptLibraryExtensionURL = null;
     showXPath = null;
     hideAble = null;
-    autoConfig = null; //????
+    autoConfig = null; // ????
     converter = null;
     immediate = null;
     required = null;
@@ -197,277 +178,219 @@ public class InputRichTextTag
     collectionBase = null;
   }
 
-
-  public String getCols()
-  {
+  public String getCols() {
     return cols;
   }
 
-  public void setCols(String cols)
-  {
+  public void setCols(String cols) {
     this.cols = cols;
   }
 
-  public String getWidth()
-  {
+  public String getWidth() {
     return width;
   }
 
-  public void setWidth(String width)
-  {
+  public void setWidth(String width) {
     this.width = width;
   }
 
-  public String getHeight()
-  {
+  public String getHeight() {
     return height;
   }
 
-  public void setHeight(String height)
-  {
+  public void setHeight(String height) {
     this.height = height;
   }
 
-  public String getTextareaOnly()
-  {
+  public String getTextareaOnly() {
     return textareaOnly;
   }
 
-  public void setTextareaOnly(String textareaOnly)
-  {
+  public void setTextareaOnly(String textareaOnly) {
     this.textareaOnly = textareaOnly;
   }
-  
-  public String getEnableFullPage()
-  {
+
+  public String getEnableFullPage() {
     return enableFullPage;
   }
 
-  public void setEnableFullPage(String enableFullPage)
-  {
+  public void setEnableFullPage(String enableFullPage) {
     this.enableFullPage = enableFullPage;
   }
 
-
-  public String getButtonSet()
-  {
+  public String getButtonSet() {
     return buttonSet;
   }
 
-  public void setButtonSet(String buttonSet)
-  {
+  public void setButtonSet(String buttonSet) {
     this.buttonSet = buttonSet;
   }
 
-  public String getButtonList()
-  {
+  public String getButtonList() {
     return buttonList;
   }
 
-  public void setButtonList(String buttonList)
-  {
+  public void setButtonList(String buttonList) {
     this.buttonList = buttonList;
   }
 
-  public String getJavascriptLibraryURL()
-  {
+  public String getJavascriptLibraryURL() {
     return javascriptLibraryURL;
   }
 
-  public void setJavascriptLibraryURL(String javascriptLibraryURL)
-  {
+  public void setJavascriptLibraryURL(String javascriptLibraryURL) {
     this.javascriptLibraryURL = javascriptLibraryURL;
   }
 
-  public String getJavascriptLibraryExtensionURL()
-  {
+  public String getJavascriptLibraryExtensionURL() {
     return javascriptLibraryExtensionURL;
   }
 
-  public void setJavascriptLibraryExtensionURL(String
-    javascriptLibraryExtensionURL)
-  {
+  public void setJavascriptLibraryExtensionURL(String javascriptLibraryExtensionURL) {
     this.javascriptLibraryExtensionURL = javascriptLibraryExtensionURL;
   }
 
-  public String getShowXPath()
-  {
+  public String getShowXPath() {
     return showXPath;
   }
 
-  public void setShowXPath(String showXPath)
-  {
+  public void setShowXPath(String showXPath) {
     this.showXPath = showXPath;
   }
 
-  public String getHideAble()
-  {
+  public String getHideAble() {
     return hideAble;
   }
 
-  public void setHideAble(String hideAble)
-  {
+  public void setHideAble(String hideAble) {
     this.hideAble = hideAble;
   }
 
-  public String getAutoConfig()
-  {
+  public String getAutoConfig() {
     return autoConfig;
   }
 
-  public void setAutoConfig(String autoConfig)
-  {
+  public void setAutoConfig(String autoConfig) {
     this.autoConfig = autoConfig;
   }
 
-  public String getConverter()
-  {
+  public String getConverter() {
     return converter;
   }
 
-  public void setConverter(String converter)
-  {
+  public void setConverter(String converter) {
     this.converter = converter;
   }
 
-  public String getImmediate()
-  {
+  public String getImmediate() {
     return immediate;
   }
 
-  public void setImmediate(String immediate)
-  {
+  public void setImmediate(String immediate) {
     this.immediate = immediate;
   }
 
-  public String getRequired()
-  {
+  public String getRequired() {
     return required;
   }
 
-  public void setRequired(String required)
-  {
+  public void setRequired(String required) {
     this.required = required;
   }
 
-  public String getValidator()
-  {
+  public String getValidator() {
     return validator;
   }
 
-  public void setValidator(String validator)
-  {
+  public void setValidator(String validator) {
     this.validator = validator;
   }
 
-  public String getValueChangedListener()
-  {
+  public String getValueChangedListener() {
     return valueChangedListener;
   }
 
-  public void setValueChangedListener(String valueChangedListener)
-  {
+  public void setValueChangedListener(String valueChangedListener) {
     this.valueChangedListener = valueChangedListener;
   }
 
-  public String getAccesskey()
-  {
+  public String getAccesskey() {
     return accesskey;
   }
 
-  public void setAccesskey(String accesskey)
-  {
+  public void setAccesskey(String accesskey) {
     this.accesskey = accesskey;
   }
 
-  public String getDir()
-  {
+  public String getDir() {
     return dir;
   }
 
-  public void setDir(String dir)
-  {
+  public void setDir(String dir) {
     this.dir = dir;
   }
 
-  public String getStyle()
-  {
+  public String getStyle() {
     return style;
   }
 
-  public void setStyle(String style)
-  {
+  public void setStyle(String style) {
     this.style = style;
   }
 
-  public String getStyleClass()
-  {
+  public String getStyleClass() {
     return styleClass;
   }
 
-  public void setStyleClass(String styleClass)
-  {
+  public void setStyleClass(String styleClass) {
     this.styleClass = styleClass;
   }
 
-  public String getTabindex()
-  {
+  public String getTabindex() {
     return tabindex;
   }
 
-  public void setTabindex(String tabindex)
-  {
+  public void setTabindex(String tabindex) {
     this.tabindex = tabindex;
   }
 
-  public String getTitle()
-  {
+  public String getTitle() {
     return title;
   }
 
-  public void setTitle(String title)
-  {
+  public void setTitle(String title) {
     this.title = title;
   }
 
-  public String getReadonly()
-  {
+  public String getReadonly() {
     return readonly;
   }
 
-  public void setReadonly(String readonly)
-  {
+  public void setReadonly(String readonly) {
     this.readonly = readonly;
   }
 
-  public String getLang()
-  {
+  public String getLang() {
     return lang;
   }
 
-  public void setLang(String lang)
-  {
+  public void setLang(String lang) {
     this.lang = lang;
   }
 
-   public String getAttachedFiles()
-   {
-      return attachedFiles;
-   }
+  public String getAttachedFiles() {
+    return attachedFiles;
+  }
 
-   public void setAttachedFiles(String attachedFiles)
-   {
-      this.attachedFiles = attachedFiles;
-   }
-   
-   public String getCollectionBase() 
-   {
-      return collectionBase;
-   }
+  public void setAttachedFiles(String attachedFiles) {
+    this.attachedFiles = attachedFiles;
+  }
 
-   public void setCollectionBase(String melete) 
-   {
-      this.collectionBase = melete;
-   }
+  public String getCollectionBase() {
+    return collectionBase;
+  }
 
+  public void setCollectionBase(String melete) {
+    this.collectionBase = melete;
+  }
 }

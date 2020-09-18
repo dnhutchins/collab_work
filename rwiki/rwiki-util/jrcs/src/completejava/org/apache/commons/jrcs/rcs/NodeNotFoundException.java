@@ -57,21 +57,16 @@
 
 package org.apache.commons.jrcs.rcs;
 
-public class NodeNotFoundException extends IllegalArgumentException
-{
-    public NodeNotFoundException()
-    {
-        super();
-    }
+public class NodeNotFoundException extends IllegalArgumentException {
+  public NodeNotFoundException() {
+    super();
+  }
 
-    public NodeNotFoundException(String msg)
-    {
-        super(msg);
-    }
+  public NodeNotFoundException(String msg) {
+    super(msg);
+  }
 
-    public NodeNotFoundException(Version v)
-    {
-        super(v.toString());
-    }
+  public NodeNotFoundException(Version v) {
+    super(v.toString());
+  }
 }
-

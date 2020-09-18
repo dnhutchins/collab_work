@@ -30,7 +30,6 @@ import java.util.Iterator;
 import java.util.Locale;
 import java.util.Map;
 import java.util.ResourceBundle;
-
 import lombok.extern.slf4j.Slf4j;
 import org.radeox.Messages;
 import org.radeox.api.engine.context.InitialRenderContext;
@@ -46,123 +45,109 @@ import org.radeox.util.Service;
  * different source code formatters which can be plugged into radeox to display
  * more languages. CodeMacro displays Java, Ruby or SQL code. @author stephan
  * @team sonicteam
- * 
+ *
  * @version $Id$
  */
 @Slf4j
-public class CodeMacro extends LocalePreserved
-{
+public class CodeMacro extends LocalePreserved {
 
-	private Map formatters;
+  private Map formatters;
 
-	private FilterContext nullContext = new BaseFilterContext();
+  private FilterContext nullContext = new BaseFilterContext();
 
-	private String start;
+  private String start;
 
-	private String end;
+  private String end;
 
-	private String[] paramDescription = { Messages.getString("CodeMacro.0") }; //$NON-NLS-1$
+  private String[] paramDescription = {Messages.getString("CodeMacro.0")}; // $NON-NLS-1$
 
-	public String[] getParamDescription()
-	{
-		return paramDescription;
-	}
+  public String[] getParamDescription() {
+    return paramDescription;
+  }
 
-	public String getLocaleKey()
-	{
-		return "macro.code"; //$NON-NLS-1$
-	}
+  public String getLocaleKey() {
+    return "macro.code"; // $NON-NLS-1$
+  }
 
-	public void setInitialContext(InitialRenderContext context)
-	{
-		super.setInitialContext(context);
-		Locale outputLocale = (Locale) context.get(RenderContext.OUTPUT_LOCALE);
-		String outputName = (String) context
-				.get(RenderContext.OUTPUT_BUNDLE_NAME);
-		ResourceBundle outputMessages = ResourceBundle.getBundle(outputName,
-				outputLocale);
+  public void setInitialContext(InitialRenderContext context) {
+    super.setInitialContext(context);
+    Locale outputLocale = (Locale) context.get(RenderContext.OUTPUT_LOCALE);
+    String outputName = (String) context.get(RenderContext.OUTPUT_BUNDLE_NAME);
+    ResourceBundle outputMessages = ResourceBundle.getBundle(outputName, outputLocale);
 
-		start = outputMessages.getString(getLocaleKey() + ".start"); //$NON-NLS-1$
-		end = outputMessages.getString(getLocaleKey() + ".end"); //$NON-NLS-1$
-	}
+    start = outputMessages.getString(getLocaleKey() + ".start"); // $NON-NLS-1$
+    end = outputMessages.getString(getLocaleKey() + ".end"); // $NON-NLS-1$
+  }
 
-	public CodeMacro()
-	{
-		formatters = new HashMap();
+  public CodeMacro() {
+    formatters = new HashMap();
 
-		Iterator formatterIt = Service.providers(SourceCodeFormatter.class);
-		while (formatterIt.hasNext())
-		{
-			try
-			{
-				SourceCodeFormatter formatter = (SourceCodeFormatter) formatterIt
-						.next();
-				String name = formatter.getName();
-				if (formatters.containsKey(name))
-				{
-					SourceCodeFormatter existing = (SourceCodeFormatter) formatters
-							.get(name);
-					if (existing.getPriority() < formatter.getPriority())
-					{
-						formatters.put(name, formatter);
-						log.debug("Replacing formatter: " //$NON-NLS-1$
-								+ formatter.getClass() + " (" + name + ")"); //$NON-NLS-1$ //$NON-NLS-2$
-					}
-				}
-				else
-				{
-					formatters.put(name, formatter);
-					log.debug("Loaded formatter: " + formatter.getClass() //$NON-NLS-1$
-							+ " (" + name + ")"); //$NON-NLS-1$ //$NON-NLS-2$
-				}
-			}
-			catch (Exception e)
-			{
-				log.warn("CodeMacro: unable to load code formatter", e); //$NON-NLS-1$
-			}
-		}
+    Iterator formatterIt = Service.providers(SourceCodeFormatter.class);
+    while (formatterIt.hasNext()) {
+      try {
+        SourceCodeFormatter formatter = (SourceCodeFormatter) formatterIt.next();
+        String name = formatter.getName();
+        if (formatters.containsKey(name)) {
+          SourceCodeFormatter existing = (SourceCodeFormatter) formatters.get(name);
+          if (existing.getPriority() < formatter.getPriority()) {
+            formatters.put(name, formatter);
+            log.debug(
+                "Replacing formatter: " // $NON-NLS-1$
+                    + formatter.getClass()
+                    + " ("
+                    + name
+                    + ")"); // $NON-NLS-1$ //$NON-NLS-2$
+          }
+        } else {
+          formatters.put(name, formatter);
+          log.debug(
+              "Loaded formatter: "
+                  + formatter.getClass() // $NON-NLS-1$
+                  + " ("
+                  + name
+                  + ")"); // $NON-NLS-1$ //$NON-NLS-2$
+        }
+      } catch (Exception e) {
+        log.warn("CodeMacro: unable to load code formatter", e); // $NON-NLS-1$
+      }
+    }
 
-		addSpecial('[');
-		addSpecial(']');
-		addSpecial('{');
-		addSpecial('}');
-		addSpecial('*');
-		addSpecial('-');
-		addSpecial('\\');
-	}
+    addSpecial('[');
+    addSpecial(']');
+    addSpecial('{');
+    addSpecial('}');
+    addSpecial('*');
+    addSpecial('-');
+    addSpecial('\\');
+  }
 
-	public void execute(Writer writer, MacroParameter params)
-			throws IllegalArgumentException, IOException
-	{
+  public void execute(Writer writer, MacroParameter params)
+      throws IllegalArgumentException, IOException {
 
-		SourceCodeFormatter formatter = null;
+    SourceCodeFormatter formatter = null;
 
-		if (params.getLength() == 0 || !formatters.containsKey(params.get("0"))) //$NON-NLS-1$
-		{
-			formatter = (SourceCodeFormatter) formatters.get(initialContext
-					.get(RenderContext.DEFAULT_FORMATTER));
-			if (null == formatter)
-			{
-				log.error("Formatter not found."); //$NON-NLS-1$
-				formatter = (SourceCodeFormatter) formatters.get("java"); //$NON-NLS-1$
-			}
-		}
-		else
-		{
-			formatter = (SourceCodeFormatter) formatters.get(params.get("0")); //$NON-NLS-1$
-		}
+    if (params.getLength() == 0 || !formatters.containsKey(params.get("0"))) // $NON-NLS-1$
+    {
+      formatter =
+          (SourceCodeFormatter) formatters.get(initialContext.get(RenderContext.DEFAULT_FORMATTER));
+      if (null == formatter) {
+        log.error("Formatter not found."); // $NON-NLS-1$
+        formatter = (SourceCodeFormatter) formatters.get("java"); // $NON-NLS-1$
+      }
+    } else {
+      formatter = (SourceCodeFormatter) formatters.get(params.get("0")); // $NON-NLS-1$
+    }
 
-		String result = formatter.filter(params.getContent(), nullContext);
-		//SAK-20920 result could be null here
-		if (result == null)
-		{
-			result = "";
-		}
-		result = replace(result.trim());
-		
-		writer.write(start);
-		writer.write(result.replaceAll("\n","&#x0a;")); //$NON-NLS-1$ //$NON-NLS-2$
-		writer.write(end);
-		return;
-	}
+    String result = formatter.filter(params.getContent(), nullContext);
+    // SAK-20920 result could be null here
+    if (result == null) {
+      result = "";
+    }
+    result = replace(result.trim());
+
+    writer.write(start);
+    writer.write(result.replaceAll("\n", "&#x0a;")); // $NON-NLS-1$ //$NON-NLS-2$
+    writer.write(end);
+    return;
+  }
 }

@@ -4,5 +4,5 @@ import lombok.Data;
 
 @Data
 public class O11Group {
-    private String authzGroup;
+  private String authzGroup;
 }

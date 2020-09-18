@@ -1,43 +1,37 @@
-/**********************************************************************************
- * $URL$
- * $Id$
- ***********************************************************************************
+/**
+ * ******************************************************************************** $URL$ $Id$
+ * **********************************************************************************
  *
- * Copyright (c) 2004, 2005, 2006, 2008, 2009 The Sakai Foundation
+ * <p>Copyright (c) 2004, 2005, 2006, 2008, 2009 The Sakai Foundation
  *
- * Licensed under the Educational Community License, Version 2.0 (the "License");
- * you may not use this file except in compliance with the License.
- * You may obtain a copy of the License at
+ * <p>Licensed under the Educational Community License, Version 2.0 (the "License"); you may not use
+ * this file except in compliance with the License. You may obtain a copy of the License at
  *
- *       http://www.opensource.org/licenses/ECL-2.0
+ * <p>http://www.opensource.org/licenses/ECL-2.0
  *
- * Unless required by applicable law or agreed to in writing, software
- * distributed under the License is distributed on an "AS IS" BASIS,
- * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
- * See the License for the specific language governing permissions and
+ * <p>Unless required by applicable law or agreed to in writing, software distributed under the
+ * License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either
+ * express or implied. See the License for the specific language governing permissions and
  * limitations under the License.
  *
- **********************************************************************************/
-
+ * <p>********************************************************************************
+ */
 package org.sakaiproject.tool.assessment.facade.authz;
 
 import java.util.ArrayList;
 import java.util.Set;
-
 import org.osid.shared.Id;
 import org.osid.shared.Type;
-
 import org.sakaiproject.tool.assessment.data.dao.authz.QualifierData;
 import org.sakaiproject.tool.assessment.data.ifc.authz.QualifierIfc;
 import org.sakaiproject.tool.assessment.facade.TypeFacadeQueriesAPI;
 import org.sakaiproject.tool.assessment.services.PersistenceService;
 
 public class QualifierFacade implements QualifierIfc {
-  /**
-	 * 
-	 */
-	private static final long serialVersionUID = 3908822740713745290L;
-private Id id;
+  /** */
+  private static final long serialVersionUID = 3908822740713745290L;
+
+  private Id id;
   private QualifierIteratorFacade childrenIter;
   private QualifierIteratorFacade parentIter;
   private String referenceName;
@@ -45,7 +39,7 @@ private Id id;
   private Type qualifierType;
   private QualifierIfc data;
 
-//  private String qualifierId;
+  //  private String qualifierId;
   private long qualifierId;
   private String displayName;
   private String qualifierTypeId;
@@ -53,13 +47,18 @@ private Id id;
   private Set parentSet;
 
   public QualifierFacade() {
-    this.data = new QualifierData(); //should do a create method later
+    this.data = new QualifierData(); // should do a create method later
   }
 
   public QualifierFacade(
-//      String qualifierId, String referenceName, String displayName, String description, String qualifierTypeId){
-    long qualifierId, String referenceName, String displayName, String description, String qualifierTypeId){
-    this.data = new QualifierData(); //should do a create method later
+      //      String qualifierId, String referenceName, String displayName, String description,
+      // String qualifierTypeId){
+      long qualifierId,
+      String referenceName,
+      String displayName,
+      String description,
+      String qualifierTypeId) {
+    this.data = new QualifierData(); // should do a create method later
     this.referenceName = referenceName;
     setQualifierId(qualifierId);
     setReferenceName(referenceName);
@@ -68,20 +67,20 @@ private Id id;
     setQualifierTypeId(qualifierTypeId);
   }
 
-  public QualifierFacade(QualifierIfc data){
+  public QualifierFacade(QualifierIfc data) {
     this.data = data;
     this.id = getId();
-/*    this.childrenIter = getChildren();
+    /*    this.childrenIter = getChildren();
     this.parentIter = getParents();*/
-    this.referenceName= getReferenceName();
+    this.referenceName = getReferenceName();
     this.description = getDescription();
     this.qualifierType = getQualifierType();
     this.qualifierId = getQualifierId();
     this.qualifierTypeId = getQualifierTypeId();
-    this.displayName= getDisplayName();
+    this.displayName = getDisplayName();
   }
 
-  public Id getId()  {
+  public Id getId() {
     return id;
   }
 
@@ -103,19 +102,20 @@ private Id id;
     data.setDescription(description);
   }
 
-  public Type getQualifierType(){
-    TypeFacadeQueriesAPI typeFacadeQueries = PersistenceService.getInstance().getTypeFacadeQueries();
+  public Type getQualifierType() {
+    TypeFacadeQueriesAPI typeFacadeQueries =
+        PersistenceService.getInstance().getTypeFacadeQueries();
     return typeFacadeQueries.getTypeById(new Long(this.data.getQualifierTypeId()));
   }
 
-  public void updateDescription(String description){
+  public void updateDescription(String description) {
     this.description = description;
   }
 
   public void addParent(Id parm1) {
     ArrayList a = new ArrayList();
-    while (parentIter.hasNextQualifier()){
-      Id i = (Id)parentIter.nextQualifier();
+    while (parentIter.hasNextQualifier()) {
+      Id i = (Id) parentIter.nextQualifier();
       a.add(i);
     }
     a.add(parm1);
@@ -124,32 +124,29 @@ private Id id;
 
   public void removeParent(Id parm1) {
     ArrayList a = new ArrayList();
-    while (parentIter.hasNextQualifier()){
-      Id i = (Id)parentIter.nextQualifier();
-      if (!parm1.equals(i))
-        a.add(i);
+    while (parentIter.hasNextQualifier()) {
+      Id i = (Id) parentIter.nextQualifier();
+      if (!parm1.equals(i)) a.add(i);
     }
     this.parentIter = new QualifierIteratorFacade(a);
   }
 
   public void changeParent(Id oldParent, Id newParent) {
     ArrayList a = new ArrayList();
-    while (parentIter.hasNextQualifier()){
-      Id i = (Id)parentIter.nextQualifier();
-      if (!oldParent.equals(i))
-        a.add(i);
-      else
-        a.add(newParent); // replace oldParent with newParent
+    while (parentIter.hasNextQualifier()) {
+      Id i = (Id) parentIter.nextQualifier();
+      if (!oldParent.equals(i)) a.add(i);
+      else a.add(newParent); // replace oldParent with newParent
     }
     this.parentIter = new QualifierIteratorFacade(a);
   }
 
-  public boolean isChildOf(Id parent)  {
+  public boolean isChildOf(Id parent) {
     boolean returnValue = false;
-    //ArrayList a = new ArrayList();
-    while (parentIter.hasNextQualifier()){
-      Id i = (Id)parentIter.nextQualifier();
-      if (parent.equals(i)){
+    // ArrayList a = new ArrayList();
+    while (parentIter.hasNextQualifier()) {
+      Id i = (Id) parentIter.nextQualifier();
+      if (parent.equals(i)) {
         returnValue = true;
         break;
       }
@@ -157,23 +154,23 @@ private Id id;
     return returnValue;
   }
 
-/*  public QualifierIteratorFacade getChildren() {
+  /*  public QualifierIteratorFacade getChildren() {
     return PersistenceService.getInstance().getAuthorizationFacadeQueries().getQualifierChildren(data.getQualifierId());
   }
   public QualifierIteratorFacade getParents() {
     return PersistenceService.getInstance().getAuthorizationFacadeQueries().getQualifierParents(data.getQualifierId());
   }*/
 
-  public QualifierIfc getData(){
+  public QualifierIfc getData() {
     return this.data;
   }
 
-//  public String getQualifierId() {
+  //  public String getQualifierId() {
   public long getQualifierId() {
     return data.getQualifierId();
   }
 
-//  public void setQualifierId(String id) {
+  //  public void setQualifierId(String id) {
   public void setQualifierId(long id) {
     this.qualifierId = id;
     data.setQualifierId(id);
@@ -197,22 +194,22 @@ private Id id;
     data.setQualifierTypeId(qualifierTypeId);
   }
 
-/*  public Set getChildSet() {
-    return data.getChildSet();
-  }
+  /*  public Set getChildSet() {
+      return data.getChildSet();
+    }
 
-  public void setChildSet(Set childSet) {
-    this.childSet = childSet;
-    data.setChildSet(childSet);
-  }
+    public void setChildSet(Set childSet) {
+      this.childSet = childSet;
+      data.setChildSet(childSet);
+    }
 
-  public Set getParentSet() {
-    return data.getParentSet();
-  }
+    public Set getParentSet() {
+      return data.getParentSet();
+    }
 
-  public void setParentSet(Set parentSet) {
-    this.parentSet = parentSet;
-    data.setParentSet(parentSet);
-  }
-*/
+    public void setParentSet(Set parentSet) {
+      this.parentSet = parentSet;
+      data.setParentSet(parentSet);
+    }
+  */
 }

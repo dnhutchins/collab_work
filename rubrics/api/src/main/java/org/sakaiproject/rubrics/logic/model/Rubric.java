@@ -1,27 +1,28 @@
-/**********************************************************************************
+/**
+ * ********************************************************************************
  *
- * Copyright (c) 2017 The Sakai Foundation
+ * <p>Copyright (c) 2017 The Sakai Foundation
  *
- * Original developers:
+ * <p>Original developers:
  *
- *   Unicon
+ * <p>Unicon
  *
- * Licensed under the Educational Community License, Version 2.0 (the "License");
- * you may not use this file except in compliance with the License.
- * You may obtain a copy of the License at
+ * <p>Licensed under the Educational Community License, Version 2.0 (the "License"); you may not use
+ * this file except in compliance with the License. You may obtain a copy of the License at
  *
- *       http://www.osedu.org/licenses/ECL-2.0
+ * <p>http://www.osedu.org/licenses/ECL-2.0
  *
- * Unless required by applicable law or agreed to in writing, software
- * distributed under the License is distributed on an "AS IS" BASIS,
- * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
- * See the License for the specific language governing permissions and
+ * <p>Unless required by applicable law or agreed to in writing, software distributed under the
+ * License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either
+ * express or implied. See the License for the specific language governing permissions and
  * limitations under the License.
  *
- **********************************************************************************/
-
+ * <p>********************************************************************************
+ */
 package org.sakaiproject.rubrics.logic.model;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 import java.io.Serializable;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -40,18 +41,13 @@ import javax.persistence.PostLoad;
 import javax.persistence.PostUpdate;
 import javax.persistence.SequenceGenerator;
 import javax.persistence.Table;
-
-import lombok.ToString;
-import org.sakaiproject.rubrics.logic.listener.MetadataListener;
-import org.sakaiproject.rubrics.logic.RubricsConstants;
-import org.springframework.data.rest.core.annotation.RestResource;
-
-import com.fasterxml.jackson.annotation.JsonIgnore;
-import com.fasterxml.jackson.annotation.JsonPropertyOrder;
-
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import lombok.ToString;
+import org.sakaiproject.rubrics.logic.RubricsConstants;
+import org.sakaiproject.rubrics.logic.listener.MetadataListener;
+import org.springframework.data.rest.core.annotation.RestResource;
 
 @AllArgsConstructor
 @Data
@@ -63,98 +59,108 @@ import lombok.NoArgsConstructor;
 @ToString(exclude = {"criterions", "toolItemAssociations"})
 public class Rubric implements Modifiable, Serializable, Cloneable {
 
-    @Id
-    @SequenceGenerator(name="rbc_seq",sequenceName = "rbc_seq")
-    @GeneratedValue(strategy = GenerationType.AUTO, generator ="rbc_seq" )
-    private Long id;
+  @Id
+  @SequenceGenerator(name = "rbc_seq", sequenceName = "rbc_seq")
+  @GeneratedValue(strategy = GenerationType.AUTO, generator = "rbc_seq")
+  private Long id;
 
-    private String title;
-    private String description;
+  private String title;
+  private String description;
 
-    @ManyToMany(cascade = CascadeType.ALL)
-    @JoinTable(name = "rbc_rubric_criterions")
-    @OrderColumn(name = "order_index")
-    private List<Criterion> criterions;
+  @ManyToMany(cascade = CascadeType.ALL)
+  @JoinTable(name = "rbc_rubric_criterions")
+  @OrderColumn(name = "order_index")
+  private List<Criterion> criterions;
 
-    @OneToMany(mappedBy = "rubric")
-    @RestResource(exported = false)
-    @JsonIgnore
-    private List<ToolItemRubricAssociation> toolItemAssociations;
+  @OneToMany(mappedBy = "rubric")
+  @RestResource(exported = false)
+  @JsonIgnore
+  private List<ToolItemRubricAssociation> toolItemAssociations;
 
-    @Embedded
-    private Metadata metadata;
+  @Embedded private Metadata metadata;
 
-    @PostLoad
-    @PostUpdate
-    public void determineLockStatus() {
-        if (getToolItemAssociations() != null && getToolItemAssociations().size() > 0) {
-            for(ToolItemRubricAssociation tira : getToolItemAssociations()) {
-                if(tira.getParameters() == null) {
-                    getMetadata().setLocked(true);
-                } else if(!tira.getParameters().containsKey(RubricsConstants.RBCS_SOFT_DELETED) || !tira.getParameters().get(RubricsConstants.RBCS_SOFT_DELETED)) {
-                    getMetadata().setLocked(true);
-                    break;
-                }
-            }
+  @PostLoad
+  @PostUpdate
+  public void determineLockStatus() {
+    if (getToolItemAssociations() != null && getToolItemAssociations().size() > 0) {
+      for (ToolItemRubricAssociation tira : getToolItemAssociations()) {
+        if (tira.getParameters() == null) {
+          getMetadata().setLocked(true);
+        } else if (!tira.getParameters().containsKey(RubricsConstants.RBCS_SOFT_DELETED)
+            || !tira.getParameters().get(RubricsConstants.RBCS_SOFT_DELETED)) {
+          getMetadata().setLocked(true);
+          break;
         }
+      }
     }
+  }
 
-    @Override
-    public Rubric clone() throws CloneNotSupportedException {
-        Rubric clonedRubric = new Rubric();
-        clonedRubric.setId(null);
-        clonedRubric.setTitle(this.title);
-        clonedRubric.setDescription(this.description);
-        Metadata metadata = new Metadata();
-        metadata.setLocked(false);
-        metadata.setShared(false);
-        clonedRubric.setMetadata(metadata);
-        clonedRubric.setCriterions(this.getCriterions().stream().map(criterion -> {
-            Criterion clonedCriterion = null;
-            try {
-                clonedCriterion = criterion.clone();
-            } catch (CloneNotSupportedException e) {
-                throw new RuntimeException(e);
-            }
-            return clonedCriterion;
-        }).collect(Collectors.toList()));
-        return clonedRubric;
-    }
+  @Override
+  public Rubric clone() throws CloneNotSupportedException {
+    Rubric clonedRubric = new Rubric();
+    clonedRubric.setId(null);
+    clonedRubric.setTitle(this.title);
+    clonedRubric.setDescription(this.description);
+    Metadata metadata = new Metadata();
+    metadata.setLocked(false);
+    metadata.setShared(false);
+    clonedRubric.setMetadata(metadata);
+    clonedRubric.setCriterions(
+        this.getCriterions()
+            .stream()
+            .map(
+                criterion -> {
+                  Criterion clonedCriterion = null;
+                  try {
+                    clonedCriterion = criterion.clone();
+                  } catch (CloneNotSupportedException e) {
+                    throw new RuntimeException(e);
+                  }
+                  return clonedCriterion;
+                })
+            .collect(Collectors.toList()));
+    return clonedRubric;
+  }
 
-    public Rubric clone(String siteId) throws CloneNotSupportedException {
-        Rubric clonedRubric = new Rubric();
-        clonedRubric.setId(null);
-        clonedRubric.setTitle(this.title);
-        clonedRubric.setDescription(this.description);
-        Metadata metadata = new Metadata();
-        metadata.setLocked(false);
-        metadata.setShared(false);
-        metadata.setOwnerId(siteId);
-        clonedRubric.setMetadata(metadata);
-        clonedRubric.setCriterions(this.getCriterions().stream().map(criterion -> {
-            Criterion clonedCriterion = null;
-            try {
-				clonedCriterion = criterion.clone();
-				Metadata cmetadata = new Metadata();
-				cmetadata.setLocked(false);
-				cmetadata.setShared(false);
-				cmetadata.setOwnerId(siteId);
-				clonedCriterion.setMetadata(cmetadata);
-            } catch (CloneNotSupportedException e) {
-                throw new RuntimeException(e);
-            }
-            return clonedCriterion;
-        }).collect(Collectors.toList()));
-        return clonedRubric;
-    }
+  public Rubric clone(String siteId) throws CloneNotSupportedException {
+    Rubric clonedRubric = new Rubric();
+    clonedRubric.setId(null);
+    clonedRubric.setTitle(this.title);
+    clonedRubric.setDescription(this.description);
+    Metadata metadata = new Metadata();
+    metadata.setLocked(false);
+    metadata.setShared(false);
+    metadata.setOwnerId(siteId);
+    clonedRubric.setMetadata(metadata);
+    clonedRubric.setCriterions(
+        this.getCriterions()
+            .stream()
+            .map(
+                criterion -> {
+                  Criterion clonedCriterion = null;
+                  try {
+                    clonedCriterion = criterion.clone();
+                    Metadata cmetadata = new Metadata();
+                    cmetadata.setLocked(false);
+                    cmetadata.setShared(false);
+                    cmetadata.setOwnerId(siteId);
+                    clonedCriterion.setMetadata(cmetadata);
+                  } catch (CloneNotSupportedException e) {
+                    throw new RuntimeException(e);
+                  }
+                  return clonedCriterion;
+                })
+            .collect(Collectors.toList()));
+    return clonedRubric;
+  }
 
-    @Override
-    public Metadata getModified() {
-        return metadata;
-    }
+  @Override
+  public Metadata getModified() {
+    return metadata;
+  }
 
-    @Override
-    public void setModified(Metadata metadata) {
-        this.metadata = metadata;
-    }
+  @Override
+  public void setModified(Metadata metadata) {
+    this.metadata = metadata;
+  }
 }

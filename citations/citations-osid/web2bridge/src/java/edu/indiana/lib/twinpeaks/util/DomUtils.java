@@ -1,51 +1,46 @@
-/**********************************************************************************
-*
- * Copyright (c) 2003, 2004, 2007, 2008 The Sakai Foundation
+/**
+ * ********************************************************************************
  *
- * Licensed under the Educational Community License, Version 2.0 (the "License");
- * you may not use this file except in compliance with the License.
- * You may obtain a copy of the License at
+ * <p>Copyright (c) 2003, 2004, 2007, 2008 The Sakai Foundation
  *
- *       http://www.opensource.org/licenses/ECL-2.0
+ * <p>Licensed under the Educational Community License, Version 2.0 (the "License"); you may not use
+ * this file except in compliance with the License. You may obtain a copy of the License at
  *
- * Unless required by applicable law or agreed to in writing, software
- * distributed under the License is distributed on an "AS IS" BASIS,
- * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
- * See the License for the specific language governing permissions and
+ * <p>http://www.opensource.org/licenses/ECL-2.0
+ *
+ * <p>Unless required by applicable law or agreed to in writing, software distributed under the
+ * License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either
+ * express or implied. See the License for the specific language governing permissions and
  * limitations under the License.
-*
-**********************************************************************************/
+ *
+ * <p>********************************************************************************
+ */
 package edu.indiana.lib.twinpeaks.util;
 
 import java.io.*;
 import java.util.*;
-
 import javax.xml.parsers.*;
+import javax.xml.transform.*;
 import javax.xml.transform.dom.DOMSource;
 import javax.xml.transform.stream.StreamResult;
-import javax.xml.transform.*;
-
 import lombok.extern.slf4j.Slf4j;
 import org.w3c.dom.*;
 import org.xml.sax.*;
 
 @Slf4j
-public class DomUtils
-{
-	/**
-	 * Default encoding (NekoHTML)
-	 */
+public class DomUtils {
+  /** Default encoding (NekoHTML) */
   private static final String ENCODING_OPTION =
       "http://cyberneko.org/html/properties/default-encoding";
 
-  private DomUtils() {
-  }
+  private DomUtils() {}
 
-  public final static String INPUT_ENCODING 	= "iso-8859-1";
-  public final static String ENCODING 		= "UTF-8";
+  public static final String INPUT_ENCODING = "iso-8859-1";
+  public static final String ENCODING = "UTF-8";
 
   /**
    * Create a new element
+   *
    * @param document Document to contain the new element
    * @param name the element name
    * @return new Element
@@ -58,6 +53,7 @@ public class DomUtils
 
   /**
    * Add a new element to the given parent
+   *
    * @param parent the parent Element
    * @param name the child name
    * @return new Element
@@ -67,7 +63,7 @@ public class DomUtils
     Element element;
 
     document = parent.getOwnerDocument();
-    element  = document.createElement(name);
+    element = document.createElement(name);
 
     parent.appendChild(element);
     return element;
@@ -75,6 +71,7 @@ public class DomUtils
 
   /**
    * Add Text object to an Element.
+   *
    * @param element the containing element
    * @param text the text to add
    */
@@ -82,9 +79,9 @@ public class DomUtils
     element.appendChild(element.getOwnerDocument().createTextNode(text));
   }
 
- /**
-   * Add an entity to a specified Element.
-   *		(eg <code>DomUtils.addEntity(element, "nbsp");</code>)
+  /**
+   * Add an entity to a specified Element. (eg <code>DomUtils.addEntity(element, "nbsp");</code>)
+   *
    * @param element the containing element
    * @param entity the entity to add
    */
@@ -94,9 +91,10 @@ public class DomUtils
 
   /**
    * "Normalize" XML text node content to create a simple string
+   *
    * @param update Text to add to the original string
-   * @return Concatenated contents (trimmed, pagination characters (\r, \n, etc.)
-   *         removed, with a space seperator)
+   * @return Concatenated contents (trimmed, pagination characters (\r, \n, etc.) removed, with a
+   *     space seperator)
    */
   public static String normalizeText(String update) {
     return normalizeText(null, update);
@@ -104,17 +102,17 @@ public class DomUtils
 
   /**
    * "Normalize" XML text node content to create a simple string
+   *
    * @param original Original text
    * @param update Text to add to the original string
-   * @return Concatenated contents (trimmed, pagination characters (\r, \n, etc.)
-   *         removed, with a space seperator)
+   * @return Concatenated contents (trimmed, pagination characters (\r, \n, etc.) removed, with a
+   *     space seperator)
    */
   public static String normalizeText(String original, String update) {
-  	StringBuilder	result;
+    StringBuilder result;
 
     if (original == null) {
-      return (update == null) ? ""
-      												: StringUtils.replace(update.trim(), "\\s", " ");
+      return (update == null) ? "" : StringUtils.replace(update.trim(), "\\s", " ");
     }
 
     result = new StringBuilder(original.trim());
@@ -126,74 +124,70 @@ public class DomUtils
 
   /**
    * Get the text associated with this element, at this level only
+   *
    * @param parent the node containing text
    * @return Text (trimmed of leading/trailing whitespace, null if none)
    */
-  public static String getText(Node parent)
-  {
+  public static String getText(Node parent) {
     return textSearch(parent, false);
   }
 
   /**
    * Get the text associated with a specified element, at this level only
+   *
    * @param parent the node containing text
    * @param elementName Element with the text we want to fetch
    * @return Text (trimmed of leading/trailing whitespace, null if none)
    */
-  public static String getText(Node parent, String elementName)
-  {
+  public static String getText(Node parent, String elementName) {
     Element element = getElement((Element) parent, elementName);
 
-    if (element == null)
-    {
+    if (element == null) {
       return null;
     }
     return textSearch(element, false);
   }
 
   /**
-   * Get the text associated with a specified element, at this level
-   * only - namespace aware
+   * Get the text associated with a specified element, at this level only - namespace aware
    *
    * @param namespace Namespace URI
    * @param parent the node containing text
    * @param elementName Element with the text we want to fetch
    * @return Text (trimmed of leading/trailing whitespace, null if none)
    */
-  public static String getTextNS(String namespace, Node parent, String elementName)
-  {
+  public static String getTextNS(String namespace, Node parent, String elementName) {
     Element element = getElementNS(namespace, (Element) parent, elementName);
 
-    if (element == null)
-    {
+    if (element == null) {
       return null;
     }
     return textSearch(element, false);
   }
 
   /**
-   * Get the text associated with a specified element, at this level
-   * only - namespace aware
+   * Get the text associated with a specified element, at this level only - namespace aware
    *
    * @param namespace Namespace URI
    * @param parent the node containing text
    * @param elementName Element with the text we want to fetch
    * @return Text (trimmed of leading/trailing whitespace, null if none)
    */
-/*
-  public static String getTextNS(String namespace, Element parent, String elementName)
-  {
-    Element element = getElementNS(namespace, parent, elementName);
-
-    if (element == null)
+  /*
+    public static String getTextNS(String namespace, Element parent, String elementName)
     {
-      return null;
+      Element element = getElementNS(namespace, parent, elementName);
+
+      if (element == null)
+      {
+        return null;
+      }
+      return textSearch(element, false);
     }
-    return textSearch(element, false);
-  }
-*/
+  */
   /**
    * Get the text associated with this element, at all suboordinate levels
+   *
    * @param parent the node containing text
    * @return Text (trimmed of leading/trailing whitespace, null if none)
    */
@@ -202,8 +196,9 @@ public class DomUtils
   }
 
   /**
-   * Get the text associated with this element at this level only, or
-   * recursivley, searching through all child elements
+   * Get the text associated with this element at this level only, or recursivley, searching through
+   * all child elements
+   *
    * @param parent the node containing text
    * @param recursiveSearch Search all child elements?
    * @return Text (trimmed of leading/trailing whitespace, null if none)
@@ -212,12 +207,9 @@ public class DomUtils
     String text = null;
 
     if (parent != null) {
-      for (Node child = parent.getFirstChild();
-                child != null;
-                child = child.getNextSibling()) {
+      for (Node child = parent.getFirstChild(); child != null; child = child.getNextSibling()) {
 
-        switch (child.getNodeType())
-        {
+        switch (child.getNodeType()) {
           case Node.TEXT_NODE:
             text = normalizeText(text, child.getNodeValue());
             break;
@@ -238,6 +230,7 @@ public class DomUtils
 
   /**
    * Get the first text node associated with this element
+   *
    * @param parent the node containing text
    * @return Text (trimmed of leanding/trailing whitespace, null if none)
    */
@@ -247,18 +240,17 @@ public class DomUtils
 
   /**
    * Get the specified text node associated with this element
+   *
    * @param parent the node containing text
    * @param number The text node to fetch (1st, 2nd, etc)
    * @return Text (trimmed of leanding/trailing whitespace, null if none)
    */
   public static String getTextNodeByNumber(Node parent, int number) {
-    String  text  = null;
-    int     count = 1;
+    String text = null;
+    int count = 1;
 
     if (parent != null) {
-      for (Node child = parent.getFirstChild();
-                child != null;
-                child = child.getNextSibling()) {
+      for (Node child = parent.getFirstChild(); child != null; child = child.getNextSibling()) {
 
         if ((child.getNodeType() == Node.TEXT_NODE) && (count++ == number)) {
           text = child.getNodeValue();
@@ -270,7 +262,8 @@ public class DomUtils
   }
 
   /**
-   * Get any text associated with this element and it's children.  Null if none.
+   * Get any text associated with this element and it's children. Null if none.
+   *
    * @param parent the node containing text
    * @return Text
    */
@@ -279,9 +272,7 @@ public class DomUtils
 
     if (parent != null) {
 
-      for (Node child = parent.getFirstChild();
-                child != null;
-                child = child.getNextSibling()) {
+      for (Node child = parent.getFirstChild(); child != null; child = child.getNextSibling()) {
 
         if (child.getNodeType() == Node.TEXT_NODE) {
           text = normalizeText(text, child.getNodeValue());
@@ -301,7 +292,8 @@ public class DomUtils
   }
 
   /**
-   * Get an Attribute from an Element.  Returns an empty String if none found
+   * Get an Attribute from an Element. Returns an empty String if none found
+   *
    * @param element the containing Element
    * @param name the attribute name
    * @return Attribute as a String
@@ -312,6 +304,7 @@ public class DomUtils
 
   /**
    * Set an Attribute in an Element
+   *
    * @param element the containing Element
    * @param name the attribute name
    * @param value the attribute value
@@ -322,6 +315,7 @@ public class DomUtils
 
   /**
    * Return a list of named Elements.
+   *
    * @param element the containing Element
    * @param name the tag name
    * @return NodeList of matching elements
@@ -332,78 +326,75 @@ public class DomUtils
 
   /**
    * Return a list of specified namespace:Elements
+   *
    * @param namespace Namespace URI
    * @param element the containing Element
    * @param name the tag name
    * @return NodeList of matching elements
    */
-  public static NodeList getElementListNS(String namespace, Element element, String name)
-  {
+  public static NodeList getElementListNS(String namespace, Element element, String name) {
     return element.getElementsByTagNameNS(namespace, name);
   }
 
   /**
    * Return a list of named Elements with a specific attribute value.
+   *
    * @param element the containing Element
    * @param name the tag name
    * @param attribute Attribute name
    * @param value Attribute value
    * @return List of matching elements
    */
-  public static List selectElementsByAttributeValue(Element element, String name,
-  																									String attribute, String value) {
-		return selectElementsByAttributeValue(element, name,
-																				  attribute, value, false);
-	}
-
-  /**
-   * Return the first named Element with a specific attribute value.
-   * @param element the containing Element
-   * @param name the tag name
-   * @param attribute Attribute name
-   * @param value Attribute value
-   * @return The first matching Element (null if none)
-   */
-  public static Element selectFirstElementByAttributeValue(Element 	element,
-  																												 String 	name,
-  																												 String 	attribute,
-  																											   String 	value) {
-
-		ArrayList	resultList = (ArrayList) selectElementsByAttributeValue(element, name,
-																																		  attribute, value,
-																																		  true);
-		return (resultList.size() == 0) ? null : (Element) resultList.get(0);
-	}
-
-  /**
-   * Return a list of named Elements with a specific attribute value.
-   * @param element the containing Element
-   * @param name the tag name
-   * @param attribute Attribute name
-   * @param value Attribute value
-   * @param returnFirst Return only the first matching value?
-   * @return List of matching elements
-   */
-  public static List selectElementsByAttributeValue(Element element, String name,
-  																									String attribute, String value,
-  																									boolean returnFirst) {
-    NodeList 	elementList = element.getElementsByTagName(name);
-    List 			resultList	= new ArrayList();
-
-    for (int i = 0; i < elementList.getLength(); i++) {
-    	if (getAttribute((Element) elementList.item(i), attribute).equals(value)) {
-    		resultList.add(elementList.item(i));
-    		if (returnFirst) {
-    			break;
-    		}
-    	}
-    }
-		return resultList;
+  public static List selectElementsByAttributeValue(
+      Element element, String name, String attribute, String value) {
+    return selectElementsByAttributeValue(element, name, attribute, value, false);
   }
 
   /**
-   * Return a list of named Elements with a specific attribute
-   * value (namespace aware)
+   * Return the first named Element with a specific attribute value.
+   *
+   * @param element the containing Element
+   * @param name the tag name
+   * @param attribute Attribute name
+   * @param value Attribute value
+   * @return The first matching Element (null if none)
+   */
+  public static Element selectFirstElementByAttributeValue(
+      Element element, String name, String attribute, String value) {
+
+    ArrayList resultList =
+        (ArrayList) selectElementsByAttributeValue(element, name, attribute, value, true);
+    return (resultList.size() == 0) ? null : (Element) resultList.get(0);
+  }
+
+  /**
+   * Return a list of named Elements with a specific attribute value.
+   *
+   * @param element the containing Element
+   * @param name the tag name
+   * @param attribute Attribute name
+   * @param value Attribute value
+   * @param returnFirst Return only the first matching value?
+   * @return List of matching elements
+   */
+  public static List selectElementsByAttributeValue(
+      Element element, String name, String attribute, String value, boolean returnFirst) {
+    NodeList elementList = element.getElementsByTagName(name);
+    List resultList = new ArrayList();
+
+    for (int i = 0; i < elementList.getLength(); i++) {
+      if (getAttribute((Element) elementList.item(i), attribute).equals(value)) {
+        resultList.add(elementList.item(i));
+        if (returnFirst) {
+          break;
+        }
+      }
+    }
+    return resultList;
+  }
+
+  /**
+   * Return a list of named Elements with a specific attribute value (namespace aware)
    *
    * @param namespace Namespace URI
    * @param element the containing Element
@@ -412,46 +403,35 @@ public class DomUtils
    * @param value Attribute value
    * @return List of matching elements
    */
-  public static List selectElementsByAttributeValueNS(String namespace,
-                                                      Element element,
-                                                      String name,
-  																									  String attribute,
-  																									  String value)
-  {
-		return selectElementsByAttributeValueNS(namespace, element, name,
-																				    attribute, value, false);
-	}
+  public static List selectElementsByAttributeValueNS(
+      String namespace, Element element, String name, String attribute, String value) {
+    return selectElementsByAttributeValueNS(namespace, element, name, attribute, value, false);
+  }
 
   /**
-   * Return the first named Element with a specific attribute
-   * value (namespace aware)
+   * Return the first named Element with a specific attribute value (namespace aware)
    *
-   * namespace The namespace URI
+   * <p>namespace The namespace URI
+   *
    * @param element the containing Element
    * @param name the tag name
    * @param attribute Attribute name
    * @param value Attribute value
    * @return The first matching Element (null if none)
    */
-  public static Element selectFirstElementByAttributeValueNS(String   namespace,
-                                                             Element 	element,
-  																												   String 	name,
-  																												   String 	attribute,
-  																											     String 	value)
-  {
-		ArrayList	resultList;
+  public static Element selectFirstElementByAttributeValueNS(
+      String namespace, Element element, String name, String attribute, String value) {
+    ArrayList resultList;
 
-		resultList = (ArrayList) selectElementsByAttributeValueNS(namespace,
-		                                                          element,
-		                                                          name, attribute,
-																														  value, true);
+    resultList =
+        (ArrayList)
+            selectElementsByAttributeValueNS(namespace, element, name, attribute, value, true);
 
-		return (resultList.size() == 0) ? null : (Element) resultList.get(0);
-	}
+    return (resultList.size() == 0) ? null : (Element) resultList.get(0);
+  }
 
   /**
-   * Return a list of named Elements with a specific attribute
-   * value (namespace aware)
+   * Return a list of named Elements with a specific attribute value (namespace aware)
    *
    * @param namespace Namespace URI
    * @param element the containing Element
@@ -461,38 +441,35 @@ public class DomUtils
    * @param returnFirst Return only the first matching value?
    * @return List of matching elements
    */
-  public static List selectElementsByAttributeValueNS(String namespace,
-                                                      Element element,
-                                                      String name,
-  																									  String attribute,
-  																									  String value,
-  																									  boolean returnFirst)
-  {
-    NodeList 	elementList = element.getElementsByTagNameNS(namespace, name);
-    List 			resultList	= new ArrayList();
+  public static List selectElementsByAttributeValueNS(
+      String namespace,
+      Element element,
+      String name,
+      String attribute,
+      String value,
+      boolean returnFirst) {
+    NodeList elementList = element.getElementsByTagNameNS(namespace, name);
+    List resultList = new ArrayList();
 
-    for (int i = 0; i < elementList.getLength(); i++)
-    {
-    	if (getAttribute((Element) elementList.item(i), attribute).equals(value))
-    	{
-    		resultList.add(elementList.item(i));
-    		if (returnFirst)
-    		{
-    			break;
-    		}
-    	}
+    for (int i = 0; i < elementList.getLength(); i++) {
+      if (getAttribute((Element) elementList.item(i), attribute).equals(value)) {
+        resultList.add(elementList.item(i));
+        if (returnFirst) {
+          break;
+        }
+      }
     }
-		return resultList;
+    return resultList;
   }
 
   /**
    * Return the first named Element found.
+   *
    * @param element the containing Element
    * @param name the tag name
    * @return matching Element (null if none)
    */
-  public static Element getElement(Element element, String name)
-  {
+  public static Element getElement(Element element, String name) {
     NodeList nodeList = getElementList(element, name);
 
     return (nodeList.getLength() == 0) ? null : (Element) nodeList.item(0);
@@ -500,13 +477,13 @@ public class DomUtils
 
   /**
    * Return the first named Element found - namespace aware
+   *
    * @param namespace Namespace URI
    * @param element the containing Element
    * @param name the tag name
    * @return matching Element (null if none)
    */
-  public static Element getElementNS(String namespace, Element element, String name)
-  {
+  public static Element getElementNS(String namespace, Element element, String name) {
     NodeList nodeList = getElementListNS(namespace, element, name);
 
     return (nodeList.getLength() == 0) ? null : (Element) nodeList.item(0);
@@ -514,6 +491,7 @@ public class DomUtils
 
   /**
    * Remove this node from its parent.
+   *
    * @param node the node to remove
    * @return Node removed
    */
@@ -521,12 +499,13 @@ public class DomUtils
     return node.getParentNode().removeChild(node);
   }
 
-	/**
-	 * Search up the tree for a given node
-	 * @param currentNode Starting point for our search
-	 * @param tagName Node name to look up
-	 * @return matching Node (null if none)
-	 */
+  /**
+   * Search up the tree for a given node
+   *
+   * @param currentNode Starting point for our search
+   * @param tagName Node name to look up
+   * @return matching Node (null if none)
+   */
   public static Node getPreviousNodeByName(Node currentNode, String tagName) {
     Node node = currentNode.getParentNode();
 
@@ -536,12 +515,13 @@ public class DomUtils
     return node;
   }
 
-	/**
-	 * Search earlier siblings for a given node
-	 * @param currentNode Starting point for our search
-	 * @param tagName Node name to look up
-	 * @return matching Node (null if none)
-	 */
+  /**
+   * Search earlier siblings for a given node
+   *
+   * @param currentNode Starting point for our search
+   * @param tagName Node name to look up
+   * @return matching Node (null if none)
+   */
   public static Node getPreviousSiblingByName(Node currentNode, String tagName) {
     Node node = currentNode.getPreviousSibling();
 
@@ -551,12 +531,13 @@ public class DomUtils
     return node;
   }
 
-	/**
-	 * Search our next siblings for a given node
-	 * @param currentNode Starting point for our search
-	 * @param tagName Node name to look up
-	 * @return matching Node (null if none)
-	 */
+  /**
+   * Search our next siblings for a given node
+   *
+   * @param currentNode Starting point for our search
+   * @param tagName Node name to look up
+   * @return matching Node (null if none)
+   */
   public static Node getNextSiblingByName(Node currentNode, String tagName) {
     Node node = currentNode.getNextSibling();
 
@@ -566,23 +547,25 @@ public class DomUtils
     return node;
   }
 
-	/**
-	 * Search across the tree for a given sibling
-	 * @param currentNode Starting point for our search
-	 * @param tagName Node name to look up
-	 * @return matching Node (null if none)
-	 * @deprecated  Replaced by {@link #getNextSiblingByName(Node currentNode, String tagName)}
-	 */
+  /**
+   * Search across the tree for a given sibling
+   *
+   * @param currentNode Starting point for our search
+   * @param tagName Node name to look up
+   * @return matching Node (null if none)
+   * @deprecated Replaced by {@link #getNextSiblingByName(Node currentNode, String tagName)}
+   */
   public static Node getNextNodeByName(Node currentNode, String tagName) {
     return getNextSiblingByName(currentNode, tagName);
   }
 
-	/**
-	 * Search for a named child of a given node
-	 * @param currentNode Starting point for our search
-	 * @param tagName Node name to look up
-	 * @return matching Node (null if none)
-	 */
+  /**
+   * Search for a named child of a given node
+   *
+   * @param currentNode Starting point for our search
+   * @param tagName Node name to look up
+   * @return matching Node (null if none)
+   */
   public static Node getChildSiblingByName(Node currentNode, String tagName) {
     Node node = currentNode.getFirstChild();
 
@@ -594,34 +577,33 @@ public class DomUtils
 
   /**
    * Get a DOM Document builder.
+   *
    * @return The DocumentBuilder
    * @throws DomException
    */
-  public static DocumentBuilder getXmlDocumentBuilder() throws DomException
-  {
+  public static DocumentBuilder getXmlDocumentBuilder() throws DomException {
     return getXmlDocumentBuilder(false);
   }
 
   /**
    * Get a DOM Document builder - namespace aware
+   *
    * @return The DocumentBuilder
    * @throws DomException
    */
-  public static DocumentBuilder getXmlDocumentBuilderNS() throws DomException
-  {
+  public static DocumentBuilder getXmlDocumentBuilderNS() throws DomException {
     return getXmlDocumentBuilder(true);
   }
 
   /**
    * Get a DOM Document builder.
+   *
    * @param namespaceAware true if we're to handle namespace details
    * @return The DocumentBuilder
    * @throws DomException
    */
-  public static DocumentBuilder getXmlDocumentBuilder(boolean namespaceAware) throws DomException
-  {
-    try
-    {
+  public static DocumentBuilder getXmlDocumentBuilder(boolean namespaceAware) throws DomException {
+    try {
       DocumentBuilderFactory factory;
 
       factory = DocumentBuilderFactory.newInstance();
@@ -630,32 +612,32 @@ public class DomUtils
       log.debug("DOM parse: namespace aware = " + namespaceAware);
       return factory.newDocumentBuilder();
 
-    }
-    catch (Exception e)
-    {
+    } catch (Exception e) {
       throw new DomException(e.toString());
     }
   }
 
   /**
    * Start a new XML Document (with root name = xml)
+   *
    * @return the Document
    * @throws DomException
    */
   public static Document createXmlDocument() throws DomException {
-  	return createXmlDocument("xml");
+    return createXmlDocument("xml");
   }
 
   /**
    * Start a new XML Document.
+   *
    * @param rootName The name of the Document root Element (created here)
    * @return the Document
    * @throws DomException
    */
   public static Document createXmlDocument(String rootName) throws DomException {
     try {
-      Document 	document 	= getXmlDocumentBuilder().newDocument();
-      Element		root			= document.createElement(rootName);
+      Document document = getXmlDocumentBuilder().newDocument();
+      Element root = document.createElement(rootName);
 
       document.appendChild(root);
       return document;
@@ -667,37 +649,37 @@ public class DomUtils
 
   /**
    * Copy an XML document, adding it as a child of the target document root
+   *
    * @param source Document to copy
    * @param target Document to contain copy
    */
-  public static void copyDocument(Document source, Document target)
-  {
-  	Node node = target.importNode(source.getDocumentElement(), true);
+  public static void copyDocument(Document source, Document target) {
+    Node node = target.importNode(source.getDocumentElement(), true);
 
-   	target.getDocumentElement().appendChild(node);
-	}
+    target.getDocumentElement().appendChild(node);
+  }
 
   /**
-   * Copy a Node from one source document, adding it to the document
-   * root of a different, target Document
+   * Copy a Node from one source document, adding it to the document root of a different, target
+   * Document
+   *
    * @param source Document to copy
    * @param target Document to contain copy
    */
-  public static void copyDocumentNode(Node source, Document target)
-  {
-  	Node node = target.importNode(source, true);
+  public static void copyDocumentNode(Node source, Document target) {
+    Node node = target.importNode(source, true);
 
-   	target.getDocumentElement().appendChild(node);
-	}
+    target.getDocumentElement().appendChild(node);
+  }
 
   /**
    * Parse XML text (from an input stream) into a Document.
+   *
    * @param xmlStream The XML text stream
    * @return DOM Document
    * @throws DomException
    */
-  public static Document parseXmlStream(InputStream xmlStream)
-      																							throws DomException {
+  public static Document parseXmlStream(InputStream xmlStream) throws DomException {
     try {
       return getXmlDocumentBuilder().parse(new InputSource(xmlStream));
 
@@ -708,12 +690,12 @@ public class DomUtils
 
   /**
    * Parse XML text (from an input stream) into a Document - namespace aware.
+   *
    * @param xmlStream The XML text stream
    * @return DOM Document
    * @throws DomException
    */
-  public static Document parseXmlStreamNS(InputStream xmlStream)
-      															  								throws DomException {
+  public static Document parseXmlStreamNS(InputStream xmlStream) throws DomException {
     try {
       return getXmlDocumentBuilderNS().parse(new InputSource(xmlStream));
 
@@ -724,6 +706,7 @@ public class DomUtils
 
   /**
    * Parse XML text (from a Reader) into a Document.
+   *
    * @param xmlReader The XML Reader
    * @return DOM Document
    * @throws DomException
@@ -740,6 +723,7 @@ public class DomUtils
 
   /**
    * Parse XML text (from a raw byte array) into a Document.
+   *
    * @param xml The XML text
    * @return DOM Document
    * @throws DomException
@@ -750,6 +734,7 @@ public class DomUtils
 
   /**
    * Parse XML text (from a raw byte array) into a Document - namespace aware.
+   *
    * @param xml The XML text
    * @return DOM Document
    * @throws DomException
@@ -760,6 +745,7 @@ public class DomUtils
 
   /**
    * Parse XML text (from a string) into a Document.
+   *
    * @param xml The XML text
    * @return DOM Document
    * @throws DomException
@@ -770,6 +756,7 @@ public class DomUtils
 
   /**
    * Parse an XML file into a Document.
+   *
    * @param filename - The filename to parse
    * @return DOM Document
    * @throws DomException
@@ -783,93 +770,87 @@ public class DomUtils
   }
 
   /**
-   * Set up and configure an HTML DOM parser.  We specifiy a
-   * default encoding value to be used when no encoding information
-   * is available in the HTML document itself.
+   * Set up and configure an HTML DOM parser. We specifiy a default encoding value to be used when
+   * no encoding information is available in the HTML document itself.
    *
-   * An appropriate META tag will override this default:
-   * <code>
+   * <p>An appropriate META tag will override this default: <code>
    *   <meta http-equiv="Content-Type" content="text/html; charset=XXXX">
    * </code>
    *
    * @return The parser
    */
 
-/*******************************************************************************
-
-  * We originally used the Neko HTML parser here.  This was a boon as it
-  * gracefully handled both HTML and XML (which it wraped in HTML and
-  * BODY tags).  Sadly, it is closely tied to Xerces,
-  *
-  * At a future date, we'll look for an appropriate substitute.  At present,
-  * parsing only XML is good enough (the Sirsi Web2 Bridge is the only
-  * supported search source, and it's an XML API to SingleSearch).
-
-  private static org.cyberneko.html.parsers.DOMParser newHtmlDomParser()
-                 throws SAXNotRecognizedException, SAXNotSupportedException {
-    org.cyberneko.html.parsers.DOMParser domParser;
-
-    domParser = new org.cyberneko.html.parsers.DOMParser();
-    domParser.setProperty(ENCODING_OPTION, INPUT_ENCODING);
-
-    return domParser;
-  }
-
-*******************************************************************************/
+  /**
+   * *****************************************************************************
+   *
+   * <p>We originally used the Neko HTML parser here. This was a boon as it gracefully handled both
+   * HTML and XML (which it wraped in HTML and BODY tags). Sadly, it is closely tied to Xerces,
+   *
+   * <p>At a future date, we'll look for an appropriate substitute. At present, parsing only XML is
+   * good enough (the Sirsi Web2 Bridge is the only supported search source, and it's an XML API to
+   * SingleSearch).
+   *
+   * <p>private static org.cyberneko.html.parsers.DOMParser newHtmlDomParser() throws
+   * SAXNotRecognizedException, SAXNotSupportedException { org.cyberneko.html.parsers.DOMParser
+   * domParser;
+   *
+   * <p>domParser = new org.cyberneko.html.parsers.DOMParser();
+   * domParser.setProperty(ENCODING_OPTION, INPUT_ENCODING);
+   *
+   * <p>return domParser; }
+   *
+   * <p>*****************************************************************************
+   */
 
   /**
    * Parse HTML from a Reader
+   *
    * @param reader Reader input
    * @return DOM Document
    * @throws DomException
    */
 
-/*******************************************************************************
-  *
-  * See notes on Neko HTML (above)
-  *
-
-  public static Document parseHtmlReader(Reader reader) throws DomException {
-    return parseHtmlFromInputSource(new InputSource(reader));
-  }
-
-*******************************************************************************/
+  /**
+   * *****************************************************************************
+   *
+   * <p>See notes on Neko HTML (above)
+   *
+   * <p>public static Document parseHtmlReader(Reader reader) throws DomException { return
+   * parseHtmlFromInputSource(new InputSource(reader)); }
+   *
+   * <p>*****************************************************************************
+   */
 
   /**
    * Parse HTML from an InputSource
+   *
    * @param in InputSource
    * @return DOM Document
    * @throws DomException
    */
 
-/*******************************************************************************
-  *
-  * See notes on Neko HTML (above)
-  *
-
-  public static Document parseHtmlFromInputSource(InputSource in) throws DomException {
-    try {
-      org.cyberneko.html.parsers.DOMParser domParser;
-
-      domParser = newHtmlDomParser();
-      domParser.parse(in);
-      return domParser.getDocument();
-
-    } catch (Exception e) {
-      throw new DomException(e.toString());
-    }
-  }
-
-*******************************************************************************/
+  /**
+   * *****************************************************************************
+   *
+   * <p>See notes on Neko HTML (above)
+   *
+   * <p>public static Document parseHtmlFromInputSource(InputSource in) throws DomException { try {
+   * org.cyberneko.html.parsers.DOMParser domParser;
+   *
+   * <p>domParser = newHtmlDomParser(); domParser.parse(in); return domParser.getDocument();
+   *
+   * <p>} catch (Exception e) { throw new DomException(e.toString()); } }
+   *
+   * <p>*****************************************************************************
+   */
 
   /**
    * Parse HTML text (from a raw byte array) into a Document.
+   *
    * @param html The HTML text
    * @return DOM Document
    * @throws DomException
-   *<p>
-   * The used to be:
-   *    <code>parseHtmlStream(new ByteArrayInputStream(html));</code>
+   *     <p>The used to be: <code>parseHtmlStream(new ByteArrayInputStream(html));</code>
    */
   public static Document parseHtmlBytes(byte[] html) throws DomException {
     return parseXmlStreamNS(new ByteArrayInputStream(html));
@@ -877,12 +858,11 @@ public class DomUtils
 
   /**
    * Parse HTML text (from a String) into a Document.
+   *
    * @param html The HTML text
    * @return DOM Document
    * @throws DomException
-   *<p>
-   * This used to be:
-   *    <code>return parseHtmlReader(new StringReader(html));</code>
+   *     <p>This used to be: <code>return parseHtmlReader(new StringReader(html));</code>
    */
   public static Document parseHtmlString(String html) throws DomException {
     return parseXmlReader(new StringReader(html));
@@ -890,13 +870,12 @@ public class DomUtils
 
   /**
    * Write formatted XML text to supplied OutputStream.
+   *
    * @param node Node to write
    * @param target stream to write to
    * @throws DomException
    */
-  public static void serializeXml(Node node, OutputStream target)
-                                  throws DomException
-  {
+  public static void serializeXml(Node node, OutputStream target) throws DomException {
     try {
       Transformer transformer = TransformerFactory.newInstance().newTransformer();
       transformer.setOutputProperty(OutputKeys.INDENT, "yes");
@@ -909,6 +888,7 @@ public class DomUtils
 
   /**
    * Write formatted XML text to supplied Writer.
+   *
    * @param node the Node to write
    * @param writer Writer the document is written to
    * @throws DomException
@@ -926,6 +906,7 @@ public class DomUtils
 
   /**
    * Write formatted XML text to a String.
+   *
    * @param object The XML Document, HTML Document, or Element to write
    * @return String containing the formatted document text
    * @throws DomException
@@ -943,17 +924,23 @@ public class DomUtils
       } else if (object instanceof Element) {
         serializeXml((Node) object, writer);
       } else {
-      	throw new IllegalArgumentException("Unexpected object for serialzation: "
-      																	+ 	object.toString());
-			}
+        throw new IllegalArgumentException(
+            "Unexpected object for serialzation: " + object.toString());
+      }
       return stream.toString();
 
     } catch (Exception e) {
       throw new DomException(e.toString());
 
     } finally {
-      try { if (writer != null) writer.close(); } catch (Exception ignore) { }
-      try { if (stream != null) stream.close(); } catch (Exception ignore) { }
+      try {
+        if (writer != null) writer.close();
+      } catch (Exception ignore) {
+      }
+      try {
+        if (stream != null) stream.close();
+      } catch (Exception ignore) {
+      }
     }
   }
 }

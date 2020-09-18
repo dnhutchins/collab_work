@@ -54,7 +54,6 @@ package org.apache.commons.jrcs;
  * <http://www.apache.org/>.
  */
 
-
 import junit.framework.*;
 
 public class test {
@@ -67,8 +66,7 @@ public class test {
   }
 
   public static void main(String args[]) {
-    //junit.swingui.TestRunner.main(new String[] {"tests"});
+    // junit.swingui.TestRunner.main(new String[] {"tests"});
     junit.textui.TestRunner.main(new String[] {"test"});
   }
-
 }

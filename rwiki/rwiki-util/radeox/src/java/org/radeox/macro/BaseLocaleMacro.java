@@ -25,7 +25,6 @@ package org.radeox.macro;
 
 import java.util.Locale;
 import java.util.ResourceBundle;
-
 import lombok.extern.slf4j.Slf4j;
 import org.radeox.api.engine.context.InitialRenderContext;
 import org.radeox.api.engine.context.RenderContext;
@@ -33,46 +32,34 @@ import org.radeox.api.engine.context.RenderContext;
 /*
  * Class that implements base functionality to write macros and reads it's name
  * from a locale file @author stephan
- * 
+ *
  * @version $Id: BaseLocaleMacro.java 7707 2006-04-12 17:30:19Z
  *          ian@caret.cam.ac.uk $
  */
 @Slf4j
-public abstract class BaseLocaleMacro extends BaseMacro implements LocaleMacro
-{
-	private String name;
+public abstract class BaseLocaleMacro extends BaseMacro implements LocaleMacro {
+  private String name;
 
-	public String getName()
-	{
-		return name;
-	}
+  public String getName() {
+    return name;
+  }
 
-	public void setInitialContext(InitialRenderContext context)
-	{
-		super.setInitialContext(context);
-		Locale languageLocale = (Locale) context
-				.get(RenderContext.LANGUAGE_LOCALE);
-		String languageName = (String) context
-				.get(RenderContext.LANGUAGE_BUNDLE_NAME);
-		ResourceBundle messages = ResourceBundle.getBundle(languageName,
-				languageLocale);
+  public void setInitialContext(InitialRenderContext context) {
+    super.setInitialContext(context);
+    Locale languageLocale = (Locale) context.get(RenderContext.LANGUAGE_LOCALE);
+    String languageName = (String) context.get(RenderContext.LANGUAGE_BUNDLE_NAME);
+    ResourceBundle messages = ResourceBundle.getBundle(languageName, languageLocale);
 
-		Locale inputLocale = (Locale) context.get(RenderContext.INPUT_LOCALE);
-		String inputName = (String) context
-				.get(RenderContext.INPUT_BUNDLE_NAME);
-		ResourceBundle inputMessages = ResourceBundle.getBundle(inputName,
-				inputLocale);
+    Locale inputLocale = (Locale) context.get(RenderContext.INPUT_LOCALE);
+    String inputName = (String) context.get(RenderContext.INPUT_BUNDLE_NAME);
+    ResourceBundle inputMessages = ResourceBundle.getBundle(inputName, inputLocale);
 
-		name = inputMessages.getString(getLocaleKey() + ".name");
+    name = inputMessages.getString(getLocaleKey() + ".name");
 
-		try
-		{
-			description = messages.getString(getLocaleKey() + ".description");
-		}
-		catch (Exception e)
-		{
-			log.warn("Cannot read description from properties " + inputName
-					+ " for " + getLocaleKey());
-		}
-	}
+    try {
+      description = messages.getString(getLocaleKey() + ".description");
+    } catch (Exception e) {
+      log.warn("Cannot read description from properties " + inputName + " for " + getLocaleKey());
+    }
+  }
 }

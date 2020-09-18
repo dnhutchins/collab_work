@@ -1,23 +1,21 @@
 /**
  * Copyright (c) 2003-2017 The Apereo Foundation
  *
- * Licensed under the Educational Community License, Version 2.0 (the "License");
- * you may not use this file except in compliance with the License.
- * You may obtain a copy of the License at
+ * <p>Licensed under the Educational Community License, Version 2.0 (the "License"); you may not use
+ * this file except in compliance with the License. You may obtain a copy of the License at
  *
- *             http://opensource.org/licenses/ecl2
+ * <p>http://opensource.org/licenses/ecl2
  *
- * Unless required by applicable law or agreed to in writing, software
- * distributed under the License is distributed on an "AS IS" BASIS,
- * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
- * See the License for the specific language governing permissions and
+ * <p>Unless required by applicable law or agreed to in writing, software distributed under the
+ * License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either
+ * express or implied. See the License for the specific language governing permissions and
  * limitations under the License.
  */
 package org.sakaiproject.gradebookng.tool.panels;
 
 import java.util.ArrayList;
 import java.util.List;
-
+import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.wicket.ajax.AjaxRequestTarget;
 import org.apache.wicket.ajax.markup.html.form.AjaxCheckBox;
@@ -38,194 +36,189 @@ import org.sakaiproject.portal.util.PortalUtils;
 import org.sakaiproject.service.gradebook.shared.Assignment;
 import org.sakaiproject.service.gradebook.shared.CategoryDefinition;
 
-import lombok.extern.slf4j.Slf4j;
-
-/**
- * Handles bulk edits
- */
+/** Handles bulk edits */
 @Slf4j
 public class BulkEditItemsPanel extends BasePanel {
 
-	private static final long serialVersionUID = 1L;
+  private static final long serialVersionUID = 1L;
 
-	private final ModalWindow window;
+  private final ModalWindow window;
 
-	private List<Long> deletableItemsList = new ArrayList<Long>();
+  private List<Long> deletableItemsList = new ArrayList<Long>();
 
-	public List<Long> getDeletableItemsList () {
-		return this.deletableItemsList;
-	}
+  public List<Long> getDeletableItemsList() {
+    return this.deletableItemsList;
+  }
 
-	public void clearDeletableItemsList () {
-		this.deletableItemsList.clear();
-	}
+  public void clearDeletableItemsList() {
+    this.deletableItemsList.clear();
+  }
 
-	public BulkEditItemsPanel(final String id, final IModel<String> model, final ModalWindow window) {
-		super(id, model);
-		this.window = window;
-	}
+  public BulkEditItemsPanel(final String id, final IModel<String> model, final ModalWindow window) {
+    super(id, model);
+    this.window = window;
+  }
 
-	@Override
-	public void onInitialize() {
-		super.onInitialize();
+  @Override
+  public void onInitialize() {
+    super.onInitialize();
 
-		final String siteId = (String) getDefaultModelObject();
+    final String siteId = (String) getDefaultModelObject();
 
-		final List<Assignment> assignments = this.businessService.getGradebookAssignments(siteId);
+    final List<Assignment> assignments = this.businessService.getGradebookAssignments(siteId);
 
-		final IModel<List<Assignment>> model = new ListModel<>(assignments);
+    final IModel<List<Assignment>> model = new ListModel<>(assignments);
 
-		final Form<List<Assignment>> form = new Form<>("form", model);
-		form.add(new GradebookItemView("listView", model.getObject()));
-		form.add(new SubmitButton("submit"));
-		form.add(new CancelButton("cancel"));
-		form.add(new Label("releaseToggleAllLabel", getString("label.addgradeitem.toggle.all")));
-		form.add(new Label("includeToggleAllLabel", getString("label.addgradeitem.toggle.all")));
-		form.add(new Label("deleteToggleAllLabel", getString("label.addgradeitem.toggle.all")));
-		add(form);
+    final Form<List<Assignment>> form = new Form<>("form", model);
+    form.add(new GradebookItemView("listView", model.getObject()));
+    form.add(new SubmitButton("submit"));
+    form.add(new CancelButton("cancel"));
+    form.add(new Label("releaseToggleAllLabel", getString("label.addgradeitem.toggle.all")));
+    form.add(new Label("includeToggleAllLabel", getString("label.addgradeitem.toggle.all")));
+    form.add(new Label("deleteToggleAllLabel", getString("label.addgradeitem.toggle.all")));
+    add(form);
+  }
 
-	}
+  class GradebookItemView extends ListView<Assignment> {
 
-	class GradebookItemView extends ListView<Assignment> {
+    private static final long serialVersionUID = 1L;
 
-		private static final long serialVersionUID = 1L;
+    public GradebookItemView(final String id, final List<Assignment> assignments) {
+      super(id, assignments);
+    }
 
-		public GradebookItemView(final String id, final List<Assignment> assignments) {
-			super(id, assignments);
-		}
+    @Override
+    protected void populateItem(final ListItem<Assignment> item) {
 
-		@Override
-		protected void populateItem(final ListItem<Assignment> item) {
+      final Assignment assignment = item.getModelObject();
 
-			final Assignment assignment = item.getModelObject();
+      item.add(new Label("itemTitle", assignment.getName()));
 
-			item.add(new Label("itemTitle", assignment.getName()));
+      final ReleaseCheckbox release =
+          new ReleaseCheckbox("release", new PropertyModel<Boolean>(assignment, "released"));
+      final IncludeCheckbox include =
+          new IncludeCheckbox("include", new PropertyModel<Boolean>(assignment, "counted"));
+      final AjaxCheckBox delete =
+          new AjaxCheckBox("delete", Model.of(Boolean.FALSE)) {
+            @Override
+            protected void onUpdate(AjaxRequestTarget target) {
+              updateModel();
+              if (this.getModel()
+                  .getObject()) { // if the checkbox has just been checked, this will be True.
+                BulkEditItemsPanel.this.deletableItemsList.add(item.getModelObject().getId());
+              } else { // this means the checkbox has been unchecked.
+                BulkEditItemsPanel.this.deletableItemsList.remove(item.getModelObject().getId());
+              }
+            }
+          };
 
-			final ReleaseCheckbox release = new ReleaseCheckbox("release", new PropertyModel<Boolean>(assignment, "released"));
-			final IncludeCheckbox include = new IncludeCheckbox("include", new PropertyModel<Boolean>(assignment, "counted"));
-			final AjaxCheckBox delete = new AjaxCheckBox("delete", Model.of(Boolean.FALSE)){
-				@Override
-				protected void onUpdate(AjaxRequestTarget target) {
-					updateModel();
-					if (this.getModel().getObject()) {  // if the checkbox has just been checked, this will be True.
-						BulkEditItemsPanel.this.deletableItemsList.add(item.getModelObject().getId());
-					} else {    // this means the checkbox has been unchecked.
-						BulkEditItemsPanel.this.deletableItemsList.remove(item.getModelObject().getId());
-					}
-				}
-			};
+      // Are there categories in this Gradebook? If so, and this item is not in a category, disabled
+      // grade
+      // calculation inclusion.
+      List<CategoryDefinition> categories = businessService.getGradebookCategories();
+      if (categories != null
+          && categories.size() > 0
+          && StringUtils.isBlank(assignment.getCategoryName())) {
+        include.setEnabled(false);
+      }
+      if (assignment.isExternallyMaintained()) { // don't allow External items to be deleted.
+        delete.setEnabled(false);
+      }
+      item.add(release);
+      item.add(include);
+      item.add(delete);
+    }
+  }
 
-			// Are there categories in this Gradebook? If so, and this item is not in a category, disabled grade
-			// calculation inclusion.
-			List<CategoryDefinition> categories = businessService.getGradebookCategories();
-			if (categories != null && categories.size() > 0 && StringUtils.isBlank(assignment.getCategoryName())) {
-				include.setEnabled(false);
-			}
-			if (assignment.isExternallyMaintained()){	//don't allow External items to be deleted.
-				delete.setEnabled(false);
-			}
-			item.add(release);
-			item.add(include);
-			item.add(delete);
-		}
+  class CancelButton extends GbAjaxButton {
 
-	}
+    private static final long serialVersionUID = 1L;
 
-	class CancelButton extends GbAjaxButton {
+    public CancelButton(final String id) {
+      super(id);
+      setDefaultFormProcessing(false);
+    }
 
-		private static final long serialVersionUID = 1L;
+    @Override
+    public void onSubmit(final AjaxRequestTarget target, final Form<?> form) {
+      BulkEditItemsPanel.this.clearDeletableItemsList();
+      BulkEditItemsPanel.this.window.close(target);
+    }
+  }
 
-		public CancelButton(final String id) {
-			super(id);
-			setDefaultFormProcessing(false);
-		}
+  class SubmitButton extends GbAjaxButton {
 
-		@Override
-		public void onSubmit(final AjaxRequestTarget target, final Form<?> form) {
-			BulkEditItemsPanel.this.clearDeletableItemsList();
-			BulkEditItemsPanel.this.window.close(target);
-		}
+    private static final long serialVersionUID = 1L;
 
-	}
+    public SubmitButton(final String id) {
+      super(id);
+      setDefaultFormProcessing(false);
+    }
 
-	class SubmitButton extends GbAjaxButton {
+    @Override
+    public void onSubmit(final AjaxRequestTarget target, final Form<?> form) {
 
-		private static final long serialVersionUID = 1L;
+      final List<Assignment> assignments = (List<Assignment>) form.getModelObject();
 
-		public SubmitButton(final String id) {
-			super(id);
-			setDefaultFormProcessing(false);
-		}
+      boolean result = false;
+      for (final Assignment a : assignments) {
 
-		@Override
-		public void onSubmit(final AjaxRequestTarget target, final Form<?> form) {
+        log.debug("Bulk edit assignment: {}", a);
+        result = BulkEditItemsPanel.this.businessService.updateAssignment(a);
+      }
+      for (int count = 0; count < BulkEditItemsPanel.this.getDeletableItemsList().size(); count++) {
+        BulkEditItemsPanel.this.businessService.removeAssignment(
+            BulkEditItemsPanel.this.getDeletableItemsList().get(count));
+      }
+      BulkEditItemsPanel.this.clearDeletableItemsList();
+      if (result) {
+        getSession().success(getString("bulkedit.update.success"));
+      } else {
+        getSession().error(getString("bulkedit.update.error"));
+      }
+      setResponsePage(GradebookPage.class);
+    }
+  }
 
-			final List<Assignment> assignments = (List<Assignment>) form.getModelObject();
+  /** Checkbox for the release option */
+  class ReleaseCheckbox extends AjaxCheckBox {
 
-			boolean result = false;
-			for (final Assignment a : assignments) {
+    private static final long serialVersionUID = 1L;
 
-				log.debug("Bulk edit assignment: {}", a);
-				result = BulkEditItemsPanel.this.businessService.updateAssignment(a);
-			}
-			for (int count=0; count < BulkEditItemsPanel.this.getDeletableItemsList().size(); count++){
-				BulkEditItemsPanel.this.businessService.removeAssignment(BulkEditItemsPanel.this.getDeletableItemsList().get(count));
-			}
-			BulkEditItemsPanel.this.clearDeletableItemsList();
-			if (result) {
-				getSession().success(getString("bulkedit.update.success"));
-			} else {
-				getSession().error(getString("bulkedit.update.error"));
-			}
-			setResponsePage(GradebookPage.class);
-		}
+    public ReleaseCheckbox(final String id, final IModel<Boolean> model) {
+      super(id, model);
+      setOutputMarkupId(true);
+    }
 
-	}
+    @Override
+    protected void onUpdate(final AjaxRequestTarget target) {
+      // intentionally left blank since we are in an ajax form
+    }
+  }
 
-	/**
-	 * Checkbox for the release option
-	 */
-	class ReleaseCheckbox extends AjaxCheckBox {
+  /** Checkbox for the include option */
+  class IncludeCheckbox extends AjaxCheckBox {
 
-		private static final long serialVersionUID = 1L;
+    private static final long serialVersionUID = 1L;
 
-		public ReleaseCheckbox(final String id, final IModel<Boolean> model) {
-			super(id, model);
-			setOutputMarkupId(true);
-		}
+    public IncludeCheckbox(final String id, final IModel<Boolean> model) {
+      super(id, model);
+      setOutputMarkupId(true);
+    }
 
-		@Override
-		protected void onUpdate(final AjaxRequestTarget target) {
-			// intentionally left blank since we are in an ajax form
-		}
+    @Override
+    protected void onUpdate(final AjaxRequestTarget target) {
+      // intentionally left blank since we are in an ajax form
+    }
+  }
 
-	}
+  @Override
+  public void renderHead(final IHeaderResponse response) {
+    super.renderHead(response);
 
-	/**
-	 * Checkbox for the include option
-	 */
-	class IncludeCheckbox extends AjaxCheckBox {
-
-		private static final long serialVersionUID = 1L;
-
-		public IncludeCheckbox(final String id, final IModel<Boolean> model) {
-			super(id, model);
-			setOutputMarkupId(true);
-		}
-
-		@Override
-		protected void onUpdate(final AjaxRequestTarget target) {
-			// intentionally left blank since we are in an ajax form
-		}
-
-	}
-
-	@Override
-	public void renderHead(final IHeaderResponse response) {
-		super.renderHead(response);
-
-		final String version = PortalUtils.getCDNQuery();
-		response.render(JavaScriptHeaderItem.forUrl(String.format("/gradebookng-tool/scripts/gradebook-bulk-edit.js%s", version)));
-
-	}
+    final String version = PortalUtils.getCDNQuery();
+    response.render(
+        JavaScriptHeaderItem.forUrl(
+            String.format("/gradebookng-tool/scripts/gradebook-bulk-edit.js%s", version)));
+  }
 }

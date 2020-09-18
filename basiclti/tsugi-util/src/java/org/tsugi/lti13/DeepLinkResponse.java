@@ -23,12 +23,9 @@ import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jws;
 import io.jsonwebtoken.Jwts;
 import java.security.Key;
-
 import javax.servlet.http.HttpServletRequest;
-
 import org.json.simple.JSONArray;
 import org.json.simple.JSONObject;
-
 import org.tsugi.basiclti.BasicLTIUtil;
 
 // https://www.imsglobal.org/spec/lti-dl/v2p0
@@ -87,141 +84,121 @@ import org.tsugi.basiclti.BasicLTIUtil;
 } */
 
 public class DeepLinkResponse {
-	
-	public static final String DEEP_LINKS = "https://purl.imsglobal.org/spec/lti-dl/claim/content_items";
-	public static final String DATA = "https://purl.imsglobal.org/spec/lti-dl/claim/data";
-	public static final String ACCEPT_MEDIA_TYPES = "accept_media_types";
-	public static String MEDIA_LTILINKITEM = "application/vnd.ims.lti.v1.ltilink";
-	
-	// http://www.iana.org/assignments/media-types/media-types.xhtml
-	public static final String MEDIA_CC_1_1 = "application/vnd.ims.imsccv1p1";
-	public static final String MEDIA_CC_1_2 = "application/vnd.ims.imsccv1p2";
-	public static final String MEDIA_CC_1_3 = "application/vnd.ims.imsccv1p3";
-	public static final String MEDIA_CC = MEDIA_CC_1_3+","+MEDIA_CC_1_2+","+MEDIA_CC_1_3;
 
-	public static final String TYPE = "type";
-	public static final String TYPE_LINKITEM = "link";
-	public static final String TYPE_LTILINKITEM = "ltiResourceLink";
-	public static final String TYPE_CONTENTITEM = "html";
-	public static final String TYPE_FILEITEM = "file";
+  public static final String DEEP_LINKS =
+      "https://purl.imsglobal.org/spec/lti-dl/claim/content_items";
+  public static final String DATA = "https://purl.imsglobal.org/spec/lti-dl/claim/data";
+  public static final String ACCEPT_MEDIA_TYPES = "accept_media_types";
+  public static String MEDIA_LTILINKITEM = "application/vnd.ims.lti.v1.ltilink";
 
-	public static final String TITLE = "title";
-	public static final String TEXT = "text";
-	public static final String URL = "url";
-	public static final String LINEITEM = "lineItem";
-	public static final String CUSTOM = "custom";
-	public static final String ICON = "icon";
+  // http://www.iana.org/assignments/media-types/media-types.xhtml
+  public static final String MEDIA_CC_1_1 = "application/vnd.ims.imsccv1p1";
+  public static final String MEDIA_CC_1_2 = "application/vnd.ims.imsccv1p2";
+  public static final String MEDIA_CC_1_3 = "application/vnd.ims.imsccv1p3";
+  public static final String MEDIA_CC = MEDIA_CC_1_3 + "," + MEDIA_CC_1_2 + "," + MEDIA_CC_1_3;
 
-	private String id_token = null;
-	
-	private JSONObject body = null;
+  public static final String TYPE = "type";
+  public static final String TYPE_LINKITEM = "link";
+  public static final String TYPE_LTILINKITEM = "ltiResourceLink";
+  public static final String TYPE_CONTENTITEM = "html";
+  public static final String TYPE_FILEITEM = "file";
 
-	private JSONArray deep_links = null;
+  public static final String TITLE = "title";
+  public static final String TEXT = "text";
+  public static final String URL = "url";
+  public static final String LINEITEM = "lineItem";
+  public static final String CUSTOM = "custom";
+  public static final String ICON = "icon";
 
-	private String returnedData = null;
+  private String id_token = null;
 
+  private JSONObject body = null;
 
-	/**
-	 * We check for the fields essential for the class to operate here.
-	 */
-	public DeepLinkResponse(String id_token)
-	{
-		this.id_token = id_token;
-		
-		body = (JSONObject) LTI13JwtUtil.jsonJwtBody(id_token);
-		if ( body == null ) {
-			throw new java.lang.RuntimeException("Could not extract body from id_token");
-		}
-		String message_type = (String) body.get(LTI13ConstantsUtil.MESSAGE_TYPE);
-		if ( ! LTI13ConstantsUtil.MESSAGE_TYPE_LTI_DEEP_LINKING_RESPONSE.equals(message_type) ) {
-			throw new java.lang.RuntimeException("Incorrect MESSAGE_TYPE");
-		}
-		
-		deep_links = BasicLTIUtil.getArray(body, DEEP_LINKS);
-		if ( deep_links == null || deep_links.size() < 1 ) {
-			throw new java.lang.RuntimeException("A deep link response must include at least one content_item");
-		}
+  private JSONArray deep_links = null;
 
-		String returnedData = (String) body.get(DATA);
-		if ( returnedData == null || returnedData.length() < 1 ) {
-			throw new java.lang.RuntimeException("Missing data element from ContentItem return");
-		}
-	}
-	
-	/**
-	 * Check if the incoming request is a DeepLinkResponse
-	 */
-	public static boolean isRequest(HttpServletRequest req)
-	{
-		String id_token = req.getParameter(LTI13JwtUtil.ID_TOKEN);
-		return isRequest(id_token);
-	}
-	
-	/**
-	 * Check if the incoming request is a DeepLinkResponse
-	 */
-	public static boolean isRequest(String id_token)
-	{
-		if ( ! LTI13JwtUtil.isRequest(id_token) ) return false;
-		
-		JSONObject body = (JSONObject) LTI13JwtUtil.jsonJwtBody(id_token);
-		String message_type = (String) body.get(LTI13ConstantsUtil.MESSAGE_TYPE);
-		return LTI13ConstantsUtil.MESSAGE_TYPE_LTI_DEEP_LINKING_RESPONSE.equals(message_type);
-	}
+  private String returnedData = null;
 
-	/**
-	 * Validate the incoming request
-	 *
-	 * @param URL The URL of the incoming request.  If this in null, the URL is taken
-	 * from the request object.  Sometimes the request object can be misleading when 
-	 * sitting behind a load balancer or some kind of proxy.
-	 */
-	public boolean validate(Key publicKey)
-	{
-		// Validate security
-		Jws<Claims> claims = Jwts.parser().setSigningKey(publicKey).parseClaimsJws(id_token);
-		return claims != null;
-	}
+  /** We check for the fields essential for the class to operate here. */
+  public DeepLinkResponse(String id_token) {
+    this.id_token = id_token;
 
-	/**
-	 * Return a string
-	 */
-	public String toString()
-	{
-		return body.toString();
-	}
+    body = (JSONObject) LTI13JwtUtil.jsonJwtBody(id_token);
+    if (body == null) {
+      throw new java.lang.RuntimeException("Could not extract body from id_token");
+    }
+    String message_type = (String) body.get(LTI13ConstantsUtil.MESSAGE_TYPE);
+    if (!LTI13ConstantsUtil.MESSAGE_TYPE_LTI_DEEP_LINKING_RESPONSE.equals(message_type)) {
+      throw new java.lang.RuntimeException("Incorrect MESSAGE_TYPE");
+    }
 
-	/**
-	 * Retrieve the parsed tool_proxy
-	 */
-	public JSONObject getContentItem()
-	{
-		return body;
-	}
+    deep_links = BasicLTIUtil.getArray(body, DEEP_LINKS);
+    if (deep_links == null || deep_links.size() < 1) {
+      throw new java.lang.RuntimeException(
+          "A deep link response must include at least one content_item");
+    }
 
-	/**
-	 * Retrieve the @graph from the content item
-	 */
-	public JSONArray getDeepLinks()
-	{
-		return deep_links;
-	}
+    String returnedData = (String) body.get(DATA);
+    if (returnedData == null || returnedData.length() < 1) {
+      throw new java.lang.RuntimeException("Missing data element from ContentItem return");
+    }
+  }
 
-	/**
-	 * Retrieve a particular type from the graph
-	 * 
-	 * @param String messageType - Which item type you are looking for
-	 */
-	public JSONObject getItemOfType(String itemType)
-	{
-		for ( Object i : deep_links ) {
-			if ( ! (i instanceof JSONObject) ) continue;
-			JSONObject item = (JSONObject) i;
-			String type = BasicLTIUtil.getString(item,"type");
-			if ( type == null ) continue;
-			if ( type.equals(itemType) ) return item;
-		}
-		return null;
-	}
+  /** Check if the incoming request is a DeepLinkResponse */
+  public static boolean isRequest(HttpServletRequest req) {
+    String id_token = req.getParameter(LTI13JwtUtil.ID_TOKEN);
+    return isRequest(id_token);
+  }
 
+  /** Check if the incoming request is a DeepLinkResponse */
+  public static boolean isRequest(String id_token) {
+    if (!LTI13JwtUtil.isRequest(id_token)) return false;
+
+    JSONObject body = (JSONObject) LTI13JwtUtil.jsonJwtBody(id_token);
+    String message_type = (String) body.get(LTI13ConstantsUtil.MESSAGE_TYPE);
+    return LTI13ConstantsUtil.MESSAGE_TYPE_LTI_DEEP_LINKING_RESPONSE.equals(message_type);
+  }
+
+  /**
+   * Validate the incoming request
+   *
+   * @param URL The URL of the incoming request. If this in null, the URL is taken from the request
+   *     object. Sometimes the request object can be misleading when sitting behind a load balancer
+   *     or some kind of proxy.
+   */
+  public boolean validate(Key publicKey) {
+    // Validate security
+    Jws<Claims> claims = Jwts.parser().setSigningKey(publicKey).parseClaimsJws(id_token);
+    return claims != null;
+  }
+
+  /** Return a string */
+  public String toString() {
+    return body.toString();
+  }
+
+  /** Retrieve the parsed tool_proxy */
+  public JSONObject getContentItem() {
+    return body;
+  }
+
+  /** Retrieve the @graph from the content item */
+  public JSONArray getDeepLinks() {
+    return deep_links;
+  }
+
+  /**
+   * Retrieve a particular type from the graph
+   *
+   * @param String messageType - Which item type you are looking for
+   */
+  public JSONObject getItemOfType(String itemType) {
+    for (Object i : deep_links) {
+      if (!(i instanceof JSONObject)) continue;
+      JSONObject item = (JSONObject) i;
+      String type = BasicLTIUtil.getString(item, "type");
+      if (type == null) continue;
+      if (type.equals(itemType)) return item;
+    }
+    return null;
+  }
 }

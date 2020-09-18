@@ -1,43 +1,35 @@
-/**********************************************************************************
- * $URL$
- * $Id$
- ***********************************************************************************
+/**
+ * ******************************************************************************** $URL$ $Id$
+ * **********************************************************************************
  *
- * Copyright (c) 2003, 2004, 2005, 2006 The Sakai Foundation.
+ * <p>Copyright (c) 2003, 2004, 2005, 2006 The Sakai Foundation.
  *
- * Licensed under the Educational Community License, Version 1.0 (the "License");
- * you may not use this file except in compliance with the License.
- * You may obtain a copy of the License at
+ * <p>Licensed under the Educational Community License, Version 1.0 (the "License"); you may not use
+ * this file except in compliance with the License. You may obtain a copy of the License at
  *
- *      http://www.opensource.org/licenses/ecl1.php
+ * <p>http://www.opensource.org/licenses/ecl1.php
  *
- * Unless required by applicable law or agreed to in writing, software
- * distributed under the License is distributed on an "AS IS" BASIS,
- * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
- * See the License for the specific language governing permissions and
+ * <p>Unless required by applicable law or agreed to in writing, software distributed under the
+ * License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either
+ * express or implied. See the License for the specific language governing permissions and
  * limitations under the License.
  *
- **********************************************************************************/
-
+ * <p>********************************************************************************
+ */
 package uk.ac.cam.caret.sakai.rwiki.tool.command;
 
 import java.io.IOException;
 import java.util.Date;
 import java.util.Map;
-
 import javax.servlet.ServletException;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
-
 import lombok.extern.slf4j.Slf4j;
-
 import org.sakaiproject.component.api.ComponentManager;
-import org.sakaiproject.component.cover.ServerConfigurationService;
 import org.sakaiproject.content.api.FilePickerHelper;
 import org.sakaiproject.tool.api.SessionManager;
 import org.sakaiproject.tool.api.Tool;
 import org.sakaiproject.tool.api.ToolSession;
-
 import uk.ac.cam.caret.sakai.rwiki.service.api.RWikiObjectService;
 import uk.ac.cam.caret.sakai.rwiki.service.exception.PermissionException;
 import uk.ac.cam.caret.sakai.rwiki.service.exception.VersionException;
@@ -53,265 +45,229 @@ import uk.ac.cam.caret.sakai.rwiki.tool.bean.helper.ViewParamsHelperBean;
 import uk.ac.cam.caret.sakai.rwiki.tool.command.helper.ErrorBeanHelper;
 import uk.ac.cam.caret.sakai.rwiki.tool.util.WikiPageAction;
 
-/**
- * @author andrew
- */
+/** @author andrew */
 @Slf4j
-public class SaveCommand implements HttpCommand
-{
-	private static final String ATTACHMENT_HELPER = "sakai.filepicker";
+public class SaveCommand implements HttpCommand {
+  private static final String ATTACHMENT_HELPER = "sakai.filepicker";
 
-	protected RWikiObjectService objectService;
+  protected RWikiObjectService objectService;
 
-	private String contentChangedPath;
+  private String contentChangedPath;
 
-	private String noUpdatePath;
+  private String noUpdatePath;
 
-	private String successfulPath;
+  private String successfulPath;
 
-	private String previewPath;
+  private String previewPath;
 
-	private String cancelPath;
+  private String cancelPath;
 
-	private SessionManager sessionManager;
+  private SessionManager sessionManager;
 
-	public void init()
-	{
-		ComponentManager cm = org.sakaiproject.component.cover.ComponentManager
-				.getInstance();
-		sessionManager = (SessionManager) load(cm, SessionManager.class
-				.getName());
-		objectService = (RWikiObjectService) load(cm, RWikiObjectService.class
-				.getName());
-	}
+  public void init() {
+    ComponentManager cm = org.sakaiproject.component.cover.ComponentManager.getInstance();
+    sessionManager = (SessionManager) load(cm, SessionManager.class.getName());
+    objectService = (RWikiObjectService) load(cm, RWikiObjectService.class.getName());
+  }
 
-	private Object load(ComponentManager cm, String name)
-	{
-		Object o = cm.get(name);
-		if (o == null)
-		{
-			log.error("Cant find Spring component named " + name);
-		}
-		return o;
-	}
+  private Object load(ComponentManager cm, String name) {
+    Object o = cm.get(name);
+    if (o == null) {
+      log.error("Cant find Spring component named " + name);
+    }
+    return o;
+  }
 
-	public void execute(Dispatcher dispatcher, HttpServletRequest request, HttpServletResponse response)
-			throws ServletException, IOException
-	{
+  public void execute(
+      Dispatcher dispatcher, HttpServletRequest request, HttpServletResponse response)
+      throws ServletException, IOException {
 
-		RequestScopeSuperBean rssb = RequestScopeSuperBean
-				.getFromRequest(request);
-		
-		ResourceLoaderBean rlb = rssb.getResourceLoaderBean();
+    RequestScopeSuperBean rssb = RequestScopeSuperBean.getFromRequest(request);
 
-		ViewParamsHelperBean vphb = (ViewParamsHelperBean) rssb
-				.getNameHelperBean();
-		String tid = org.sakaiproject.tool.cover.ToolManager.getCurrentPlacement().getId();
-		String content = vphb.getContent();
-		String save = vphb.getSaveType();
-		String name = vphb.getGlobalName();
-		String realm = vphb.getLocalSpace();
-		if (save == null)
-		{
-			save = EditBean.SAVE_VALUE;
-		}
-		if (save.equals(EditBean.OVERWRITE_VALUE))
-		{
-			content = vphb.getSubmittedContent();
-			// Set the content as the submitted content in case we have a
-			// version exception
-			vphb.setContent(content);
-		}
-		else if (save.equals(EditBean.PREVIEW_VALUE))
-		{
-			vphb.setSaveState(ViewParamsHelperBean.SAVE_PREVIEW);
-			this.previewDispatch(dispatcher,request, response);
-			return;
-		}
-		else if (save.equals(EditBean.LINK_ATTACHMENT_VALUE)
-				|| save.equals(EditBean.EMBED_ATTACHMENT_VALUE))
-		{
+    ResourceLoaderBean rlb = rssb.getResourceLoaderBean();
 
-			ToolSession session = sessionManager.getCurrentToolSession();
+    ViewParamsHelperBean vphb = (ViewParamsHelperBean) rssb.getNameHelperBean();
+    String tid = org.sakaiproject.tool.cover.ToolManager.getCurrentPlacement().getId();
+    String content = vphb.getContent();
+    String save = vphb.getSaveType();
+    String name = vphb.getGlobalName();
+    String realm = vphb.getLocalSpace();
+    if (save == null) {
+      save = EditBean.SAVE_VALUE;
+    }
+    if (save.equals(EditBean.OVERWRITE_VALUE)) {
+      content = vphb.getSubmittedContent();
+      // Set the content as the submitted content in case we have a
+      // version exception
+      vphb.setContent(content);
+    } else if (save.equals(EditBean.PREVIEW_VALUE)) {
+      vphb.setSaveState(ViewParamsHelperBean.SAVE_PREVIEW);
+      this.previewDispatch(dispatcher, request, response);
+      return;
+    } else if (save.equals(EditBean.LINK_ATTACHMENT_VALUE)
+        || save.equals(EditBean.EMBED_ATTACHMENT_VALUE)) {
 
-			Map parameterMap = request.getParameterMap();
-			session.setAttribute("STORED_PARAMETERS", parameterMap);
+      ToolSession session = sessionManager.getCurrentToolSession();
 
-			ViewBean vb = rssb.getViewBean();
-			
-			// FIXME Knowledge of URL structure assumed!
-			WikiPageAction returnAction = WikiPageAction.LINK_ATTACHMENT_RETURN_ACTION;
-			if (save.equals(EditBean.EMBED_ATTACHMENT_VALUE))
-			{
-				returnAction = WikiPageAction.EMBED_ATTACHMENT_RETURN_ACTION;
-			}
-			
-			session.setAttribute(ATTACHMENT_HELPER + Tool.HELPER_DONE_URL,
-					request.getContextPath() + request.getServletPath()
-					+ vb.getActionUrl(returnAction, true));
+      Map parameterMap = request.getParameterMap();
+      session.setAttribute("STORED_PARAMETERS", parameterMap);
 
-			session.setAttribute(FilePickerHelper.FILE_PICKER_ATTACH_LINKS,
-					FilePickerHelper.FILE_PICKER_ATTACH_LINKS);
+      ViewBean vb = rssb.getViewBean();
 
-			String fromText;
-			
+      // FIXME Knowledge of URL structure assumed!
+      WikiPageAction returnAction = WikiPageAction.LINK_ATTACHMENT_RETURN_ACTION;
+      if (save.equals(EditBean.EMBED_ATTACHMENT_VALUE)) {
+        returnAction = WikiPageAction.EMBED_ATTACHMENT_RETURN_ACTION;
+      }
 
-			if (returnAction
-					.equals(WikiPageAction.LINK_ATTACHMENT_RETURN_ACTION))
-			{
-				fromText = vb.getLocalName() + rlb.getString("save.as_link"," as link");
-			}
-			else
-			{
-				fromText = vb.getLocalName() + rlb.getString("save.as_embed"," as embed");
-			}
+      session.setAttribute(
+          ATTACHMENT_HELPER + Tool.HELPER_DONE_URL,
+          request.getContextPath()
+              + request.getServletPath()
+              + vb.getActionUrl(returnAction, true));
 
-			session.setAttribute(FilePickerHelper.FILE_PICKER_FROM_TEXT,
-					fromText);
+      session.setAttribute(
+          FilePickerHelper.FILE_PICKER_ATTACH_LINKS, FilePickerHelper.FILE_PICKER_ATTACH_LINKS);
 
-			response.sendRedirect(request.getContextPath()
-					+ request.getServletPath() + "/helper/" + ATTACHMENT_HELPER + "/tool");
+      String fromText;
 
-			return;
-		}
-		else if (save.equals(EditBean.CANCEL_VALUE))
-		{
-			vphb.setSaveState(ViewParamsHelperBean.SAVE_CANCEL);
-			this.cancelDispatch(dispatcher,request, response);
-			ViewBean vb = new ViewBean(name, realm);
-			String requestURL = request.getRequestURL().toString();
-			sessionManager.getCurrentToolSession().setAttribute(
-					RWikiServlet.SAVED_REQUEST_URL,
-					requestURL + vb.getViewUrl());
-			return;
-		}
+      if (returnAction.equals(WikiPageAction.LINK_ATTACHMENT_RETURN_ACTION)) {
+        fromText = vb.getLocalName() + rlb.getString("save.as_link", " as link");
+      } else {
+        fromText = vb.getLocalName() + rlb.getString("save.as_embed", " as embed");
+      }
 
-		String version = vphb.getSubmittedVersion();
-		Date versionDate = new Date(Long.parseLong(version));
+      session.setAttribute(FilePickerHelper.FILE_PICKER_FROM_TEXT, fromText);
 
-		try
-		{
-			doUpdate(name, realm, versionDate, content);
-		}
-		catch (VersionException e)
-		{
-			// The page has changed underneath us...
+      response.sendRedirect(
+          request.getContextPath()
+              + request.getServletPath()
+              + "/helper/"
+              + ATTACHMENT_HELPER
+              + "/tool");
 
-			// redirect probably back to the edit page
-			vphb.setSaveState(ViewParamsHelperBean.SAVE_VERSION_EXCEPTION);
-			this.contentChangedDispatch(dispatcher,request, response);
-			return;
-		}
-		catch (PermissionException e)
-		{
-			// Redirect back to a no permission page...
-			this.noUpdateAllowed(dispatcher,request, response);
-			return;
-		}
-		// Successful update
-		vphb.setSaveState(ViewParamsHelperBean.SAVE_OK);
-		this.successfulUpdateDispatch(dispatcher,request, response);
-		ViewBean vb = new ViewBean(name, realm);
-		String requestURL = request.getRequestURL().toString();
-		sessionManager.getCurrentToolSession().setAttribute(
-				RWikiServlet.SAVED_REQUEST_URL, requestURL + vb.getViewUrl());
-		return;
+      return;
+    } else if (save.equals(EditBean.CANCEL_VALUE)) {
+      vphb.setSaveState(ViewParamsHelperBean.SAVE_CANCEL);
+      this.cancelDispatch(dispatcher, request, response);
+      ViewBean vb = new ViewBean(name, realm);
+      String requestURL = request.getRequestURL().toString();
+      sessionManager
+          .getCurrentToolSession()
+          .setAttribute(RWikiServlet.SAVED_REQUEST_URL, requestURL + vb.getViewUrl());
+      return;
+    }
 
-	}
+    String version = vphb.getSubmittedVersion();
+    Date versionDate = new Date(Long.parseLong(version));
 
-	protected void doUpdate(String name, String realm, Date versionDate,
-			String content)
-	{
-		objectService.update(name, realm, versionDate, content);
-	}
+    try {
+      doUpdate(name, realm, versionDate, content);
+    } catch (VersionException e) {
+      // The page has changed underneath us...
 
-	private void cancelDispatch(Dispatcher dispatcher,HttpServletRequest request,
-			HttpServletResponse response) throws ServletException, IOException
-	{
-		dispatcher.dispatch(cancelPath,request, response);
-	}
+      // redirect probably back to the edit page
+      vphb.setSaveState(ViewParamsHelperBean.SAVE_VERSION_EXCEPTION);
+      this.contentChangedDispatch(dispatcher, request, response);
+      return;
+    } catch (PermissionException e) {
+      // Redirect back to a no permission page...
+      this.noUpdateAllowed(dispatcher, request, response);
+      return;
+    }
+    // Successful update
+    vphb.setSaveState(ViewParamsHelperBean.SAVE_OK);
+    this.successfulUpdateDispatch(dispatcher, request, response);
+    ViewBean vb = new ViewBean(name, realm);
+    String requestURL = request.getRequestURL().toString();
+    sessionManager
+        .getCurrentToolSession()
+        .setAttribute(RWikiServlet.SAVED_REQUEST_URL, requestURL + vb.getViewUrl());
+    return;
+  }
 
-	private void previewDispatch(Dispatcher dispatcher,HttpServletRequest request,
-			HttpServletResponse response) throws ServletException, IOException
-	{
-		dispatcher.dispatch(previewPath,request, response);
-	}
-	
+  protected void doUpdate(String name, String realm, Date versionDate, String content) {
+    objectService.update(name, realm, versionDate, content);
+  }
 
+  private void cancelDispatch(
+      Dispatcher dispatcher, HttpServletRequest request, HttpServletResponse response)
+      throws ServletException, IOException {
+    dispatcher.dispatch(cancelPath, request, response);
+  }
 
-	protected void successfulUpdateDispatch(Dispatcher dispatcher,HttpServletRequest request,
-			HttpServletResponse response) throws ServletException, IOException
-	{
-		dispatcher.dispatch(successfulPath,request, response);
-	}
+  private void previewDispatch(
+      Dispatcher dispatcher, HttpServletRequest request, HttpServletResponse response)
+      throws ServletException, IOException {
+    dispatcher.dispatch(previewPath, request, response);
+  }
 
-	private void contentChangedDispatch(Dispatcher dispatcher,HttpServletRequest request,
-			HttpServletResponse response) throws ServletException, IOException
-	{
-		ErrorBean errorBean = ErrorBeanHelper.getErrorBean(request);
-		ResourceLoaderBean rlb = ResourceLoaderHelperBean.getResourceLoader(request);
-		errorBean
-				.addError(rlb.getString("save.content_changed","Content has changed since you last viewed it. Please update the new content or overwrite it with the submitted content."));
-		dispatcher.dispatch(contentChangedPath,request, response);
-	}
+  protected void successfulUpdateDispatch(
+      Dispatcher dispatcher, HttpServletRequest request, HttpServletResponse response)
+      throws ServletException, IOException {
+    dispatcher.dispatch(successfulPath, request, response);
+  }
 
-	private void noUpdateAllowed(Dispatcher dispatcher,HttpServletRequest request,
-			HttpServletResponse response) throws ServletException, IOException
-	{
-		ErrorBean errorBean = ErrorBeanHelper.getErrorBean(request);
-		ResourceLoaderBean rlb = ResourceLoaderHelperBean.getResourceLoader(request);
-		errorBean.addError(rlb.getString("save.noupdate_permission","You do not have permission to update this page."));
-		dispatcher.dispatch(noUpdatePath,request, response);
-	}
+  private void contentChangedDispatch(
+      Dispatcher dispatcher, HttpServletRequest request, HttpServletResponse response)
+      throws ServletException, IOException {
+    ErrorBean errorBean = ErrorBeanHelper.getErrorBean(request);
+    ResourceLoaderBean rlb = ResourceLoaderHelperBean.getResourceLoader(request);
+    errorBean.addError(
+        rlb.getString(
+            "save.content_changed",
+            "Content has changed since you last viewed it. Please update the new content or overwrite it with the submitted content."));
+    dispatcher.dispatch(contentChangedPath, request, response);
+  }
 
-	public String getSuccessfulPath()
-	{
-		return successfulPath;
-	}
+  private void noUpdateAllowed(
+      Dispatcher dispatcher, HttpServletRequest request, HttpServletResponse response)
+      throws ServletException, IOException {
+    ErrorBean errorBean = ErrorBeanHelper.getErrorBean(request);
+    ResourceLoaderBean rlb = ResourceLoaderHelperBean.getResourceLoader(request);
+    errorBean.addError(
+        rlb.getString(
+            "save.noupdate_permission", "You do not have permission to update this page."));
+    dispatcher.dispatch(noUpdatePath, request, response);
+  }
 
-	public void setSuccessfulPath(String successfulPath)
-	{
-		this.successfulPath = successfulPath;
-	}
+  public String getSuccessfulPath() {
+    return successfulPath;
+  }
 
-	public String getContentChangedPath()
-	{
-		return contentChangedPath;
-	}
+  public void setSuccessfulPath(String successfulPath) {
+    this.successfulPath = successfulPath;
+  }
 
-	public void setContentChangedPath(String contentChangedPath)
-	{
-		this.contentChangedPath = contentChangedPath;
-	}
+  public String getContentChangedPath() {
+    return contentChangedPath;
+  }
 
-	public String getNoUpdatePath()
-	{
-		return noUpdatePath;
-	}
+  public void setContentChangedPath(String contentChangedPath) {
+    this.contentChangedPath = contentChangedPath;
+  }
 
-	public void setNoUpdatePath(String noUpdatePath)
-	{
-		this.noUpdatePath = noUpdatePath;
-	}
+  public String getNoUpdatePath() {
+    return noUpdatePath;
+  }
 
-	public String getPreviewPath()
-	{
-		return previewPath;
-	}
+  public void setNoUpdatePath(String noUpdatePath) {
+    this.noUpdatePath = noUpdatePath;
+  }
 
-	public void setPreviewPath(String previewPath)
-	{
-		this.previewPath = previewPath;
-	}
+  public String getPreviewPath() {
+    return previewPath;
+  }
 
-	public String getCancelPath()
-	{
-		return cancelPath;
-	}
+  public void setPreviewPath(String previewPath) {
+    this.previewPath = previewPath;
+  }
 
-	public void setCancelPath(String cancelPath)
-	{
-		this.cancelPath = cancelPath;
-	}
+  public String getCancelPath() {
+    return cancelPath;
+  }
 
+  public void setCancelPath(String cancelPath) {
+    this.cancelPath = cancelPath;
+  }
 }

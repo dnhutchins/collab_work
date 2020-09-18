@@ -21,44 +21,44 @@ import org.thymeleaf.templateresolver.ITemplateResolver;
 @EnableWebMvc
 @ComponentScan("org.sakaiproject.mbm")
 public class ThymeleafConfig extends WebMvcConfigurerAdapter implements ApplicationContextAware {
-    private static final String UTF8 = "UTF-8";
+  private static final String UTF8 = "UTF-8";
 
-    private ApplicationContext applicationContext;
+  private ApplicationContext applicationContext;
 
-    @Override
-    public void setApplicationContext(ApplicationContext applicationContext) {
-        this.applicationContext = applicationContext;
-    }
+  @Override
+  public void setApplicationContext(ApplicationContext applicationContext) {
+    this.applicationContext = applicationContext;
+  }
 
-    @Bean
-    public MessageSource messageSource() {
-        ResourceLoaderMessageSource messages = new ResourceLoaderMessageSource();
-        messages.setBasename("Messages");
-        return messages;
-    }
+  @Bean
+  public MessageSource messageSource() {
+    ResourceLoaderMessageSource messages = new ResourceLoaderMessageSource();
+    messages.setBasename("Messages");
+    return messages;
+  }
 
-    @Bean
-    public ViewResolver viewResolver() {
-        ThymeleafViewResolver viewResolver = new ThymeleafViewResolver();
-        viewResolver.setTemplateEngine(templateEngine());
-        viewResolver.setCharacterEncoding(UTF8);
-        return viewResolver;
-    }
+  @Bean
+  public ViewResolver viewResolver() {
+    ThymeleafViewResolver viewResolver = new ThymeleafViewResolver();
+    viewResolver.setTemplateEngine(templateEngine());
+    viewResolver.setCharacterEncoding(UTF8);
+    return viewResolver;
+  }
 
-    private TemplateEngine templateEngine() {
-        SpringTemplateEngine templateEngine = new SpringTemplateEngine();
-        templateEngine.setEnableSpringELCompiler(true);
-        templateEngine.setMessageSource(messageSource());
-        templateEngine.setTemplateResolver(templateResolver());
-        return templateEngine;
-    }
+  private TemplateEngine templateEngine() {
+    SpringTemplateEngine templateEngine = new SpringTemplateEngine();
+    templateEngine.setEnableSpringELCompiler(true);
+    templateEngine.setMessageSource(messageSource());
+    templateEngine.setTemplateResolver(templateResolver());
+    return templateEngine;
+  }
 
-    private ITemplateResolver templateResolver() {
-        SpringResourceTemplateResolver templateResolver = new SpringResourceTemplateResolver();
-        templateResolver.setApplicationContext(applicationContext);
-        templateResolver.setPrefix("/WEB-INF/templates/");
-        templateResolver.setSuffix(".html");
-        templateResolver.setTemplateMode(TemplateMode.HTML);
-        return templateResolver;
-    }
+  private ITemplateResolver templateResolver() {
+    SpringResourceTemplateResolver templateResolver = new SpringResourceTemplateResolver();
+    templateResolver.setApplicationContext(applicationContext);
+    templateResolver.setPrefix("/WEB-INF/templates/");
+    templateResolver.setSuffix(".html");
+    templateResolver.setTemplateMode(TemplateMode.HTML);
+    return templateResolver;
+  }
 }

@@ -1,23 +1,21 @@
-/**********************************************************************************
- * $URL$
- * $Id$
- ***********************************************************************************
+/**
+ * ******************************************************************************** $URL$ $Id$
+ * **********************************************************************************
  *
- * Copyright (c) 2006, 2007, 2008 The Sakai Foundation
+ * <p>Copyright (c) 2006, 2007, 2008 The Sakai Foundation
  *
- * Licensed under the Educational Community License, Version 2.0 (the "License");
- * you may not use this file except in compliance with the License.
- * You may obtain a copy of the License at
+ * <p>Licensed under the Educational Community License, Version 2.0 (the "License"); you may not use
+ * this file except in compliance with the License. You may obtain a copy of the License at
  *
- *       http://www.opensource.org/licenses/ECL-2.0
+ * <p>http://www.opensource.org/licenses/ECL-2.0
  *
- * Unless required by applicable law or agreed to in writing, software
- * distributed under the License is distributed on an "AS IS" BASIS,
- * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
- * See the License for the specific language governing permissions and
+ * <p>Unless required by applicable law or agreed to in writing, software distributed under the
+ * License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either
+ * express or implied. See the License for the specific language governing permissions and
  * limitations under the License.
  *
- **********************************************************************************/
+ * <p>********************************************************************************
+ */
 package org.sakaiproject.tool.summarycalendar.ui;
 
 import java.io.Serializable;
@@ -26,15 +24,12 @@ import java.util.Calendar;
 import java.util.Iterator;
 import java.util.List;
 import java.util.TimeZone;
-
 import lombok.Getter;
 import lombok.Setter;
 import lombok.extern.slf4j.Slf4j;
-
 import org.joda.time.DateTime;
 import org.joda.time.DateTimeComparator;
 import org.joda.time.DateTimeZone;
-
 import org.sakaiproject.entity.api.Reference;
 import org.sakaiproject.entity.api.ResourceProperties;
 import org.sakaiproject.time.api.Time;
@@ -44,257 +39,254 @@ import org.sakaiproject.util.ResourceLoader;
 
 @Slf4j
 public class EventSummary implements Serializable {
-	private static final long	serialVersionUID	= 4943854683550852507L;
+  private static final long serialVersionUID = 4943854683550852507L;
 
-	/** Resource bundle */
-	private transient ResourceLoader msgs 			= new ResourceLoader("calendar");
-	
-	private final int	MAX_TEXT_SIZE	= 30;
+  /** Resource bundle */
+  private transient ResourceLoader msgs = new ResourceLoader("calendar");
 
-	private String		displayName		= "";
-	private String		type			= "";
-	private String		typeLocalized	= "";
-	private String		description		= "";
-	private String		date			= "";
-	private String		location		= "";
-	private String		site			= "";
-	private String		url				= "";
-	private String		calendarRef		= "";
-	private String		eventRef		= "";
-	private String		groups			= "";
-	private boolean		hasAttachments	= false;
-	private List		attachments		= new ArrayList();
-	private List		attachmentsWrp	= new ArrayList();
-	private boolean 	openDateError	= false;
-	@Getter @Setter
-	private String openDateErrorDescription = "";
+  private final int MAX_TEXT_SIZE = 30;
 
-	public String getDisplayName() {
-		return displayName;
-	}
+  private String displayName = "";
+  private String type = "";
+  private String typeLocalized = "";
+  private String description = "";
+  private String date = "";
+  private String location = "";
+  private String site = "";
+  private String url = "";
+  private String calendarRef = "";
+  private String eventRef = "";
+  private String groups = "";
+  private boolean hasAttachments = false;
+  private List attachments = new ArrayList();
+  private List attachmentsWrp = new ArrayList();
+  private boolean openDateError = false;
+  @Getter @Setter private String openDateErrorDescription = "";
 
-	public String getTruncatedDisplayName() {
-		return getTruncated(displayName);
-	}
+  public String getDisplayName() {
+    return displayName;
+  }
 
-	public void setDisplayName(String displayName) {
-		this.displayName = displayName;
-	}
+  public String getTruncatedDisplayName() {
+    return getTruncated(displayName);
+  }
 
-	public String getDate() {
-		return date;
-	}
+  public void setDisplayName(String displayName) {
+    this.displayName = displayName;
+  }
 
-	public void setDate(TimeRange range) {
-		StringBuilder tmp = new StringBuilder();
-		Time firstTime = range.firstTime();
-		Time lastTime = range.lastTime(0);
-		if(isSameDay(firstTime.getTime(), lastTime.getTime())) {
-			tmp.append(getDateStr(firstTime));
-			tmp.append(" ");
-			tmp.append(getTimeStr(firstTime));
-			if(!firstTime.equals(lastTime)) {
-				tmp.append(" - ");
-				tmp.append(getTimeStr(lastTime));
-			}
-		} else {
-			tmp.append(getDateStr(firstTime));
-			tmp.append(" ");
-			tmp.append(getTimeStr(firstTime));
-			tmp.append(" - ");
-			tmp.append(getDateStr(lastTime));
-			tmp.append(" ");
-			tmp.append(getTimeStr(lastTime));
-			
-		}
-		this.date = tmp.toString();
-	}
+  public String getDate() {
+    return date;
+  }
 
-	public String getDescription() {
-		return description;
-	}
+  public void setDate(TimeRange range) {
+    StringBuilder tmp = new StringBuilder();
+    Time firstTime = range.firstTime();
+    Time lastTime = range.lastTime(0);
+    if (isSameDay(firstTime.getTime(), lastTime.getTime())) {
+      tmp.append(getDateStr(firstTime));
+      tmp.append(" ");
+      tmp.append(getTimeStr(firstTime));
+      if (!firstTime.equals(lastTime)) {
+        tmp.append(" - ");
+        tmp.append(getTimeStr(lastTime));
+      }
+    } else {
+      tmp.append(getDateStr(firstTime));
+      tmp.append(" ");
+      tmp.append(getTimeStr(firstTime));
+      tmp.append(" - ");
+      tmp.append(getDateStr(lastTime));
+      tmp.append(" ");
+      tmp.append(getTimeStr(lastTime));
+    }
+    this.date = tmp.toString();
+  }
 
-	public String getTruncatedDescription() {
-		return getTruncated(description);
-	}
+  public String getDescription() {
+    return description;
+  }
 
-	public void setDescription(String description) {
-		if(description != null) {
-			this.description = description.trim();
-		}else{
-			this.description = null;
-		}
-	}
+  public String getTruncatedDescription() {
+    return getTruncated(description);
+  }
 
-	public boolean getHasLocation() {
-		return !location.equals("");
-	}
+  public void setDescription(String description) {
+    if (description != null) {
+      this.description = description.trim();
+    } else {
+      this.description = null;
+    }
+  }
 
-	public String getLocation() {
-		return location;
-	}
+  public boolean getHasLocation() {
+    return !location.equals("");
+  }
 
-	public void setLocation(String location) {
-		this.location = location;
-	}
+  public String getLocation() {
+    return location;
+  }
 
-	public String getSite() {
-		return site;
-	}
+  public void setLocation(String location) {
+    this.location = location;
+  }
 
-	public String getTruncatedSite() {
-		return getTruncated(site);
-	}
+  public String getSite() {
+    return site;
+  }
 
-	public void setSite(String site) {
-		this.site = site;
-	}
+  public String getTruncatedSite() {
+    return getTruncated(site);
+  }
 
-	public String getType() {
-		return type;
-	}
+  public void setSite(String site) {
+    this.site = site;
+  }
 
-	public void setType(String type) {
-		this.type = type;
-	}
+  public String getType() {
+    return type;
+  }
 
-	public void setTypeLocalized(String localizedEventType) {
-		this.typeLocalized = localizedEventType;
-		
-	}	
-	public String getTypeLocalized() {
-		return typeLocalized;
-	}
+  public void setType(String type) {
+    this.type = type;
+  }
 
-	public String getUrl() {
-		return url;
-	}
+  public void setTypeLocalized(String localizedEventType) {
+    this.typeLocalized = localizedEventType;
+  }
 
-	public void setUrl(String url) {
-		this.url = url;
-	}
+  public String getTypeLocalized() {
+    return typeLocalized;
+  }
 
-	public String getGroups() {
-		return groups;
-	}
+  public String getUrl() {
+    return url;
+  }
 
-	public void setGroups(String groups) {
-		this.groups = groups;
-	}
+  public void setUrl(String url) {
+    this.url = url;
+  }
 
-	public boolean getShowGroups() {
-		return !groups.equals("");
-	}
+  public String getGroups() {
+    return groups;
+  }
 
-	private String getTruncated(String str) {
-		if(str == null) return "";
-		if(str.length() < MAX_TEXT_SIZE) return str;
-		return str.substring(0, MAX_TEXT_SIZE).concat("...");
-	}
+  public void setGroups(String groups) {
+    this.groups = groups;
+  }
 
-	public String getCalendarRef() {
-		return calendarRef;
-	}
+  public boolean getShowGroups() {
+    return !groups.equals("");
+  }
 
-	public void setCalendarRef(String calendarRef) {
-		this.calendarRef = calendarRef;
-	}
+  private String getTruncated(String str) {
+    if (str == null) return "";
+    if (str.length() < MAX_TEXT_SIZE) return str;
+    return str.substring(0, MAX_TEXT_SIZE).concat("...");
+  }
 
-	public String getEventRef() {
-		return eventRef;
-	}
+  public String getCalendarRef() {
+    return calendarRef;
+  }
 
-	public void setEventRef(String eventRef) {
-		this.eventRef = eventRef;
-	}
+  public void setCalendarRef(String calendarRef) {
+    this.calendarRef = calendarRef;
+  }
 
-	public List getAttachments() {
-		return attachments;
-	}
+  public String getEventRef() {
+    return eventRef;
+  }
 
-	public void setAttachments(List attachments) {
-		setHasAttachments(attachments != null && attachments.size() > 0); 
-		this.attachmentsWrp = new ArrayList();
-		if(attachments == null){
-			this.attachments = new ArrayList();
-			return;
-		}
-		this.attachments = attachments;
-		Iterator it = attachments.iterator();
-		while(it.hasNext()){
-			Reference ref = (Reference) it.next();
-			if(ref != null){
-				ResourceProperties resProp = ref.getProperties();
-				if(resProp != null) {
-					String displayName = resProp.getProperty(ResourceProperties.PROP_DISPLAY_NAME);
-					AttachmentWrapper aw = new AttachmentWrapper();
-					aw.setUrl(ref.getUrl());
-					aw.setDisplayName(displayName);
-					attachmentsWrp.add(aw);
-				}
-			}
-		}
-	}
+  public void setEventRef(String eventRef) {
+    this.eventRef = eventRef;
+  }
 
-	public boolean getHasAttachments(){
-		return this.hasAttachments;
-	}
-	
-	public void setHasAttachments(boolean hasAttachments){
-		this.hasAttachments = hasAttachments;
-	}
-	
-	public List getAttachmentsWrapper() {
-		return this.attachmentsWrp;
-	}
+  public List getAttachments() {
+    return attachments;
+  }
 
-	private boolean isSameDay(long startMs, long endMs) {
-		Calendar s = Calendar.getInstance();
-		Calendar e = (Calendar) s.clone();
-		s.setTimeInMillis(startMs);
-		e.setTimeInMillis(endMs);
-		return (s.get(Calendar.ERA) == e.get(Calendar.ERA) &&
-        		s.get(Calendar.YEAR) == e.get(Calendar.YEAR) &&
-        		s.get(Calendar.DAY_OF_YEAR) == e.get(Calendar.DAY_OF_YEAR));
-	}
-	
-	private boolean isToday(long dateMs) {
-		TimeZone timeZone = getCurrentUserTimezone();
-		DateTime thisDate = new DateTime(dateMs).withZone(DateTimeZone.forTimeZone(timeZone));
-		//Start of day at this local
-		DateTime today = new DateTime().withTime(0, 0, 0, 0).withZone(DateTimeZone.forTimeZone(timeZone));
-		DateTimeComparator dtComp = DateTimeComparator.getDateOnlyInstance();
-		return  (dtComp.compare(thisDate, today) == 0);
-		
-	}
-	
-	/**
-	 * Get the TimeZone for the current user
-	 * @return
-	 */
-	private TimeZone getCurrentUserTimezone() {
-		
-		TimeZone tz = TimeService.getLocalTimeZone();
-		log.debug("got tz " + tz.getDisplayName());
-		return tz;
-	}
-	
-	private String getDateStr(Time time) {
-		if(isToday(time.getTime()))
-			return msgs.getString("today") + ",";
-		else
-			return time.toStringLocalDate();
-	}
-	
-	private String getTimeStr(Time time) {
-		return time.toStringLocalTimeZ();
-	}
-	
-	public boolean isOpenDateError() {
-		return openDateError;
-	}
-	
-	public void setOpenDateError(boolean openDateError) {
-		this.openDateError = openDateError;
-	}
+  public void setAttachments(List attachments) {
+    setHasAttachments(attachments != null && attachments.size() > 0);
+    this.attachmentsWrp = new ArrayList();
+    if (attachments == null) {
+      this.attachments = new ArrayList();
+      return;
+    }
+    this.attachments = attachments;
+    Iterator it = attachments.iterator();
+    while (it.hasNext()) {
+      Reference ref = (Reference) it.next();
+      if (ref != null) {
+        ResourceProperties resProp = ref.getProperties();
+        if (resProp != null) {
+          String displayName = resProp.getProperty(ResourceProperties.PROP_DISPLAY_NAME);
+          AttachmentWrapper aw = new AttachmentWrapper();
+          aw.setUrl(ref.getUrl());
+          aw.setDisplayName(displayName);
+          attachmentsWrp.add(aw);
+        }
+      }
+    }
+  }
+
+  public boolean getHasAttachments() {
+    return this.hasAttachments;
+  }
+
+  public void setHasAttachments(boolean hasAttachments) {
+    this.hasAttachments = hasAttachments;
+  }
+
+  public List getAttachmentsWrapper() {
+    return this.attachmentsWrp;
+  }
+
+  private boolean isSameDay(long startMs, long endMs) {
+    Calendar s = Calendar.getInstance();
+    Calendar e = (Calendar) s.clone();
+    s.setTimeInMillis(startMs);
+    e.setTimeInMillis(endMs);
+    return (s.get(Calendar.ERA) == e.get(Calendar.ERA)
+        && s.get(Calendar.YEAR) == e.get(Calendar.YEAR)
+        && s.get(Calendar.DAY_OF_YEAR) == e.get(Calendar.DAY_OF_YEAR));
+  }
+
+  private boolean isToday(long dateMs) {
+    TimeZone timeZone = getCurrentUserTimezone();
+    DateTime thisDate = new DateTime(dateMs).withZone(DateTimeZone.forTimeZone(timeZone));
+    // Start of day at this local
+    DateTime today =
+        new DateTime().withTime(0, 0, 0, 0).withZone(DateTimeZone.forTimeZone(timeZone));
+    DateTimeComparator dtComp = DateTimeComparator.getDateOnlyInstance();
+    return (dtComp.compare(thisDate, today) == 0);
+  }
+
+  /**
+   * Get the TimeZone for the current user
+   *
+   * @return
+   */
+  private TimeZone getCurrentUserTimezone() {
+
+    TimeZone tz = TimeService.getLocalTimeZone();
+    log.debug("got tz " + tz.getDisplayName());
+    return tz;
+  }
+
+  private String getDateStr(Time time) {
+    if (isToday(time.getTime())) return msgs.getString("today") + ",";
+    else return time.toStringLocalDate();
+  }
+
+  private String getTimeStr(Time time) {
+    return time.toStringLocalTimeZ();
+  }
+
+  public boolean isOpenDateError() {
+    return openDateError;
+  }
+
+  public void setOpenDateError(boolean openDateError) {
+    this.openDateError = openDateError;
+  }
 }

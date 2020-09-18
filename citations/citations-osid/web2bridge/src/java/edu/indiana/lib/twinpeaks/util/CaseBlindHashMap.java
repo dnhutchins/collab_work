@@ -26,25 +26,21 @@ in this Software without prior written authorization from Stanford University.
 
 package edu.indiana.lib.twinpeaks.util;
 
-import lombok.extern.slf4j.Slf4j;
-
 import java.io.*;
 import java.util.*;
+import lombok.extern.slf4j.Slf4j;
 
 /**
- * CaseBlindHashMap - a HashMap extension, using <code>String</code>s as
- * key values.
- * <p>
- * Internally, keys are case insensitive: <code>ABC</code> = <code>abc</code>.
- * <p>
- * Two methods have been added to facilitate working with Sets of key strings.
- * See <code>stringKeySet()</code> and <code>stringKeyIterator()</code>.
+ * CaseBlindHashMap - a HashMap extension, using <code>String</code>s as key values.
+ *
+ * <p>Internally, keys are case insensitive: <code>ABC</code> = <code>abc</code>.
+ *
+ * <p>Two methods have been added to facilitate working with Sets of key strings. See <code>
+ * stringKeySet()</code> and <code>stringKeyIterator()</code>.
  */
 @Slf4j
 public class CaseBlindHashMap extends HashMap {
-  /**
-   * Constructors
-   */
+  /** Constructors */
   public CaseBlindHashMap() {
     super();
   }
@@ -66,18 +62,17 @@ public class CaseBlindHashMap extends HashMap {
    */
 
   /**
-   * Get the set of keys contained in this map.  Keys values are returned as
-   * simple <code>String</code>s (not the <code>CaseBlindString</code>s used
-   * internally).
-   *<p>
-   * This is accopmlished by making a copy of the original map - modifications
-   * made to this copy are not reflected in the original.
+   * Get the set of keys contained in this map. Keys values are returned as simple <code>String
+   * </code>s (not the <code>CaseBlindString</code>s used internally).
+   *
+   * <p>This is accopmlished by making a copy of the original map - modifications made to this copy
+   * are not reflected in the original.
    *
    * @return The set of keys
    */
   public Set stringKeySet() {
-    Iterator iterator   = super.keySet().iterator();
-    HashMap  stringKeys = new HashMap();
+    Iterator iterator = super.keySet().iterator();
+    HashMap stringKeys = new HashMap();
 
     while (iterator.hasNext()) {
       String key = ((CaseBlindString) iterator.next()).toString();
@@ -89,6 +84,7 @@ public class CaseBlindHashMap extends HashMap {
 
   /**
    * Get an Iterator to the String based key set
+   *
    * @return An iterator to the key set
    */
   public Iterator stringKeyIterator() {
@@ -101,6 +97,7 @@ public class CaseBlindHashMap extends HashMap {
 
   /**
    * Does the map contain this key?
+   *
    * @param key The key to look up
    * @return true If the key is present in the map
    */
@@ -110,15 +107,17 @@ public class CaseBlindHashMap extends HashMap {
 
   /**
    * Fetch a value by name - null keys are not supported
+   *
    * @param key The key to look up
    * @return The associated value object
    */
   public Object get(String key) {
-     return super.get(new CaseBlindString(key));
+    return super.get(new CaseBlindString(key));
   }
 
   /**
    * Add the key/value pair to the map - null values are not supported
+   *
    * @param key The key name
    * @param value The object to store
    */
@@ -128,6 +127,7 @@ public class CaseBlindHashMap extends HashMap {
 
   /**
    * Remove a key/value pair from this map
+   *
    * @param key Non-null key to remove
    */
   public void remove(String key) {
@@ -138,19 +138,15 @@ public class CaseBlindHashMap extends HashMap {
   }
 
   /**
-   * A crude, case insensitive string - used internally to represent
-   * key values.  Preserve the originl case, but compare for equality
-   * in a case blind fashion.
+   * A crude, case insensitive string - used internally to represent key values. Preserve the
+   * originl case, but compare for equality in a case blind fashion.
    */
   public static class CaseBlindString {
 
     String string;
 
-    /**
-     * Constructors
-     */
-    private CaseBlindString() {
-    }
+    /** Constructors */
+    private CaseBlindString() {}
 
     public CaseBlindString(String string) {
       this.string = string;
@@ -158,6 +154,7 @@ public class CaseBlindHashMap extends HashMap {
 
     /**
      * Fetch the original string
+     *
      * @return The original string
      */
     public String toString() {
@@ -166,6 +163,7 @@ public class CaseBlindHashMap extends HashMap {
 
     /**
      * Case insensitive compare
+     *
      * @return True if the two strings match
      */
     public boolean equals(Object object) {
@@ -177,6 +175,7 @@ public class CaseBlindHashMap extends HashMap {
 
     /**
      * Get a hash code for this case insensitive string
+     *
      * @return Hash code value
      */
     public int hashCode() {

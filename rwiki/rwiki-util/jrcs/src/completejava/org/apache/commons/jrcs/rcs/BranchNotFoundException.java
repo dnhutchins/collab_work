@@ -57,15 +57,12 @@
 
 package org.apache.commons.jrcs.rcs;
 
-public class BranchNotFoundException extends NodeNotFoundException
-{
-    public BranchNotFoundException()
-    {
-        super();
-    }
+public class BranchNotFoundException extends NodeNotFoundException {
+  public BranchNotFoundException() {
+    super();
+  }
 
-    public BranchNotFoundException(Version v)
-    {
-        super(v);
-    }
+  public BranchNotFoundException(Version v) {
+    super(v);
+  }
 }

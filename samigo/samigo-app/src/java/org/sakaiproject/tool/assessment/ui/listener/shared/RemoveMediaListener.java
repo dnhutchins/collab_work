@@ -1,68 +1,58 @@
-/**********************************************************************************
- * $URL$
- * $Id$
- ***********************************************************************************
+/**
+ * ******************************************************************************** $URL$ $Id$
+ * **********************************************************************************
  *
- * Copyright (c) 2004, 2005, 2006, 2008 The Sakai Foundation
+ * <p>Copyright (c) 2004, 2005, 2006, 2008 The Sakai Foundation
  *
- * Licensed under the Educational Community License, Version 2.0 (the "License");
- * you may not use this file except in compliance with the License.
- * You may obtain a copy of the License at
+ * <p>Licensed under the Educational Community License, Version 2.0 (the "License"); you may not use
+ * this file except in compliance with the License. You may obtain a copy of the License at
  *
- *       http://www.opensource.org/licenses/ECL-2.0
+ * <p>http://www.opensource.org/licenses/ECL-2.0
  *
- * Unless required by applicable law or agreed to in writing, software
- * distributed under the License is distributed on an "AS IS" BASIS,
- * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
- * See the License for the specific language governing permissions and
+ * <p>Unless required by applicable law or agreed to in writing, software distributed under the
+ * License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either
+ * express or implied. See the License for the specific language governing permissions and
  * limitations under the License.
  *
- **********************************************************************************/
-
+ * <p>********************************************************************************
+ */
 package org.sakaiproject.tool.assessment.ui.listener.shared;
 
 import java.util.List;
-
 import javax.faces.event.AbortProcessingException;
 import javax.faces.event.ActionEvent;
 import javax.faces.event.ActionListener;
-
-import org.sakaiproject.tool.assessment.data.dao.grading.MediaData;
 import org.sakaiproject.tool.assessment.data.dao.grading.ItemGradingData;
+import org.sakaiproject.tool.assessment.data.dao.grading.MediaData;
 import org.sakaiproject.tool.assessment.facade.AgentFacade;
 import org.sakaiproject.tool.assessment.services.PersistenceService;
 import org.sakaiproject.tool.assessment.services.shared.MediaService;
 import org.sakaiproject.tool.assessment.ui.bean.delivery.DeliveryBean;
 import org.sakaiproject.tool.assessment.ui.bean.shared.MediaBean;
-import org.sakaiproject.tool.assessment.ui.listener.util.ContextUtil;
 import org.sakaiproject.tool.assessment.ui.listener.delivery.DeliveryActionListener;
+import org.sakaiproject.tool.assessment.ui.listener.util.ContextUtil;
 
 /**
- * <p>Title: Samigo</p>
- * <p>Description: Sakai Assessment Manager</p>
+ * Title: Samigo
+ *
+ * <p>Description: Sakai Assessment Manager
+ *
  * @author Ed Smiley
  * @version $Id$
  */
+public class RemoveMediaListener implements ActionListener {
 
-public class RemoveMediaListener implements ActionListener
-{
+  public RemoveMediaListener() {}
 
-  public RemoveMediaListener()
-  {
-  }
-
-  public void processAction(ActionEvent ae) throws AbortProcessingException
-  {
+  public void processAction(ActionEvent ae) throws AbortProcessingException {
     DeliveryBean delivery = (DeliveryBean) ContextUtil.lookupBean("delivery");
-    MediaBean mediaBean = (MediaBean) ContextUtil.lookupBean(
-        "mediaBean");
+    MediaBean mediaBean = (MediaBean) ContextUtil.lookupBean("mediaBean");
     MediaService mediaService = new MediaService();
 
-    // #0. check if we need to pause time 
-    if (delivery.isTimeRunning() && delivery.getTimeExpired()){
+    // #0. check if we need to pause time
+    if (delivery.isTimeRunning() && delivery.getTimeExpired()) {
       delivery.setOutcome("timeExpired");
-    }
-    else{
+    } else {
       delivery.syncTimeElapsedWithServer();
       delivery.setOutcome("takeAssessment");
     }
@@ -72,36 +62,48 @@ public class RemoveMediaListener implements ActionListener
     Long itemGradingId = mediaBean.getItemGradingId();
     Long mediaIdLong = new Long(mediaId);
 
-    ItemGradingData itemGradingData = PersistenceService.getInstance().getAssessmentGradingFacadeQueries().getItemGradingData(itemGradingId);
+    ItemGradingData itemGradingData =
+        PersistenceService.getInstance()
+            .getAssessmentGradingFacadeQueries()
+            .getItemGradingData(itemGradingId);
     if (itemGradingData == null) {
       throw new IllegalArgumentException("Bad itemGradingId in remove media: " + itemGradingId);
     }
 
     if (!itemGradingData.getAgentId().equals(AgentFacade.getAgentString())) {
-      throw new IllegalArgumentException("User mis-match on grading item " + itemGradingId + " " + itemGradingData.getAgentId() + " " +  AgentFacade.getAgentString());
+      throw new IllegalArgumentException(
+          "User mis-match on grading item "
+              + itemGradingId
+              + " "
+              + itemGradingData.getAgentId()
+              + " "
+              + AgentFacade.getAgentString());
     }
 
-    List<MediaData> mediaList = PersistenceService.getInstance().getAssessmentGradingFacadeQueries().getMediaArray(itemGradingId);
-    
+    List<MediaData> mediaList =
+        PersistenceService.getInstance()
+            .getAssessmentGradingFacadeQueries()
+            .getMediaArray(itemGradingId);
+
     boolean found = false;
-    for (MediaData md: mediaList) {
+    for (MediaData md : mediaList) {
       if (md.getMediaId().equals(mediaIdLong)) {
         found = true;
         break;
       }
     }
     if (!found) {
-      throw new IllegalArgumentException("Media id not associated with grading item " + mediaId + " " + itemGradingId);
+      throw new IllegalArgumentException(
+          "Media id not associated with grading item " + mediaId + " " + itemGradingId);
     }
 
-    delivery.getSubmissionFiles().remove(itemGradingId+"_"+mediaId);
+    delivery.getSubmissionFiles().remove(itemGradingId + "_" + mediaId);
     mediaService.remove(mediaId, itemGradingId);
 
     // #2. update time based on server
-    if (delivery.isTimeRunning() && delivery.getTimeExpired()){
+    if (delivery.isTimeRunning() && delivery.getTimeExpired()) {
       delivery.setOutcome("timeExpired");
-    }
-    else{
+    } else {
       delivery.syncTimeElapsedWithServer();
       delivery.setTimeElapseAfterFileUpload(delivery.getTimeElapse());
       delivery.setOutcome("takeAssessment");

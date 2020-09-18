@@ -1,36 +1,30 @@
-/**********************************************************************************
- * $URL$
- * $Id$
- ***********************************************************************************
+/**
+ * ******************************************************************************** $URL$ $Id$
+ * **********************************************************************************
  *
- * Copyright (c) 2004, 2005, 2006, 2008 The Sakai Foundation
+ * <p>Copyright (c) 2004, 2005, 2006, 2008 The Sakai Foundation
  *
- * Licensed under the Educational Community License, Version 2.0 (the "License");
- * you may not use this file except in compliance with the License.
- * You may obtain a copy of the License at
+ * <p>Licensed under the Educational Community License, Version 2.0 (the "License"); you may not use
+ * this file except in compliance with the License. You may obtain a copy of the License at
  *
- *       http://www.opensource.org/licenses/ECL-2.0
+ * <p>http://www.opensource.org/licenses/ECL-2.0
  *
- * Unless required by applicable law or agreed to in writing, software
- * distributed under the License is distributed on an "AS IS" BASIS,
- * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
- * See the License for the specific language governing permissions and
+ * <p>Unless required by applicable law or agreed to in writing, software distributed under the
+ * License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either
+ * express or implied. See the License for the specific language governing permissions and
  * limitations under the License.
  *
- **********************************************************************************/
-
+ * <p>********************************************************************************
+ */
 package org.sakaiproject.tool.assessment.ui.listener.author;
 
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
-
 import javax.faces.event.AbortProcessingException;
 import javax.faces.event.ActionEvent;
 import javax.faces.event.ActionListener;
-
 import lombok.extern.slf4j.Slf4j;
-
 import org.sakaiproject.component.cover.ComponentManager;
 import org.sakaiproject.tool.assessment.facade.AssessmentFacade;
 import org.sakaiproject.tool.assessment.facade.AssessmentFacadeQueries;
@@ -39,49 +33,45 @@ import org.sakaiproject.tool.assessment.ui.bean.author.AuthorBean;
 import org.sakaiproject.tool.assessment.ui.listener.util.ContextUtil;
 import org.sakaiproject.util.api.FormattedText;
 
-/**
- * <p>Description: SortCoreAssessmentListener</p>
- */
+/** Description: SortCoreAssessmentListener */
 @Slf4j
-public class SortCoreAssessmentListener
-    implements ActionListener
-{
+public class SortCoreAssessmentListener implements ActionListener {
 
-  public SortCoreAssessmentListener()
-  {
-  }
+  public SortCoreAssessmentListener() {}
 
-  public void processAction(ActionEvent ae) throws AbortProcessingException
-  {
+  public void processAction(ActionEvent ae) throws AbortProcessingException {
     // get service and managed bean
     AssessmentService assessmentService = new AssessmentService();
-    AuthorBean author = (AuthorBean) ContextUtil.lookupBean(
-                       "author");
+    AuthorBean author = (AuthorBean) ContextUtil.lookupBean("author");
 
     // look for some sort information passed as parameters
     processSortInfo(author);
 
-    //String orderBy = (String) FacesContext.getCurrentInstance().
+    // String orderBy = (String) FacesContext.getCurrentInstance().
     //   getExternalContext().getRequestParameterMap().get("coreOrderBy");
-    //author.setCoreAssessmentOrderBy(orderBy);
+    // author.setCoreAssessmentOrderBy(orderBy);
 
     List assessmentList = new ArrayList();
 
-      assessmentList = assessmentService.getBasicInfoOfAllActiveAssessments(
-        this.getCoreOrderBy(author), author.isCoreAscending());
+    assessmentList =
+        assessmentService.getBasicInfoOfAllActiveAssessments(
+            this.getCoreOrderBy(author), author.isCoreAscending());
 
     Iterator iter = assessmentList.iterator();
-  	while (iter.hasNext()) {
-  		AssessmentFacade assessmentFacade= (AssessmentFacade) iter.next();
-  		assessmentFacade.setTitle(ComponentManager.get(FormattedText.class).convertFormattedTextToPlaintext(assessmentFacade.getTitle()));
-  	}
+    while (iter.hasNext()) {
+      AssessmentFacade assessmentFacade = (AssessmentFacade) iter.next();
+      assessmentFacade.setTitle(
+          ComponentManager.get(FormattedText.class)
+              .convertFormattedTextToPlaintext(assessmentFacade.getTitle()));
+    }
     // get the managed bean, author and set the list
     author.setAssessments(assessmentList);
     author.setJustPublishedAnAssessment(false);
   }
 
-/**
+  /**
    * get orderby parameter for takable table
+   *
    * @param select the SelectAssessment bean
    * @return
    */
@@ -89,8 +79,9 @@ public class SortCoreAssessmentListener
     return AssessmentFacadeQueries.TITLE;
   }
 
-/**
+  /**
    * look at sort info from post and set bean accordingly
+   *
    * @param bean the select index managed bean
    */
   private void processSortInfo(AuthorBean bean) {
@@ -104,16 +95,11 @@ public class SortCoreAssessmentListener
     if (coreAscending != null && !coreAscending.trim().equals("")) {
       try {
         bean.setCoreAscending(Boolean.valueOf(coreAscending));
-      }
-      catch (Exception ex) { //skip
+      } catch (Exception ex) { // skip
         log.warn(ex.getMessage());
       }
+    } else {
+      bean.setCoreAscending(true);
     }
-    else
-    {
-	bean.setCoreAscending(true);
-    }
-
   }
-
 }

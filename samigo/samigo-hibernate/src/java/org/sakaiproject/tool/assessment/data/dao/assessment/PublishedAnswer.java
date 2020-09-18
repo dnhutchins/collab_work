@@ -1,41 +1,35 @@
-/**********************************************************************************
- * $URL$
- * $Id$
- ***********************************************************************************
+/**
+ * ******************************************************************************** $URL$ $Id$
+ * **********************************************************************************
  *
- * Copyright (c) 2004, 2005, 2006, 2008, 2009 The Sakai Foundation
+ * <p>Copyright (c) 2004, 2005, 2006, 2008, 2009 The Sakai Foundation
  *
- * Licensed under the Educational Community License, Version 2.0 (the "License");
- * you may not use this file except in compliance with the License.
- * You may obtain a copy of the License at
+ * <p>Licensed under the Educational Community License, Version 2.0 (the "License"); you may not use
+ * this file except in compliance with the License. You may obtain a copy of the License at
  *
- *       http://www.opensource.org/licenses/ECL-2.0
+ * <p>http://www.opensource.org/licenses/ECL-2.0
  *
- * Unless required by applicable law or agreed to in writing, software
- * distributed under the License is distributed on an "AS IS" BASIS,
- * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
- * See the License for the specific language governing permissions and
+ * <p>Unless required by applicable law or agreed to in writing, software distributed under the
+ * License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either
+ * express or implied. See the License for the specific language governing permissions and
  * limitations under the License.
  *
- **********************************************************************************/
-
+ * <p>********************************************************************************
+ */
 package org.sakaiproject.tool.assessment.data.dao.assessment;
 
-import org.sakaiproject.tool.assessment.data.ifc.assessment.AnswerIfc;
-import org.sakaiproject.tool.assessment.data.ifc.assessment.ItemTextIfc;
-import org.sakaiproject.tool.assessment.data.ifc.assessment.ItemDataIfc;
-import org.sakaiproject.tool.assessment.data.ifc.assessment.AnswerFeedbackIfc;
-import lombok.extern.slf4j.Slf4j;
-import java.io.Serializable;
 import java.io.IOException;
-import java.util.Set;
-import java.util.Iterator;
+import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.Iterator;
+import java.util.Set;
+import org.sakaiproject.tool.assessment.data.ifc.assessment.AnswerFeedbackIfc;
+import org.sakaiproject.tool.assessment.data.ifc.assessment.AnswerIfc;
+import org.sakaiproject.tool.assessment.data.ifc.assessment.ItemDataIfc;
+import org.sakaiproject.tool.assessment.data.ifc.assessment.ItemTextIfc;
 
-public class PublishedAnswer
-    implements Serializable, AnswerIfc, Comparable<AnswerIfc>, Cloneable { 
-  
+public class PublishedAnswer implements Serializable, AnswerIfc, Comparable<AnswerIfc>, Cloneable {
 
   private static final long serialVersionUID = 7526471155622776147L;
 
@@ -49,15 +43,23 @@ public class PublishedAnswer
   private String grade;
   private Double score;
   private Double discount;
-  private Double  partialCredit; //partial credit
+  private Double partialCredit; // partial credit
   private Set answerFeedbackSet;
   private HashMap answerFeedbackMap;
   private PublishedItemData publishedItemData = new PublishedItemData();
 
   public PublishedAnswer() {}
 
-  public PublishedAnswer(ItemTextIfc itemText, String text, Long sequence, String label,
-		  Boolean isCorrect, String grade, Double score, Double partialCredit, Double discount) {
+  public PublishedAnswer(
+      ItemTextIfc itemText,
+      String text,
+      Long sequence,
+      String label,
+      Boolean isCorrect,
+      String grade,
+      Double score,
+      Double partialCredit,
+      Double discount) {
     this.itemText = itemText;
     this.item = itemText.getItem();
     this.text = text;
@@ -67,12 +69,20 @@ public class PublishedAnswer
     this.grade = grade;
     this.score = score;
     this.discount = discount;
-    this.partialCredit=partialCredit;
+    this.partialCredit = partialCredit;
   }
 
-  public PublishedAnswer(ItemTextIfc itemText, String text, Long sequence, String label,
-                Boolean isCorrect, String grade, Double score,Double partialCredit, Double discount,
-                Set answerFeedbackSet) {
+  public PublishedAnswer(
+      ItemTextIfc itemText,
+      String text,
+      Long sequence,
+      String label,
+      Boolean isCorrect,
+      String grade,
+      Double score,
+      Double partialCredit,
+      Double discount,
+      Set answerFeedbackSet) {
     this.itemText = itemText;
     this.item = itemText.getItem();
     this.text = text;
@@ -83,7 +93,7 @@ public class PublishedAnswer
     this.score = score;
     this.discount = discount;
     this.answerFeedbackSet = answerFeedbackSet;
-    this.partialCredit=partialCredit;
+    this.partialCredit = partialCredit;
   }
 
   public Long getId() {
@@ -159,17 +169,17 @@ public class PublishedAnswer
   }
 
   public Double getDiscount() {
-	  if (this.discount==null){
-		  this.discount= Double.valueOf(0);
-	  }
-	  return this.discount;
+    if (this.discount == null) {
+      this.discount = Double.valueOf(0);
+    }
+    return this.discount;
   }
 
   public void setDiscount(Double discount) {
-	  if (discount==null){
-		  discount= Double.valueOf(0);
-	  }
-	  this.discount = discount;
+    if (discount == null) {
+      discount = Double.valueOf(0);
+    }
+    this.discount = discount;
   }
 
   public Set getAnswerFeedbackSet() {
@@ -179,7 +189,7 @@ public class PublishedAnswer
   public ArrayList getAnswerFeedbackArray() {
     ArrayList list = new ArrayList();
     Iterator iter = answerFeedbackSet.iterator();
-    while (iter.hasNext()){
+    while (iter.hasNext()) {
       list.add(iter.next());
     }
     return list;
@@ -193,20 +203,18 @@ public class PublishedAnswer
     out.defaultWriteObject();
   }
 
-  private void readObject(java.io.ObjectInputStream in) throws IOException,
-      ClassNotFoundException {
+  private void readObject(java.io.ObjectInputStream in) throws IOException, ClassNotFoundException {
     in.defaultReadObject();
   }
 
   public String getAnswerFeedback(String typeId) {
-    if (this.answerFeedbackMap == null)
-      this.answerFeedbackMap = getAnswerFeedbackMap();
-    return (String)this.answerFeedbackMap.get(typeId);
+    if (this.answerFeedbackMap == null) this.answerFeedbackMap = getAnswerFeedbackMap();
+    return (String) this.answerFeedbackMap.get(typeId);
   }
 
   public HashMap getAnswerFeedbackMap() {
     HashMap answerFeedbackMap = new HashMap();
-    if (this.answerFeedbackSet != null){
+    if (this.answerFeedbackSet != null) {
       for (Iterator i = this.answerFeedbackSet.iterator(); i.hasNext(); ) {
         Object obj = i.next();
         AnswerFeedbackIfc answerFeedback = (AnswerFeedbackIfc) obj;
@@ -233,35 +241,35 @@ public class PublishedAnswer
   }
 
   public int compareTo(AnswerIfc o) {
-      return sequence.compareTo(o.getSequence());
+    return sequence.compareTo(o.getSequence());
   }
 
-  	public boolean getGeneralAnswerFbIsNotEmpty() {
-		return publishedItemData.isNotEmpty(getGeneralAnswerFeedback());
-	}
+  public boolean getGeneralAnswerFbIsNotEmpty() {
+    return publishedItemData.isNotEmpty(getGeneralAnswerFeedback());
+  }
 
-	public boolean getCorrectAnswerFbIsNotEmpty() {
-		return publishedItemData.isNotEmpty(getCorrectAnswerFeedback());
-	}
+  public boolean getCorrectAnswerFbIsNotEmpty() {
+    return publishedItemData.isNotEmpty(getCorrectAnswerFeedback());
+  }
 
-	public boolean getIncorrectAnswerFbIsNotEmpty() {
-		return publishedItemData.isNotEmpty(getInCorrectAnswerFeedback());
-	}
+  public boolean getIncorrectAnswerFbIsNotEmpty() {
+    return publishedItemData.isNotEmpty(getInCorrectAnswerFeedback());
+  }
 
-	public boolean getTextIsNotEmpty() {
-		return publishedItemData.isNotEmpty(getText());
-	}
-	
-	protected PublishedAnswer clone() throws CloneNotSupportedException {
-		return (PublishedAnswer)super.clone();
-	}
-	
-	//--mustansar for partial credit
-	public Double getPartialCredit(){
-		return partialCredit;
-	}
-	
-	public void setPartialCredit(Double pCredit ){
-		this.partialCredit=pCredit;
-	} 
+  public boolean getTextIsNotEmpty() {
+    return publishedItemData.isNotEmpty(getText());
+  }
+
+  protected PublishedAnswer clone() throws CloneNotSupportedException {
+    return (PublishedAnswer) super.clone();
+  }
+
+  // --mustansar for partial credit
+  public Double getPartialCredit() {
+    return partialCredit;
+  }
+
+  public void setPartialCredit(Double pCredit) {
+    this.partialCredit = pCredit;
+  }
 }

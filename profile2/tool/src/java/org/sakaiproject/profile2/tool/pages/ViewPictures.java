@@ -1,16 +1,14 @@
 /**
  * Copyright (c) 2008-2012 The Sakai Foundation
  *
- * Licensed under the Educational Community License, Version 2.0 (the "License");
- * you may not use this file except in compliance with the License.
- * You may obtain a copy of the License at
+ * <p>Licensed under the Educational Community License, Version 2.0 (the "License"); you may not use
+ * this file except in compliance with the License. You may obtain a copy of the License at
  *
- *             http://www.osedu.org/licenses/ECL-2.0
+ * <p>http://www.osedu.org/licenses/ECL-2.0
  *
- * Unless required by applicable law or agreed to in writing, software
- * distributed under the License is distributed on an "AS IS" BASIS,
- * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
- * See the License for the specific language governing permissions and
+ * <p>Unless required by applicable law or agreed to in writing, software distributed under the
+ * License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either
+ * express or implied. See the License for the specific language governing permissions and
  * limitations under the License.
  */
 package org.sakaiproject.profile2.tool.pages;
@@ -28,118 +26,120 @@ import org.apache.wicket.markup.repeater.Item;
 import org.apache.wicket.markup.repeater.data.GridView;
 import org.apache.wicket.markup.repeater.data.IDataProvider;
 import org.apache.wicket.model.StringResourceModel;
-
 import org.sakaiproject.profile2.model.GalleryImage;
 import org.sakaiproject.profile2.tool.components.ErrorLevelsFeedbackMessageFilter;
 import org.sakaiproject.profile2.tool.components.GalleryImageRenderer;
 import org.sakaiproject.profile2.tool.dataproviders.GalleryImageDataProvider;
 import org.sakaiproject.profile2.util.ProfileConstants;
 
-/**
- * Gallery component for viewing another user's pictures.
- */
+/** Gallery component for viewing another user's pictures. */
 @Slf4j
 public class ViewPictures extends BasePage {
 
-	private GridView gridView;
-	
-	public ViewPictures(String userUuid) {
+  private GridView gridView;
 
-		log.debug("ViewPictures()");
-			
-		configureFeedback();
-		createGalleryForm(userUuid);
-	}
+  public ViewPictures(String userUuid) {
 
-	private void createGalleryForm(final String userUuid) {
-		
-		Label galleryHeading = new Label("galleryHeading", new StringResourceModel(
-				"heading.pictures.view.pictures", null, new Object[] { sakaiProxy.getUserDisplayName(userUuid) }));
-		
-		add(galleryHeading);
+    log.debug("ViewPictures()");
 
-		Form galleryForm = new Form("galleryForm") {
+    configureFeedback();
+    createGalleryForm(userUuid);
+  }
 
-			private static final long serialVersionUID = 1L;
-		};
-		galleryForm.setOutputMarkupId(true);
+  private void createGalleryForm(final String userUuid) {
 
-		populateGallery(galleryForm, userUuid);
+    Label galleryHeading =
+        new Label(
+            "galleryHeading",
+            new StringResourceModel(
+                "heading.pictures.view.pictures",
+                null,
+                new Object[] {sakaiProxy.getUserDisplayName(userUuid)}));
 
-		add(galleryForm);
-	}
-	
-	private void populateGallery(Form galleryForm, final String userUuid) {
+    add(galleryHeading);
 
-		IDataProvider dataProvider = new GalleryImageDataProvider(userUuid);
+    Form galleryForm =
+        new Form("galleryForm") {
 
-		long numImages = dataProvider.size();
-		
-		gridView = new GridView("rows", dataProvider) {
+          private static final long serialVersionUID = 1L;
+        };
+    galleryForm.setOutputMarkupId(true);
 
-			private static final long serialVersionUID = 1L;
+    populateGallery(galleryForm, userUuid);
 
-			@Override
-			protected void populateItem(Item item) {
+    add(galleryForm);
+  }
 
-				final GalleryImage image = (GalleryImage) item.getModelObject();
+  private void populateGallery(Form galleryForm, final String userUuid) {
 
-				final GalleryImageRenderer galleryImageThumbnailRenderer = new GalleryImageRenderer(
-						"galleryImageThumbnailRenderer", image
-								.getThumbnailResource());
+    IDataProvider dataProvider = new GalleryImageDataProvider(userUuid);
 
-				AjaxLink galleryImageLink = new AjaxLink("galleryItem") {
+    long numImages = dataProvider.size();
 
-					public void onClick(AjaxRequestTarget target) {
-						setResponsePage(new ViewPicture(image));
-					}
+    gridView =
+        new GridView("rows", dataProvider) {
 
-				};
-				galleryImageLink.add(galleryImageThumbnailRenderer);
+          private static final long serialVersionUID = 1L;
 
-				item.add(galleryImageLink);
-			}
+          @Override
+          protected void populateItem(Item item) {
 
-			@Override
-			protected void populateEmptyItem(Item item) {
+            final GalleryImage image = (GalleryImage) item.getModelObject();
 
-				Link galleryImageLink = new Link("galleryItem") {
-					@Override
-					public void onClick() {
+            final GalleryImageRenderer galleryImageThumbnailRenderer =
+                new GalleryImageRenderer(
+                    "galleryImageThumbnailRenderer", image.getThumbnailResource());
 
-					}
-				};
+            AjaxLink galleryImageLink =
+                new AjaxLink("galleryItem") {
 
-				galleryImageLink.add(new Label("galleryImageThumbnailRenderer"));
-				item.add(galleryImageLink);
-			}
-		};
+                  public void onClick(AjaxRequestTarget target) {
+                    setResponsePage(new ViewPicture(image));
+                  }
+                };
+            galleryImageLink.add(galleryImageThumbnailRenderer);
 
-		gridView.setRows(3);
-		gridView.setColumns(4);
-		
-		galleryForm.add(gridView);
-		
-		//pager
-		if (numImages == 0) {
-			galleryForm.add(new PagingNavigator("navigator", gridView).setVisible(false));
-		} else if (numImages <= ProfileConstants.MAX_GALLERY_IMAGES_PER_PAGE) {
-			galleryForm.add(new PagingNavigator("navigator", gridView).setVisible(false));
-		} else {
-			galleryForm.add(new PagingNavigator("navigator", gridView));
-		}
-	}
-	
-	private void configureFeedback() {
+            item.add(galleryImageLink);
+          }
 
-		// activate feedback panel
-		final FeedbackPanel feedback = new FeedbackPanel("feedback");
-		feedback.setOutputMarkupId(true);
-		add(feedback);
+          @Override
+          protected void populateEmptyItem(Item item) {
 
-		// don't show filtered feedback errors in feedback panel
-		int[] filteredErrorLevels = new int[] { FeedbackMessage.ERROR };
-		feedback.setFilter(new ErrorLevelsFeedbackMessageFilter(
-				filteredErrorLevels));
-	}
+            Link galleryImageLink =
+                new Link("galleryItem") {
+                  @Override
+                  public void onClick() {}
+                };
+
+            galleryImageLink.add(new Label("galleryImageThumbnailRenderer"));
+            item.add(galleryImageLink);
+          }
+        };
+
+    gridView.setRows(3);
+    gridView.setColumns(4);
+
+    galleryForm.add(gridView);
+
+    // pager
+    if (numImages == 0) {
+      galleryForm.add(new PagingNavigator("navigator", gridView).setVisible(false));
+    } else if (numImages <= ProfileConstants.MAX_GALLERY_IMAGES_PER_PAGE) {
+      galleryForm.add(new PagingNavigator("navigator", gridView).setVisible(false));
+    } else {
+      galleryForm.add(new PagingNavigator("navigator", gridView));
+    }
+  }
+
+  private void configureFeedback() {
+
+    // activate feedback panel
+    final FeedbackPanel feedback = new FeedbackPanel("feedback");
+    feedback.setOutputMarkupId(true);
+    add(feedback);
+
+    // don't show filtered feedback errors in feedback panel
+    int[] filteredErrorLevels = new int[] {FeedbackMessage.ERROR};
+    feedback.setFilter(new ErrorLevelsFeedbackMessageFilter(filteredErrorLevels));
+  }
 }
