@@ -1,0 +1,153 @@
+version: 2
+jobs:
+
+  checkout:
+    working_directory: /lv1/collab
+    docker:
+      - image: alpine/git:latest
+    resource_class: medium
+    steps:
+      - restore_cache:
+          name: Restore code
+          key: code-{{ .Branch }}
+      - checkout
+      - save_cache:
+          name: Save code
+          key: code-{{ .Branch }}-{{ .Revision }}
+          paths:
+            - /lv1/collab
+
+  validate:
+    working_directory: /lv1/collab
+    docker:
+      - image: openjdk:8
+    resource_class: medium
+    steps:
+      - restore_cache:
+          name: Restore code
+          key: code-{{ .Branch }}-{{ .Revision }}
+      - run:
+          name: Validate Java code formatting
+          environment:
+            - JAVA_TOOL_OPTIONS: -Xmx2048m -Djava.awt.headless=true
+          command: |
+            curl -L https://github.com/google/google-java-format/releases/download/google-java-format-1.5/google-java-format-1.5-all-deps.jar --output /lv1/google-java-format.jar
+            find . -type f -iname "*.java" > /lv1/collab-java-files
+            java -jar /lv1/google-java-format.jar --dry-run --set-exit-if-changed @/lv1/collab-java-files
+
+  build:
+    working_directory: /lv1/collab
+    environment:
+      - MAVEN_OPTS: -Xms512m -Xmx2048m -Djava.awt.headless=true -Dorg.slf4j.simpleLogger.defaultLogLevel=warn
+    docker:
+      - image: maven:3.6.3-jdk-8
+    resource_class: large
+    steps:
+      - restore_cache:
+          name: Restore code
+          key: code-{{ .Branch }}-{{ .Revision }}
+      - run:
+          name: Prepare Maven cache key
+          command: find . -name "pom.xml" | sort | xargs cat > /lv1/cachekey-collab-poms
+      - restore_cache:
+          name: Restore Maven cache
+          key: mvn-m2-{{ checksum "/lv1/cachekey-collab-poms" }}
+      - run:
+          name: Execute Maven install
+          command: mvn install -B -V -T 4 -DskipTests -Dmaven.javadoc.skip=true
+      - run:
+          name: Produce Maven target tarballs
+          command: |
+            find /lv1/collab -type d -name target | tar -cf /lv1/target.tar --files-from=-
+            tar -cf /lv1/m2.tar -C ~ .m2
+      - save_cache:
+          name: Save Maven target tarballs
+          key: target-{{ .Branch }}-{{ .Revision }}
+          paths:
+            - /lv1/target.tar
+            - /lv1/m2.tar
+      - run:
+          name: Clean up Maven cache
+          command: rm -rf ~/.m2/repository/org/sakaiproject ~/.m2/repository/edu/virginia ~/.m2/repository/yale
+      - save_cache:
+          name: Save Maven cache
+          key: mvn-m2-{{ checksum "/lv1/cachekey-collab-poms" }}
+          paths:
+            - ~/.m2
+
+  sakai-deploy:
+    working_directory: /lv1/collab
+    environment:
+      - MAVEN_OPTS: -Xms512m -Xmx2048m -Djava.awt.headless=true -Dorg.slf4j.simpleLogger.defaultLogLevel=warn -Dmaven.tomcat.home=/lv1/deploy
+    docker:
+      - image: maven:3.6.3-jdk-8
+    resource_class: medium
+    steps:
+      - restore_cache:
+          name: Restore code
+          key: code-{{ .Branch }}-{{ .Revision }}
+      - restore_cache:
+          name: Restore Maven target tarballs
+          key: target-{{ .Branch }}-{{ .Revision }}
+      - run:
+          name: Extract Maven target tarballs
+          command: |
+            tar -xf /lv1/target.tar -C /
+            tar -xf /lv1/m2.tar -C ~
+      - run:
+          name: Execute Maven sakai:deploy
+          command: mvn sakai:deploy -B -V -T 2
+      - save_cache:
+          name: Save Maven deploy artifacts
+          key: deploy-{{ .Branch }}-{{ .Revision }}
+          paths:
+            - /lv1/deploy
+      - run:
+          name: Produce Maven deploy artifacts tarball
+          command: |
+            mkdir -p /lv1/artifacts/deploy
+            tar -czf /lv1/artifacts/deploy/$CIRCLE_SHA1.tar.gz -C /lv1/deploy .
+      - store_artifacts:
+          path: /lv1/artifacts/deploy
+          destination: deploy
+
+  unit-tests:
+    working_directory: /lv1/collab
+    environment:
+      - MAVEN_OPTS: -Xms512m -Xmx2048m -Djava.awt.headless=true -Dorg.slf4j.simpleLogger.defaultLogLevel=warn
+    docker:
+      - image: maven:3.6.3-jdk-8
+    resource_class: large
+    steps:
+      - restore_cache:
+          name: Restore code
+          key: code-{{ .Branch }}-{{ .Revision }}
+      - restore_cache:
+          name: Restore Maven target tarballs
+          key: target-{{ .Branch }}-{{ .Revision }}
+      - run:
+          name: Extract Maven target tarballs
+          command: |
+            tar -xf /lv1/target.tar -C /
+            tar -xf /lv1/m2.tar -C ~
+      - run: 
+          name: Execute Maven test
+          command: mvn test -B -V -T 4
+
+workflows:
+  version: 2
+  collab:
+    jobs:
+      - checkout
+      - validate:
+          requires:
+            - checkout
+      - build:
+          requires:
+            - checkout
+      - sakai-deploy:
+          requires:
+            - build
+      - unit-tests:
+          requires:
+            - build
