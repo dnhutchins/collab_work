@@ -72,7 +72,7 @@ public class RequestFilterTest {
     filter.assureSession(request, response);
 
     verify(sessionManager).startSession();
-    verify(response).addHeader(eq("Set-Cookie"), anyString());
+    verify(response, times(2)).addHeader(eq("Set-Cookie"), anyString());
     verify(sessionManager, never())
         .makeSessionId(any(HttpServletRequest.class), any(Principal.class));
     verify(sessionManager).setCurrentSession(session);

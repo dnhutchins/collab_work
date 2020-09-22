@@ -48,6 +48,8 @@ import org.sakaiproject.tool.api.Session;
 import org.sakaiproject.tool.api.SessionManager;
 import org.sakaiproject.tool.api.Tool;
 import org.sakaiproject.tool.api.ToolSession;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
  * RequestFilter Filters all requests to Sakai tools. It is responsible for keeping the Sakai
@@ -242,6 +244,9 @@ public class RequestFilter implements Filter {
   /** The name of the Skaia property to say we should redirect to another node when in shutdown */
   protected static final String SAKAI_CLUSTER_REDIRECT_RANDOM = "cluster.redirect.random.node";
 
+  /** Our log (commons). */
+  private static Logger M_log = LoggerFactory.getLogger(RequestFilter.class);
+
   /** If true, we deliver the Sakai end user enterprise id as the remote user in each request. */
   protected boolean m_sakaiRemoteUser = true;
 
@@ -290,6 +295,9 @@ public class RequestFilter implements Filter {
 
   /** The name of the cookie we use to keep sakai session. */
   protected String cookieName = "JSESSIONID";
+
+  /** The proxy routing cookie we use to tell HAProxy where to send */
+  protected String affinityName = "AFFINITYID";
 
   protected String cookieDomain = null;
 
@@ -518,22 +526,28 @@ public class RequestFilter implements Filter {
             // check for existing cookie
             String suffix = getCookieSuffix();
             Cookie c = findCookie(req, cookieName, suffix);
-
+            Cookie affinity = findCookie(req, affinityName, null);
             // the cookie value we need to use
             String sessionId = s.getId() + DOT + suffix;
 
             // set the cookie if necessary
             if ((c == null) || (!c.getValue().equals(sessionId))) {
               c = new Cookie(cookieName, sessionId);
+              affinity = new Cookie(affinityName, suffix);
               c.setPath("/");
               c.setMaxAge(-1);
+              affinity.setPath("/");
+              affinity.setMaxAge(-1);
               if (cookieDomain != null) {
                 c.setDomain(cookieDomain);
+                affinity.setDomain(cookieDomain);
               }
               if (req.isSecure() == true) {
                 c.setSecure(true);
+                affinity.setSecure(true);
               }
               addCookie(resp, c);
+              addCookie(resp, affinity);
             }
           }
 
@@ -596,17 +610,63 @@ public class RequestFilter implements Filter {
     // a couple of redirects it should hop off this node.
     String value = getRedirectNode();
     // set the cookie
-    Cookie c = new Cookie(cookieName, value);
+    Cookie[] cookies = req.getCookies();
+    boolean has_session = false;
+    boolean cleared = false;
+    if (cookies != null) {
+      for (int i = 0; i < cookies.length; i++) {
+        if (cookies[i].getName() != null && cookies[i].getName().equals(cookieName)) {
+          // check the JSESSIONID for a session
+          // on another host, and if that host is still accepting
+          // requests, just send the client back there
+          value = getRedirectNode(cookies[i].getValue());
+          M_log.info(
+              "REDIRECT: " + value + " returned by getRedirectNode(" + cookies[i].getValue() + ")");
+          if (cookies[i].getValue().contains(value) && !value.isEmpty()) {
+            has_session = true;
+            M_log.info("REDIRECT: Sending back to session server: " + value);
+          } else {
+            M_log.info("REDIRECT: Session on closed server, sending to swarm");
+          }
+        }
+      }
+      for (int i = 0; i < cookies.length; i++) {
+        if (!cleared && cookies[i].getName() != null && cookies[i].getName().equals(affinityName)) {
+          // There is an affinity ID, probably from a path cookie
+          // the path of the cookie is not part of the request
+          // so we will invalidate all paths in the current URI.
+          String reqURI = req.getRequestURI();
+          String path = "";
+          for (String part : reqURI.split("/")) {
+            if (part.equals("")) continue;
+            path = path + "/" + part;
+            cookies[i].setValue("");
+            cookies[i].setMaxAge(0);
+            cookies[i].setPath(path);
+            addCookie(res, cookies[i]);
+          }
+          cleared = true;
+          M_log.info("REDIRECT: Cleared AFFINITYID for redirect");
+        }
+      }
+    }
+    Cookie c = new Cookie(cookieName, DOT + value);
+    Cookie affinity = new Cookie(affinityName, value);
     c.setPath("/");
+    affinity.setPath("/");
     // Delete the cookie
     c.setMaxAge(0);
+    affinity.setMaxAge(-1);
     if (cookieDomain != null) {
       c.setDomain(cookieDomain);
+      affinity.setDomain(cookieDomain);
     }
     if (req.isSecure() == true) {
       c.setSecure(true);
+      affinity.setSecure(true);
     }
-    addCookie(res, c);
+    if (!has_session) addCookie(res, c);
+    addCookie(res, affinity);
 
     // We want the non-decoded ones so we don't have to re-encode.
     StringBuilder url = new StringBuilder(req.getRequestURI());
@@ -623,6 +683,10 @@ public class RequestFilter implements Filter {
    * @return The cookie value for a different node.
    */
   protected String getRedirectNode() {
+    return getRedirectNode(null);
+  }
+
+  protected String getRedirectNode(String sessionid) {
     if (m_redirectRandomNode) {
       ClusterService clusterService = (ClusterService) ComponentManager.get(ClusterService.class);
       Map<String, ClusterNode> nodes = clusterService.getServerStatus();
@@ -635,7 +699,13 @@ public class RequestFilter implements Filter {
         }
       }
       // This node shouldn't ever be included but it's better safe than sorry.
-      latestNodes.remove(System.getProperty(SAKAI_SERVERID));
+      // ^ That in not always going to be true when testing for availability
+      // for returning to session server. If the sessions's server is missing
+      // and this is the only other server, it should be what gets returned.
+      // sessionid will be non-null in that case
+      if (sessionid == null) {
+        latestNodes.remove(System.getProperty(SAKAI_SERVERID));
+      }
       // Remove all the non-running servers.
       List<String> activeServers = new ArrayList<>(latestNodes.size());
       for (ClusterNode node : latestNodes.values()) {
@@ -643,12 +713,36 @@ public class RequestFilter implements Filter {
           activeServers.add(node.getServerId());
         }
       }
+      // Is this server running in swarmmode? if so exclude other swarms
+      Pattern pattern = Pattern.compile("[^-]*-(.*)-.+\\.\\d+\\.");
+      Matcher m = pattern.matcher(System.getProperty(SAKAI_SERVERID));
+      if (m.find()) {
+        // Yep, this is a swarm node
+        String currentSwarm = m.group(1);
+        List<String> swarmServers = new ArrayList<>(latestNodes.size());
+        for (String node : activeServers) {
+          m = pattern.matcher(node);
+          if (m.find() && m.group(1).equals(currentSwarm)) {
+            swarmServers.add(node);
+          }
+        }
+        activeServers = swarmServers;
+      }
+
+      if (sessionid != null) {
+        for (String activeServer : activeServers) {
+          if (sessionid.contains(activeServer)) {
+            return activeServer;
+          }
+        }
+      }
+
       // Pick a random remaining server if we have one.
       if (!(activeServers.isEmpty())) {
         Random random = new Random();
         int i = random.nextInt(activeServers.size());
         String serverId = activeServers.get(i);
-        return DOT + serverId;
+        return serverId;
       }
     }
     return "";
@@ -1075,6 +1169,7 @@ public class RequestFilter implements Filter {
     String sessionId = null;
     boolean allowSetCookieEarly = true;
     Cookie c = null;
+    Cookie affinity = null;
 
     // automatic, i.e. not from user activity, request?
     boolean auto = req.getParameter(PARAM_AUTO) != null;
@@ -1124,7 +1219,19 @@ public class RequestFilter implements Filter {
         sessionId = req.getParameter(ATTR_SESSION);
       }
 
-      // find our session id from our cookie
+      // get cookie, even if not for this server
+      c = findCookie(req, cookieName, null);
+      if (c != null && !c.getValue().contains(getCookieSuffix())) {
+        // Session not from this server
+        if (c.getValue().contains(getRedirectNode(c.getValue()))) {
+          // This appears to be from another active node
+          // redirect there for service
+          M_log.warn("REDIRECT: Other nodes session, redirecting back to serving node");
+          throw new ClosingException();
+        }
+      }
+
+      // find our session id from our cookie, for this node only
       c = findCookie(req, cookieName, suffix);
 
       if (sessionId == null && c != null) {
@@ -1216,12 +1323,17 @@ public class RequestFilter implements Filter {
     if ((s == null) && (c != null)) {
       // remove the cookie
       c = new Cookie(cookieName, "");
+      affinity = new Cookie(affinityName, "");
       c.setPath("/");
       c.setMaxAge(0);
+      affinity.setPath("/");
+      affinity.setMaxAge(0);
       if (cookieDomain != null) {
         c.setDomain(cookieDomain);
+        affinity.setDomain(cookieDomain);
       }
       addCookie(res, c);
+      addCookie(res, affinity);
     }
 
     // if we have a session and had no cookie,
@@ -1233,15 +1345,21 @@ public class RequestFilter implements Filter {
       if ((c == null) || (!c.getValue().equals(sessionId))) {
         // set the cookie
         c = new Cookie(cookieName, sessionId);
+        affinity = new Cookie(affinityName, suffix);
         c.setPath("/");
         c.setMaxAge(-1);
+        affinity.setPath("/");
+        affinity.setMaxAge(-1);
         if (cookieDomain != null) {
           c.setDomain(cookieDomain);
+          affinity.setDomain(cookieDomain);
         }
         if (req.isSecure() == true) {
           c.setSecure(true);
+          affinity.setSecure(true);
         }
         addCookie(res, c);
+        addCookie(res, affinity);
       }
     }
 
