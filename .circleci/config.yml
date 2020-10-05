@@ -5,6 +5,9 @@ jobs:
     working_directory: /lv1/collab
     docker:
       - image: alpine/git:latest
+        auth:
+          username: $dockerhub_user
+          password: $dockerhub_password
     resource_class: medium
     steps:
       - restore_cache:
@@ -21,6 +24,9 @@ jobs:
     working_directory: /lv1/collab
     docker:
       - image: openjdk:8
+        auth:
+          username: $dockerhub_user
+          password: $dockerhub_password
     resource_class: medium
     steps:
       - restore_cache:
@@ -41,6 +47,9 @@ jobs:
       - MAVEN_OPTS: -Xms512m -Xmx2048m -Djava.awt.headless=true -Dorg.slf4j.simpleLogger.defaultLogLevel=warn
     docker:
       - image: maven:3.6.3-jdk-8
+        auth:
+          username: $dockerhub_user
+          password: $dockerhub_password
     resource_class: large
     steps:
       - restore_cache:
@@ -81,6 +90,9 @@ jobs:
       - MAVEN_OPTS: -Xms512m -Xmx2048m -Djava.awt.headless=true -Dorg.slf4j.simpleLogger.defaultLogLevel=warn -Dmaven.tomcat.home=/lv1/deploy
     docker:
       - image: maven:3.6.3-jdk-8
+        auth:
+          username: $dockerhub_user
+          password: $dockerhub_password
     resource_class: medium
     steps:
       - restore_cache:
@@ -117,6 +129,9 @@ jobs:
       - MAVEN_OPTS: -Xms512m -Xmx2048m -Djava.awt.headless=true -Dorg.slf4j.simpleLogger.defaultLogLevel=warn
     docker:
       - image: maven:3.6.3-jdk-8
+        auth:
+          username: $dockerhub_user
+          password: $dockerhub_password
     resource_class: large
     steps:
       - restore_cache:
