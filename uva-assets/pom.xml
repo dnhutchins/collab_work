@@ -15,5 +15,6 @@
     <module>root-webapp</module>
     <module>uva-utils-tool/tool</module>
     <module>accesslog</module>
+    <module>scripts</module>
   </modules>
 </project>
