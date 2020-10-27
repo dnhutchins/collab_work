@@ -163,6 +163,3 @@ workflows:
       - sakai-deploy:
           requires:
             - build
-      - unit-tests:
-          requires:
-            - build
