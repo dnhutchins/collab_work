@@ -387,6 +387,11 @@
             <artifactId>passay</artifactId>
             <version>1.5.0</version>
         </dependency>
+        <dependency>
+            <groupId>org.graylog2</groupId>
+            <artifactId>gelfclient</artifactId>
+            <version>1.4.0</version>
+        </dependency>
     </dependencies>
 
     <profiles>
