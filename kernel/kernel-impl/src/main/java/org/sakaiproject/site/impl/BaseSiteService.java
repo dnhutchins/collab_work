@@ -1236,6 +1236,7 @@ public abstract class BaseSiteService implements SiteService, Observer {
         if (!site.isSoftlyDeleted()) {
           site.setSoftlyDeleted(true);
           save(site);
+          clearUserCacheForSite(site);
           return;
         } else {
           unlock(SECURE_REMOVE_SOFTLY_DELETED_SITE, site.getReference());
