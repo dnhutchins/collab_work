@@ -291,6 +291,9 @@ public class RequestFilter implements Filter {
   /** The name of the cookie we use to keep sakai session. */
   protected String cookieName = "JSESSIONID";
 
+  /** The proxy routing cookie we use to tell HAProxy where to send */
+  protected String affinityName = "AFFINITYID";
+
   protected String cookieDomain = null;
 
   private ThreadLocalManager threadLocalManager;
@@ -411,14 +414,14 @@ public class RequestFilter implements Filter {
       HttpServletRequest req = (HttpServletRequest) requestObj;
       HttpServletResponse resp = (HttpServletResponse) responseObj;
 
-      if (M_log.isDebugEnabled()) {
-        M_log.debug("***** SAK-3418: doFilter() remoteUser=" + req.getRemoteUser());
+      if (log.isDebugEnabled()) {
+        log.debug("***** SAK-3418: doFilter() remoteUser=" + req.getRemoteUser());
         Cookie[] cookies = req.getCookies();
         if (cookies != null) {
           for (int i = 0; i < cookies.length; i++) {
             String name = cookies[i].getName();
             String value = cookies[i].getValue();
-            M_log.debug("***** SAK-3418: doFilter() cookie " + i + " " + name + "==" + value);
+            log.debug("***** SAK-3418: doFilter() cookie " + i + " " + name + "==" + value);
           }
         }
         Enumeration<String> headerNames = req.getHeaderNames();
@@ -427,7 +430,7 @@ public class RequestFilter implements Filter {
           Enumeration<String> headers = req.getHeaders(headerName);
           while (headers.hasMoreElements()) {
             String header = (String) headers.nextElement();
-            M_log.debug("***** SAK-3418: doFilter() " + headerName + "=" + header);
+            log.debug("***** SAK-3418: doFilter() " + headerName + "=" + header);
           }
         }
       }
@@ -435,7 +438,7 @@ public class RequestFilter implements Filter {
       threadLocalManager.set(
           "ssoDetectedFromContainer",
           Boolean.valueOf(null != req.getRemoteUser() && !"".equals(req.getRemoteUser())));
-      M_log.debug(
+      log.debug(
           "***** SAK-3418: dispatch() ssoDetectedFromContainer=set="
               + threadLocalManager.get("ssoDetectedFromContainer"));
 
@@ -551,22 +554,28 @@ public class RequestFilter implements Filter {
             // check for existing cookie
             String suffix = getCookieSuffix();
             Cookie c = findCookie(req, cookieName, suffix);
-
+            Cookie affinity = findCookie(req, affinityName, null);
             // the cookie value we need to use
             String sessionId = s.getId() + DOT + suffix;
 
             // set the cookie if necessary
             if ((c == null) || (!c.getValue().equals(sessionId))) {
               c = new Cookie(cookieName, sessionId);
+              affinity = new Cookie(affinityName, suffix);
               c.setPath("/");
               c.setMaxAge(-1);
+              affinity.setPath("/");
+              affinity.setMaxAge(-1);
               if (cookieDomain != null) {
                 c.setDomain(cookieDomain);
+                affinity.setDomain(cookieDomain);
               }
               if (req.isSecure() == true) {
                 c.setSecure(true);
+                affinity.setSecure(true);
               }
               addCookie(resp, c);
+              addCookie(resp, affinity);
             }
           }
 
@@ -590,7 +599,7 @@ public class RequestFilter implements Filter {
 
     } finally {
       threadLocalManager.set("ssoDetectedFromContainer", null);
-      M_log.debug(
+      log.debug(
           "***** SAK-3418: dispatch() ssoDetectedFromContainer=reset="
               + threadLocalManager.get("ssoDetectedFromContainer"));
 
@@ -634,17 +643,21 @@ public class RequestFilter implements Filter {
     // a couple of redirects it should hop off this node.
     String value = getRedirectNode();
     // set the cookie
-    Cookie c = new Cookie(cookieName, value);
+    Cookie c = new Cookie(cookieName, DOT + value);
+    Cookie affinity = new Cookie(affinityName, value);
     c.setPath("/");
     // Delete the cookie
     c.setMaxAge(0);
     if (cookieDomain != null) {
       c.setDomain(cookieDomain);
+      affinity.setDomain(cookieDomain);
     }
     if (req.isSecure() == true) {
       c.setSecure(true);
+      affinity.setSecure(true);
     }
     addCookie(res, c);
+    addCookie(res, affinity);
 
     // We want the non-decoded ones so we don't have to re-encode.
     StringBuilder url = new StringBuilder(req.getRequestURI());
@@ -686,7 +699,7 @@ public class RequestFilter implements Filter {
         Random random = new Random();
         int i = random.nextInt(activeServers.size());
         String serverId = activeServers.get(i);
-        return DOT + serverId;
+        return serverId;
       }
     }
     return "";
@@ -1113,6 +1126,7 @@ public class RequestFilter implements Filter {
     String sessionId = null;
     boolean allowSetCookieEarly = true;
     Cookie c = null;
+    Cookie affinity = null;
 
     // automatic, i.e. not from user activity, request?
     boolean auto = req.getParameter(PARAM_AUTO) != null;
@@ -1254,12 +1268,17 @@ public class RequestFilter implements Filter {
     if ((s == null) && (c != null)) {
       // remove the cookie
       c = new Cookie(cookieName, "");
+      affinity = new Cookie(affinityName, "");
       c.setPath("/");
       c.setMaxAge(0);
+      affinity.setPath("/");
+      affinity.setMaxAge(0);
       if (cookieDomain != null) {
         c.setDomain(cookieDomain);
+        affinity.setDomain(cookieDomain);
       }
       addCookie(res, c);
+      addCookie(res, affinity);
     }
 
     // if we have a session and had no cookie,
@@ -1271,15 +1290,21 @@ public class RequestFilter implements Filter {
       if ((c == null) || (!c.getValue().equals(sessionId))) {
         // set the cookie
         c = new Cookie(cookieName, sessionId);
+        affinity = new Cookie(affinityName, suffix);
         c.setPath("/");
         c.setMaxAge(-1);
+        affinity.setPath("/");
+        affinity.setMaxAge(-1);
         if (cookieDomain != null) {
           c.setDomain(cookieDomain);
+          affinity.setDomain(cookieDomain);
         }
         if (req.isSecure() == true) {
           c.setSecure(true);
+          affinity.setSecure(true);
         }
         addCookie(res, c);
+        addCookie(res, affinity);
       }
     }
 
