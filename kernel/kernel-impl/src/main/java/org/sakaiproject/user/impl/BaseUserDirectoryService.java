@@ -1443,16 +1443,29 @@ public abstract class BaseUserDirectoryService implements UserDirectoryService, 
 
     if (authenticateWithProviderFirst) {
       user = getProviderAuthenticatedUser(loginId, password);
-      if (user != null) return user;
+      if (user != null) {
+        log.info("Authentication for user '" + loginId + "' permitted, method: provider");
+        return user;
+      }
     }
 
     user = getInternallyAuthenticatedUser(loginId, password);
-    if (user != null) return user;
-
-    if ((m_provider != null) && !authenticateWithProviderFirst) {
-      return getProviderAuthenticatedUser(loginId, password);
+    if (user != null) {
+      log.info("Authentication for user '" + loginId + "' permitted, method: internal");
+      return user;
     }
 
+    if ((m_provider != null) && !authenticateWithProviderFirst) {
+      user = getProviderAuthenticatedUser(loginId, password);
+      if (user != null) {
+        log.info("Authentication for user '" + loginId + "' permitted, method: provider");
+      } else {
+        log.info("Authentication for user '" + loginId + "' denied, method: provider");
+      }
+      return user;
+    }
+
+    log.info("Authentication for user '" + loginId + "' denied");
     return null;
   }
 

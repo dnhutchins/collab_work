@@ -126,6 +126,7 @@ public abstract class UserAuthnComponent implements AuthenticationManager {
 
       // reject null or blank
       if ((evidence.getIdentifier() == null) || (evidence.getIdentifier().trim().length() == 0)) {
+        log.info("Authentication for user '' denied, method: external");
         throw new AuthenticationException("Invalid Login: Identifier empty.");
       }
 
@@ -134,9 +135,17 @@ public abstract class UserAuthnComponent implements AuthenticationManager {
         User user = userDirectoryService().getUserByAid(evidence.getIdentifier());
         String disabled = user.getProperties().getProperty("disabled");
         if (disabled != null && "true".equals(disabled)) {
+          log.info(
+              "Authentication for user '"
+                  + evidence.getIdentifier()
+                  + "' denied, method: external");
           throw new AuthenticationException(
               "Account Disabled: The user's authentication has been disabled");
         }
+        log.info(
+            "Authentication for user '"
+                + evidence.getIdentifier()
+                + "' permitted, method: external");
         Authentication rv = new org.sakaiproject.util.Authentication(user.getId(), user.getEid());
         return rv;
       } catch (UserNotDefinedException ex) {
