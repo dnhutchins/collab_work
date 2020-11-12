@@ -915,6 +915,7 @@ public abstract class BaseSiteService implements SiteService, Observer {
     for (Iterator i = site.getGroups().iterator(); i.hasNext(); ) {
       BaseGroup group = (BaseGroup) i.next();
       if (group.m_azgChanged) {
+        enableAzgSecurityAdvisor();
         try {
           authzGroupService().save(group.m_azg);
           // track it
@@ -924,6 +925,8 @@ public abstract class BaseSiteService implements SiteService, Observer {
                       .newEvent(SECURE_UPDATE_GROUP_MEMBERSHIP, group.getId(), true));
         } catch (Exception t) {
           log.warn(".saveAzgs - group: " + group.getTitle() + " : " + t);
+        } finally {
+          securityService().popAdvisor();
         }
         group.m_azgChanged = false;
       }
