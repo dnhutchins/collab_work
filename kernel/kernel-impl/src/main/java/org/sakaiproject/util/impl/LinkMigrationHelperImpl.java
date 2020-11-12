@@ -126,6 +126,9 @@ public class LinkMigrationHelperImpl implements LinkMigrationHelper {
     List<String> links = new ArrayList<>();
     int nextLinkAt = 0;
     nextLinkAt = msgBody.indexOf("<a", nextLinkAt);
+    if (nextLinkAt != 0) {
+      if (msgBody.charAt(nextLinkAt - 1) == '[') nextLinkAt = -1;
+    }
     boolean done = false;
     if (nextLinkAt < 0) {
       done = true;
@@ -140,6 +143,9 @@ public class LinkMigrationHelperImpl implements LinkMigrationHelper {
         links.add(thisAnchor);
       }
       nextLinkAt = msgBody.indexOf("<a", closingTagLocation + 4);
+      if (nextLinkAt > 0) {
+        if (msgBody.charAt(nextLinkAt - 1) == '[') nextLinkAt = -1;
+      }
       if (nextLinkAt < 0) {
         done = true;
       }
