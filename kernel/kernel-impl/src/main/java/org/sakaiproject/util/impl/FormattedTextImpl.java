@@ -29,6 +29,7 @@ import java.util.Stack;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.codec.binary.Base64;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.text.StringEscapeUtils;
 import org.apache.commons.validator.routines.UrlValidator;
@@ -511,8 +512,6 @@ public class FormattedTextImpl implements FormattedText {
 
     // KNL-1075: re-do the way error messages are handled
     if (formattedTextErrors.length() > 0) {
-      // allow one extra option to control logging in real time if desired
-      logErrors = serverConfigurationService.getBoolean("content.cleaner.errors.logged", logErrors);
       if (showErrorToUser || showDetailedErrorToUser) {
         Session session = sessionManager.getCurrentSession();
         if (showDetailedErrorToUser) {
@@ -535,14 +534,15 @@ public class FormattedTextImpl implements FormattedText {
           }
         }
         log.info(
-            "FormattedText Error: user="
+            "\n--- FormattedText Error: user="
                 + user
-                + " : "
-                + formattedTextErrors.toString()
-                + "\n  -- processing input:\n"
-                + strFromBrowser
-                + "\n  -- resulting output:\n"
-                + val);
+                + " ---\n"
+                + formattedTextErrors.toString().replace("<br/>", "\n")
+                + "\n--- processing input (base64 encoded) ---\n"
+                + new String(Base64.encodeBase64(strFromBrowser.getBytes()))
+                + "\n--- resulting output (base64 encoded) ---\n"
+                + new String(Base64.encodeBase64(val.getBytes()))
+                + "\n--- End FormattedText Error ---");
       }
       // KNL-1075 - Allows passing kernel tests and preserving legacy behavior
       if (returnErrorToTool) {
