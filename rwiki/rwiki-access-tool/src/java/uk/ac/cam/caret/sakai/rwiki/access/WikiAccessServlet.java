@@ -128,7 +128,7 @@ public class WikiAccessServlet extends HttpServlet {
       if (access == null) throw new EntityNotDefinedException(ref.getReference());
 
       // let the helper do the work
-      access.handleAccess(req, res, ref, null);
+      access.handleAccess(req, res, ref, null, null);
     } catch (EntityNotDefinedException e) {
       // the request was not valid in some way
       sendError(res, HttpServletResponse.SC_NOT_FOUND);

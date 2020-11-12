@@ -6545,7 +6545,8 @@ public abstract class BaseContentService
       HttpServletRequest req,
       HttpServletResponse res,
       Reference ref,
-      Collection copyrightAcceptedRefs)
+      Collection copyrightAcceptedRefs,
+      Boolean encodedUrls)
       throws EntityPermissionException, EntityNotDefinedException, EntityAccessOverloadException,
           EntityCopyrightException {
     // we only access resources, not collections
@@ -6553,7 +6554,7 @@ public abstract class BaseContentService
       throw new EntityNotDefinedException(ref.getReference());
 
     // first, check for an index.html in the collection - redirect here if found
-    if (m_storage.checkResource(ref.getId() + "index.html")) {
+    if (!encodedUrls && m_storage.checkResource(ref.getId() + "index.html")) {
       String addr = Web.returnUrl(req, req.getPathInfo()) + "index.html";
       try {
         res.sendRedirect(addr);
@@ -6581,7 +6582,7 @@ public abstract class BaseContentService
 
     try {
       // use the helper
-      m_collectionAccessFormatter.format(collection, ref, req, res, rb, this);
+      m_collectionAccessFormatter.format(collection, ref, req, res, rb, this, encodedUrls);
 
       // track event
       // eventTrackingService.post(eventTrackingService.newEvent(EVENT_RESOURCE_READ,
@@ -6598,7 +6599,8 @@ public abstract class BaseContentService
           HttpServletRequest req,
           HttpServletResponse res,
           Reference ref,
-          Collection copyrightAcceptedRefs)
+          Collection copyrightAcceptedRefs,
+          Boolean encodedUrls)
           throws EntityPermissionException, EntityNotDefinedException,
               EntityAccessOverloadException, EntityCopyrightException {
         log.debug("handleAccess()");
@@ -6614,7 +6616,8 @@ public abstract class BaseContentService
 
         // test for a collection
         if (m_storage.checkCollection(refId)) {
-          handleAccessCollection(req, res, ref, copyrightAcceptedRefs);
+          encodedUrls = (encodedUrls == null) ? false : encodedUrls;
+          handleAccessCollection(req, res, ref, copyrightAcceptedRefs, encodedUrls);
           return;
         }
 
@@ -7225,6 +7228,8 @@ public abstract class BaseContentService
     // default to import all resources
     boolean toBeImported = true;
 
+    String encodedUrlKey = m_serverConfigurationService.getString("content.encodedurls.key", null);
+
     // set up the target collection
     ContentCollection toCollection = null;
     try {
@@ -7352,6 +7357,9 @@ public abstract class BaseContentService
               }
               transversalMap.put(oResource.getId(), nId);
               transversalMap.put(oResource.getUrl(), nUrl);
+              transversalMap.put(
+                  getEncodedUrl(oResource.getUrl(), encodedUrlKey),
+                  getEncodedUrl(nUrl, encodedUrlKey));
               transversalMap.putAll(
                   transferCopyEntities(oResource.getId(), nId, resourceIds, null));
             } else {
@@ -7396,6 +7404,9 @@ public abstract class BaseContentService
                 nUrl = edit.getUrl();
                 transversalMap.put(oResource.getId(), nId);
                 transversalMap.put(oResource.getUrl(), nUrl);
+                transversalMap.put(
+                    getEncodedUrl(oResource.getUrl(), encodedUrlKey),
+                    getEncodedUrl(nUrl, encodedUrlKey));
 
                 ContentChangeHandler cch =
                     m_resourceTypeRegistry.getContentChangeHandler(
@@ -7418,6 +7429,56 @@ public abstract class BaseContentService
     transversalMap.put("/fromContext", fromContext);
     return transversalMap;
   } // importResources
+
+  public static byte[] xorBA(byte[] s1x, byte[] s2x) {
+    if (s1x == null || s2x == null) return null;
+
+    int s1l = s1x.length;
+    int s2l = s2x.length;
+    byte[] ret = new byte[s2l];
+
+    for (int i = 0; i < s2l; i++) {
+      ret[i] = (byte) (s2x[i] ^ s1x[i % s1l]);
+    }
+
+    return ret;
+  }
+
+  public static String base64ToUrlSafe(String s) {
+    s = s.replace("+", "-");
+    s = s.replace("/", "_");
+    s = s.replace("=", "~");
+    return s;
+  }
+
+  public String getEncodedUrl(String currentUrl, String key) {
+    try {
+      URI contentUri = new URI(currentUrl);
+      String encPath = contentUri.getPath().replaceFirst("/access/content/", "");
+      int filePos = encPath.lastIndexOf("/");
+      if (filePos == -1) {
+        encPath = encPath + "/";
+        filePos = encPath.lastIndexOf("/");
+      }
+      String fileName = encPath.substring(filePos + 1);
+      encPath = encPath.substring(0, filePos);
+      byte[] encPathBA = encPath.getBytes();
+      if (key != null) encPathBA = xorBA(key.getBytes(), encPathBA);
+      encPathBA = Base64.encodeBase64(encPathBA);
+      encPath = new String(encPathBA);
+      encPath = base64ToUrlSafe(encPath);
+      currentUrl =
+          contentUri.getScheme()
+              + "://"
+              + contentUri.getAuthority()
+              + "/access/xcontent/"
+              + Validator.escapeUrl(encPath)
+              + "/"
+              + Validator.escapeUrl(fileName);
+    } catch (Exception e) {
+    }
+    return currentUrl;
+  }
 
   /**
    * Hide imported content -- SAK-23305

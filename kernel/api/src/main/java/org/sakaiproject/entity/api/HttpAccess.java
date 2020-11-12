@@ -50,7 +50,8 @@ public interface HttpAccess {
       HttpServletRequest req,
       HttpServletResponse res,
       Reference ref,
-      Collection<String> copyrightAcceptedRefs)
+      Collection<String> copyrightAcceptedRefs,
+      Boolean encodedUrls)
       throws EntityPermissionException, EntityNotDefinedException, EntityAccessOverloadException,
           EntityCopyrightException;
 }

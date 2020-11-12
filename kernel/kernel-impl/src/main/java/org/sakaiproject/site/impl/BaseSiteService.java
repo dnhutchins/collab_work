@@ -2077,7 +2077,8 @@ public abstract class BaseSiteService implements SiteService, Observer {
           HttpServletRequest req,
           HttpServletResponse res,
           Reference ref,
-          Collection copyrightAcceptedRefs)
+          Collection copyrightAcceptedRefs,
+          Boolean encodedUrls)
           throws EntityPermissionException, EntityNotDefinedException,
               EntityAccessOverloadException, EntityCopyrightException {
         try {

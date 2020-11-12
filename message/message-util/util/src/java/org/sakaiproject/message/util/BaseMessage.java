@@ -1039,7 +1039,8 @@ public abstract class BaseMessage implements MessageService, DoubleStorageUser {
           HttpServletRequest req,
           HttpServletResponse res,
           Reference ref,
-          Collection copyrightAcceptedRefs)
+          Collection copyrightAcceptedRefs,
+          Boolean encodedUrls)
           throws EntityPermissionException, EntityNotDefinedException {
         try {
           // We need to write to a temporary stream for better speed, plus

@@ -581,7 +581,7 @@ public class AssignmentServiceImpl
 
   @Override
   public HttpAccess getHttpAccess() {
-    return (req, res, ref, copyrightAcceptedRefs) -> {
+    return (req, res, ref, copyrightAcceptedRefs, encodedUrls) -> {
       if (sessionManager.getCurrentSessionUserId() == null) {
         log.warn("Only logged in users can access assignment downloads");
       } else {

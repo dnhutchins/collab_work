@@ -318,7 +318,8 @@ public class ChatEntityProducer implements EntityProducer, EntityTransferrer {
           HttpServletRequest req,
           HttpServletResponse res,
           Reference ref,
-          Collection copyrightAcceptedRefs)
+          Collection copyrightAcceptedRefs,
+          Boolean encodedUrls)
           throws EntityPermissionException, EntityNotDefinedException {
         try {
           // TODO: Isn't there a better way to do this than build out the whole page here??

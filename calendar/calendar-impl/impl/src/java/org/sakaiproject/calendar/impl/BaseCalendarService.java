@@ -1093,7 +1093,8 @@ public abstract class BaseCalendarService
           HttpServletRequest req,
           HttpServletResponse res,
           Reference ref,
-          Collection copyrightAcceptedRefs)
+          Collection copyrightAcceptedRefs,
+          Boolean encodedUrls)
           throws EntityPermissionException, EntityNotDefinedException,
               EntityAccessOverloadException, EntityCopyrightException {
         String calRef = calendarReference(ref.getContext(), SiteService.MAIN_CONTAINER);

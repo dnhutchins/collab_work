@@ -9,7 +9,9 @@
 		<property name="fsService">
 			<bean class="org.sakaiproject.elfinder.sakai.SakaiFsService">
 				<property name="contentHostingService" ref="org.sakaiproject.content.api.ContentHostingService"/>
+				<property name="serverConfigurationService" ref="org.sakaiproject.component.api.ServerConfigurationService"/>
 				<property name="siteService" ref="org.sakaiproject.site.api.SiteService"/>
+				<property name="toolManager" ref="org.sakaiproject.tool.api.ToolManager"/>
 				<property name="userDirectoryService" ref="org.sakaiproject.user.api.UserDirectoryService"/>
 				<property name="securityChecker">
 					<bean class="org.sakaiproject.elfinder.impl.SakaiFsSecurityChecker"/>
