@@ -1410,6 +1410,30 @@ public class BaseDbDoubleStorage {
       int limitedToLatest,
       String draftsForId,
       boolean pubViewOnly) {
+    return getResources(container, afterDate, limitedToLatest, draftsForId, pubViewOnly, false);
+  }
+
+  /**
+   * Get resources filtered by date and count and drafts, in descending (latest first) order
+   *
+   * @param afterDate if null, no date limit, else limited to only messages after this date.
+   * @param limitedToLatest if 0, no count limit, else limited to only the latest this number of
+   *     messages.
+   * @param draftsForId how to handle drafts: null means no drafts, "*" means all, otherwise drafts
+   *     only if created by this userId.
+   * @param pubViewOnly if true, include only messages marked pubview, else include any.
+   * @param role conditions between original use with hardcoded public (world-readable) view's role
+   *     == 1, and added use for sso view note above that original method signature without this
+   *     added param retains original operation by calling this new signature with param == 1
+   * @return A list of Message objects that meet the criteria; may be empty
+   */
+  public List getResources(
+      final Entity container,
+      Time afterDate,
+      int limitedToLatest,
+      String draftsForId,
+      boolean pubViewOnly,
+      boolean restrictPubViewToSso) {
     // if we are limiting, and are filtering out drafts or doing pubview, and don't have
     // draft/owner/pubview support, filter here after
     boolean canLimit = true;
@@ -1471,7 +1495,12 @@ public class BaseDbDoubleStorage {
 
     // pubview
     if ((m_resourceTablePubViewField != null) && pubViewOnly) {
-      buf.append(" and " + m_resourceTablePubViewField + " = '1'");
+      // condition use to either original public (world-readable) view or added sso view
+      String role = "1"; // this was in the buf.append statement as I found it for public view
+      if (restrictPubViewToSso) {
+        role = "29"; // this role id was incrementally assigned when UVa added the db row
+      }
+      buf.append(" and " + m_resourceTablePubViewField + " = '" + role + "'");
     }
 
     // close the where
@@ -1550,12 +1579,17 @@ public class BaseDbDoubleStorage {
 
         // if we have a candidate to add, and we need pub view only
         if ((candidate != null) && pubViewOnly) {
-          // if this is not pub view, skip it
-          if ((candidate.getProperties().getProperty(ResourceProperties.PROP_PUBVIEW) == null)) {
+          // condition use to either original public (world-readable) view or added sso view
+          String property = ResourceProperties.PROP_PUBVIEW;
+          if (restrictPubViewToSso) {
+            property = ResourceProperties.PROP_SSOVIEW;
+          }
+          if ((candidate.getProperties().getProperty(property) == null)) {
             candidate = null;
           }
         }
 
+        // if this is not pub view or sso view, skip it
         if (candidate != null) {
           v.add(candidate);
         }

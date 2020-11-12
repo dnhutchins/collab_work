@@ -92,4 +92,11 @@ public class SyllabusService {
 
     return service.getMessages(id);
   }
+
+  public static List getMessagesByView(String id, String view) {
+    org.sakaiproject.api.app.syllabus.SyllabusService service = getInstance();
+    if (service == null) return null;
+
+    return service.getMessagesByView(id, view);
+  }
 }

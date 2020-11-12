@@ -80,6 +80,8 @@ public interface SyllabusService extends EntityProducer {
 
   public boolean checkPermission(String lock, String reference);
 
+  public List getMessagesByView(String id, String view);
+
   public boolean checkPermission(String lock);
 
   // Checks if a user can add or edit on a reference

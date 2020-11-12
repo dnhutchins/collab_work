@@ -70,6 +70,9 @@ public interface AuthzGroupService extends EntityProducer {
   /** Standard role name for the anon. role. */
   static final String ANON_ROLE = ".anon";
 
+  /** Standard role name for the sso. role. */
+  static final String SSO_ROLE = ".sso";
+
   /** Standard role name for the auth. role. */
   static final String AUTH_ROLE = ".auth";
 

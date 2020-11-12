@@ -1587,6 +1587,31 @@ public interface ContentHostingService extends EntityProducer {
   public Set<String> getRoleViews(String id);
 
   /**
+   * Does this resource support sso view?
+   *
+   * @param id The resource id to check.
+   * @return true if this resource supports sso view, false if not.
+   */
+  public boolean isSsoView(String id);
+
+  /**
+   * Does this resource inherit sso view by having it set in a containing folder (not counting it's
+   * own setting)?
+   *
+   * @param id The resource id to check.
+   * @return true if this resource inherits sso view, false if not.
+   */
+  public boolean isInheritingSsoView(String id);
+
+  /**
+   * Set this resource or collection to the ssoview setting.
+   *
+   * @param id The resource or collection id.
+   * @param pubview The desired sso view setting.
+   */
+  public void setSsoView(String id, boolean ssoview);
+
+  /**
    * Find all resources in specified sites that match the spcified type and mime type
    *
    * @param type this is the ResourceProperties.PROP_STRUCTOBJ_TYPE for stuctured objects or

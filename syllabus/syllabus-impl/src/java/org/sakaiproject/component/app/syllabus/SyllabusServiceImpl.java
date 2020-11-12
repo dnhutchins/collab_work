@@ -968,6 +968,36 @@ public class SyllabusServiceImpl implements SyllabusService, EntityTransferrer {
     return list;
   }
 
+  /*generalizes getMessages() by parameterizing view.                   */
+  /*supports view values different from "yes" hardcoded in getMessages()*/
+  public List getMessagesByView(String id, String view) {
+    ArrayList list = new ArrayList();
+
+    SyllabusItem syllabusItem = syllabusManager.getSyllabusItemByContextId(id);
+    if (syllabusItem == null) {
+      return null;
+    }
+    Set listSet = syllabusManager.getSyllabiForSyllabusItem(syllabusItem);
+    Iterator iter = listSet.iterator();
+    while (iter.hasNext()) {
+      SyllabusData sd = (SyllabusData) iter.next();
+      if (sd.getView().equalsIgnoreCase(view) && (sd.getStatus().equalsIgnoreCase("Posted"))) {
+        ArrayList attachList = new ArrayList();
+        Set attachSet = syllabusManager.getSyllabusAttachmentsForSyllabusData(sd);
+        Iterator attachIter = attachSet.iterator();
+        while (attachIter.hasNext()) {
+          attachList.add((SyllabusAttachment) attachIter.next());
+        }
+
+        GatewaySyllabus gs = new GatewaySyllabusImpl(sd, attachList);
+
+        list.add(gs);
+      }
+    }
+
+    return list;
+  }
+
   public String[] myToolIds() {
     String[] toolIds = {"sakai.syllabus"};
     return toolIds;

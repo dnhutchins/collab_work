@@ -385,6 +385,7 @@ public class RequestFilter implements Filter {
   /** Filter a request / response. */
   public void doFilter(ServletRequest requestObj, ServletResponse responseObj, FilterChain chain)
       throws IOException, ServletException {
+
     StringBuffer sb = null;
     long startTime = System.currentTimeMillis();
 
@@ -417,6 +418,38 @@ public class RequestFilter implements Filter {
 
       HttpServletRequest req = (HttpServletRequest) requestObj;
       HttpServletResponse resp = (HttpServletResponse) responseObj;
+
+      if (M_log.isDebugEnabled()) {
+        M_log.debug("***** SAK-3418: doFilter() remoteUser=" + req.getRemoteUser());
+        Cookie[] cookies = req.getCookies();
+        if (cookies != null) {
+          for (int i = 0; i < cookies.length; i++) {
+            String name = cookies[i].getName();
+            String value = cookies[i].getValue();
+            M_log.debug("***** SAK-3418: doFilter() cookie " + i + " " + name + "==" + value);
+          }
+        }
+        Enumeration<String> headerNames = req.getHeaderNames();
+        while (headerNames.hasMoreElements()) {
+          String headerName = (String) headerNames.nextElement();
+          Enumeration<String> headers = req.getHeaders(headerName);
+          while (headers.hasMoreElements()) {
+            String header = (String) headers.nextElement();
+            M_log.debug("***** SAK-3418: doFilter() " + headerName + "=" + header);
+          }
+        }
+      }
+
+      threadLocalManager.set(
+          "ssoDetectedFromContainer",
+          Boolean.valueOf(null != req.getRemoteUser() && !"".equals(req.getRemoteUser())));
+      M_log.debug(
+          "***** SAK-3418: dispatch() ssoDetectedFromContainer=set="
+              + threadLocalManager.get("ssoDetectedFromContainer"));
+
+      threadLocalManager.set(
+          "ssoDetectedFromUrl",
+          null); // ensure that AccessServlet itself sets this on each http(s) get
 
       // knl-640
       // The AppDomain should reject:
@@ -570,6 +603,11 @@ public class RequestFilter implements Filter {
       }
 
     } finally {
+      threadLocalManager.set("ssoDetectedFromContainer", null);
+      M_log.debug(
+          "***** SAK-3418: dispatch() ssoDetectedFromContainer=reset="
+              + threadLocalManager.get("ssoDetectedFromContainer"));
+
       if (!cleared) {
         // restore the "current" bindings
         threadLocalManager.set(CURRENT_REMOTE_USER, curRemoteUser);

@@ -192,6 +192,13 @@ public class UserDirectoryService {
     return service.getAnonymousUser();
   }
 
+  public static org.sakaiproject.user.api.User getSsoUser() {
+    org.sakaiproject.user.api.UserDirectoryService service = getInstance();
+    if (service == null) return null;
+
+    return service.getSsoUser();
+  }
+
   public static int countUsers() {
     org.sakaiproject.user.api.UserDirectoryService service = getInstance();
     if (service == null) return 0;

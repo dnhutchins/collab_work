@@ -106,6 +106,9 @@ public abstract class BaseUserDirectoryService implements UserDirectoryService, 
   /** An anon. user. */
   protected User m_anon = null;
 
+  /** An sso. user. */
+  protected User m_sso = null;
+
   /** A user directory provider. */
   protected UserDirectoryProvider m_provider = null;
 
@@ -503,6 +506,9 @@ public abstract class BaseUserDirectoryService implements UserDirectoryService, 
       // make an anon. user
       m_anon = new BaseUserEdit("");
 
+      // make an sso. user
+      m_sso = new BaseUserEdit("");
+
       // <= 0 indicates no caching desired
       if (m_cacheSeconds > 0) {
         log.warn(
@@ -623,6 +629,7 @@ public abstract class BaseUserDirectoryService implements UserDirectoryService, 
     m_storage = null;
     m_provider = null;
     m_anon = null;
+    m_sso = null;
     m_passwordPolicyProvider = null;
     m_callCache.close();
     m_userCacheObserver = null;
@@ -1250,6 +1257,11 @@ public abstract class BaseUserDirectoryService implements UserDirectoryService, 
   /** @inheritDoc */
   public User getAnonymousUser() {
     return m_anon;
+  }
+
+  /** @inheritDoc */
+  public User getSsoUser() {
+    return m_sso;
   }
 
   /** @inheritDoc */

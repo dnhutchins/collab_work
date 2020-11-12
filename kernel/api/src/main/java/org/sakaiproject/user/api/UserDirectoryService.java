@@ -300,6 +300,13 @@ public interface UserDirectoryService extends EntityProducer {
   User getAnonymousUser();
 
   /**
+   * Access the sso user object.
+   *
+   * @return the so user object.
+   */
+  User getSsoUser();
+
+  /**
    * Access the user object associated with the "current" request.
    *
    * @see #getAnonymousUser()

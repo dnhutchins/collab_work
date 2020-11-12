@@ -42,6 +42,7 @@ import org.sakaiproject.entity.api.EntityProducer;
 import org.sakaiproject.entity.api.HttpAccess;
 import org.sakaiproject.entity.api.Reference;
 import org.sakaiproject.entity.api.ResourceProperties;
+import org.sakaiproject.thread_local.cover.ThreadLocalManager;
 import org.sakaiproject.tool.api.ActiveTool;
 import org.sakaiproject.tool.api.ActiveToolManager;
 import org.sakaiproject.tool.api.Session;
@@ -165,7 +166,10 @@ public class AccessServlet extends VmServlet {
     if ((parts.length == 2) && ((parts[1].equals("login")))) {
       doLogin(req, res, null);
     } else {
+      ThreadLocalManager.set(
+          "ssoDetectedFromUrl", Boolean.FALSE); // set and use only in dispatch(...)
       dispatch(req, res);
+      ThreadLocalManager.set("ssoDetectedFromUrl", null);
     }
   }
 
@@ -204,6 +208,17 @@ public class AccessServlet extends VmServlet {
     String path = params.getPath();
     if (path == null) path = "";
 
+    // service special access tool urls beginning /access/sso
+    // /sso has been inserted as a pubcookie marker, e.g. in syllabus item attachment urls
+    // mod_pubcookie must be configured to protect urls beginning /access/sso/
+    // leading /access has been stripped off already
+    if (path.startsWith("/sso/")) {
+      path = path.replaceFirst("/sso/", "/");
+      ThreadLocalManager.set("ssoDetectedFromUrl", Boolean.TRUE);
+    }
+    log.debug(
+        "***** SAK-3544: SAK-3418: dispatch() ssoDetectedFromUrl=set="
+            + ThreadLocalManager.get("ssoDetectedFromUrl"));
     if (!m_ready) {
       sendError(res, HttpServletResponse.SC_SERVICE_UNAVAILABLE);
       return;

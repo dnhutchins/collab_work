@@ -49,6 +49,7 @@ import org.sakaiproject.javax.PagingPosition;
 import org.sakaiproject.memory.api.Cache;
 import org.sakaiproject.memory.api.MemoryService;
 import org.sakaiproject.site.api.SiteService;
+import org.sakaiproject.thread_local.cover.ThreadLocalManager;
 import org.sakaiproject.time.api.Time;
 import org.sakaiproject.user.api.UserNotDefinedException;
 import org.sakaiproject.util.BaseDbFlatStorage;
@@ -1212,7 +1213,9 @@ public abstract class DbAuthzGroupService extends BaseAuthzGroupService implemen
       // Ignore realms where anon or auth satisfy the lock.
 
       boolean auth =
-          (userId != null) && (!userDirectoryService().getAnonymousUser().getId().equals(userId));
+          (userId != null)
+              && (!userDirectoryService().getAnonymousUser().getId().equals(userId))
+              && (!userDirectoryService().getSsoUser().getId().equals(userId));
       String sql = dbAuthzGroupSql.getSelectRealmIdSql(azGroups);
       int size = 2;
       String roleswap = null; // define the roleswap variable
@@ -1955,6 +1958,34 @@ public abstract class DbAuthzGroupService extends BaseAuthzGroupService implemen
       }
     }
 
+    public String getPublicRole() {
+      log.debug(
+          "getPublicRole() realm role keys for ANON_ROLE,SSO_ROLE,AUTH_ROLE=="
+              + getRealmRoleKey(ANON_ROLE)
+              + ","
+              + getRealmRoleKey(SSO_ROLE)
+              + ","
+              + getRealmRoleKey(AUTH_ROLE));
+      String role = (getRealmRoleKey(ANON_ROLE)).toString();
+      Boolean ssoDetectedFromContainer =
+          (Boolean) ThreadLocalManager.get("ssoDetectedFromContainer");
+      log.debug("getPublicRole() ssoDetectedFromContainer==" + ssoDetectedFromContainer);
+      Boolean ssoDetectedFromUrl = (Boolean) ThreadLocalManager.get("ssoDetectedFromUrl");
+      log.debug("getPublicRole() ssoDetectedFromUrl==" + ssoDetectedFromUrl);
+      if (null != ssoDetectedFromContainer
+          && ssoDetectedFromContainer
+              .booleanValue() // current request involves sso (e.g., pubcookie)
+          && null != ssoDetectedFromUrl
+          && ssoDetectedFromUrl
+              .booleanValue()) // AccessServlet removed "/sso" from current request url
+      {
+        role = (getRealmRoleKey(SSO_ROLE)).toString();
+        log.debug("getPublicRole() role was set from thread");
+      }
+      log.debug("getPublicRole() role=" + role);
+      return role;
+    }
+
     /** {@inheritDoc} */
     public boolean isAllowed(String userId, String lock, String realmId) {
       if ((lock == null) || (realmId == null)) return false;
@@ -2145,6 +2176,7 @@ public abstract class DbAuthzGroupService extends BaseAuthzGroupService implemen
                     int count = result.getInt(1);
                     return Integer.valueOf(count);
                   } catch (SQLException ignore) {
+                    log.debug("isAllowed() returning null");
                     return null;
                   }
                 }
@@ -2152,11 +2184,14 @@ public abstract class DbAuthzGroupService extends BaseAuthzGroupService implemen
 
       boolean rv = false;
       int count = -1;
+      log.debug("isAllowed() !results.isEmpty()==" + !results.isEmpty());
       if (!results.isEmpty()) {
         count = ((Integer) results.get(0)).intValue();
+        log.debug("isAllowed() count==" + count);
         rv = count > 0;
       }
 
+      log.debug("isAllowed() returning " + rv);
       return rv;
     }
 

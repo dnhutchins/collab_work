@@ -1548,7 +1548,9 @@ public abstract class BaseContentService
    * @return true if permitted, false if not.
    */
   protected boolean unlockCheck(String lock, String id) {
+    log.debug("unlockCheck(" + lock + "," + id + ")");
     boolean isAllowed = m_securityService.isSuperUser();
+    log.debug("unlockCheck() 10 from superUser isAllowed==" + isAllowed);
     if (!isAllowed) {
       // SAK-11647 - Changes in this function.
       lock = convertLockIfDropbox(lock, id);
@@ -1560,6 +1562,11 @@ public abstract class BaseContentService
       }
 
       isAllowed = ref != null && m_securityService.unlock(lock, ref);
+      log.debug(
+          "unlockCheck() 20 from ref isAllowed=="
+              + isAllowed
+              + " m_securityService=="
+              + m_securityService);
 
       if (isAllowed
           && lock != null
@@ -1567,6 +1574,7 @@ public abstract class BaseContentService
           && m_availabilityChecksEnabled) {
         try {
           isAllowed = availabilityCheck(id);
+          log.debug("unlockCheck() 30 from availabilityCheck isAllowed==" + isAllowed);
         } catch (IdUnusedException e) {
           // ignore because we would have caught this earlier.
           log.debug(
@@ -3825,6 +3833,7 @@ public abstract class BaseContentService
    * @return true if the user is allowed to getResource(id), false if not.
    */
   public boolean allowGetResource(String id) {
+    log.debug("allowGetResource(" + id + ")");
     return unlockCheck(AUTH_RESOURCE_READ, id);
   } // allowGetResource
 
@@ -4666,6 +4675,9 @@ public abstract class BaseContentService
           if (isPubView(thisCollection.getId())) {
             collection.setPublicAccess();
           }
+          if (isSsoView(thisCollection.getId())) {
+            collection.setSsoAccess();
+          }
           collection.setAvailability(
               thisCollection.isHidden(),
               thisCollection.getReleaseDate(),
@@ -5120,6 +5132,9 @@ public abstract class BaseContentService
     if (isPubView(thisCollection.getId())) {
       isHidden = true;
     }
+    if (isSsoView(thisCollection.getId())) {
+      isHidden = true;
+    }
     try {
       addCollection(new_id, newProps, null, isHidden, null, null);
 
@@ -5184,6 +5199,9 @@ public abstract class BaseContentService
         if (isPubView(thisCollection.getId())) {
           collection.setPublicAccess();
         }
+        if (isSsoView(thisCollection.getId())) {
+          collection.setSsoAccess();
+        }
         collection.setAvailability(
             thisCollection.isHidden(),
             thisCollection.getReleaseDate(),
@@ -5218,6 +5236,9 @@ public abstract class BaseContentService
                 (BaseCollectionEdit) m_storage.editCollection(newCollection.getId());
             if (isPubView(thisCollection.getId())) {
               collection.setPublicAccess();
+            }
+            if (isSsoView(thisCollection.getId())) {
+              collection.setSsoAccess();
             }
             collection.setAvailability(
                 thisCollection.isHidden(),
@@ -6152,14 +6173,21 @@ public abstract class BaseContentService
       Collection<String> copyrightAcceptedRefs)
       throws EntityPermissionException, EntityNotDefinedException, EntityAccessOverloadException,
           EntityCopyrightException {
+    log.debug("handleAccessResource() 10 made it here successfully");
     // we only access resources, not collections
     if (ref.getId().endsWith(Entity.SEPARATOR))
       throw new EntityNotDefinedException(ref.getReference());
 
     // need read permission
-    if (!allowGetResource(ref.getId()))
+    log.debug("handleAccessResource() 20 call allowGetResource");
+    if (!allowGetResource(ref.getId())) {
+      if (isAttachmentResource(ref.getId())) {
+        log.debug("handleAccessResource() 30 CONSIDER HERE THAT THIS IS AN ATTACHMENT");
+      }
       throw new EntityPermissionException(
           sessionManager.getCurrentSessionUserId(), AUTH_RESOURCE_READ, ref.getReference());
+    }
+    log.debug("handleAccessResource() 40 called allowGetResource successfully");
 
     ContentResource resource = null;
     try {
@@ -6573,6 +6601,7 @@ public abstract class BaseContentService
           Collection copyrightAcceptedRefs)
           throws EntityPermissionException, EntityNotDefinedException,
               EntityAccessOverloadException, EntityCopyrightException {
+        log.debug("handleAccess()");
         // if the id is null, the request was for just ".../content"
         String refId = ref.getId();
         if (refId == null) refId = "";
@@ -8415,6 +8444,14 @@ public abstract class BaseContentService
   }
 
   /** {@inheritDoc} */
+  public boolean isSsoView(String id) {
+    boolean ssoView =
+        m_securityService.unlock(
+            userDirectoryService.getSsoUser(), AUTH_RESOURCE_READ, getReference(id));
+    return ssoView;
+  }
+
+  /** {@inheritDoc} */
   public boolean isInheritingPubView(String id) {
     // the root does not inherit... and makes a bad ref if we try to isolateContainingId()
     if (isRootCollection(id)) return false;
@@ -8422,6 +8459,19 @@ public abstract class BaseContentService
     // check for access on the container
     String containerId = isolateContainingId(id);
     return isPubView(containerId);
+  }
+
+  /** {@inheritDoc} */
+  public boolean isInheritingSsoView(String id) {
+    // the root does not inherit... and makes a bad ref if we try to isolateContainingId()
+    if (isRootCollection(id)) return false;
+
+    // check for ssoview on the container
+    String containerId = isolateContainingId(id);
+    boolean ssoView =
+        m_securityService.unlock(
+            userDirectoryService.getSsoUser(), AUTH_RESOURCE_READ, getReference(containerId));
+    return ssoView;
   }
 
   /**
@@ -8595,6 +8645,108 @@ public abstract class BaseContentService
     }
 
     return roleIds;
+  }
+
+  /**
+   * Set this resource or collection to the ssoview setting.
+   *
+   * @param id The resource or collection id.
+   * @param pubview The desired sso view setting.
+   */
+  public void setSsoView(String id, boolean ssoview) {
+    // TODO: check efficiency here -ggolden
+
+    String ref = getReference(id);
+
+    // edit the realm
+    AuthzGroup edit = null;
+
+    try {
+      edit = m_authzGroupService.getAuthzGroup(ref);
+    } catch (GroupNotDefinedException e) {
+      // if no realm yet, and we need one, make one
+      if (ssoview) {
+        try {
+          edit = m_authzGroupService.addAuthzGroup(ref);
+        } catch (Exception ee) {
+          log.warn("Failed to add AZG (" + ref + ") for ssoview: " + ee);
+        }
+      }
+    }
+
+    // if we have no realm and don't need one, we are done
+    // if we need a realm and didn't get an edit, exception
+    if (edit == null) {
+      return;
+    }
+
+    // this makes no sense... -AZ
+    //		// if we have no realm and don't need one, we are done
+    //		if ((edit == null) && (!ssoview)) return;
+    //
+    //		// if we need a realm and didn't get an edit, exception
+    //		if ((edit == null) && ssoview) return;
+
+    boolean changed = false;
+    boolean delete = false;
+
+    // align the realm with our positive setting
+    if (ssoview) {
+      // make sure the sso role exists and has "content.read" - the only client of ssoview
+      Role role = edit.getRole(AuthzGroupService.SSO_ROLE);
+      if (role == null) {
+        try {
+          role = edit.addRole(AuthzGroupService.SSO_ROLE);
+          // moved from below as part of NPE cleanup -AZ
+          if (!role.isAllowed(AUTH_RESOURCE_READ)) {
+            role.allowFunction(AUTH_RESOURCE_READ);
+            changed = true;
+          }
+        } catch (RoleAlreadyDefinedException ignore) {
+          role = null;
+        }
+      }
+
+    }
+
+    // align the realm with our negative setting
+    else {
+      // get the role
+      Role role = edit.getRole(AuthzGroupService.SSO_ROLE);
+      if (role != null) {
+        if (role.isAllowed(AUTH_RESOURCE_READ)) {
+          changed = true;
+          role.disallowFunction(AUTH_RESOURCE_READ);
+        }
+
+        if (role.allowsNoFunctions()) {
+          edit.removeRole(role.getId());
+          changed = true;
+        }
+      }
+
+      // if "empty", we can delete the realm
+      if (edit.isEmpty()) delete = true;
+    }
+
+    // if we want the realm deleted
+    if (delete) {
+      try {
+        m_authzGroupService.removeAuthzGroup(edit);
+      } catch (AuthzPermissionException | AuthzRealmLockException e) {
+      }
+    }
+
+    // if we made a change
+    else if (changed) {
+      try {
+        m_authzGroupService.save(edit);
+      } catch (GroupNotDefinedException e) {
+        // TODO: IdUnusedException
+      } catch (AuthzPermissionException e) {
+        // TODO: PermissionException
+      }
+    }
   }
 
   /** {@inheritDoc} */
@@ -9368,8 +9520,29 @@ public abstract class BaseContentService
       }
     }
 
+    /** @inheritDoc */
+    public void clearSsoAccess() throws InconsistentException, PermissionException {
+      if (isSsoView(this.m_id)) {
+        this.m_accessUpdated = true;
+      }
+      setSsoView(this.m_id, false);
+      this.m_access = AccessMode.INHERITED;
+      this.m_groups.clear();
+    }
+
     public void setPublicAccess() throws PermissionException, InconsistentException {
       addRoleAccess(AuthzGroupService.ANON_ROLE);
+    }
+
+    public void setSsoAccess() throws PermissionException // NB
+        {
+      if (!isSsoView(this.m_id)) {
+        this.m_accessUpdated = true;
+      }
+      setSsoView(this.m_id, true);
+
+      this.m_access = AccessMode.INHERITED;
+      this.m_groups.clear();
     }
 
     /**

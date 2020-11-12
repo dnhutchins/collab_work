@@ -440,10 +440,14 @@ public class SyllabusManagerImpl extends HibernateDaoSupport implements Syllabus
    */
   public void updateSyllabusAttachmentsViewState(final SyllabusData syllabusData) {
     boolean publicView = "yes".equalsIgnoreCase(syllabusData.getView());
+    boolean ssoView = "netbadged".equalsIgnoreCase(syllabusData.getView());
+    // neither == site-only; ui radio-button prevents both occurring
+
     Set<?> attachments = syllabusData.getAttachments();
     for (Object a : attachments) {
       SyllabusAttachment attach = (SyllabusAttachment) a;
       contentHostingService.setPubView(attach.getAttachmentId(), publicView);
+      contentHostingService.setSsoView(attach.getAttachmentId(), ssoView);
     }
   }
 
@@ -457,7 +461,11 @@ public class SyllabusManagerImpl extends HibernateDaoSupport implements Syllabus
   private void updateSyllabusAttachmentViewState(
       final SyllabusData syllabusData, final SyllabusAttachment attach) {
     boolean publicView = "yes".equalsIgnoreCase(syllabusData.getView());
+    boolean ssoView = "netbadged".equalsIgnoreCase(syllabusData.getView());
+    // neither == site-only; ui radio-button prevents both occurring
+
     contentHostingService.setPubView(attach.getAttachmentId(), publicView);
+    contentHostingService.setSsoView(attach.getAttachmentId(), ssoView);
   }
 
   /**

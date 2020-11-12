@@ -653,6 +653,29 @@ public class BaseXmlFileStorage {
       int limitedToLatest,
       String draftsForId,
       boolean pubViewOnly) {
+    return getResources(container, afterDate, limitedToLatest, draftsForId, pubViewOnly, false);
+  }
+
+  /**
+   * Get resources filtered by date and count and drafts, in descending (latest first) order
+   *
+   * @param container The container id.
+   * @param afterDate if null, no date limit, else limited to only messages after this date.
+   * @param limitedToLatest if 0, no count limit, else limited to only the latest this number of
+   *     messages.
+   * @param draftsForId how to handle drafts: null means no drafts, "*" means all, otherwise drafts
+   *     only if created by this userId.
+   * @param pubViewOnly if true, include only messages marked pubview, else include any.
+   * @param restrictPubViewToSso if true, interpret pubViewOnly as meaning sso view only
+   * @return A list of Message objects that meet the criteria; may be empty
+   */
+  public List getResources(
+      String container,
+      Time afterDate,
+      int limitedToLatest,
+      String draftsForId,
+      boolean pubViewOnly,
+      boolean restrictPubViewToSso) {
     if (container == null) container = "";
     Container c = ((Container) m_store.get(container));
     if (c == null) return new Vector();
@@ -716,7 +739,12 @@ public class BaseXmlFileStorage {
 
       // if we want pub view only
       if ((candidate != null) && pubViewOnly) {
-        if (candidate.getProperties().getProperty(ResourceProperties.PROP_PUBVIEW) == null) {
+        // if (candidate.getProperties().getProperty(ResourceProperties.PROP_PUBVIEW) == null)
+        String property = ResourceProperties.PROP_PUBVIEW;
+        if (restrictPubViewToSso) {
+          property = ResourceProperties.PROP_SSOVIEW;
+        }
+        if (candidate.getProperties().getProperty(property) == null) {
           candidate = null;
         }
       }

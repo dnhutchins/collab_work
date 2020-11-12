@@ -180,8 +180,11 @@ public interface ResourceProperties extends Serializable {
   /** Property for assignment been deleted status(user settable) [String] */
   static final String PROP_ASSIGNMENT_DELETED = "CHEF:assignment_deleted";
 
-  /** Property indicating viewable (manual). [Boolean] */
+  /** Property indicating publicly-viewable, i.e., world-readable (manual). [Boolean] */
   static final String PROP_PUBVIEW = "SAKAI:pubview";
+
+  /** Property indicating viewable by non-logged user with enterprise sso (manual). [Boolean] */
+  static final String PROP_SSOVIEW = "SAKAI:ssoview";
 
   /** URL MIME type */
   static final String TYPE_URL = "text/url";

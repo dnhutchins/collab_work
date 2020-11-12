@@ -72,12 +72,13 @@
 				<label for="" style="float:none;display:block"> <%-- outputLabel needed here instead but there is no target to id --%>
 					<h:outputText value="#{msgs.syllabus_content}"/>
 				</label>
-				<sakai:inputRichText textareaOnly="#{SyllabusTool.mobileSession}" rows="20" cols="120" id="syllabus_compose_read" value="#{SyllabusTool.syllabusDataAsset}" />
+				<sakai:inputRichText textareaOnly="#{SyllabusTool.mobileSession}" rows="17" cols="70" width="800" id="syllabus_compose_read" value="#{SyllabusTool.syllabusDataAsset}" />
 			</p>	
 			<div class="checkbox">
 				<h:selectOneRadio value="#{SyllabusTool.syllabusDataView}"  layout="pageDirection" title="#{msgs.publicPrivate}">
-					<f:selectItem itemValue="no" itemLabel="#{msgs.noPrivate}"/>
 					<f:selectItem itemValue="yes" itemLabel="#{msgs.yesPublic}"/>
+					<f:selectItem itemValue="netbadged" itemLabel="#{msgs.netbadgedEnterprise}"/>
+					<f:selectItem itemValue="no" itemLabel="#{msgs.noPrivate}" />					
 				</h:selectOneRadio>
 			</div>
 			<h4>

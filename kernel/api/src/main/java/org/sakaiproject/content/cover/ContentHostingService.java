@@ -826,6 +826,27 @@ public class ContentHostingService {
     service.setPubView(param0, param1);
   }
 
+  public static boolean isSsoView(java.lang.String param0) {
+    org.sakaiproject.content.api.ContentHostingService service = getInstance();
+    if (service == null) return false;
+
+    return service.isSsoView(param0);
+  }
+
+  public static boolean isInheritingSsoView(java.lang.String param0) {
+    org.sakaiproject.content.api.ContentHostingService service = getInstance();
+    if (service == null) return false;
+
+    return service.isInheritingSsoView(param0);
+  }
+
+  public static void setSsoView(java.lang.String param0, boolean param1) {
+    org.sakaiproject.content.api.ContentHostingService service = getInstance();
+    if (service == null) return;
+
+    service.setSsoView(param0, param1);
+  }
+
   public static String getUuid(String id) {
     org.sakaiproject.content.api.ContentHostingService service = getInstance();
     if (service == null) return null;
