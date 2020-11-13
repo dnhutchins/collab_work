@@ -119,7 +119,15 @@ public class SimpleLdapAttributeMapper implements LdapAttributeMapper {
   /** Builds a filter of the form &lt;email-attr&gt;=&lt;<code>emailAddr</code>&gt; */
   public String getFindUserByEmailFilter(String emailAddr) {
 
-    String emailAttr = attributeMappings.get(AttributeMappingConstants.EMAIL_ATTR_MAPPING_KEY);
+    // Prefer a configured attribute which provides all of the user's email addresses
+    // which the user would like to have associated with their sakai account.
+    // There is no default in AttributeMappingConstants: configuring turns on this preference
+    // feature.
+    String emailAttr =
+        attributeMappings.get(AttributeMappingConstants.ALL_EMAIL_ADDRESSES_ATTR_MAPPING_KEY);
+    if ((emailAttr == null) || "".equals(emailAttr)) {
+      emailAttr = attributeMappings.get(AttributeMappingConstants.EMAIL_ATTR_MAPPING_KEY);
+    }
     MessageFormat valueFormat = valueMappings.get(AttributeMappingConstants.EMAIL_ATTR_MAPPING_KEY);
     if (valueFormat == null) {
       return emailAttr + "=" + escapeSearchFilterTerm(emailAddr);

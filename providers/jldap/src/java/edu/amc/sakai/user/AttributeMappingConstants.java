@@ -74,6 +74,15 @@ public abstract class AttributeMappingConstants {
 
   public static final String DISPLAY_NAME_ATTR_MAPPING_KEY = "displayName";
 
+  /**
+   * Key into {@link #DEFAULT_ATTR_MAPPINGS} representing the logical name of a user entry's
+   * many-valued email attribute. This allows mailarchive email from users to be verified and
+   * processed regardless of which of their mail accounts they are sending from. Only the key is
+   * included here, for programmatic use in SimpleLdapAttributeMapper.java and for configuration"
+   * configuring a value turns on this preference feature.
+   */
+  public static final String ALL_EMAIL_ADDRESSES_ATTR_MAPPING_KEY = "all-email-addresses";
+
   public static final String CANDIDATE_ID_ATTR_MAPPING_KEY = "candidateID";
   public static final String ADDITIONAL_INFO_ATTR_MAPPING_KEY = "additionalInfo";
   public static final String STUDENT_NUMBER_ATTR_MAPPING_KEY = "studentNumber";
