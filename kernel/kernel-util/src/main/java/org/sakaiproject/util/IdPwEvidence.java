@@ -29,6 +29,8 @@ public class IdPwEvidence implements org.sakaiproject.user.api.IdPwEvidence {
   /** The remote address. */
   protected String m_remoteAddr = null;
 
+  protected Boolean m_allowSuperUserLogin = false;
+
   /**
    * Construct, with identifier and password.
    *
@@ -39,6 +41,20 @@ public class IdPwEvidence implements org.sakaiproject.user.api.IdPwEvidence {
     m_identifier = identifier;
     m_password = password;
     m_remoteAddr = remoteAddr;
+  }
+
+  /**
+   * Construct, with identifier, password, and allowSuperUserLogin flag.
+   *
+   * @param identifier The user identifier string.
+   * @param password The password string.
+   */
+  public IdPwEvidence(
+      String identifier, String password, String remoteAddr, Boolean allowSuperUserLogin) {
+    m_identifier = identifier;
+    m_password = password;
+    m_remoteAddr = remoteAddr;
+    m_allowSuperUserLogin = allowSuperUserLogin;
   }
 
   /** @inheritDoc */
@@ -54,6 +70,11 @@ public class IdPwEvidence implements org.sakaiproject.user.api.IdPwEvidence {
   /** @inheritDoc */
   public String getRemoteAddr() {
     return m_remoteAddr;
+  }
+
+  /** @inheritDoc */
+  public Boolean getAllowSuperUserLogin() {
+    return m_allowSuperUserLogin;
   }
 
   @Override

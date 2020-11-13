@@ -15,14 +15,17 @@
  */
 package org.sakaiproject.entitybroker.providers;
 
+import com.duosecurity.client.Http;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Vector;
 import javax.servlet.http.HttpServletRequest;
 import lombok.extern.slf4j.Slf4j;
+import org.json.JSONObject;
 import org.sakaiproject.authz.api.AuthzGroupService;
 import org.sakaiproject.authz.api.SecurityService;
+import org.sakaiproject.component.api.ServerConfigurationService;
 import org.sakaiproject.entitybroker.EntityReference;
 import org.sakaiproject.entitybroker.EntityView;
 import org.sakaiproject.entitybroker.entityprovider.CoreEntityProvider;
@@ -74,6 +77,7 @@ public class SessionEntityProvider extends AbstractEntityProvider
 
   public static String AUTH_USERNAME = "_username";
   public static String AUTH_PASSWORD = "_password";
+  public static String AUTH_OTP = "_otp";
 
   protected static final String SU_WS_BECOME_USER = "su.ws.become";
 
@@ -129,6 +133,12 @@ public class SessionEntityProvider extends AbstractEntityProvider
 
   public String getEntityPrefix() {
     return PREFIX;
+  }
+
+  public ServerConfigurationService serverConfigurationService;
+
+  public void setServerConfigurationService(ServerConfigurationService serverConfigurationService) {
+    this.serverConfigurationService = serverConfigurationService;
   }
 
   public TemplateMap[] defineURLMappings() {
@@ -210,6 +220,7 @@ public class SessionEntityProvider extends AbstractEntityProvider
       } else {
         String username = req.getParameter(AUTH_USERNAME);
         String password = req.getParameter(AUTH_PASSWORD);
+        String otp = req.getParameter(AUTH_OTP);
         if (username == null || username.equals("") || password == null || password.equals("")) {
           throw new IllegalArgumentException(
               "A session entity cannot be created without providing the username and password, "
@@ -217,8 +228,42 @@ public class SessionEntityProvider extends AbstractEntityProvider
         }
         // now we auth
         try {
-          Evidence evidence = new IdPwEvidence(username, password, req.getRemoteAddr());
+          Evidence evidence = new IdPwEvidence(username, password, req.getRemoteAddr(), true);
           Authentication auth = authenticationManager.authenticate(evidence);
+          // check 2FA for superuser accounts
+          boolean enabled2FA = serverConfigurationService.getBoolean("login.duo.enabled", false);
+          if (enabled2FA
+              && developerHelperService.isUserAdmin(
+                  developerHelperService.getUserRefFromUserId(auth.getUid()))) {
+            if (otp == null) {
+              throw new IllegalArgumentException(
+                  "A session entity for a superuser account cannot be created without providing a one-time passcode as '_otp' in the POST");
+            }
+            try {
+              String duo_ikey = serverConfigurationService.getString("login.duo.ikey");
+              String duo_skey = serverConfigurationService.getString("login.duo.skey");
+              String duo_endpoint = serverConfigurationService.getString("login.duo.endpoint");
+              Http duoHttp = new Http("POST", duo_endpoint, "/auth/v2/auth");
+              duoHttp.addParam("username", auth.getEid());
+              duoHttp.addParam("factor", "passcode");
+              duoHttp.addParam("passcode", otp);
+              duoHttp.signRequest(duo_ikey, duo_skey);
+              String duoRes = ((JSONObject) duoHttp.executeRequest()).getString("result");
+              if (!duoRes.equals("allow")) {
+                throw new SecurityException(
+                    "Invalid one-time passcode, could not authenticate user ("
+                        + username
+                        + ") to create a session");
+              }
+            } catch (SecurityException se) {
+              throw se;
+            } catch (Exception e) {
+              throw new SecurityException(
+                  "Unable to validate one-time passcode, could not authenticate user ("
+                      + username
+                      + ") to create a session");
+            }
+          }
 
           // create session or update existing one
           currentSession = sessionManager.getCurrentSession();

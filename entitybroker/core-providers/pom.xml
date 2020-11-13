@@ -53,6 +53,11 @@
             <version>2.1.0</version>
         </dependency>
         <dependency>
+           <groupId>com.duosecurity</groupId>
+           <artifactId>duo-client</artifactId>
+           <version>0.2.1</version>
+        </dependency>
+        <dependency>
             <groupId>org.mockito</groupId>
             <artifactId>mockito-core</artifactId>
             <scope>test</scope>

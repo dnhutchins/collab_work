@@ -18,6 +18,7 @@
  */
 package org.sakaiproject.login.tool;
 
+import com.duosecurity.duoweb.DuoWeb;
 import edu.umd.cs.findbugs.annotations.SuppressWarnings;
 import java.io.IOException;
 import java.io.PrintWriter;
@@ -33,6 +34,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.text.StringEscapeUtils;
 import org.sakaiproject.authz.api.AuthzGroupService;
+import org.sakaiproject.authz.api.SecurityService;
 import org.sakaiproject.component.api.ServerConfigurationService;
 import org.sakaiproject.component.cover.ComponentManager;
 import org.sakaiproject.event.api.UsageSession;
@@ -49,6 +51,8 @@ import org.sakaiproject.site.api.ToolConfiguration;
 import org.sakaiproject.tool.api.Session;
 import org.sakaiproject.tool.api.Tool;
 import org.sakaiproject.tool.cover.SessionManager;
+import org.sakaiproject.user.api.User;
+import org.sakaiproject.user.api.UserDirectoryService;
 import org.sakaiproject.util.RequestFilter;
 import org.sakaiproject.util.ResourceLoader;
 import org.sakaiproject.util.Web;
@@ -85,6 +89,10 @@ public class SkinnableLogin extends HttpServlet implements Login {
 
   private transient LoginService loginService;
 
+  private transient UserDirectoryService userDirectoryService;
+
+  private transient SecurityService securityService;
+
   private static ResourceLoader rb = new ResourceLoader("auth");
 
   // the list of login choices that could be supplied
@@ -108,6 +116,10 @@ public class SkinnableLogin extends HttpServlet implements Login {
         (ServerConfigurationService) ComponentManager.get(ServerConfigurationService.class);
 
     siteService = (SiteService) ComponentManager.get(SiteService.class);
+
+    userDirectoryService = (UserDirectoryService) ComponentManager.get(UserDirectoryService.class);
+
+    securityService = (SecurityService) ComponentManager.get(SecurityService.class);
 
     log.info("init()");
   }
@@ -323,13 +335,20 @@ public class SkinnableLogin extends HttpServlet implements Login {
     // Determine if the user canceled this request
     String cancel = req.getParameter("cancel");
 
+    // Duo 2FA parameters
+    String duo_ikey = serverConfigurationService.getString("login.duo.ikey");
+    String duo_skey = serverConfigurationService.getString("login.duo.skey");
+    String duo_akey = serverConfigurationService.getString("login.duo.akey");
+    String duo_endpoint = serverConfigurationService.getString("login.duo.endpoint");
+    String duo_response = req.getParameter("sig_response");
+
+    String returnUrl = (String) session.getAttribute(Tool.HELPER_DONE_URL);
+
     // cancel
     if (cancel != null) {
       rcontext.put(ATTR_MSG, rb.getString("log.canceled"));
 
       // get the session info complete needs, since the logout will invalidate and clear the session
-      String returnUrl = (String) session.getAttribute(Tool.HELPER_DONE_URL);
-
       // Trim off the force.login parameter from return URL if present
       if (returnUrl != null) {
         int where = returnUrl.indexOf("?force.login");
@@ -340,69 +359,130 @@ public class SkinnableLogin extends HttpServlet implements Login {
       complete(returnUrl, session, tool, res);
     }
 
+    // Duo 2FA
+    else if (duo_response != null) {
+      LoginCredentials credentials = (LoginCredentials) session.getAttribute("duo2FA_credentials");
+      session.removeAttribute("duo2FA_credentials");
+      try {
+        if (DuoWeb.verifyResponse(duo_ikey, duo_skey, duo_akey, duo_response)
+            .equals(credentials.getIdentifier())) {
+          credentials.setAllowSuperUserLogin(true);
+          processLogin(credentials, res, rcontext, session, tool, returnUrl);
+        } else {
+          throw new LoginException();
+        }
+      } catch (Exception e) {
+        rcontext.put(ATTR_MSG, rb.getString("log.invalid"));
+        logFailedAttempt(credentials);
+        sendResponse(rcontext, res, "xlogin", null);
+      }
+    }
+
     // submit
     else {
       LoginCredentials credentials = new LoginCredentials(req);
       credentials.setSessionId(session.getId());
 
+      boolean enabled2FA = serverConfigurationService.getBoolean("login.duo.enabled", false);
+      boolean use2FA = !credentials.getIdentifier().equals("") && enabled2FA;
       try {
-        loginService.authenticate(credentials);
-        String returnUrl = (String) session.getAttribute(Tool.HELPER_DONE_URL);
-        complete(returnUrl, session, tool, res);
-
-      } catch (LoginException le) {
-
-        String message = le.getMessage();
-
-        log.debug("LoginException: " + message);
-
-        boolean showAdvice = false;
-
-        if (message.equals(EXCEPTION_INVALID_CREDENTIALS)) {
-          rcontext.put(ATTR_MSG, rb.getString("log.invalid.credentials"));
-          showAdvice = true;
-          logFailedAttempt(credentials);
-        } else if (message.equals(EXCEPTION_DISABLED)) {
-          rcontext.put(ATTR_MSG, rb.getString("log.disabled.user"));
-          logFailedAttempt(credentials);
-          String disabledUrl = serverConfigurationService.getString("disabledSiteUrl");
-          if (disabledUrl != null && !"".equals(disabledUrl)) {
-            res.sendRedirect(disabledUrl);
-          }
-        } else if (message.equals(EXCEPTION_AUTHN_BLOCKED)) {
-          rcontext.put(ATTR_MSG, rb.getString("log.authn.blocked"));
-          logFailedAttempt(credentials);
-        } else if (message.equals(EXCEPTION_INVALID_WITH_PENALTY)) {
-          rcontext.put(ATTR_MSG, rb.getString("log.invalid.with.penalty"));
-          showAdvice = true;
-          logFailedAttempt(credentials);
-        } else if (message.equals(EXCEPTION_MISSING_CREDENTIALS)) {
-          rcontext.put(ATTR_MSG, rb.getString("log.tryagain"));
-          // Do we need to log this one? You can't really brute force with empty credentials...
+        if (use2FA) {
+          User userobj = userDirectoryService.getUserByEid(credentials.getIdentifier());
+          use2FA = securityService.isSuperUser(userobj.getId());
+        }
+      } catch (Exception e) {
+      }
+      if (use2FA) {
+        User authUser =
+            userDirectoryService.authenticate(
+                credentials.getIdentifier(), credentials.getPassword(), true);
+        if (authUser != null) {
+          log.debug("2FA required, primary authentication succeeded");
+          session.setAttribute("duo2FA_credentials", credentials);
+          rcontext.put("duo2FA", true);
+          rcontext.put(
+              "duo2FA_request",
+              DuoWeb.signRequest(duo_ikey, duo_skey, duo_akey, authUser.getEid()));
+          rcontext.put("duo2FA_host", duo_endpoint);
+          sendResponse(rcontext, res, "xlogin", null);
         } else {
+          log.debug("2FA required, primary authentication failed");
           rcontext.put(ATTR_MSG, rb.getString("log.invalid"));
           logFailedAttempt(credentials);
+          sendResponse(rcontext, res, "xlogin", null);
         }
-
-        if (showAdvice) {
-          String loginAdvice = loginService.getLoginAdvice(credentials);
-          if (loginAdvice != null && !loginAdvice.equals("")) {
-            log.debug("Returning login advice");
-            rcontext.put("loginAdvice", loginAdvice);
-          }
+      } else {
+        if (!enabled2FA) {
+          credentials.setAllowSuperUserLogin(true);
         }
-
-        // Decide whether or not to put up the Cancel
-        String portalUrl = (String) session.getAttribute(Tool.HELPER_DONE_URL);
-        String actualPortal = serverConfigurationService.getPortalUrl();
-        if (portalUrl != null
-            && portalUrl.indexOf("/site/") < 1
-            && portalUrl.startsWith(actualPortal)) {
-          rcontext.put("doCancel", Boolean.TRUE);
-        }
-
-        sendResponse(rcontext, res, "xlogin", null);
+        processLogin(credentials, res, rcontext, session, tool, returnUrl);
       }
+    }
+  }
+
+  private void processLogin(
+      LoginCredentials credentials,
+      HttpServletResponse res,
+      LoginRenderContext rcontext,
+      Session session,
+      Tool tool,
+      String returnUrl)
+      throws IOException {
+    try {
+      loginService.authenticate(credentials);
+      complete(returnUrl, session, tool, res);
+
+    } catch (LoginException le) {
+
+      String message = le.getMessage();
+
+      log.debug("LoginException: " + message);
+
+      boolean showAdvice = false;
+
+      if (message.equals(EXCEPTION_INVALID_CREDENTIALS)) {
+        rcontext.put(ATTR_MSG, rb.getString("log.invalid.credentials"));
+        showAdvice = true;
+        logFailedAttempt(credentials);
+      } else if (message.equals(EXCEPTION_DISABLED)) {
+        rcontext.put(ATTR_MSG, rb.getString("log.disabled.user"));
+        logFailedAttempt(credentials);
+        String disabledUrl = serverConfigurationService.getString("disabledSiteUrl");
+        if (disabledUrl != null && !"".equals(disabledUrl)) {
+          res.sendRedirect(disabledUrl);
+        }
+      } else if (message.equals(EXCEPTION_AUTHN_BLOCKED)) {
+        rcontext.put(ATTR_MSG, rb.getString("log.authn.blocked"));
+        logFailedAttempt(credentials);
+      } else if (message.equals(EXCEPTION_INVALID_WITH_PENALTY)) {
+        rcontext.put(ATTR_MSG, rb.getString("log.invalid.with.penalty"));
+        showAdvice = true;
+        logFailedAttempt(credentials);
+      } else if (message.equals(EXCEPTION_MISSING_CREDENTIALS)) {
+        rcontext.put(ATTR_MSG, rb.getString("log.tryagain"));
+        // Do we need to log this one? You can't really brute force with empty credentials...
+      } else {
+        rcontext.put(ATTR_MSG, rb.getString("log.invalid"));
+        logFailedAttempt(credentials);
+      }
+      if (showAdvice) {
+        String loginAdvice = loginService.getLoginAdvice(credentials);
+        if (loginAdvice != null && !loginAdvice.equals("")) {
+          log.debug("Returning login advice");
+          rcontext.put("loginAdvice", loginAdvice);
+        }
+      }
+
+      // Decide whether or not to put up the Cancel
+      String portalUrl = (String) session.getAttribute(Tool.HELPER_DONE_URL);
+      String actualPortal = serverConfigurationService.getPortalUrl();
+      if (portalUrl != null
+          && portalUrl.indexOf("/site/") < 1
+          && portalUrl.startsWith(actualPortal)) {
+        rcontext.put("doCancel", Boolean.TRUE);
+      }
+
+      sendResponse(rcontext, res, "xlogin", null);
     }
   }
 
@@ -649,11 +729,16 @@ public class SkinnableLogin extends HttpServlet implements Login {
   private void logFailedAttempt(LoginCredentials credentials) {
     if (serverConfigurationService.getBoolean("login.log-failed", true)) {
       // SAK-23672 Safe login string before log
-      log.warn(
-          "Login attempt failed. ID="
-              + StringUtils.abbreviate(credentials.getIdentifier().replaceAll("(\\r|\\n)", ""), 255)
-              + ", IP Address="
-              + credentials.getRemoteAddr());
+      try {
+        log.warn(
+            "Login attempt failed. ID="
+                + StringUtils.abbreviate(
+                    credentials.getIdentifier().replaceAll("(\\r|\\n)", ""), 255)
+                + ", IP Address="
+                + credentials.getRemoteAddr());
+      } catch (Exception e) {
+        log.warn("Login attempt failed. Error attempting to get additional info.");
+      }
     }
   }
 

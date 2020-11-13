@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+
+  <parent>
+    <artifactId>common</artifactId>
+    <groupId>org.sakaiproject.common</groupId>
+    <version>20.1</version>
+    <relativePath>../../pom.xml</relativePath>
+  </parent>
+
+  <packaging>jar</packaging>
+
+  <name>Duo Security WebSDK</name>
+  <description>Two Factor Authentication WebSDK</description>
+
+  <scm>
+    <connection>scm:git:git://github.com/duosecurity/duo_java.git</connection>
+    <developerConnection>scm:git:ssh://git@github.com/duosecurity/duo_java.git</developerConnection>
+    <url>https://github.com/duosecurity/duo_java</url>
+  </scm>
+
+  <properties>
+    <deploy.target>shared</deploy.target>
+  </properties>
+
+  <build>
+    <resources />
+    <sourceDirectory>src/main/java</sourceDirectory>
+    <testSourceDirectory>src/test/java</testSourceDirectory>
+  </build>
+
+  <groupId>com.duosecurity</groupId>
+  <artifactId>duo-web</artifactId>
+  <version>1.2</version>
+
+  <dependencies>
+    <dependency>
+      <groupId>junit</groupId>
+      <artifactId>junit</artifactId>
+      <version>4.11</version>
+      <scope>test</scope>
+    </dependency>
+  </dependencies>
+
+</project>

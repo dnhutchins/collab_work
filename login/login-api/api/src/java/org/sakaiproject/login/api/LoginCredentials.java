@@ -29,6 +29,7 @@ public class LoginCredentials {
   private Map parameterMap;
   private String sessionId;
   private HttpServletRequest request;
+  private Boolean allowSuperUserLogin = false;
 
   public LoginCredentials(HttpServletRequest request) {
     this.identifier = request.getParameter("eid");
@@ -90,5 +91,13 @@ public class LoginCredentials {
 
   public void setRequest(HttpServletRequest request) {
     this.request = request;
+  }
+
+  public Boolean getAllowSuperUserLogin() {
+    return allowSuperUserLogin;
+  }
+
+  public void setAllowSuperUserLogin(Boolean allowSuperUserLogin) {
+    this.allowSuperUserLogin = allowSuperUserLogin;
   }
 }

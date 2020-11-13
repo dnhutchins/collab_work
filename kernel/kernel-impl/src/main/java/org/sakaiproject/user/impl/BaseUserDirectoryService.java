@@ -1433,7 +1433,7 @@ public abstract class BaseUserDirectoryService implements UserDirectoryService, 
    * <p><b>WARNING:</b> Do not call this method directly! Use {@link
    * AuthenticationManager#authenticate(org.sakaiproject.user.api.Evidence)}
    */
-  public User authenticate(String loginId, String password) {
+  public User authenticate(String loginId, String password, Boolean allowSuperUserLogin) {
     loginId = cleanEid(loginId);
     if (loginId == null) return null;
 
@@ -1441,32 +1441,74 @@ public abstract class BaseUserDirectoryService implements UserDirectoryService, 
     boolean authenticateWithProviderFirst =
         (m_provider != null) && m_provider.authenticateWithProviderFirst(loginId);
 
+    String authenticationMethod = "";
+
     if (authenticateWithProviderFirst) {
       user = getProviderAuthenticatedUser(loginId, password);
-      if (user != null) {
-        log.info("Authentication for user '" + loginId + "' permitted, method: provider");
-        return user;
-      }
+      authenticationMethod = "provider";
     }
 
-    user = getInternallyAuthenticatedUser(loginId, password);
-    if (user != null) {
-      log.info("Authentication for user '" + loginId + "' permitted, method: internal");
-      return user;
+    if (user == null) {
+      user = getInternallyAuthenticatedUser(loginId, password);
+      authenticationMethod = "internal";
     }
 
-    if ((m_provider != null) && !authenticateWithProviderFirst) {
+    if ((user == null) && (m_provider != null) && !authenticateWithProviderFirst) {
       user = getProviderAuthenticatedUser(loginId, password);
-      if (user != null) {
-        log.info("Authentication for user '" + loginId + "' permitted, method: provider");
-      } else {
-        log.info("Authentication for user '" + loginId + "' denied, method: provider");
-      }
-      return user;
+      authenticationMethod = "provider";
     }
 
-    log.info("Authentication for user '" + loginId + "' denied");
-    return null;
+    if (user != null) {
+      if (allowSuperUserLogin) {
+        log.info(
+            "Authentication for user '"
+                + loginId
+                + "' permitted, method: "
+                + authenticationMethod
+                + ", allowSuperUserLogin: "
+                + allowSuperUserLogin);
+        return user;
+      } else {
+        if (securityService().isSuperUser(user.getId())) {
+          // credentials specified are for a superuser
+          // but this is not allowed
+          log.info(
+              "Authentication for user '"
+                  + loginId
+                  + "' denied, method: "
+                  + authenticationMethod
+                  + ", allowSuperUserLogin: "
+                  + allowSuperUserLogin);
+          return null;
+        } else {
+          log.info(
+              "Authentication for user '"
+                  + loginId
+                  + "' permitted, method: "
+                  + authenticationMethod
+                  + ", allowSuperUserLogin: "
+                  + allowSuperUserLogin);
+          return user;
+        }
+      }
+    } else {
+      log.info(
+          "Authentication for user '"
+              + loginId
+              + "' denied, allowSuperUserLogin: "
+              + allowSuperUserLogin);
+      return null;
+    }
+  }
+
+  /**
+   * {@inheritDoc}
+   *
+   * <p><b>WARNING:</b> Do not call this method directly! Use {@link
+   * AuthenticationManager#authenticate(org.sakaiproject.user.api.Evidence)}
+   */
+  public User authenticate(String loginId, String password) {
+    return authenticate(loginId, password, false);
   }
 
   protected UserEdit getInternallyAuthenticatedUser(String eid, String password) {

@@ -91,7 +91,11 @@ public abstract class UserAuthnComponent implements AuthenticationManager {
 
       // the evidence id must match a defined User
       User user =
-          userDirectoryService().authenticate(evidence.getIdentifier(), evidence.getPassword());
+          userDirectoryService()
+              .authenticate(
+                  evidence.getIdentifier(),
+                  evidence.getPassword(),
+                  evidence.getAllowSuperUserLogin());
       if (user == null) {
         authenticationCache()
             .putAuthenticationFailure(evidence.getIdentifier(), evidence.getPassword());

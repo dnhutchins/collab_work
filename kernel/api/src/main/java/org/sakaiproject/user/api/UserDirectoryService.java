@@ -218,7 +218,7 @@ public interface UserDirectoryService extends EntityProducer {
   public boolean allowUpdateUserType(String id);
 
   /**
-   * Authenticate a user / password.
+   * Authenticate a non-admin user / password (use method overload to allow superuser credentials).
    *
    * @param loginId The string identifying the user to the authentication system. If authenticated
    *     by basic Sakai services, this will be the user record's EID. If authenticated by a
@@ -227,6 +227,19 @@ public interface UserDirectoryService extends EntityProducer {
    * @return The User object of the authenticated user if successfull, null if not.
    */
   User authenticate(String loginId, String password);
+
+  /**
+   * Authenticate a user / password.
+   *
+   * @param loginId The string identifying the user to the authentication system. If authenticated
+   *     by basic Sakai services, this will be the user record's EID. If authenticated by a
+   *     provider, it may or may not be equal to the EID.
+   * @param password The password.
+   * @param allowSuperUserLogin A boolean specifying if superuser credentials should be checked or
+   *     always rejected.
+   * @return The User object of the authenticated user if successfull, null if not.
+   */
+  User authenticate(String loginId, String password, Boolean allowSuperUserLogin);
 
   /**
    * Cancel the changes made to a UserEdit object, and release the lock. The UserEdit is disabled,

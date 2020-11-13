@@ -20,6 +20,8 @@
     <module>privacy-comp-impl</module>
     <module>privacy-hbm</module>
     <!-- module>privacy-integration-test</module -->
+    <module>duo-2fa/duo-web</module>
+    <module>duo-2fa/duo-client</module>
     <!-- archive and import -->
     <module>archive-api</module>
     <module>archive-impl/impl2</module>

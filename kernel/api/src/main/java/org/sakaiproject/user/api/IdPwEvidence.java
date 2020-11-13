@@ -44,4 +44,7 @@ public interface IdPwEvidence extends Evidence {
    * @return The remote address
    */
   String getRemoteAddr();
+
+  /** A boolean specifying if superuser credentials should be checked or always rejected. */
+  Boolean getAllowSuperUserLogin();
 }
