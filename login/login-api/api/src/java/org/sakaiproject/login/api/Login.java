@@ -28,4 +28,6 @@ public interface Login {
 
   public static final String EXCEPTION_DISABLED =
       "Account Disabled: The user's authentication has been disabled";
+
+  public static final String EXCEPTION_AUTHN_BLOCKED = "authn-blocked";
 }

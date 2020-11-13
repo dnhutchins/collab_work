@@ -100,6 +100,9 @@ public abstract class LoginServiceComponent implements LoginService {
       if (ex.getMessage().equals(Login.EXCEPTION_DISABLED))
         throw new LoginException(Login.EXCEPTION_DISABLED);
 
+      if (ex.getMessage().equals(Login.EXCEPTION_AUTHN_BLOCKED))
+        throw new LoginException(Login.EXCEPTION_AUTHN_BLOCKED);
+
       boolean isPenaltyImposed = false;
 
       if (isAdvisorEnabled) {

@@ -356,6 +356,9 @@ public class SkinnableLogin extends HttpServlet implements Login {
           if (disabledUrl != null && !"".equals(disabledUrl)) {
             res.sendRedirect(disabledUrl);
           }
+        } else if (message.equals(EXCEPTION_AUTHN_BLOCKED)) {
+          rcontext.put(ATTR_MSG, rb.getString("log.authn.blocked"));
+          logFailedAttempt(credentials);
         } else if (message.equals(EXCEPTION_INVALID_WITH_PENALTY)) {
           rcontext.put(ATTR_MSG, rb.getString("log.invalid.with.penalty"));
           showAdvice = true;

@@ -54,7 +54,7 @@
     </bean>
 
 	<bean id="org.sakaiproject.user.api.AuthenticationManager"
-			class="org.sakaiproject.user.impl.UserAuthnComponent"
+			class="org.sakaiproject.user.impl.RestrictedUserAuthnComponent"
 			init-method="init"
 			destroy-method="destroy">
 
