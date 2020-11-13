@@ -391,6 +391,7 @@
 		<property name="replyParmValue"><value>1</value></property>
 		<property name="requiredCookieName"><value>pubcookie_l</value></property>
 		<property name="connectionTimeout"><value>30000</value></property>
+		<property name="duoCheckXPath"><value>/body//form[@id='duo_form']</value></property>
 	</bean>
 
 </beans>

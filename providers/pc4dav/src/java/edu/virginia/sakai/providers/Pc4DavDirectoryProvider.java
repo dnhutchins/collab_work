@@ -13,6 +13,8 @@ import org.apache.commons.httpclient.cookie.CookiePolicy;
 import org.apache.commons.httpclient.methods.PostMethod;
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
+import org.htmlcleaner.HtmlCleaner;
+import org.htmlcleaner.TagNode;
 import org.sakaiproject.component.cover.ServerConfigurationService;
 import org.sakaiproject.user.api.ExternalUserSearchUDP;
 import org.sakaiproject.user.api.UserDirectoryProvider;
@@ -75,6 +77,8 @@ public class Pc4DavDirectoryProvider
   String truststoreLocation = null; // needed for ssl connection to pubcookie login server
 
   String truststorePassword = null; // needed for ssl connection to pubcookie login server
+
+  String duoCheckXPath = "";
 
   public Pc4DavDirectoryProvider() {}
 
@@ -241,7 +245,7 @@ public class Pc4DavDirectoryProvider
                     + cookies.length
                     + " cookies returned by pubcookie login server");
           } else {
-            M_log.error("authenticateUser() no cookies returned by pubcookie login server");
+            M_log.debug("authenticateUser() no cookies returned by pubcookie login server");
           }
           for (int i = 0; i < cookies.length; i++) {
             Cookie cookie = cookies[i];
@@ -273,19 +277,7 @@ public class Pc4DavDirectoryProvider
                     && value.indexOf(";") < 0
                     && value.indexOf("\n") < 0) {
                   M_log.debug("authenticateUser() good authz, with cookie value==[" + value + "]");
-                  M_log.debug(
-                      "authenticateUser() bad authz, with cookie"
-                          + "  length=="
-                          + value.length()
-                          + ", ;-pos=="
-                          + value.indexOf(";")
-                          + ", LF-pos=="
-                          + value.indexOf("\n")
-                          + "  value==["
-                          + value
-                          + "]");
-                  authenticated =
-                      true; // this is the only place in this provider which authorizes user
+                  authenticated = true;
                 } else {
                   M_log.debug(
                       "authenticateUser() bad authz, with cookie"
@@ -303,6 +295,20 @@ public class Pc4DavDirectoryProvider
               } else {
                 M_log.debug("authenticateUser() this is not the required cookie, so ignoring it");
               }
+            }
+          }
+          if (!authenticated) {
+            // we are still not authenticated, so check for presence of Duo
+            // if it exists, primary authentication succeeded, which is good enough for us
+            try {
+              HtmlCleaner cleaner = new HtmlCleaner();
+              TagNode node = cleaner.clean(post.getResponseBodyAsStream());
+              if (node.evaluateXPath(getDuoCheckXPath()).length == 1) {
+                M_log.info("authenticateUser() good authz by presence of Duo");
+                authenticated = true;
+              }
+            } catch (Exception e) {
+              M_log.warn("Duo check failed", e);
             }
           }
         }
@@ -506,5 +512,13 @@ public class Pc4DavDirectoryProvider
 
   public String getTruststorePassword() {
     return truststorePassword;
+  }
+
+  public void setDuoCheckXPath(String duoCheckXPath) {
+    this.duoCheckXPath = duoCheckXPath;
+  }
+
+  public String getDuoCheckXPath() {
+    return duoCheckXPath;
   }
 }
