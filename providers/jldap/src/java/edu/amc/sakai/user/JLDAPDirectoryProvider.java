@@ -94,6 +94,28 @@ public class JLDAPDirectoryProvider
 
   public static final boolean DEFAULT_AUTHENTICATE_WITH_PROVIDER_FIRST = false;
 
+  /**
+   * The following static variables hold timing and count statistics collected by method
+   * searchDirectory(). New class RetryingJLDAPDirectoryProvider extends this class
+   * JLDAPDirectoryProvider. It overrides searchDirectory() and logs statistics after calling
+   * super.searchDirectory() in current class JLDAPDirectoryProvider.
+   */
+  static DurationStat connectNewSuccess = new DurationStat();
+
+  static DurationStat connectNewFailure = new DurationStat();
+
+  static DurationStat searchParmSuccess = new DurationStat();
+  static DurationStat searchParmFailure = new DurationStat();
+  static DurationStat searchNewSuccess = new DurationStat();
+  static DurationStat searchNewFailure = new DurationStat();
+
+  static DurationStat mapParmSuccess = new DurationStat();
+  static DurationStat mapParmFailure = new DurationStat();
+  static DurationStat mapNewSuccess = new DurationStat();
+  static DurationStat mapNewFailure = new DurationStat();
+
+  static long nSearches = 0;
+
   /** LDAP host address */
   private String ldapHost;
 
@@ -935,9 +957,49 @@ public class JLDAPDirectoryProvider
     }
 
     try {
-      if (!(receivedConn)) {
-        conn = ldapConnectionManager.getConnection();
-      }
+
+      /**
+       * Code is wrapped here for timing- and count-collecting. These changes are required to supply
+       * data from this method to extended class RetryingJLDAPDirectoryProvider. Associated
+       * innerclass and static variable declarations added elsewhere in this changed code are
+       * required for extended class RetryingJLDAPDirectoryProvider to even build.
+       */
+
+      // vvvvv begin code wrapped for timing and stats, unless commented as original code vvvvv
+      if (!(receivedConn)) { // <= begin conditional which originally simply enclosed statement
+        long start = 0;
+        String status = "bad";
+        try {
+          start = System.nanoTime();
+          conn = ldapConnectionManager.getConnection(); // <= original simple statement, now wrapped
+          if (conn == null) {
+            status = "null";
+            throw new LDAPNullConnectionException();
+          }
+          status = "good";
+        } catch (LDAPConnectionException e) {
+          throw e;
+        } catch (Exception e) {
+          throw new LDAPConnectionException();
+        } finally {
+          long stop = System.nanoTime();
+          long duration = stop - start;
+          if ("good".equals(status)) {
+            connectNewSuccess.update(duration, nSearches);
+          } else {
+            connectNewFailure.update(duration, nSearches);
+          }
+          String message =
+              "searchDirectory(): " + duration + " nanosecs to get " + status + " connection";
+          if ("good".equals(status)) {
+            log.debug(message);
+          } else {
+            log.warn(message);
+          }
+        }
+      } // <= end conditional which originally simply enclosed statement
+      // ^^^^^ end code wrapped for timing and stats, unless commented as original code ^^^^^
+
       if (conn == null) {
         throw new IllegalStateException("Unable to obtain a valid LDAP connection");
       }
@@ -1613,4 +1675,20 @@ public class JLDAPDirectoryProvider
   public void setSearchAliases(boolean searchAliases) {
     this.searchAliases = searchAliases;
   }
+
+  /**
+   * The following exception classes make the processing causing an exception more specific, to
+   * enable statistics to be collected and logged.
+   */
+  class LDAPConnectionException extends LDAPException {}
+
+  class LDAPNullConnectionException extends LDAPConnectionException {}
+
+  class LDAPSearchException extends LDAPException {}
+
+  class LDAPNullSearchException extends LDAPSearchException {}
+
+  class LDAPMapException extends LDAPException {}
+
+  class LDAPNullMapException extends LDAPMapException {}
 }

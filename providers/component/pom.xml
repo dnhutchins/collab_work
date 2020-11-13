@@ -28,26 +28,35 @@
 			<groupId>org.sakaiproject</groupId>
 			<artifactId>sakai-jldap-provider</artifactId>
 		</dependency>
-		<dependency>
+		<!-- dependency>
 			<groupId>org.sakaiproject</groupId>
 			<artifactId>sakai-kerberos-provider</artifactId>
-		</dependency>
-		<dependency>
+		</dependency -->
+		<!-- dependency>
 			<groupId>org.sakaiproject</groupId>
 			<artifactId>sakai-imsent-provider</artifactId>
-		</dependency>
+		</dependency -->
 		<dependency>
 			<groupId>org.sakaiproject</groupId>
 			<artifactId>sakai-coursemanagement-authz-provider-impl</artifactId>
 		</dependency>
-		<dependency>
+		<!-- dependency>
 			<groupId>org.sakaiproject</groupId>
 			<artifactId>sakai-federating-provider</artifactId>
-		</dependency>
-		<dependency>
+		</dependency -->
+		<!-- dependency>
 			<groupId>org.sakaiproject</groupId>
 			<artifactId>sakai-allhands-provider</artifactId>
-		</dependency>
+		</dependency -->
+ 		<dependency>
+ 			<groupId>org.sakaiproject</groupId>
+ 			<artifactId>sakai-pc4dav-provider</artifactId>
+ 		</dependency>
+ 		<dependency>
+ 			<groupId>commons-httpclient</groupId>
+ 			<artifactId>commons-httpclient</artifactId>
+ 			<version>3.0.1</version>
+ 		</dependency>
 	</dependencies>
 	<build>
 		<resources/>

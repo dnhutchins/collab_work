@@ -3,17 +3,17 @@
     xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
     xsi:schemaLocation="http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans.xsd">
 
-	<bean id="org.sakaiproject.user.api.UserDirectoryProvider"
-		class="edu.amc.sakai.user.JLDAPDirectoryProvider" init-method="init"
+	<bean id="org.sakaiproject.user.api.UserDirectoryProvider2"
+		class="edu.amc.sakai.user.RetryingJLDAPDirectoryProvider" init-method="init"
 		destroy-method="destroy">
 		
 		<!-- Setting a MemoryService in JLDAP is deprecated! 
 			Caching is done centrally in the UserDirectoryService.callCache -->
 		
 		<!-- Required. Host name or address of your LDAP server -->
-		<property name="ldapHost">
-			<value>ldap.university.edu</value>
-		</property>
+		<!--property name="ldapHost">
+			<value>set-at-startup</value>
+		</property-->
 
 		<!-- Optional. LDAP connection port. Typically defaults to 
 			JLDAPDirectoryProvider.DEFAULT_LDAP_PORT (389). Secured
@@ -38,9 +38,9 @@
 
 		<!-- Optional. DN to which to bind for directory searches. 
 			Typically only necessary if autoBind is true -->
-		<!-- property name="ldapUser">
-			<value>attr=value,attr=value,attr=value</value>
-		</property -->
+		<!--property name="ldapUser">
+			<value>set-at-startup</value>
+		</property-->
 
 		<!-- Optional. Password for ldapUser defined above -->
 		<!--  property name="ldapPassword">
@@ -64,14 +64,14 @@
 
 		<!-- Optional. Indicate if connection allocation should
 			implicitly bind as ${ldapUser}. Defaults to false -->
-		<!-- property name="autoBind">
-			<value>false</value>
-		</property -->
+		<property name="autoBind">
+			<value>true</value>
+		</property>
 
 		<!-- Optional, but usually specified. Base DN for directory searches. -->
-		<!--  property name="basePath">
-			<value>attr=value,attr=value,attr=value</value>
-		</property -->
+		<property name="basePath">
+			<value>o=University of Virginia,c=US</value>
+		</property>
 
 		<!-- Optional. Indicate if connections should follow
 			referrals. Defaults to  
@@ -122,19 +122,52 @@
 			<value>true</value>
 		</property -->
 		
-		<!-- Optional. Defaults to an instance of 
-		edu.amc.sakai.user.SimpleLdapConnectionManager -->
-		<!-- property name="ldapConnectionManager">
-			<bean class="edu.amc.sakai.user.SimpleLdapConnectionManager" />
-		</property -->
+		<!-- SAK-2947 this config closes the client connection proactively before either f5 or firewall closes it, 
+			and also does a preliminary "ping" search to test if the connection is still alive before every actual user search. -->
+		<property name="ldapConnectionManager">
+			<bean class="edu.amc.sakai.user.PoolingLdapConnectionManager">
+				<property name="factory">
+					<bean class="edu.amc.sakai.user.PooledLDAPConnectionFactory">
+						<property name="connectionLivenessValidator">
+							<bean class="edu.amc.sakai.user.ConsensusLdapConnectionLivenessValidator">
+								<property name="delegates">
+									<list>
+										<bean class="edu.amc.sakai.user.MaxLifetimeLdapConnectionLivenessValidator">
+											<property name="maxTtl">
+												<value>600000</value><!--millisecs == 10 minutes-->
+												<!-- prod f5 timeout == 15 min. < test fw timeout == 1 hr. -->
+											</property>
+										</bean>
+										<bean class="edu.amc.sakai.user.SearchExecutingLdapConnectionLivenessValidator"
+											init-method="init">
+											<!-- gets non-null result from ldap server with scope=base 
+												and filter=(|(objectclass=*)(dn=validateProbe-...)) -->
+											<property name="baseDn">
+												<value>ou=People,o=University of Virginia,c=US</value>
+											</property>
+											<property name="searchAttributeName">
+												<value>cn</value>
+											</property>
+											<property name="serverConfigService">
+												<ref bean="org.sakaiproject.component.api.ServerConfigurationService" />
+											</property>
+										</bean>
+									</list>
+								</property>
+							</bean>
+						</property>
+					</bean>
+				</property>
+			</bean>
+		</property>
 
 		<!-- Optional. Use Connection Pooling?
 			Defaults to JLDAPDirectoryProvider.DEFAULT_POOLING (false). 
 			Has no effect if ldapConnectionManager has been explicitly
 			assigned (unless that object honors this flag, of course). -->
-		<!--  property name="pooling">
-			<value>false</value>
-		</property -->
+		<property name="pooling">
+			<value>true</value>
+		</property>
 
 		<!-- Optional. Maxmimum number of connections in the pool
 			Defaults to JLDAPDirectoryProvider.DEFAULT_POOL_MAX_CONNS (10) -->
@@ -193,6 +226,7 @@
 				<property name="eidBlacklist">
 					<list>
 						<value>null</value>
+						<value>\w{8}\-\w{4}\-\w{4}\-\w{4}\-\w{12}</value><!-- a registered or guest user isn't in ldap -->
 						<!--value>nobody</value-->
 						<!--value>adversary</value-->
 					</list>
@@ -215,18 +249,20 @@
 		names expected by the application. Values are physical LDAP
 		attribute names. If not specified or empty, defaults to
 		AttributeMappingConstants.DEFAULT_ATTR_MAPPINGS. -->
-		<!-- property name="attributeMappings">
+		<property name="attributeMappings">
 			<map>
-				<entry key="aid"><value>krb5PrincipalName</value></entry>
-				<entry key="login"><value>cn</value></entry>         
+				<entry key="login"><value>uid</value></entry>         
 				<entry key="firstName"><value>givenName</value></entry> 
-				<entry key="preferredFirstName"><value>preferredName</value></entry>
+				<entry key="preferredFirstName"><value>eduPersonNickname</value></entry>
 				<entry key="lastName"><value>sn</value></entry> 
-				<entry key="email"><value>email</value></entry>  
-				<entry key="groupMembership"><value>groupMembership</value></entry>   
-				<entry key="jpegPhoto"><value>jpegPhoto</value></entry>   
+				<entry key="email"><value>mail</value></entry>  
+				<!--entry key="groupMembership"><value>employeeType</value></entry-->   
+				<!--entry key="jpegPhoto"><value>jpegPhoto</value></entry-->   
+				<entry key="distinguishedName"><value>dn</value></entry>
+				<entry key="epsa"><value>eduPersonScopedAffiliation</value></entry>
+				<entry key="all-email-addresses"><value>uvaEmailAddresses</value></entry><!-- prefer if present for findUserByEmail -->
 			</map>
-		</property -->
+		</property>
 		
 		<!-- If any of the values need manipulating with message formats they can be set here. -->
 		<!-- property name="valueMappings">
@@ -239,8 +275,8 @@
 		on LDAP attributes. Defaults to an instance of EmptyStringUserTypeMapper -->
 		<property name="userTypeMapper">
 			<!-- Select one of the following beans -->
-			<ref bean="edu.amc.sakai.user.EmptyStringUserTypeMapper" />
-			<!-- ref bean="edu.amc.sakai.user.EntryAttributeToUserTypeMapper" /-->
+			<!--ref bean="edu.amc.sakai.user.EmptyStringUserTypeMapper" /-->
+			<ref bean="edu.amc.sakai.user.EntryAttributeToUserTypeMapper" />
 			<!-- ref bean="edu.amc.sakai.user.EntryContainerRdnToUserTypeMapper" /-->
 			<!-- ref bean="edu.amc.sakai.user.StringUserTypeMapper" /-->
 		</property>
@@ -280,19 +316,18 @@
 		<!-- Optional. If not present or empty, behavior is
 		determined by the value of returnLiteralAttributeValueIfNoMapping
 		(see below). -->
-		<!-- property name="attributeValueToSakaiUserTypeMap">
+		<property name="attributeValueToSakaiUserTypeMap">
 			<map>
-				<entry key="faculty"><value>faculty</value></entry> 
-				<entry key="students"><value>student</value></entry> 
+				<entry key="member@virginia.edu"><value>ldap</value></entry>
 			</map>
-		</property -->
+		</property>
 				
 		<!-- Required. The logical name of the LDAP attribute which
 		defines Sakai users' types. Value should be a key into the 
 		attribute mappings associated with this LdapAttributeMapper 
 		instance. -->
 		<property name="logicalAttributeName">
-			<value>groupMembership</value>
+			<value>epsa</value>
 		</property>
 				
 		<!-- Optional. Defaults to false -->
@@ -302,10 +337,17 @@
 				
 		<!-- Optional. Only considered if returnLiteralAttributeValueIfNoMapping
 			is false. Defaults to null. -->
-		<!--  property name="defaultSakaiUserType">
-			<null />
-		</property -->
-		
+		<property name="defaultSakaiUserType">
+			<value>guest</value>
+		</property>
+
+		<!-- Optional. Forces attribute value to lowercase before mapping it to user type.
+			Doesn't apply if the attribute value is used literally as the user type.
+			Defaults to false. -->
+		<property name="forceAttributeValueAsKeyToLowerCase">
+			<value>true</value>
+		</property>
+
 	</bean>
 	
 	<!-- EntryContainerRdnToUserTypeMapper calculates Sakai user
@@ -336,4 +378,19 @@
 		
 	<!-- /// End Sample UserTypeMapper Beans /// -->
 	
+	<bean id="org.sakaiproject.user.api.UserDirectoryProvider"
+		class="edu.virginia.sakai.providers.Pc4DavDirectoryProvider"
+		init-method="init"
+		destroy-method="destroy">
+
+		<property name="wrappedDirectoryProvider"><ref bean="org.sakaiproject.user.api.UserDirectoryProvider2"/></property>
+		<property name="pubcookieLoginServerUrl"><value>https://netbadge.virginia.edu/</value></property>
+		<property name="useridParmName"><value>user</value></property>
+		<property name="passwordParmName"><value>pass</value></property>
+		<property name="replyParmName"><value>reply</value></property>
+		<property name="replyParmValue"><value>1</value></property>
+		<property name="requiredCookieName"><value>pubcookie_l</value></property>
+		<property name="connectionTimeout"><value>30000</value></property>
+	</bean>
+
 </beans>
