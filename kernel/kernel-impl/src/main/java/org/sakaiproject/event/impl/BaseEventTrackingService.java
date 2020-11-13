@@ -19,13 +19,22 @@
 package org.sakaiproject.event.impl;
 
 import java.util.Date;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.Observable;
 import java.util.Observer;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.extern.slf4j.Slf4j;
+import org.graylog2.gelfclient.GelfConfiguration;
+import org.graylog2.gelfclient.GelfMessage;
+import org.graylog2.gelfclient.GelfMessageBuilder;
+import org.graylog2.gelfclient.GelfMessageLevel;
+import org.graylog2.gelfclient.GelfTransports;
+import org.graylog2.gelfclient.transport.GelfTransport;
 import org.sakaiproject.authz.api.SecurityAdvisor;
 import org.sakaiproject.authz.api.SecurityService;
+import org.sakaiproject.component.api.ServerConfigurationService;
 import org.sakaiproject.entity.api.EntityManager;
 import org.sakaiproject.entity.api.Reference;
 import org.sakaiproject.event.api.Event;
@@ -38,6 +47,7 @@ import org.sakaiproject.event.api.UsageSessionService;
 import org.sakaiproject.time.api.Time;
 import org.sakaiproject.time.api.TimeService;
 import org.sakaiproject.tool.api.Placement;
+import org.sakaiproject.tool.api.Session;
 import org.sakaiproject.tool.api.SessionManager;
 import org.sakaiproject.tool.api.ToolManager;
 import org.sakaiproject.user.api.User;
@@ -45,6 +55,10 @@ import org.sakaiproject.user.api.User;
 /** BaseEventTrackingService is the base implmentation for the EventTracking service. */
 @Slf4j
 public abstract class BaseEventTrackingService implements EventTrackingService {
+
+  protected GelfTransport gelfTransport;
+  protected GelfMessageBuilder gelfBuilder;
+
   /** An observable object helper. */
   protected MyObservable m_observableHelper = new MyObservable();
 
@@ -131,8 +145,44 @@ public abstract class BaseEventTrackingService implements EventTrackingService {
   /** @return the TimeService collaborator. */
   protected abstract TimeService timeService();
 
+  /** @return the ServerConfigurationService collaborator. */
+  protected abstract ServerConfigurationService serverConfigurationService();
+
   /** Final initialization, once all dependencies are set. */
   public void init() {
+    // set up GELF logging interface, if enabled
+    Boolean gelfEnabled =
+        (serverConfigurationService() != null)
+            && serverConfigurationService().getBoolean("event.log.gelf.enabled", false);
+    if (gelfEnabled) {
+      log.debug("Setting up GELF logger");
+      String gelfHost = serverConfigurationService().getString("event.log.gelf.host", "");
+      Integer gelfPort = serverConfigurationService().getInt("event.log.gelf.port", 0);
+      String gelfFacility =
+          serverConfigurationService().getString("event.log.gelf.facility", "event");
+      String gelfProdStatus =
+          serverConfigurationService().getString("event.log.gelf.prodstatus", "none");
+      try {
+        GelfConfiguration gelfConfig =
+            new GelfConfiguration(gelfHost, gelfPort)
+                .transport(GelfTransports.UDP)
+                .connectTimeout(5000)
+                .reconnectDelay(1000)
+                .sendBufferSize(32768);
+        gelfTransport = GelfTransports.create(gelfConfig);
+        gelfBuilder =
+            new GelfMessageBuilder(
+                    "", serverConfigurationService().getString("serverId", "unknown"))
+                .level(GelfMessageLevel.INFO)
+                .additionalField("facility", gelfFacility)
+                .additionalField("ProdStatus", gelfProdStatus);
+      } catch (Exception e) {
+        log.warn("Failed to initialize GELF logger", e);
+      }
+    } else {
+      log.debug("GELF logger disabled");
+    }
+
     log.info(this + ".init()");
   }
 
@@ -144,6 +194,8 @@ public abstract class BaseEventTrackingService implements EventTrackingService {
 
   /** Final cleanup. */
   public void destroy() {
+    if (gelfTransport != null) gelfTransport.stop();
+
     log.info(this + ".destroy()");
   }
 
@@ -247,14 +299,43 @@ public abstract class BaseEventTrackingService implements EventTrackingService {
 
     // post for the session "thread" user
     else {
+      String eid = "-";
       id = sessionManager().getCurrentSessionUserId();
       if (id == null) {
-        id = UNKNOWN_USER;
+        id = "-";
+      } else {
+        Session currSession = sessionManager().getCurrentSession();
+        eid = (currSession != null) ? currSession.getUserEid() : UNKNOWN_USER;
       }
-
       be.setUserId(id);
+      be.setUserEid(eid);
     }
 
+    String hid = sessionManager().getCurrentSession().getId();
+    if (hid != null) {
+      be.setHttpSessionId(hid);
+    } else {
+      be.setHttpSessionId("-");
+    }
+
+    if (sessionManager().getCurrentSession() != null
+        && usageSessionService().getSession(id) != null) {
+      if (!sessionManager()
+          .getCurrentSession()
+          .getUserId()
+          .equals(usageSessionService().getSession(id).getUserId())) {
+        be.setSuUserId(usageSessionService().getSession(id).getUserId());
+        be.setSuUserEid(usageSessionService().getSession(id).getUserEid());
+      } else {
+        be.setSuUserId("-");
+        be.setSuUserEid("-");
+      }
+    } else {
+      be.setSuUserId("-");
+      be.setSuUserEid("-");
+    }
+
+    logEvent(be);
     postEvent(be);
   }
 
@@ -266,11 +347,15 @@ public abstract class BaseEventTrackingService implements EventTrackingService {
    */
   public void post(Event event, UsageSession session) {
     BaseEvent be = ensureBaseEvent(event);
-    String id = UNKNOWN_USER;
+    String id = "-";
     if (session != null) id = session.getId();
 
     be.setSessionId(id);
+    be.setHttpSessionId("-");
+    be.setSuUserId("-");
+    be.setSuUserEid("-");
 
+    logEvent(be);
     postEvent(be);
   }
 
@@ -282,10 +367,20 @@ public abstract class BaseEventTrackingService implements EventTrackingService {
    */
   public void post(Event event, User user) {
     BaseEvent be = ensureBaseEvent(event);
-    String id = UNKNOWN_USER;
-    if (user != null) id = user.getId();
+    String id = "-";
+    String eid = "-";
+    if (user != null) {
+      id = user.getId();
+      eid = user.getEid();
+    }
 
     be.setUserId(id);
+    be.setUserEid(eid);
+
+    be.setSessionId("-");
+    be.setHttpSessionId("-");
+    be.setSuUserId("-");
+    be.setSuUserEid("-");
 
     // establish a security advisor if the user id is set on the event.  this ensures that
     // false permission exceptions aren't encountered during an event refiring.
@@ -295,15 +390,36 @@ public abstract class BaseEventTrackingService implements EventTrackingService {
       securityService().pushAdvisor(newResourceAdvisor(be.getUserId()));
     }
 
+    logEvent(be);
     postEvent(be);
 
     // if an advisor was used, pop it off.
     if (useAdvisor) securityService().popAdvisor();
   }
 
+  /**
+   * Send events to log aggregation server in GELF format
+   *
+   * @param event The event object
+   */
+  private void logEvent(Event event) {
+    if ((gelfTransport == null) || (gelfBuilder == null)) return;
+
+    BaseEvent be = ensureBaseEvent(event);
+    try {
+      GelfMessage msg = gelfBuilder.message(be.toString()).additionalFields(be.toMap()).build();
+      if (!gelfTransport.trySend(msg)) {
+        log.warn("Failed to send event to log server; queue full");
+      }
+    } catch (Exception e) {
+      log.warn("Failed to send event to log server", e);
+    }
+  }
+
   public void delay(Event event, Time fireTime) {
     Time now = timeService().newTime();
     if (fireTime == null || fireTime.before(now)) {
+      logEvent(event);
       postEvent(event);
     } else {
       if (delayHandler != null) {
@@ -322,6 +438,7 @@ public abstract class BaseEventTrackingService implements EventTrackingService {
         delayHandler.createDelay(event, id, fireTime);
       } else {
         log.warn("Unable to create delayed event because delay handler is unset.  Firing now.");
+        logEvent(event);
         postEvent(event);
       }
     }
@@ -473,8 +590,20 @@ public abstract class BaseEventTrackingService implements EventTrackingService {
     /** The Event's session id string. May be null. */
     protected String sessionId = null;
 
+    /** The Event's http-session id string. May be null. */
+    protected String httpSessionId = null;
+
     /** The Event's user id string. May be null. */
     protected String userId = null;
+
+    /** The Event's su user id string. May be null. */
+    protected String suUserId = null;
+
+    /** The Event's user eid string. May be null. */
+    private String userEid = null;
+
+    /** The Event's su user eid string. May be null. */
+    private String suUserEid = null;
 
     /** The Event's modify flag (true if the event caused a resource modification). */
     protected boolean modify = false;
@@ -525,10 +654,15 @@ public abstract class BaseEventTrackingService implements EventTrackingService {
 
       // KNL-997
       String uId = sessionManager().getCurrentSessionUserId();
+      String uEid = UNKNOWN_USER;
       if (uId == null) {
         uId = UNKNOWN_USER;
+      } else {
+        Session currSession = sessionManager().getCurrentSession();
+        uEid = (currSession != null) ? currSession.getUserEid() : UNKNOWN_USER;
       }
       setUserId(uId);
+      setUserEid(uEid);
     }
 
     /**
@@ -669,6 +803,19 @@ public abstract class BaseEventTrackingService implements EventTrackingService {
     }
 
     /**
+     * Set the http-session id.
+     *
+     * @param id The httpSession id string.
+     */
+    protected void setHttpSessionId(String id) {
+      if ((id != null) && (id.length() > 0)) {
+        httpSessionId = id;
+      } else {
+        httpSessionId = null;
+      }
+    }
+
+    /**
      * Set the user id.
      *
      * @param id The user id string.
@@ -681,18 +828,82 @@ public abstract class BaseEventTrackingService implements EventTrackingService {
       }
     }
 
+    /**
+     * Set the user id.
+     *
+     * @param id The user id string.
+     */
+    protected void setSuUserId(String id) {
+      if ((id != null) && (id.length() > 0)) {
+        suUserId = id;
+      } else {
+        suUserId = null;
+      }
+    }
+
+    /**
+     * Set the user eid.
+     *
+     * @param eid The user eid string.
+     */
+    protected void setUserEid(String eid) {
+      if ((eid != null) && (eid.length() > 0)) {
+        userEid = eid;
+      } else {
+        userEid = null;
+      }
+    }
+
+    /**
+     * Set the user eid.
+     *
+     * @param eid The user eid string.
+     */
+    protected void setSuUserEid(String eid) {
+      if ((eid != null) && (eid.length() > 0)) {
+        suUserEid = eid;
+      } else {
+        suUserEid = null;
+      }
+    }
+
     /** @return A representation of this event's values as a string. */
     public String toString() {
-      return this.seq
-          + ":"
+      return (this.seq != 0 ? (this.seq + " : ") : "")
           + getEvent()
-          + "@"
+          + " @ "
           + getResource()
-          + "["
+          + " ["
           + (getModify() ? "m" : "a")
           + ", "
           + getPriority()
           + "]";
+    }
+
+    /** @return A representation of this event as a Map of strings to objects. */
+    public Map<String, Object> toMap() {
+      Map<String, Object> map = new HashMap<>();
+
+      try {
+        if (this.seq != 0) map.put("seq", this.seq);
+        map.put("event", getEvent());
+        map.put("resource", getResource());
+        map.put("modification", getModify());
+        map.put("priority", getPriority());
+        if (getUserId() != null) {
+          map.put("userId", getUserId());
+          if (getUserEid() != null) map.put("userEid", getUserEid());
+        }
+        if (getSessionId() != null) map.put("uSessionId", getSessionId());
+        if (getHttpSessionId() != null) map.put("sessionId", getHttpSessionId());
+        if (getSuUserId() != null) map.put("suUserId", getSuUserId());
+        if (getSuUserEid() != null) map.put("suUserEid", getSuUserEid());
+        if (this.time != null) map.put("date", this.time);
+      } catch (Exception e) {
+        log.warn("Error creating map version of event", e);
+      }
+
+      return map;
     }
 
     public Date getEventTime() {

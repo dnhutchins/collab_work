@@ -34,6 +34,7 @@ import org.apache.commons.fileupload.FileUploadException;
 import org.apache.commons.fileupload.disk.DiskFileItemFactory;
 import org.apache.commons.fileupload.servlet.ServletFileUpload;
 import org.apache.commons.lang3.math.NumberUtils;
+import org.apache.log4j.MDC;
 import org.sakaiproject.cluster.api.ClusterNode;
 import org.sakaiproject.cluster.api.ClusterService;
 import org.sakaiproject.cluster.api.ClusterService.Status;
@@ -512,6 +513,44 @@ public class RequestFilter implements Filter {
           // make sure we have a session
           Session s = assureSession(req, resp);
 
+          // insert info into log4j MDC
+          MDC.put("requestIP", req.getRemoteAddr());
+          if (s != null) {
+            MDC.put("sessionId", s.getId());
+            req.setAttribute("sessionId", s.getId());
+            UsageSession us = (UsageSession) s.getAttribute(UsageSessionService.USAGE_SESSION_KEY);
+            if (us != null) {
+              if (us.getId() != null) {
+                req.setAttribute("uSessionId", us.getId());
+                MDC.put("uSessionId", us.getId());
+              }
+              if (!s.getUserId().equals(us.getUserId())) {
+                MDC.put("suUserId", us.getUserId());
+                req.setAttribute("suUserId", us.getUserId());
+                MDC.put("suUserEid", us.getUserEid());
+                req.setAttribute("suUserEid", us.getUserEid());
+              } else {
+                MDC.put("suUserId", "-");
+                MDC.put("suUserEid", "-");
+              }
+            } else {
+              MDC.put("suUserId", "-");
+              MDC.put("suUserEid", "-");
+            }
+            if (s.getUserId() != null) {
+              MDC.put("userId", s.getUserId());
+              req.setAttribute("useruid", s.getUserId());
+            } else {
+              MDC.put("userId", "-");
+            }
+            if (s.getUserEid() != null) {
+              MDC.put("userEid", s.getUserEid());
+              req.setAttribute("username", s.getUserEid());
+            } else {
+              MDC.put("userEid", "-");
+            }
+          }
+
           // pre-process request
           req = preProcessRequest(s, req);
 
@@ -594,6 +633,7 @@ public class RequestFilter implements Filter {
           // clear any bound current values
           threadLocalManager.clear();
           cleared = true;
+          MDC.clear();
         }
       }
 
