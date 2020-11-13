@@ -38,7 +38,7 @@
 		<entry key="enrollmentStatusToSiteRole">
 			<map>
 				<entry key="enrolled" value="Student"/>
-				<entry key="wait" value="Student"/>
+				<entry key="waiting" value="Waitlisted Student"/>
 				<entry key="former" value="Former Student"/>
 			</map>
 		</entry>
