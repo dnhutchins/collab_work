@@ -21,6 +21,7 @@ public class EppnSamlFilter implements SAMLUserDetailsService {
   @Override
   public Object loadUserBySAML(SAMLCredential cred) throws UsernameNotFoundException {
     // https://www.incommon.org/federation/attributesummary.html
-    return cred.getAttributeAsString("urn:oid:1.3.6.1.4.1.5923.1.1.1.6");
+    // original attribute was urn:oid:1.3.6.1.4.1.5923.1.1.1.6
+    return cred.getAttributeAsString("urn:oid:0.9.2342.19200300.100.1.1");
   }
 }
