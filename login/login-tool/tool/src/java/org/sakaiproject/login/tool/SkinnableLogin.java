@@ -384,18 +384,21 @@ public class SkinnableLogin extends HttpServlet implements Login {
       credentials.setSessionId(session.getId());
 
       boolean enabled2FA = serverConfigurationService.getBoolean("login.duo.enabled", false);
-      boolean use2FA = !credentials.getIdentifier().equals("") && enabled2FA;
+      String credEid = credentials.getIdentifier();
+      String credPw = credentials.getPassword();
+      boolean isEidEmpty = (credEid == null) || (credEid.length() == 0);
+      boolean isPwEmpty = (credPw == null) || (credPw.length() == 0);
+      boolean use2FA = enabled2FA && !isEidEmpty && !isPwEmpty;
+
       try {
         if (use2FA) {
-          User userobj = userDirectoryService.getUserByEid(credentials.getIdentifier());
+          User userobj = userDirectoryService.getUserByEid(credEid);
           use2FA = securityService.isSuperUser(userobj.getId());
         }
       } catch (Exception e) {
       }
       if (use2FA) {
-        User authUser =
-            userDirectoryService.authenticate(
-                credentials.getIdentifier(), credentials.getPassword(), true);
+        User authUser = userDirectoryService.authenticate(credEid, credPw, true);
         if (authUser != null) {
           log.debug("2FA required, primary authentication succeeded");
           session.setAttribute("duo2FA_credentials", credentials);
