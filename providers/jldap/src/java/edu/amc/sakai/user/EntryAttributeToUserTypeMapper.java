@@ -58,6 +58,12 @@ public class EntryAttributeToUserTypeMapper implements UserTypeMapper {
   private String defaultSakaiUserType;
 
   /**
+   * Whether to force attribute value to lower case before mapping it to a user type. Applies only
+   * in attribute value as key to a map, not if it is used literally as the user type.
+   */
+  private boolean forceAttributeValueAsKeyToLowerCase = false;
+
+  /**
    * Maps the attribute values associated with the specified <code>LDAPEntry</code> to a Sakai user
    * type. {@link #setLogicalAttributeName(String)} defines the attribute name to consult. {@link
    * #setAttributeValueToSakaiUserTypeMap(Map)} controls the attribute value mappings. {@link
@@ -173,8 +179,8 @@ public class EntryAttributeToUserTypeMapper implements UserTypeMapper {
   }
 
   /**
-   * Effectively the same as <code>getAttributeValueToSakaiUserTypeMap().get(attrValue)</code>.
-   * Returns <code>null</code> if no mapping has been assigned.
+   * Effectively the same as <code>getAttributeValueToSakaiUserTypeMap().get(attrValue)</code>,
+   * except for possibly lowercased key. Returns <code>null</code> if no mapping has been assigned.
    *
    * @param attrValue the attribute value to map
    * @return the mapped value or <code>null</code> if no map or mapping
@@ -183,7 +189,9 @@ public class EntryAttributeToUserTypeMapper implements UserTypeMapper {
     if (attributeValueToSakaiUserTypeMap == null) {
       return null;
     }
-
+    if (forceAttributeValueAsKeyToLowerCase) {
+      attrValue = attrValue.toLowerCase();
+    }
     return attributeValueToSakaiUserTypeMap.get(attrValue);
   }
 
@@ -271,5 +279,26 @@ public class EntryAttributeToUserTypeMapper implements UserTypeMapper {
   public void setReturnLiteralAttributeValueIfNoMapping(
       boolean returnLiteralAttributeValueIfNoMapping) {
     this.returnLiteralAttributeValueIfNoMapping = returnLiteralAttributeValueIfNoMapping;
+  }
+
+  /**
+   * Retrieve whether the attribute value should be made lowercase before mapping to a user type.
+   *
+   * @see #setForceAttributeValueAsKeyToLowerCase()
+   * @return the case to convert to, either lower or upper. Any other value is undefined.
+   */
+  public boolean isForceAttributeValueAsKeyToLowerCase() {
+    return forceAttributeValueAsKeyToLowerCase;
+  }
+
+  /**
+   * Assign whether the attribute value should be made lowercase before mapping to a user type.
+   *
+   * @see #isForceAttributeValueAsKeyToLowerCase()
+   * @param forceAttributeValueAsKeyToLowerCase whether the attribute value should be made lowercase
+   *     before mapping to a user type.
+   */
+  public void setForceAttributeValueAsKeyToLowerCase(boolean forceAttributeValueAsKeyToLowerCase) {
+    this.forceAttributeValueAsKeyToLowerCase = forceAttributeValueAsKeyToLowerCase;
   }
 }
