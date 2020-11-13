@@ -3,7 +3,7 @@
     xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
     xsi:schemaLocation="http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans.xsd">
 
-	<bean id="org.sakaiproject.user.api.UserDirectoryProvider2"
+	<bean id="org.sakaiproject.user.api.UserDirectoryProvider.JLDAP"
 		class="edu.amc.sakai.user.RetryingJLDAPDirectoryProvider" init-method="init"
 		destroy-method="destroy">
 		
@@ -118,9 +118,9 @@
 		      short-circuits that process and refuses all authN
 		      attempts.  Defaults to 
 		      JLDAPDirectoryProvider.DEFAULT_ALLOW_AUTHENTICATION  -->
-		<!--  property name="allowAuthentication">
-			<value>true</value>
-		</property -->
+		<property name="allowAuthentication">
+			<value>false</value>
+		</property>
 		
 		<!-- SAK-2947 this config closes the client connection proactively before either f5 or firewall closes it, 
 			and also does a preliminary "ping" search to test if the connection is still alive before every actual user search. -->
@@ -378,20 +378,4 @@
 		
 	<!-- /// End Sample UserTypeMapper Beans /// -->
 	
-	<bean id="org.sakaiproject.user.api.UserDirectoryProvider"
-		class="edu.virginia.sakai.providers.Pc4DavDirectoryProvider"
-		init-method="init"
-		destroy-method="destroy">
-
-		<property name="wrappedDirectoryProvider"><ref bean="org.sakaiproject.user.api.UserDirectoryProvider2"/></property>
-		<property name="pubcookieLoginServerUrl"><value>https://netbadge.virginia.edu/</value></property>
-		<property name="useridParmName"><value>user</value></property>
-		<property name="passwordParmName"><value>pass</value></property>
-		<property name="replyParmName"><value>reply</value></property>
-		<property name="replyParmValue"><value>1</value></property>
-		<property name="requiredCookieName"><value>pubcookie_l</value></property>
-		<property name="connectionTimeout"><value>30000</value></property>
-		<property name="duoCheckXPath"><value>/body//form[@id='duo_form']</value></property>
-	</bean>
-
 </beans>

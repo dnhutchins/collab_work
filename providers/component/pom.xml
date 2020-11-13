@@ -40,17 +40,17 @@
 			<groupId>org.sakaiproject</groupId>
 			<artifactId>sakai-coursemanagement-authz-provider-impl</artifactId>
 		</dependency>
-		<!-- dependency>
+		<dependency>
 			<groupId>org.sakaiproject</groupId>
 			<artifactId>sakai-federating-provider</artifactId>
-		</dependency -->
+		</dependency>
 		<!-- dependency>
 			<groupId>org.sakaiproject</groupId>
 			<artifactId>sakai-allhands-provider</artifactId>
 		</dependency -->
  		<dependency>
  			<groupId>org.sakaiproject</groupId>
- 			<artifactId>sakai-pc4dav-provider</artifactId>
+ 			<artifactId>sakai-jwt-provider</artifactId>
  		</dependency>
  		<dependency>
  			<groupId>commons-httpclient</groupId>

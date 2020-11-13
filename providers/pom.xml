@@ -24,7 +24,7 @@
     <module>openldap</module>
     <module>sample</module>
     <module>unboundid</module>
-    <module>pc4dav</module>
+    <module>jwt</module>
   </modules>
 
 
@@ -81,11 +81,11 @@
         <version>${project.version}</version>
 <!-- <scope>test</scope> removed to fix build - Chuck -->
       </dependency>
-     <dependency>
-       <groupId>org.sakaiproject</groupId>
-       <artifactId>sakai-pc4dav-provider</artifactId>
-       <version>11.2</version>
-     </dependency>
+      <dependency>
+        <groupId>org.sakaiproject</groupId>
+        <artifactId>sakai-jwt-provider</artifactId>
+        <version>${project.version}</version>
+      </dependency>
     </dependencies>
   </dependencyManagement>
 </project>

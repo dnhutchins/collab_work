@@ -45,7 +45,7 @@
     <sakai.jsoup.version>1.12.1</sakai.jsoup.version>
     <sakai.woodstox.version>5.2.1</sakai.woodstox.version>
     <sakai.stax2.version>4.2</sakai.stax2.version>
-    <sakai.java.jwt.version>3.1.0</sakai.java.jwt.version>
+    <sakai.java.jwt.version>3.3.0</sakai.java.jwt.version>
     <sakai.jstl.version>1.2</sakai.jstl.version>
     <sakai.lombok.version>1.18.10</sakai.lombok.version>
     <sakai.lucene.version>4.10.4</sakai.lucene.version>

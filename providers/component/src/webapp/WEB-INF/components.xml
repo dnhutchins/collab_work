@@ -183,28 +183,33 @@
 	</bean>
 -->
 
-<!-- Uncomment and configure to use the Federating UserDirectoryProvider.
+<!-- Uncomment and configure to use the Federating UserDirectoryProvider. -->
+
+	<bean
+		id="org.sakaiproject.user.api.UserDirectoryProvider.JWT"
+		class="org.sakaiproject.provider.user.JWTDirectoryProvider"
+		init-method="init" destroy-method="destroy">
+	</bean>
 
    <bean
   		id="org.sakaiproject.user.api.UserDirectoryProvider"
   		class="org.sakaiproject.provider.user.FilterUserDirectoryProvider"
   		init-method="init" destroy-method="destroy">
   		<property name="myProvider">
-  			<ref bean="org.sakaiproject.user.api.UserDirectoryProvider.provider1" />
+			<ref bean="org.sakaiproject.user.api.UserDirectoryProvider.JLDAP" />
   		</property>
   		<property name="nextProvider">
-  			<ref bean="org.sakaiproject.user.api.UserDirectoryProvider.chain1" />
+			<ref bean="org.sakaiproject.user.api.UserDirectoryProvider.chain.1" />
   		</property>
   	</bean>
   	<bean
-  		id="org.sakaiproject.user.api.UserDirectoryProvider.chain1"
+		id="org.sakaiproject.user.api.UserDirectoryProvider.chain.1"
   		class="org.sakaiproject.provider.user.FilterUserDirectoryProvider"
   		init-method="init" destroy-method="destroy">
   		<property name="myProvider">
-  			<ref bean="org.sakaiproject.user.api.UserDirectoryProvider.provider2" />
+			<ref bean="org.sakaiproject.user.api.UserDirectoryProvider.JWT" />
   		</property>
   	</bean>
- -->
 
 	<bean id="org.sakaiproject.user.detail.ValueEncryptionUtilities"
 		  class="org.sakaiproject.user.detail.ValueEncryptionUtilities"

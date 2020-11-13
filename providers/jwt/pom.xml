@@ -4,12 +4,12 @@
 <parent>
   <artifactId>providers-base</artifactId>
   <groupId>org.sakaiproject</groupId>
-  <version>11.2</version>
+  <version>20.1</version>
   <relativePath>../pom.xml</relativePath>
 </parent>
-<name>sakai-pc4dav-provider</name>
+<name>sakai-jwt-provider</name>
 <groupId>org.sakaiproject</groupId>
-<artifactId>sakai-pc4dav-provider</artifactId>
+<artifactId>sakai-jwt-provider</artifactId>
 <packaging>jar</packaging>
 <properties>
   <deploy.target/>
@@ -22,22 +22,16 @@
   </dependency>
   <dependency>
     <groupId>org.sakaiproject.kernel</groupId>
+    <artifactId>sakai-kernel-util</artifactId>
+  </dependency>
+  <dependency>
+    <groupId>org.sakaiproject.kernel</groupId>
     <artifactId>sakai-component-manager</artifactId>
   </dependency>
   <dependency>
     <groupId>commons-logging</groupId>
     <artifactId>commons-logging</artifactId>
     <version>1.0.4</version>
-  </dependency>
-  <dependency>
-    <groupId>commons-httpclient</groupId>
-    <artifactId>commons-httpclient</artifactId>
-    <version>3.0.1</version>
-  </dependency>
-  <dependency>
-    <groupId>net.sourceforge.htmlcleaner</groupId>
-    <artifactId>htmlcleaner</artifactId>
-    <version>2.18</version>
   </dependency>
 </dependencies>
 
