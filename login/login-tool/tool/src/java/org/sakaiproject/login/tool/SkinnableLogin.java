@@ -133,6 +133,11 @@ public class SkinnableLogin extends HttpServlet implements Login {
   )
   protected void doGet(HttpServletRequest req, HttpServletResponse res)
       throws ServletException, IOException {
+    log.debug(
+        "doGet() contextPath="
+            + req.getContextPath()
+            + " containerLogin="
+            + req.getParameter("containerLogin"));
     // get the session
     Session session = SessionManager.getCurrentSession();
 
@@ -143,7 +148,11 @@ public class SkinnableLogin extends HttpServlet implements Login {
     String option = req.getPathInfo();
 
     // maybe we don't want to do the container this time
-    boolean skipContainer = false;
+    boolean skipContainer = true;
+    if ("true".equals(req.getParameter("containerLogin"))) {
+      // user has explicitly chosen sso container login from gateway or xlogin page
+      skipContainer = false;
+    }
 
     // flag for whether we should show the auth choice page
     boolean showAuthChoice = false;
@@ -156,7 +165,6 @@ public class SkinnableLogin extends HttpServlet implements Login {
     // look for the extreme login (i.e. to skip container checks)
     else if ("/xlogin".equals(option)) {
       option = "/login";
-      skipContainer = true;
     }
 
     // get the parts (the first will be "", second will be "login" or "logout")
@@ -298,6 +306,11 @@ public class SkinnableLogin extends HttpServlet implements Login {
    */
   protected void doPost(HttpServletRequest req, HttpServletResponse res)
       throws ServletException, IOException {
+    log.debug(
+        "doPost() contextPath="
+            + req.getContextPath()
+            + " containerLogin="
+            + req.getParameter("containerLogin"));
     // Present the xlogin template
     LoginRenderContext rcontext = startPageContext(null, req, res);
 
@@ -470,6 +483,40 @@ public class SkinnableLogin extends HttpServlet implements Login {
 
     rcontext.put("eid", eid);
     rcontext.put("password", pw);
+
+    String escapeToContainerLogin = rb.getString("xlogin.escapeToContainerLogin");
+    if ((escapeToContainerLogin != null) && !"".equals(escapeToContainerLogin)) {
+      rcontext.put("escapeToContainerLogin", escapeToContainerLogin);
+
+      String returnUrl = response.encodeURL(Web.returnUrl(request, null));
+      String queryString = request.getQueryString();
+      if (queryString == null) {
+        queryString = "";
+      }
+      if ("".equals(queryString)) {
+      } else {
+        queryString += "&";
+      }
+      queryString += "containerLogin=true";
+      String containerLoginLink = response.encodeURL(returnUrl + "?" + queryString);
+      log.debug(
+          "startPageContext() containerLoginLink="
+              + containerLoginLink
+              + " (used in sso login link)");
+      rcontext.put("containerLoginLink", containerLoginLink);
+
+      String loginEnterprise = rb.getString("enterprise.abbrev");
+      if ((loginEnterprise == null) || "".equals(loginEnterprise)) {
+        loginEnterprise = "enterprise";
+      }
+      rcontext.put("loginEnterpriseWording", loginEnterprise);
+
+      String loginSSO = rb.getString("sso.brand");
+      if ((loginSSO == null) || "".equals(loginSSO)) {
+        loginSSO = "single-signon";
+      }
+      rcontext.put("loginSSOWording", loginSSO);
+    }
 
     return rcontext;
   }

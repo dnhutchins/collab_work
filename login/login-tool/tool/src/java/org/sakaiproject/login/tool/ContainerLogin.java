@@ -82,6 +82,11 @@ public class ContainerLogin extends HttpServlet {
    */
   protected void doGet(HttpServletRequest req, HttpServletResponse res)
       throws ServletException, IOException {
+    log.debug(
+        "doGet() contextPath="
+            + req.getContextPath()
+            + " containerLogin="
+            + req.getParameter("containerLogin"));
     // get the session
     Session session = SessionManager.getCurrentSession();
 

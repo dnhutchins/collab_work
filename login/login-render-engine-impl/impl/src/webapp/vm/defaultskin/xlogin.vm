@@ -18,6 +18,16 @@
         		<div class="alertMessage" role="alert">${notify}</div>
         	#end
     		<fieldset>	
+   			#if ("true" == ${escapeToContainerLogin})
+   				<div>
+   					<h3>${loginEnterpriseWording} users</h3>
+   					<a href="${containerLoginLink}">Log in with ${loginSSOWording} (click here).</a>
+   				</div>
+   				<div>
+   					<h3>Other users</h3>
+   					<span style="color:black">Log in here:</span>
+   				</div>
+   			#end
     			<label for="eid">${loginEidWording}</label>
     			<input name="eid" id="eid" value="${eid}" type="text" autocomplete="username" size="15"/>
     			<label for="pw">${loginPwWording}</label>
