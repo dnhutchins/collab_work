@@ -304,6 +304,11 @@ public class SakaiProxyImpl implements SakaiProxy {
   }
 
   /** {@inheritDoc} */
+  public List<User> getUsersByEids(List<String> userIds) {
+    return userDirectoryService.getUsersByEids(userIds);
+  }
+
+  /** {@inheritDoc} */
   @Override
   public List<String> getUuids(final List<User> users) {
     final List<String> uuids = new ArrayList<String>();

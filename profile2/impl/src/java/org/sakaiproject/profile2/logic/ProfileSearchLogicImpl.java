@@ -209,7 +209,7 @@ public class ProfileSearchLogicImpl implements ProfileSearchLogic {
     }
 
     // get list of invisible users as Users
-    List<User> invisibleUsers = sakaiProxy.getUsers(sakaiProxy.getInvisibleUsers());
+    List<User> invisibleUsers = sakaiProxy.getUsersByEids(sakaiProxy.getInvisibleUsers());
     if (invisibleUsers.isEmpty()) {
       return users;
     }

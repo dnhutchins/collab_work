@@ -174,6 +174,14 @@ public interface SakaiProxy {
   public List<User> getUsers(List<String> userUuids);
 
   /**
+   * Get a list of Users for the given userEids
+   *
+   * @param userEids uuids
+   * @return List<User>
+   */
+  public List<User> getUsersByEids(List<String> userUuids);
+
+  /**
    * Get a list of uuids for each of the given Users
    *
    * @param users Users
