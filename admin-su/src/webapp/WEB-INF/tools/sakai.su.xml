@@ -6,5 +6,6 @@
         description="Tool for logging in as another user."
         accessSecurity="tool">
      <category name="sakai.admin" />
+     <configuration name="reset.button" value="false" type="final" />
   </tool>
 </registration>
