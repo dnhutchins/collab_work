@@ -119,6 +119,17 @@ public class ProfileImageLogicImpl implements ProfileImageLogic {
         }
         return profileImage;
       }
+      // normally I'd add this to the above check as an "OR" but in the interest of speed, I only
+      // want to do this
+      // check if I really have to (so if the previous one succeeds)
+      log.debug(
+          "checking if user: "
+              + currentUserId
+              + " shares an official roster with requested person's photo");
+      if (!sakaiProxy.isStudentOnInstructorRoster(currentUserId, userUuid, siteId)) {
+        profileImage.setExternalImageUrl(defaultImageUrl);
+        return profileImage;
+      }
     }
 
     // otherwise get official image

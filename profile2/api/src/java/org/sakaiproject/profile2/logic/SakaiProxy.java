@@ -1000,6 +1000,17 @@ public interface SakaiProxy {
   public boolean isProfileImageImportEnabled();
 
   /**
+   * Does the current user share a roster with the user whose official photo is being requested?
+   *
+   * <p>custom permission added by UVa SAK-4344
+   *
+   * <p>checking against official data from course-management
+   *
+   * @return true or false
+   */
+  public boolean isStudentOnInstructorRoster(String instructorId, String studentId, String siteId);
+
+  /**
    * Is the profile2.menu.enabled flag set in sakai.properties? If not set, defaults to true.
    *
    * <p>If enabled, the profile sub-sections will be displayed. This setting controls the display of

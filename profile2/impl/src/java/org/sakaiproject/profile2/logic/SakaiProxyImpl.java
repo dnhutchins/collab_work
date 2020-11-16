@@ -16,10 +16,13 @@ package org.sakaiproject.profile2.logic;
 import java.net.URLEncoder;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collection;
 import java.util.Collections;
 import java.util.HashMap;
+import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import lombok.Setter;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
@@ -32,6 +35,8 @@ import org.sakaiproject.component.api.ServerConfigurationService;
 import org.sakaiproject.content.api.ContentHostingService;
 import org.sakaiproject.content.api.ContentResource;
 import org.sakaiproject.content.api.ContentResourceEdit;
+import org.sakaiproject.coursemanagement.api.CourseManagementService;
+import org.sakaiproject.coursemanagement.api.Membership;
 import org.sakaiproject.email.api.EmailService;
 import org.sakaiproject.emailtemplateservice.model.RenderedTemplate;
 import org.sakaiproject.emailtemplateservice.service.EmailTemplateService;
@@ -48,6 +53,7 @@ import org.sakaiproject.id.api.IdManager;
 import org.sakaiproject.profile2.model.MimeTypeByteArray;
 import org.sakaiproject.profile2.util.ProfileConstants;
 import org.sakaiproject.profile2.util.ProfileUtils;
+import org.sakaiproject.site.api.Group;
 import org.sakaiproject.site.api.Site;
 import org.sakaiproject.site.api.SiteService;
 import org.sakaiproject.site.api.SiteService.SelectionType;
@@ -68,6 +74,12 @@ import org.sakaiproject.user.api.UserNotDefinedException;
  */
 @Slf4j
 public class SakaiProxyImpl implements SakaiProxy {
+
+  private CourseManagementService cmService;
+
+  public void setCmService(CourseManagementService cmService) {
+    this.cmService = cmService;
+  }
 
   /** {@inheritDoc} */
   @Override
@@ -1509,6 +1521,142 @@ public class SakaiProxyImpl implements SakaiProxy {
   @Override
   public boolean isUserMyWorkspace(final String siteId) {
     return this.siteService.isUserSite(siteId);
+  }
+
+  /** {@inheritDoc} */
+  public boolean isStudentOnInstructorRoster(String instructorId, String studentId, String siteId) {
+
+    // same ID? return true?
+
+    String instructorEid = getUserEid(instructorId);
+    String studentEid = getUserEid(studentId);
+
+    log.debug(
+        "***** checking student/roster pairing for "
+            + instructorEid
+            + " and "
+            + studentEid
+            + " from site "
+            + siteId);
+
+    // get list of site realm groups the student belongs to (to restrict CM query)
+    Collection<Group> studentGroups = getSite(siteId).getGroupsWithMember(studentId);
+
+    // ***** NOTE: also query instr groups, compare sizes and iter through smaller of two (for
+    // performance)?
+
+    if (cmService == null) {
+      log.error("cmService coming back null! oh noes!");
+      return false;
+    }
+
+    if (studentGroups != null) {
+      // loop through groups and fetch associated CmSection objects
+      Iterator<Group> groupIter = studentGroups.iterator();
+      while (groupIter.hasNext()) {
+
+        Group studentGroup = groupIter.next();
+        String providerId = studentGroup.getProviderGroupId();
+
+        if (providerId != null) {
+          log.debug("Checking sectionEid: " + providerId);
+          // go through CM-apis to verify student/instr relationship
+          // ***** NOTE: faster perhaps to directly query database?
+
+          if (cmService.isSectionDefined(providerId)) {
+            boolean instrFound = false;
+            boolean studentFound = false;
+
+            try {
+
+              // get section memberships (provider IDs are section EIDs)
+              Set<Membership> cmSectionMembers = cmService.getSectionMemberships(providerId);
+
+              if (cmSectionMembers != null) {
+                // if instructor is member, continue
+                log.debug("Testing membership of " + instructorEid + " in " + providerId);
+                Iterator<Membership> memberIter = cmSectionMembers.iterator();
+                while (memberIter.hasNext()) {
+
+                  try {
+
+                    Membership member = memberIter.next();
+                    if (instructorEid.equals(member.getUserId())) {
+                      instrFound = true;
+                      log.debug("*** HIT! " + instructorEid + " is a member of " + providerId);
+                    }
+
+                    if (studentEid.equals(member.getUserId())) {
+                      studentFound = true;
+                      log.debug("*** HIT! " + studentEid + " is a member of " + providerId);
+                    }
+
+                    if (instrFound && studentFound) {
+                      return true;
+                    }
+
+                  } catch (NullPointerException npe2) {
+                    log.info("Caught NPE while processing memberships: ");
+                    npe2.printStackTrace();
+                  }
+                }
+
+                // if we found the instructor in the members list, but not the other, check
+                // enrollments
+                if (instrFound) {
+
+                  try {
+
+                    // if student is enrollment in same section, continue
+                    studentFound =
+                        cmService.isEnrolled(
+                            studentEid,
+                            cmService.getSection(providerId).getEnrollmentSet().getEid());
+                    log.debug(
+                        "Testing student enrollment of "
+                            + studentEid
+                            + " in section "
+                            + providerId);
+                    if (studentFound) {
+                      log.debug(
+                          "*** HIT! Enrollment of "
+                              + studentEid
+                              + " in "
+                              + providerId
+                              + " confirmed!");
+                      // success! instructor is an official instructor for an eset containing the
+                      // student
+                      return true;
+                    }
+
+                  } catch (NullPointerException npe3) {
+                    log.error("Caught NPE while processing enrollments:");
+                    npe3.printStackTrace();
+                  }
+                }
+
+              } // end if cmSectionMembers != null
+              else {
+                log.debug("No members found for section " + providerId);
+              }
+            } catch (NullPointerException npe1) {
+              log.error("Caught NPE getting section members:");
+              npe1.printStackTrace();
+            }
+
+          } // end if isSectionDefined
+          else {
+            log.debug("section ID " + providerId + " is not defined in CM");
+          }
+        }
+      } // end while groups
+
+    } // end if studentGroups != null
+    else {
+      log.debug("No realms found for site " + siteId);
+    }
+
+    return false;
   }
 
   /** {@inheritDoc} */

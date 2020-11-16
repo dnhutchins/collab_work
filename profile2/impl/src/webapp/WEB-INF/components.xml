@@ -24,6 +24,7 @@
 		
 		<!-- inject other resources -->
 		<property name="emailTemplates" ref="org.sakaiproject.profile2.emailtemplates.List" />
+		<property name="cmService" ref="org.sakaiproject.coursemanagement.api.CourseManagementService" />
 		
 	</bean>
 	
