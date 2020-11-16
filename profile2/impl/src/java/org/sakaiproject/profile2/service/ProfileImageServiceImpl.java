@@ -61,9 +61,21 @@ public class ProfileImageServiceImpl implements ProfileImageService {
       resetCachedProfileImageId(userId);
     }
 
-    url +=
-        "?_="
-            + ((Long) sessionManager.getCurrentSession().getAttribute("profileImageId")).toString();
+    // randomize url to trick browser caching, take official / gravatar into account (SAK-6003)
+    String uploadedProfileImageId =
+        ((Long) sessionManager.getCurrentSession().getAttribute("profileImageId")).toString();
+    ProfilePreferences prefs = dao.getPreferencesRecordForUser(userId);
+    if (prefs != null) {
+      if (prefs.isUseOfficialImage()) {
+        url += "?_=oi";
+      } else if (prefs.isUseGravatar()) {
+        url += "?_=grav";
+      } else {
+        url += "?_=" + uploadedProfileImageId;
+      }
+    } else {
+      url += "?_=" + uploadedProfileImageId;
+    }
 
     return url;
   }
