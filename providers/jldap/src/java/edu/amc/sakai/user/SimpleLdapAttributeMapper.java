@@ -24,6 +24,7 @@ import java.text.MessageFormat;
 import java.text.ParsePosition;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Base64;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.HashMap;
@@ -260,6 +261,12 @@ public class SimpleLdapAttributeMapper implements LdapAttributeMapper {
 
     String attrValue = attribute.getStringValue();
     MessageFormat format = valueMappings.get(logicalAttrName);
+
+    if (logicalAttrName.startsWith("BIN2BASE_")) {
+      logicalAttrName = logicalAttrName.replaceFirst("^BIN2BASE_", "");
+      attrValue = new String(Base64.getEncoder().encode(attribute.getByteValueArray()[0]));
+    }
+
     if (format != null && attrValue != null) {
       format = (MessageFormat) format.clone();
       if (log.isDebugEnabled()) {

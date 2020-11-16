@@ -689,6 +689,10 @@ body {
       left: 50%;
       transform: translateX(-50%) translateY(-50%);
     }
+    img.officialPhoto {
+      max-height: 200px !important;
+      height: 200px !important;
+    }
   }
 
   .friends-feed-item-photo-wrapper {

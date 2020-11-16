@@ -16,6 +16,7 @@ package org.sakaiproject.profile2.service;
 import lombok.Setter;
 import org.sakaiproject.profile2.dao.ProfileDao;
 import org.sakaiproject.profile2.hbm.model.ProfileImageUploaded;
+import org.sakaiproject.profile2.model.ProfilePreferences;
 import org.sakaiproject.profile2.util.ProfileConstants;
 import org.sakaiproject.tool.api.SessionManager;
 
@@ -24,6 +25,12 @@ public class ProfileImageServiceImpl implements ProfileImageService {
   @Setter private ProfileDao dao;
 
   @Setter private SessionManager sessionManager;
+
+  // UVa Is this an official image
+  public boolean isOfficialImage(final String userId, final String eid) {
+    ProfilePreferences prefs = dao.getPreferencesRecordForUser(userId);
+    return prefs != null ? prefs.isUseOfficialImage() : false;
+  }
 
   public Long getCurrentProfileImageId(final String userId) {
 

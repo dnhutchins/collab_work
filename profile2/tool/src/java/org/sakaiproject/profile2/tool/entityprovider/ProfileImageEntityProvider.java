@@ -30,6 +30,9 @@ import org.sakaiproject.entitybroker.entityprovider.capabilities.Outputable;
 import org.sakaiproject.entitybroker.entityprovider.extension.Formats;
 import org.sakaiproject.entitybroker.util.AbstractEntityProvider;
 import org.sakaiproject.profile2.logic.ProfileImageLogic;
+import org.sakaiproject.profile2.logic.ProfilePreferencesLogic;
+import org.sakaiproject.profile2.logic.SakaiProxy;
+import org.sakaiproject.profile2.model.ProfilePreferences;
 import org.sakaiproject.profile2.service.ProfileImageService;
 import org.sakaiproject.profile2.util.ProfileConstants;
 import org.sakaiproject.tool.api.SessionManager;
@@ -45,7 +48,9 @@ public class ProfileImageEntityProvider extends AbstractEntityProvider
         Describeable,
         ActionsExecutable {
 
+  private ProfilePreferencesLogic preferencesLogic;
   private ProfileImageLogic imageLogic;
+  private SakaiProxy sakaiProxy;
   private ProfileImageService profileImageService;
   private SessionManager sessionManager;
 
@@ -84,6 +89,11 @@ public class ProfileImageEntityProvider extends AbstractEntityProvider
     byte[] imageBytes = Base64.decodeBase64(base64.getBytes());
 
     if (imageLogic.setUploadedProfileImage(currentUserId, imageBytes, mimeType, fileName)) {
+      if (sakaiProxy.isUsingOfficialImageButAlternateSelectionEnabled()) {
+        ProfilePreferences prefs = preferencesLogic.getPreferencesRecordForUser(currentUserId);
+        prefs.setUseOfficialImage(false);
+        preferencesLogic.savePreferencesRecord(prefs);
+      }
       profileImageService.resetCachedProfileImageId(currentUserId);
       result.put("status", "SUCCESS");
     }

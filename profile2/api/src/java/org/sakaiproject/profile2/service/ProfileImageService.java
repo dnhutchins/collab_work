@@ -15,6 +15,8 @@ package org.sakaiproject.profile2.service;
 
 public interface ProfileImageService {
 
+  public abstract boolean isOfficialImage(final String userId, final String eid);
+
   public abstract Long getCurrentProfileImageId(final String userUuid);
 
   public abstract String getProfileImageURL(

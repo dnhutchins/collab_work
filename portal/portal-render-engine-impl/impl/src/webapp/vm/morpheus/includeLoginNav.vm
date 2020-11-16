@@ -80,7 +80,11 @@
 
                                         <div id="loginUser" class="has-avatar Mrphs-userNav__submenuitem--userlink #if (${site.isCurrentSite}) current-site #end">
                                             <a href="javascript:void(0);" role="button" aria-haspopup="true" class="Mrphs-userNav__drop-btn Mrphs-userNav__submenuitem--username">
+                                              #if (${officialImage})
+                                                <span class="Mrphs-userNav__submenuitem--officialprofilepicture" style="background-image:url(${profileImageURL})"></span>
+                                              #else
                                                 <span class="Mrphs-userNav__submenuitem--profilepicture" style="background-image:url(${profileImageURL})"></span>
+                                              #end
                                                 <span class="textlink">${loginUserFirstName}</span>
                                             </a>
                                         </div>
@@ -103,7 +107,11 @@
                                         #if (${tabsSites.mrphs_profileToolUrl})
                                             <div class="has-avatar">
                                                 <a role="menuitem" class="Mrphs-userNav__submenuitem--profilelink" href="${tabsSites.mrphs_profileToolUrl}" aria-haspopup="dialog">
+                                                  #if (${officialImage})
+                                                    <span class="Mrphs-userNav__submenuitem--officialprofilepicture" style="background-image:url(${profileImageURL})"></span>
+                                                  #else
                                                     <span class="Mrphs-userNav__submenuitem--profilepicture Mrphs-userNav__pic-changer" style="background-image:url(${profileImageURL})"></span>
+                                                  #end
                                                     <span class="sr-only">${rloader.pic_changer_title}</span>
                                                 </a>
                                             </div>

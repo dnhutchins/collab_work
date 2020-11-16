@@ -1867,7 +1867,10 @@ public class SkinnableCharonPortal extends HttpServlet implements Portal {
                 ComponentManager.get("org.sakaiproject.profile2.service.ProfileImageService");
         String profileImageURL =
             profileImageService.getProfileImageURL(session.getUserId(), loginUserDispId, true);
+        boolean officialImage =
+            profileImageService.isOfficialImage(session.getUserId(), loginUserDispId);
         rcontext.put("profileImageURL", profileImageURL);
+        rcontext.put("officialImage", officialImage);
       }
       rcontext.put("displayUserloginInfo", displayUserloginInfo && loginUserDispId != null);
     }

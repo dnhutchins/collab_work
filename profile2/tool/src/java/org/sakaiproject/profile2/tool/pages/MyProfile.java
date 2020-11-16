@@ -266,7 +266,13 @@ public class MyProfile extends BasePage {
     add(changePicture);
 
     // add the current picture
-    add(new ProfileImage("photo", new Model<String>(userUuid)));
+    ProfileImage photo = new ProfileImage("photo", new Model<String>(userUuid));
+
+    if (prefs.isUseOfficialImage()) {
+      photo.add(new AttributeModifier("class", "officialPhoto"));
+    }
+
+    add(photo);
 
     // change profile image button
     AjaxLink<Void> changePictureLink =
@@ -294,10 +300,8 @@ public class MyProfile extends BasePage {
     }
 
     // if using official images, is the user allowed to select an alternate?
-    // or have they specified the official image in their preferences.
     if (sakaiProxy.isOfficialImageEnabledGlobally()
-        && (!sakaiProxy.isUsingOfficialImageButAlternateSelectionEnabled()
-            || prefs.isUseOfficialImage())) {
+        && !sakaiProxy.isUsingOfficialImageButAlternateSelectionEnabled()) {
       changePictureLink.setEnabled(false);
       changePictureLink.setVisible(false);
     }

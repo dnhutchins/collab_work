@@ -258,6 +258,7 @@
 				<entry key="email"><value>mail</value></entry>  
 				<!--entry key="groupMembership"><value>employeeType</value></entry-->   
 				<!--entry key="jpegPhoto"><value>jpegPhoto</value></entry-->   
+				<entry key="BIN2BASE_uvaUniversityIdPhoto"><value>uvaUniversityIdPhoto</value></entry>   
 				<entry key="distinguishedName"><value>dn</value></entry>
 				<entry key="epsa"><value>eduPersonScopedAffiliation</value></entry>
 				<entry key="all-email-addresses"><value>uvaEmailAddresses</value></entry><!-- prefer if present for findUserByEmail -->

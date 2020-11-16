@@ -574,6 +574,25 @@ body.is-logged-out{
 				margin-right: 0;
 			}
 		}
+		.#{$namespace}userNav__submenuitem--officialprofilepicture{
+			width:32px;
+			height:32px;
+			display:inline-block;
+			background-size: 100%;
+			background-position: 50%;
+			border-radius:50%;
+			margin: 0 4px 0 0;
+			position: relative;
+
+			&:hover, &:active 
+			{
+				box-shadow: 0px 0px 5px 1px rgba(165, 165, 165, 0.95);
+			}
+			@media #{$phone}
+			{
+				margin-right: 1em;
+			}
+		}
 		.#{$namespace}userNav__pic-changer{
 			overflow: hidden;
 			&:hover, &:active
