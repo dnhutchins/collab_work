@@ -1411,7 +1411,10 @@ public class RequestFilter implements Filter {
     }
 
     if (!isLTIProviderAllowed
-        && (!useContentHostingDomain || !req.getServerName().equals(chsDomain))) {
+        && (!useContentHostingDomain || !req.getServerName().equals(chsDomain))
+        && !(startsWithAny(req.getRequestURI(), contentPaths)
+            && !startsWithAny(req.getRequestURI(), contentExceptions)
+            && "GET".equalsIgnoreCase(req.getMethod()))) {
       res.setHeader("X-Frame-Options", "SAMEORIGIN");
     }
 
