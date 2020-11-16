@@ -214,7 +214,9 @@ public class BasicConfigurationService
       // Note: to reduce startup dependency, just use the current time, NOT the id service.
       instanceId = Long.toString(System.currentTimeMillis());
 
-      serverIdInstance = getServerId() + "-" + instanceId;
+      serverIdInstance = getServerId();
+      if (getConfig("config.serverIdInstance.appendInstanceId", true))
+        serverIdInstance += "-" + instanceId;
     } catch (Exception t) {
       log.warn("init(): ", t);
     }
