@@ -19,6 +19,8 @@
 package org.sakaiproject.presence.tool;
 
 import java.util.*;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import org.sakaiproject.authz.cover.SecurityService;
 import org.sakaiproject.cheftool.Context;
 import org.sakaiproject.cheftool.JetspeedRunData;
@@ -43,6 +45,7 @@ import org.sakaiproject.util.ResourceLoader;
 
 /** PresenceToolAction is the presence display tool showing everyone everywhere. */
 public class PresenceToolAction extends VelocityPortletPaneledAction {
+
   private static final long serialVersionUID = 1L;
 
   /** Resource bundle using current language locale */
@@ -181,7 +184,40 @@ public class PresenceToolAction extends VelocityPortletPaneledAction {
       Set<String> serverList = new TreeSet<String>();
       serverList.addAll(nodes.keySet());
       serverList.addAll(session.keySet());
+      Set<String> swarmList = new TreeSet<String>();
+      Pattern pattern = Pattern.compile("[^-]*-(.*)\\.\\d+\\.");
+      Hashtable<String, Integer> swarmCounts = new Hashtable<String, Integer>();
+      Hashtable<String, Integer> swarmSessions = new Hashtable<String, Integer>();
+      Hashtable<String, Integer> swarmActive = new Hashtable<String, Integer>();
+      for (String nodeName : serverList) {
+        Matcher m = pattern.matcher(nodeName);
+        if (m.find()) {
+          swarmList.add(m.group(1));
+          Integer sessCount = session.get(nodeName) == null ? 0 : session.get(nodeName).size();
+          swarmActive.put(
+              m.group(1), swarmActive.get(m.group(1)) == null ? 0 : swarmActive.get(m.group(1)));
+          swarmActive.put(
+              m.group(1),
+              status.get(nodeName).toString() == "RUNNING"
+                  ? swarmActive.get(m.group(1)) + 1
+                  : swarmActive.get(m.group(1)));
+          swarmCounts.put(
+              m.group(1),
+              swarmCounts.containsKey(m.group(1)) ? swarmCounts.get(m.group(1)) + 1 : 1);
+          swarmSessions.put(
+              m.group(1),
+              swarmSessions.containsKey(m.group(1))
+                  ? swarmSessions.get(m.group(1)) + sessCount
+                  : sessCount);
+        } else {
+          swarmList.add("NoSwarm");
+        }
+      }
       context.put("serverList", serverList);
+      context.put("swarmList", swarmList);
+      context.put("swarmCounts", swarmCounts);
+      context.put("swarmSessions", swarmSessions);
+      context.put("swarmActive", swarmActive);
 
       int count = 0;
       for (List<UsageSession> sessions : session.values()) {
@@ -242,6 +278,36 @@ public class PresenceToolAction extends VelocityPortletPaneledAction {
       observer.enable();
     }
   } // doAuto
+
+  public void doStop(RunData data, Context context) {
+    // Close all nodes in the requested swarm slot
+    String slot = data.getParameters().getString("slot_id");
+    Map<String, ClusterNode> nodes = clusterService.getServerStatus();
+    Map<String, List<UsageSession>> session = UsageSessionService.getOpenSessionsByServer();
+    Set<String> serverList = new TreeSet<String>();
+    serverList.addAll(nodes.keySet());
+    serverList.addAll(session.keySet());
+    for (String nodeName : serverList) {
+      if (nodeName.contains("-" + slot + ".")) {
+        clusterService.markClosing(nodeName, true);
+      }
+    }
+  }
+
+  public void doStart(RunData data, Context context) {
+    // Close all nodes in the requested swarm slot
+    String slot = data.getParameters().getString("slot_id");
+    Map<String, ClusterNode> nodes = clusterService.getServerStatus();
+    Map<String, List<UsageSession>> session = UsageSessionService.getOpenSessionsByServer();
+    Set<String> serverList = new TreeSet<String>();
+    serverList.addAll(nodes.keySet());
+    serverList.addAll(session.keySet());
+    for (String nodeName : serverList) {
+      if (nodeName.contains("-" + slot + ".")) {
+        clusterService.markClosing(nodeName, false);
+      }
+    }
+  }
 
   public void doSwitch(RunData data, Context context) {
     // We look at the status in the request so that if someone else has changed the status

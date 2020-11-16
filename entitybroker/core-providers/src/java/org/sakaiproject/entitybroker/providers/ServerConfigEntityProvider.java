@@ -19,6 +19,7 @@ import java.io.Serializable;
 import java.net.Inet4Address;
 import java.net.InetAddress;
 import java.net.UnknownHostException;
+import java.util.*;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
@@ -27,6 +28,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
 import java.util.TreeMap;
+import org.sakaiproject.cluster.api.ClusterNode;
 import org.sakaiproject.cluster.api.ClusterService;
 import org.sakaiproject.component.api.ServerConfigurationService;
 import org.sakaiproject.entitybroker.EntityReference;
@@ -44,6 +46,8 @@ import org.sakaiproject.entitybroker.entityprovider.extension.Formats;
 import org.sakaiproject.entitybroker.entityprovider.search.Search;
 import org.sakaiproject.entitybroker.providers.model.EntityServerConfig;
 import org.sakaiproject.entitybroker.util.AbstractEntityProvider;
+import org.sakaiproject.event.api.UsageSession;
+import org.sakaiproject.event.cover.UsageSessionService;
 
 /**
  * This provides access to the server configuration as entities, output access only though, no
@@ -100,6 +104,15 @@ public class ServerConfigEntityProvider extends AbstractEntityProvider
     return new EntityData(servers);
   }
 
+  @EntityCustomAction(action = "sessions", viewKey = EntityView.VIEW_LIST)
+  public Object getClusterSessions(EntityReference ref, Map<String, Object> params) {
+    // get the set of all servers with current presence
+    Map<String, List<UsageSession>> session = UsageSessionService.getOpenSessionsByServer();
+    String server = params.get("queryString") == null ? "" : params.get("queryString").toString();
+    Integer sessCount = session.get(server) == null ? 0 : session.get(server).size();
+    return new EntityData(sessCount);
+  }
+
   @EntityCustomAction(action = "values", viewKey = EntityView.VIEW_LIST)
   public Object getAllValues() {
     TreeMap<String, Object> tm = new TreeMap<String, Object>(getKnownSettings());
@@ -119,19 +132,110 @@ public class ServerConfigEntityProvider extends AbstractEntityProvider
   @EntityCustomAction(action = "configure", viewKey = EntityView.VIEW_NEW)
   public String handleSetPerms(EntityReference ref, Map<String, Object> params) {
     String currentUserRef = developerHelperService.getCurrentUserReference();
-    if (!developerHelperService.isUserAdmin(currentUserRef))
-      throw new SecurityException(
-          "Only admins can perform this operation, user is not an admin: " + currentUserRef);
-    List<String> cluster = clusterService.getServers();
-    Map<String, Boolean> mods = new HashMap();
-    for (String key : params.keySet()) {
-      if (!key.startsWith("server:")) continue;
-      String server = key.substring(7);
-      if (!cluster.contains(server))
-        throw new IllegalArgumentException("Server with id " + server + " is not in cluster");
-      mods.put(server, Boolean.valueOf((String) params.get(key)));
+    String validSecret = serverConfigurationService.getString("config.cluster.auth", null);
+    String secret = params.containsKey("secret") ? params.get("secret").toString() : "";
+
+    if (!(secret != null && validSecret != null && secret.equals(validSecret))) {
+      if (!developerHelperService.isUserAdmin(currentUserRef))
+        throw new SecurityException(
+            "Only admins can perform this operation, user is not an admin: " + currentUserRef);
     }
-    for (String server : mods.keySet()) clusterService.markClosing(server, !mods.get(server));
+    List<String> cluster = clusterService.getServers();
+    for (String node : cluster) {
+      String node_action = params.containsKey(node) ? params.get(node).toString() : "";
+      if (node_action.equals("close")) {
+        clusterService.markClosing(node, true);
+      } else if (node_action.equals("open")) {
+        clusterService.markClosing(node, false);
+      }
+    }
+    return "success";
+  }
+
+  @EntityCustomAction(action = "swarmstop", viewKey = EntityView.VIEW_NEW)
+  public void doStop(EntityReference ref, Map<String, Object> params) {
+    String currentUserRef = developerHelperService.getCurrentUserReference();
+    String validSecret = serverConfigurationService.getString("config.cluster.auth", null);
+    String secret = params.containsKey("secret") ? params.get("secret").toString() : "";
+
+    if (!(secret != null && validSecret != null && secret.equals(validSecret))) {
+      if (!developerHelperService.isUserAdmin(currentUserRef))
+        throw new SecurityException(
+            "Only admins can perform this operation, user is not an admin: " + currentUserRef);
+    }
+    String slot = params.containsKey("slot") ? params.get("slot").toString() : null;
+    if (slot != null) {
+      // Close all nodes in the requested swarm slot
+      Map<String, ClusterNode> nodes = clusterService.getServerStatus();
+      Set<String> serverList = new TreeSet<String>();
+      serverList.addAll(nodes.keySet());
+      for (String nodeName : serverList) {
+        if (nodeName.contains("-" + slot + ".")) {
+          clusterService.markClosing(nodeName, true);
+        }
+      }
+    }
+  }
+
+  @EntityCustomAction(action = "swarmstart", viewKey = EntityView.VIEW_NEW)
+  public void doStart(EntityReference ref, Map<String, Object> params) {
+    String currentUserRef = developerHelperService.getCurrentUserReference();
+    String validSecret = serverConfigurationService.getString("config.cluster.auth", null);
+    String secret = params.containsKey("secret") ? params.get("secret").toString() : "";
+
+    if (!(secret != null && validSecret != null && secret.equals(validSecret))) {
+      if (!developerHelperService.isUserAdmin(currentUserRef))
+        throw new SecurityException(
+            "Only admins can perform this operation, user is not an admin: " + currentUserRef);
+    }
+    String slot = params.containsKey("slot") ? params.get("slot").toString() : null;
+    if (slot != null) {
+      // Open all nodes in the requested swarm slot
+      Map<String, ClusterNode> nodes = clusterService.getServerStatus();
+      Set<String> serverList = new TreeSet<String>();
+      serverList.addAll(nodes.keySet());
+      for (String nodeName : serverList) {
+        if (nodeName.contains("-" + slot + ".")) {
+          clusterService.markClosing(nodeName, false);
+        }
+      }
+    }
+  }
+
+  @EntityCustomAction(action = "stopothers", viewKey = EntityView.VIEW_NEW)
+  public String doStopOthers(EntityReference ref, Map<String, Object> params) {
+    String currentUserRef = developerHelperService.getCurrentUserReference();
+    String validSecret = serverConfigurationService.getString("config.cluster.auth", null);
+    String secret = params.containsKey("secret") ? params.get("secret").toString() : "";
+
+    if (!(secret != null && validSecret != null && secret.equals(validSecret))) {
+      if (!developerHelperService.isUserAdmin(currentUserRef))
+        throw new SecurityException(
+            "Only admins can perform this operation, user is not an admin: " + currentUserRef);
+    }
+    String slot = params.containsKey("slot") ? params.get("slot").toString() : null;
+    String env = params.containsKey("env") ? params.get("env").toString() : null;
+    if (slot != null && env != null) {
+      // Open all nodes in the requested swarm slot
+      Map<String, ClusterNode> nodes = clusterService.getServerStatus();
+      Set<String> serverList = new TreeSet<String>();
+      serverList.addAll(nodes.keySet());
+      boolean is_running = false;
+      for (String nodeName : serverList) {
+        if (nodeName.contains("-" + env + "-" + slot + ".")) {
+          is_running = true;
+        }
+      }
+      if (is_running) {
+        for (String nodeName : serverList) {
+          if (!nodeName.contains("-" + slot + ".") && nodeName.contains("-" + env + "-")) {
+            clusterService.markClosing(nodeName, true);
+          }
+        }
+      } else {
+        return slot + " is not running";
+      }
+    }
     return "success";
   }
 
