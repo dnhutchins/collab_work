@@ -885,6 +885,7 @@ public class UsersAction extends PagedResourceActionII {
 
     // commit the change
     UserEdit edit = (UserEdit) state.getAttribute("user");
+    String valueEmail = (String) state.getAttribute("valueEmail");
     if (edit != null) {
 
       // Check if the email is duplicated
@@ -893,6 +894,17 @@ public class UsersAction extends PagedResourceActionII {
 
       if (!allowEmailDuplicates && userDirectoryService.checkDuplicatedEmail(edit)) {
         addAlert(state, rb.getString("useact.theuseemail1"));
+        return;
+      }
+
+      // UVa SAK-6130 prevent @virginia.edu for guest users
+      String invalidDomain =
+          ServerConfigurationService.getString("invalidNonOfficialAccountString");
+      if (!securityService.isSuperUser()
+          && edit.getType().equals("guest")
+          && valueEmail.toLowerCase().endsWith("@" + invalidDomain.toLowerCase())) {
+        addAlert(
+            state, rb.getFormattedMessage("email.invalid.domain", new Object[] {invalidDomain}));
         return;
       }
 
