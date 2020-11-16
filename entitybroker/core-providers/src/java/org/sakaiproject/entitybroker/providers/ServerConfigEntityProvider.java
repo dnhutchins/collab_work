@@ -116,6 +116,25 @@ public class ServerConfigEntityProvider extends AbstractEntityProvider
     return new ActionReturn(names);
   }
 
+  @EntityCustomAction(action = "configure", viewKey = EntityView.VIEW_NEW)
+  public String handleSetPerms(EntityReference ref, Map<String, Object> params) {
+    String currentUserRef = developerHelperService.getCurrentUserReference();
+    if (!developerHelperService.isUserAdmin(currentUserRef))
+      throw new SecurityException(
+          "Only admins can perform this operation, user is not an admin: " + currentUserRef);
+    List<String> cluster = clusterService.getServers();
+    Map<String, Boolean> mods = new HashMap();
+    for (String key : params.keySet()) {
+      if (!key.startsWith("server:")) continue;
+      String server = key.substring(7);
+      if (!cluster.contains(server))
+        throw new IllegalArgumentException("Server with id " + server + " is not in cluster");
+      mods.put(server, Boolean.valueOf((String) params.get(key)));
+    }
+    for (String server : mods.keySet()) clusterService.markClosing(server, !mods.get(server));
+    return "success";
+  }
+
   /*
    * NOTE for anyone looking at this code, there are multiple ways to return data so that
    * the extra meta data is not encoded or the data is not wrapped in an entity data object,
