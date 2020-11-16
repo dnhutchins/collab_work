@@ -992,4 +992,12 @@ public class EntitySite implements Site {
     }
     throw new UnsupportedOperationException();
   }
+
+  public void setNew() {
+    if (site != null) {
+      site.setNew();
+      return;
+    }
+    throw new UnsupportedOperationException();
+  }
 }

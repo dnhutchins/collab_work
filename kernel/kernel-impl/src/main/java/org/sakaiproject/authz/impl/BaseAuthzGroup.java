@@ -1122,6 +1122,11 @@ public class BaseAuthzGroup implements AuthzGroup {
         .collect(Collectors.toList());
   }
 
+  /** Set as new. */
+  public void setNew() {
+    m_isNew = true;
+  }
+
   /** Enable editing. */
   protected void activate() {
     m_active = true;

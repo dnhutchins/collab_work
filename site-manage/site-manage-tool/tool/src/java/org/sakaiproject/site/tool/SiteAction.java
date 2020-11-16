@@ -10380,33 +10380,34 @@ public class SiteAction extends PagedResourceActionII {
                       state.setAttribute(STATE_DUPE_SITE_STATUS_ID, site.getId());
                       state.setAttribute(STATE_DUPE_SITE_URL, site.getUrl());
                       String realm = SiteService.siteReference(site.getId());
-                      try {
-                        AuthzGroup realmEdit = authzGroupService.getAuthzGroup(realm);
-                        // also remove the provider id attribute if any
-                        realmEdit.setProviderGroupId(null);
-                        // add current user as the maintainer
-                        realmEdit.addMember(
-                            UserDirectoryService.getCurrentUser().getId(),
-                            site.getMaintainRole(),
-                            true,
-                            false);
+                      // Removing this code, and handeling this during new site creation is
+                      // SiteService.addSite(String, Site)
+                      // try
+                      // {
+                      //	AuthzGroup realmEdit = authzGroupService.getAuthzGroup(realm);
+                      //	// also remove the provider id attribute if any
+                      //	realmEdit.setProviderGroupId(null);
+                      //	// add current user as the maintainer
+                      //	realmEdit.addMember(UserDirectoryService.getCurrentUser().getId(),
+                      // site.getMaintainRole(), true, false);
+                      //	realmEdit.setNew();
+                      //	authzGroupService.save(realmEdit);
 
-                        authzGroupService.save(realmEdit);
-                      } catch (GroupNotDefinedException e) {
-                        log.error(
-                            this
-                                + ".actionForTemplate chef_siteinfo-duplicate: IdUnusedException, not found, or not an AuthzGroup object "
-                                + realm,
-                            e);
-                        addAlert(state, rb.getString("java.realm"));
-                      } catch (AuthzPermissionException e) {
-                        addAlert(state, this + rb.getString("java.notaccess"));
-                        log.error(
-                            this
-                                + ".actionForTemplate chef_siteinfo-duplicate: "
-                                + rb.getString("java.notaccess"),
-                            e);
-                      }
+                      //	String currentSiteRef = (String)
+                      // state.getAttribute(STATE_SITE_INSTANCE_ID);
+                      //	state.setAttribute(STATE_SITE_INSTANCE_ID, site.getId());
+                      //	doUpdate_participant(data);
+                      //	state.setAttribute(STATE_SITE_INSTANCE_ID,currentSiteRef);
+
+                      // } catch (GroupNotDefinedException e) {
+                      //	M_log.error(this + ".actionForTemplate chef_siteinfo-duplicate:
+                      // IdUnusedException, not found, or not an AuthzGroup object "+ realm, e);
+                      //	addAlert(state, rb.getString("java.realm"));
+                      // } catch (AuthzPermissionException e) {
+                      //	addAlert(state, this + rb.getString("java.notaccess"));
+                      //	M_log.error(this + ".actionForTemplate chef_siteinfo-duplicate: " +
+                      // rb.getString("java.notaccess"), e);
+                      // }
                     } catch (IdUnusedException e) {
                       log.warn(
                           this

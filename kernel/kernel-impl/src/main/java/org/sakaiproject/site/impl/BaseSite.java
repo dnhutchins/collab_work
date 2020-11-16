@@ -1668,6 +1668,10 @@ public class BaseSite implements Site {
     }
   }
 
+  public void setNew() {
+    getAzg().setNew();
+  }
+
   /**
    * Check if this Site's description field has been populated. Note that this is intentionally not
    * exposed through the Site interface to keep it within the implementation package. The specifics

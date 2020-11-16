@@ -572,6 +572,14 @@ public class EntityGroup implements Group {
     throw new UnsupportedOperationException();
   }
 
+  public void setNew() {
+    if (group != null) {
+      group.setNew();
+      return;
+    }
+    throw new UnsupportedOperationException();
+  }
+
   public Site getContainingSite() {
     if (group != null) {
       return group.getContainingSite();

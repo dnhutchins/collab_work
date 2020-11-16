@@ -506,6 +506,10 @@ public class BaseGroup implements Group, Identifiable {
     return changed;
   }
 
+  public void setNew() {
+    getAzg().setNew();
+  }
+
   @Override
   public RealmLockMode getRealmLock() {
     return getAzg().getRealmLock();

@@ -121,4 +121,6 @@ public abstract class FakeSite implements Site {
   public void setUsers(Set<String> users) {
     this.users = users;
   }
+
+  public void setNew() {}
 }

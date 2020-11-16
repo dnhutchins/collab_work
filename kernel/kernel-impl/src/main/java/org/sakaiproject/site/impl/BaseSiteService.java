@@ -1161,17 +1161,35 @@ public abstract class BaseSiteService implements SiteService, Observer {
     // copy the realm (to get permissions settings)
     try {
       AuthzGroup realm = authzGroupService().getAuthzGroup(other.getReference());
+
+      // Remove members and Provider from the copy of the source Realm, so the new is created as
+      // intended
+      // clear the users from the copied realm, adding in the current user as a maintainer
+      Set<Member> members = realm.getMembers();
+      String provider = realm.getProviderGroupId();
+
       AuthzGroup re =
           authzGroupService()
-              .addAuthzGroup(
-                  site.getReference(), realm, userDirectoryService().getCurrentUser().getId());
+              .addAuthzGroup("copy-realm", realm, userDirectoryService().getCurrentUser().getId());
 
-      // clear the users from the copied realm, adding in the current user as a maintainer
       re.removeMembers();
+      re.setProviderGroupId(null);
       re.addMember(
           userDirectoryService().getCurrentUser().getId(), re.getMaintainRole(), true, false);
 
-      authzGroupService().save(re);
+      AuthzGroup newre =
+          authzGroupService()
+              .addAuthzGroup(
+                  site.getReference(), re, userDirectoryService().getCurrentUser().getId());
+
+      // clearing the source copy above, precludes the need to do this again
+      // re.removeMembers();
+      // re.addMember(userDirectoryService().getCurrentUser().getId(), re.getMaintainRole(), true,
+      // false);
+
+      // Setting the realm as new, this way it gets dealt with now
+      newre.setNew();
+      authzGroupService().save(newre);
     } catch (Exception e) {
       log.error(".addSite(): error copying realm", e);
     }

@@ -255,6 +255,9 @@ public interface AuthzGroup extends Edit, Comparable, Serializable {
    */
   boolean keepIntersection(AuthzGroup other);
 
+  /** Set the NEW flag to force refresh when saving */
+  public void setNew();
+
   /**
    * Get the lock that exists for this AuthzGroup
    *
