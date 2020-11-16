@@ -124,6 +124,13 @@ public class NotificationService {
     return service.addTransientNotification();
   }
 
+  public static org.sakaiproject.event.api.NotificationEdit getTransientNotification() {
+    org.sakaiproject.event.api.NotificationService service = getInstance();
+    if (service == null) return null;
+
+    return service.getTransientNotification();
+  }
+
   public static org.sakaiproject.event.api.Notification getNotification(java.lang.String param0)
       throws org.sakaiproject.event.api.NotificationNotDefinedException {
     org.sakaiproject.event.api.NotificationService service = getInstance();

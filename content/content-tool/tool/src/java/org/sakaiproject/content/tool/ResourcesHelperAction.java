@@ -195,14 +195,16 @@ public class ResourcesHelperAction extends VelocityPortletPaneledAction {
   }
 
   public void init() {
-    neDropbox = notificationService.addTransientNotification();
+    // returned obj is not retained in notificationService, even "transiently"
+    neDropbox = notificationService.getTransientNotification();
     neDropbox.setResourceFilter(
         ContentHostingService.REFERENCE_ROOT
             + org.sakaiproject.content.api.ContentHostingService.COLLECTION_DROPBOX);
     neDropbox.setFunction(
         org.sakaiproject.content.api.ContentHostingService.EVENT_RESOURCE_AVAILABLE);
 
-    neResource = notificationService.addTransientNotification();
+    // returned obj is not retained in notificationService, even "transiently"
+    neResource = notificationService.getTransientNotification();
     neResource.setResourceFilter(
         ContentHostingService.REFERENCE_ROOT
             + org.sakaiproject.content.api.ContentHostingService.COLLECTION_SITE);

@@ -96,6 +96,13 @@ public interface NotificationService {
   NotificationEdit addTransientNotification();
 
   /**
+   * provide NotificationEdit without retaining it in NotificationService, even "transiently"
+   *
+   * @return a new transient Notification.
+   */
+  NotificationEdit getTransientNotification();
+
+  /**
    * Access a notification object.
    *
    * @param id The notification id string.

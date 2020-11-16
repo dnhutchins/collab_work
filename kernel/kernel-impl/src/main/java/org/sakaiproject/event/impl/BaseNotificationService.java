@@ -265,6 +265,18 @@ public abstract class BaseNotificationService
     return notification;
   }
 
+  /** provide NotificationEdit without retaining it in NotificationService, even "transiently" */
+  public NotificationEdit getTransientNotification() {
+    // the id is not unique, and not really used
+    String id = "transient";
+
+    // create an object, not through storage
+    NotificationEdit notification = new BaseNotificationEdit(id);
+
+    // no event, no other cluster server knows about it - it's transient and local
+    return notification;
+  }
+
   /** @inheritDoc */
   public Notification getNotification(String id) throws NotificationNotDefinedException {
     Notification notification = m_storage.get(id);
