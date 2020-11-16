@@ -151,7 +151,8 @@ public class BasicConfigurationService
     Map<String, Properties> allSakaiProps = sakaiProperties.getSeparateProperties();
     for (Entry<String, Properties> entry : allSakaiProps.entrySet()) {
       // all properties from security.properties should be secured
-      if ("security.properties".equalsIgnoreCase(entry.getKey())) {
+      if ("security.properties".equalsIgnoreCase(entry.getKey())
+          || "secrets.properties".equalsIgnoreCase(entry.getKey())) {
         for (String securedKey : entry.getValue().stringPropertyNames()) {
           this.secureConfigurationKeys.add(securedKey);
         }
