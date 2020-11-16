@@ -1,0 +1,280 @@
+// Breakpoints for Responsive Design
+
+// essentially disable the phone view
+$uva-breakpoint-mobile:                                       1px;
+// and this becomes the one breakpoint for all small viewports
+$uva-breakpoint-tablet:                                       770px;
+
+// Desktop / General Variables
+$uva-navy:                                                    #002F6C;
+$uva-text-color:                                              #191919;
+
+$uva-link-color:                                              #40699F;
+$uva-link-decoration:                                         none;
+$uva-link-hover-color:                                        #40699F;
+$uva-link-hover-decoration:                                   underline;
+
+$uva-body-background-color:                                   #FAFAFA;
+
+$uva-header-height:                                           52px;
+$uva-header-background:                                       $uva-navy;
+$uva-header-logo-text-size:                                   50px;
+$uva-header-logo-padding:                                     0;
+$uva-header-logo-color:                                       #FFFFFF;
+$uva-header-menu-color:                                       #FFFFFF;
+$uva-header-menu-padding:                                     0 5px 0 0;
+$uva-header-menu-text-size:                                   14.5px;
+$uva-header-menu-divider-color:                               #FFFFFF;
+
+$uva-profile-picture-change-color:                            #FFFFFF;
+$uva-profile-picture-change-background-color:                 #888888;
+$uva-profile-picture-change-opacity:                          0.9;
+
+$uva-divider-color:                                           #E5E5E5;
+$uva-divider-width:                                           1px;
+$uva-divider-shadow:                                          0 1px 5px rgba(0,0,0,.3);
+
+$uva-role-switch-background-color:                            transparent;
+
+$uva-favorite-sites-height:                                   52px;
+$uva-favorite-sites-padding:                                  4px 4px 4px 8px;
+$uva-favorite-sites-background-color:                         #FAFAFA;
+$uva-favorite-sites-button-background-color:                  #FFFFFF;
+$uva-favorite-sites-button-border-color:                      #E5E5E5;
+$uva-favorite-sites-button-text-color:                        #4C4C4C;
+$uva-favorite-sites-button-icon-color:                        #666666;
+$uva-favorite-sites-button-text-size:                         14px;
+$uva-favorite-sites-button-hover-background-color:            #FFFFFF;
+$uva-favorite-sites-button-hover-border-color:                #7F7F7F;
+$uva-favorite-sites-button-hover-text-color:                  #191919;
+$uva-favorite-sites-button-hover-icon-color:                  #424242;
+$uva-favorite-sites-button-current-background-color:          #3365A6;
+$uva-favorite-sites-button-current-border-color:              #326B97;
+$uva-favorite-sites-button-current-text-color:                #FFFFFF;
+$uva-favorite-sites-button-current-icon-color:                #FFFFFF;
+$uva-favorite-sites-button-current-text-size:                 14px;
+$uva-favorite-sites-button-current-hover-background-color:    #3365A6;
+$uva-favorite-sites-button-current-hover-border-color:        #326B97;
+$uva-favorite-sites-button-current-hover-text-color:          #FFFFFF;
+$uva-favorite-sites-button-current-hover-icon-color:          #FFFFFF;
+$uva-favorite-sites-tool-menu-max-width:                      225px;
+$uva-favorite-sites-tool-menu-background-color:               #FFFFFF;
+$uva-favorite-sites-tool-menu-border-color:                   #7F7F7F;
+$uva-favorite-sites-tool-menu-topleft-border-color:           #FFFFFF;
+$uva-favorite-sites-tool-menu-icon-color:                     #666666;
+$uva-favorite-sites-tool-menu-text-color:                     #4C4C4C;
+$uva-favorite-sites-tool-menu-text-size:                      12px;
+$uva-favorite-sites-tool-menu-divider-color:                  #E5E5E5;
+$uva-favorite-sites-tool-menu-active-border-color:            #3F7FA8;
+$uva-favorite-sites-tool-menu-active-topleft-border-color:    #3365A6;
+$uva-favorite-sites-tool-menu-drop-shadow:                    1px 2px 3px rgba(0,0,0,.3);
+$uva-favorite-sites-tool-menu-item-hover-background-color:    #ECECEC;
+$uva-favorite-sites-tool-menu-item-hover-left-border-color:   #7F7F7F;
+$uva-favorite-sites-tool-menu-item-hover-icon-color:          #424242;
+$uva-favorite-sites-tool-menu-item-hover-text-color:          #191919;
+
+$uva-tool-nav-padding:                                        9px 0 0 0;
+$uva-tool-nav-background-color:                               #FAFAFA;
+$uva-tool-nav-border-color:                                   #E5E5E5;
+$uva-tool-nav-item-height:                                    40px;
+$uva-tool-nav-item-text-color:                                #333333;
+$uva-tool-nav-item-icon-color:                                #666666;
+$uva-tool-nav-item-text-size:                                 13px;
+$uva-tool-nav-item-text-weight:                               normal;
+$uva-tool-nav-item-background-color:                          #FAFAFA;
+$uva-tool-nav-item-border-left:                               4px solid transparent;
+$uva-tool-nav-item-hover-text-color:                          #191919;
+$uva-tool-nav-item-hover-icon-color:                          #424242;
+$uva-tool-nav-item-hover-background-color:                    #ECECEC;
+$uva-tool-nav-item-hover-border-left:                         4px solid #7F7F7F;
+$uva-tool-nav-item-hidden-text-color:                         #9A9A9A;
+$uva-tool-nav-item-hidden-icon-color:                         #A9A9A9;
+$uva-tool-nav-item-hidden-background-color:                   #FAFAFA;
+$uva-tool-nav-item-hidden-hover-color:                        #808080;
+$uva-tool-nav-item-hidden-hover-icon-color:                   #929292;
+$uva-tool-nav-item-hidden-hover-background-color:             #ECECEC;
+$uva-tool-nav-item-hidden-hover-border-left:                  4px solid #7F7F7F;
+$uva-tool-nav-item-selected-text-color:                       #3365A6;
+$uva-tool-nav-item-selected-icon-color:                       #3365A6;
+$uva-tool-nav-item-selected-background-color:                 #FFFFFF;
+$uva-tool-nav-item-selected-border-left:                      4px solid #3365A6;
+$uva-tool-nav-item-selected-text-size:                        13px;
+$uva-tool-nav-item-selected-hover-text-color:                 #3365A6;
+$uva-tool-nav-item-selected-hover-icon-color:                 #3365A6;
+$uva-tool-nav-item-selected-hover-background-color:           #FFFFFF;
+$uva-tool-nav-item-selected-hover-border-left:                4px solid #3365A6;
+$uva-tool-nav-collapse-text-color:                            #4C4C4C;
+$uva-tool-nav-collapse-background-color:                      #FAFAFA;
+$uva-tool-nav-collapse-border-top:                            none;
+$uva-tool-nav-collapse-shadow:                                0 -1px 3px rgba(0,0,0,0.3);
+$uva-tool-nav-collapse-hover-text-color:                      #191919;
+$uva-tool-nav-collapse-hover-background-color:                #FAFAFA;
+$uva-tool-nav-collapse-hover-border-top:                      none;
+$uva-tool-nav-collapse-hover-shadow:                          0 -1px 3px rgba(0,0,0,0.3);
+$uva-tool-nav-collapse-active-text-color:                     #FFFFFF;
+$uva-tool-nav-collapse-active-background-color:               #3365A6;
+$uva-tool-nav-collapse-active-border-top:                     none;
+$uva-tool-nav-collapse-active-shadow:                         0 -1px 3px rgba(0,0,0,0.3);
+$uva-tool-nav-collapse-active-hover-text-color:               #FFFFFF;
+$uva-tool-nav-collapse-active-hover-background-color:         #3365A6;
+$uva-tool-nav-collapse-active-hover-border-top:               none;
+$uva-tool-nav-collapse-active-hover-shadow:                   0 -1px 3px rgba(0,0,0,0.3);
+
+$uva-content-border-color:                                    #F0F0F0;
+
+$uva-reset-button-height:                                     50px;
+$uva-reset-button-text-color:                                 #40699F;
+$uva-reset-button-text-size:                                  15.5px;
+
+$uva-site-status-height:                                      $uva-reset-button-height;
+$uva-site-status-background-color:                            #F6ECB7;
+$uva-site-status-text-color:                                  #8a6d3b;
+$uva-site-status-border-color:                                #E5E5E5;
+$uva-site-status-border-radius:                               0;
+
+$uva-button-radius:                                           3px;
+$uva-button-text-transform:                                   none;
+$uva-button-primary-text-color:                               #FFFFFF;
+$uva-button-primary-background-color:                         #3365A6;
+$uva-button-primary-border-color:                             #326B97;
+$uva-button-primary-hover-text-color:                         #FFFFFF;
+$uva-button-primary-hover-background-color:                   #598BCC;
+$uva-button-primary-hover-border-color:                       #34527A;
+$uva-button-secondary-text-color:                             #333333;
+$uva-button-secondary-icon-color:                             #777777;
+$uva-button-secondary-background-color:                       #FAFAFA;
+$uva-button-secondary-border-color:                           #CCCCCC;
+$uva-button-secondary-hover-text-color:                       #191919;
+$uva-button-secondary-hover-icon-color:                       #424242;
+$uva-button-secondary-hover-background-color:                 #FAFAFA;
+$uva-button-secondary-hover-border-color:                     #7F7F7F;
+
+$uva-tool-tab-height:                                         32px;
+$uva-tool-tab-text-color:                                     #333333;
+$uva-tool-tab-text-size:                                      12px;
+$uva-tool-tab-text-transform:                                 none;
+$uva-tool-tab-text-letter-spacing:                            normal;
+$uva-tool-tab-background-color:                               #FAFAFA;
+$uva-tool-tab-border-color:                                   #E5E5E5;
+$uva-tool-tab-hover-text-color:                               #191919;
+$uva-tool-tab-hover-background-color:                         #ECECEC;
+$uva-tool-tab-hover-highlight-color:                          #7F7F7F;
+$uva-tool-tab-active-text-color:                              #3365A6;
+$uva-tool-tab-active-text-size:                               12.5px;
+$uva-tool-tab-active-background-color:                        #FFFFFF;
+$uva-tool-tab-active-highlight-color:                         #3365A6;
+
+$uva-timeout-alert-shadow:                                    0px 0px 10px rgba(0,0,0,.6);
+$uva-timeout-alert-background-color:                          #F0F0F0;
+
+$uva-all-sites-link-color:                                    #FFFFFF;
+$uva-all-sites-mask-background:                               rgba(255,255,255,.8);
+$uva-all-sites-background-color:                              #FFFFFF;
+$uva-all-sites-drop-shadow:                                   1px 2px 3px rgba(0,0,0,.3);
+$uva-all-sites-tab-height:                                    $uva-tool-tab-height;
+$uva-all-sites-tab-text-color:                                $uva-tool-tab-text-color;
+$uva-all-sites-tab-text-size:                                 $uva-tool-tab-text-size;
+$uva-all-sites-tab-background-color:                          $uva-tool-tab-background-color;
+$uva-all-sites-tab-border-color:                              $uva-tool-tab-border-color;
+$uva-all-sites-tab-hover-text-color:                          $uva-tool-tab-hover-text-color;
+$uva-all-sites-tab-hover-background-color:                    $uva-tool-tab-hover-background-color;
+$uva-all-sites-tab-hover-highlight:                           $uva-tool-tab-hover-highlight-color;
+$uva-all-sites-tab-active-text-color:                         $uva-tool-tab-active-text-color;
+$uva-all-sites-tab-active-text-size:                          $uva-tool-tab-active-text-size;
+$uva-all-sites-tab-active-background-color:                   $uva-tool-tab-active-background-color;
+$uva-all-sites-tab-active-highlight-color:                    $uva-tool-tab-active-highlight-color;
+$uva-all-sites-title-text-size:                               18px;
+$uva-all-sites-title-text-weight:                             normal;
+$uva-all-sites-title-text-color:                              #4C4C4C;
+$uva-all-sites-button-text-color:                             #4C4C4C;
+$uva-all-sites-button-text-size:                              13px;
+$uva-all-sites-button-text-weight:                            normal;
+$uva-all-sites-button-background-color:                       #FAFAFA;
+$uva-all-sites-button-border-color:                           #E5E5E5;
+$uva-all-sites-button-border-radius:                          3px;
+$uva-all-sites-button-dropdown-color:                         #666666;
+$uva-all-sites-button-star-full-color:                        #F49D09;
+$uva-all-sites-button-star-empty-color:                       #CECECE;
+$uva-all-sites-button-selected-text-color:                    #191919;
+$uva-all-sites-button-selected-text-size:                     13px;
+$uva-all-sites-button-selected-text-weight:                   medium;
+$uva-all-sites-button-selected-background-color:              #FFFFFF;
+$uva-all-sites-button-selected-border-color:                  #7F7F7F;
+$uva-all-sites-button-selected-border-radius:                 3px;
+$uva-all-sites-button-selected-dropdown-color:                #4C4C4C;
+$uva-all-sites-button-selected-star-full-color:               #F49D09;
+$uva-all-sites-button-selected-star-empty-color:              #CECECE;
+$uva-all-sites-button-hover-text-color:                       #191919;
+$uva-all-sites-button-hover-text-size:                        13px;
+$uva-all-sites-button-hover-text-weight:                      normal;
+$uva-all-sites-button-hover-background-color:                 #ECECEC;
+$uva-all-sites-button-hover-border-color:                     #7F7F7F;
+$uva-all-sites-button-hover-dropdown-color:                   #4C4C4C;
+$uva-all-sites-button-hover-star-full-color:                  #EA9609;
+$uva-all-sites-button-hover-star-empty-color:                 #999999;
+$uva-all-sites-tool-menu-divider-color:                       #E5E5E5;
+$uva-all-sites-tool-menu-background-color:                    #FFFFFF;
+$uva-all-sites-tool-menu-text-color:                          #4C4C4C;
+$uva-all-sites-tool-menu-text-size:                           12px;
+$uva-all-sites-tool-menu-text-weight:                         normal;
+$uva-all-sites-tool-menu-icon-color:                          #666666;
+$uva-all-sites-tool-menu-left-border:                         4px solid transparent;
+$uva-all-sites-tool-menu-hover-background-color:              #ECECEC;
+$uva-all-sites-tool-menu-hover-text-color:                    #191919;
+$uva-all-sites-tool-menu-hover-icon-color:                    #424242;
+$uva-all-sites-tool-menu-hover-left-border:                   4px solid #7F7F7F;
+$uva-all-sites-close-action-color:                            #666666;
+$uva-all-sites-close-action-hover-color:                      #4C4C4C;
+$uva-all-sites-button-drag-color:                             #E5E5E5;
+$uva-all-sites-button-drag-hover-color:                       #CECECE;
+
+// Overview (synoptic tools) portlet layout
+$uva-overview-portlet-border-color:                           #E5E5E5;
+$uva-overview-portlet-shadow:                                 1px 1px 5px rgba(0,0,0,0.2);
+$uva-overview-portlet-title-color:                            #4C4C4C;
+$uva-overview-portlet-title-background-color:                 #FAFAFA;
+$uva-overview-portlet-title-text-size:                        1em;
+$uva-overview-portlet-title-letter-spacing:                   normal;
+
+// Tablet Specific Variables ($uva-breakpoint-mobile < viewport width < $uva-breakpoint-tablet)
+// TODO all of these:
+$uva-tablet-header-logo-height:                               52px;
+$uva-tablet-header-logo-background-color:                     #FFFFFF;
+$uva-tablet-header-logo-text-size:                            30px;
+$uva-tablet-header-logo-offset-left:                          25px;
+$uva-tablet-header-logo-text-color:                           $uva-navy;
+$uva-tablet-header-logo-dropdown-text-size:                   14px;
+$uva-tablet-header-logo-dropdown-text-color:                  #333333;
+
+$uva-tablet-divider-color:                                    $uva-divider-color;
+$uva-tablet-divider-width:                                    $uva-divider-width;
+$uva-tablet-divider-shadow:                                   $uva-divider-shadow;
+
+$uva-tablet-header-site-height:                               52px;
+$uva-tablet-header-site-text-color:                           #4C4C4C;
+$uva-tablet-header-site-text-size:                            17px;
+$uva-tablet-header-site-icon-color:                           #666666;
+$uva-tablet-header-site-button-text-color:                    #4C4C4C;
+$uva-tablet-header-site-button-text-size:                     14px;
+
+$uva-tablet-header-tool-height:                               52px;
+$uva-tablet-header-tool-button-icon-color:                    #666666;
+$uva-tablet-header-tool-button-text-color:                    #4C4C4C;
+$uva-tablet-header-tool-button-text-size:                     14px;
+$uva-tablet-header-tool-reset-icon-color:                     #34527A;
+$uva-tablet-header-tool-reset-text-color:                     #34527A;
+$uva-tablet-header-tool-reset-text-size:                      14px;
+$uva-tablet-header-tool-breadcrumb-separator-color:           #4C4C4C;
+$uva-tablet-header-tool-tab-text-color:                       #4C4C4C;
+$uva-tablet-header-tool-tab-icon-color:                       #666666;
+$uva-tablet-header-tool-help-icon-color:                      #666666;
+$uva-tablet-header-tool-help-text-color:                      #4C4C4C;
+$uva-tablet-header-tool-help-text-size:                       14px;
+
+$uva-tablet-breadcrumb-background-color:                      #FFFFFF;
+
+$uva-tablet-all-sites-link-color:                             $uva-text-color;
+
+// Mobile Specific Variables (viewport width < $uva-breakpoint-mobile)
+
+$uva-mobile-body-background-color:                            #FFFFFF;

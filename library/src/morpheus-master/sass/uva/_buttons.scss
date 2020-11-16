@@ -1,0 +1,680 @@
+// -------------------------------------------------------------------------------------------------------------------
+// -------------------------------------------------------------------------------------------------------------------
+//  Buttons
+//   - override the morpheus mixins to match desired UVA styles
+//   - tool portlet button styles too
+// -------------------------------------------------------------------------------------------------------------------
+// -------------------------------------------------------------------------------------------------------------------
+
+// -------------------------------------------------------------------------------------------------------------------
+//  Custom UVA Button mixins
+// -------------------------------------------------------------------------------------------------------------------
+@mixin uva_button( $uva-btn-text-color,
+                   $uva-btn-icon-color,
+                   $uva-btn-background-color,
+                   $uva-btn-border-color,
+                   $uva-btn-hover-text-color,
+                   $uva-btn-hover-icon-color,
+                   $uva-btn-hover-background-color,
+                   $uva-btn-hover-border-color) {
+
+  color: $uva-btn-text-color !important;
+  background: $uva-btn-background-color !important;
+  border: 1px solid $uva-btn-border-color !important;
+  border-radius: $uva-button-radius !important;
+  box-shadow: none !important;
+  text-decoration: none !important;
+  text-transform: $uva-button-text-transform !important;
+
+  &:before {
+    color: $uva-btn-icon-color !important;
+  }
+
+  &:active,
+  &:focus,
+  &:hover {
+    color: $uva-btn-hover-text-color !important;
+    background: $uva-btn-hover-background-color !important;
+    border-color: $uva-btn-hover-border-color !important;
+    text-decoration: none !important;
+
+    &:before {
+      color: $uva-btn-hover-icon-color !important;
+    }
+  }
+
+}
+
+@mixin uva_primary_button() {
+  @include uva_button($uva-button-primary-text-color,
+                      $uva-button-primary-text-color,
+                      $uva-button-primary-background-color,
+                      $uva-button-primary-border-color,
+                      $uva-button-primary-hover-text-color,
+                      $uva-button-primary-hover-text-color,
+                      $uva-button-primary-hover-background-color,
+                      $uva-button-primary-hover-border-color);
+}
+
+@mixin uva_secondary_button() {
+  @include uva_button($uva-button-secondary-text-color,
+                      $uva-button-secondary-icon-color,
+                      $uva-button-secondary-background-color,
+                      $uva-button-secondary-border-color,
+                      $uva-button-secondary-hover-text-color,
+                      $uva-button-secondary-hover-icon-color,
+                      $uva-button-secondary-hover-background-color,
+                      $uva-button-secondary-hover-border-color);
+}
+
+@mixin uva_link_button() {
+  @include uva_button($uva-link-color,
+                      $uva-link-color,
+                      transparent,
+                      transparent,
+                      $uva-link-hover-color,
+                      $uva-link-hover-color,
+                      transparent,
+                      transparent);
+  &:active,
+  &:focus,
+  &:hover {
+    text-decoration: underline !important;
+  }
+}
+
+@mixin uva_red_button() {
+  @include uva_button(#FFFFFF,
+                      #FFFFFF,
+                      #d9534f,
+                      #d43f3a,
+                      #FFFFFF,
+                      #FFFFFF,
+                      #c9302c,
+                      #ac2925);
+}
+
+
+// -------------------------------------------------------------------------------------------------------------------
+//  Apply our Custom mixins to the various button selectors
+// -------------------------------------------------------------------------------------------------------------------
+// Scope within body so our CSS !important apply over any Morpheus defined !important
+body {
+  a {
+    &[href] {
+      &.btn-primary {
+        @include uva_primary_button();
+      }
+    }
+  }
+
+  .button_color,
+  input[type="submit"],
+  input[type="button"].active,
+  button.btn-primary {
+    @include uva_primary_button();
+  }
+
+  .button,
+  button,
+  button.ui-state-default,
+  .btn.btn-default,
+  input[type="reset"],
+  input[type="button"],
+  input[type='submit'][name^='cancel'],
+  input[type='submit'][name^='Cancel'],
+  input[type='submit'][value^='cancel'],
+  input[type='submit'][value^='Cancel'],
+  input[type='button'][name^='cancel'],
+  input[type='button'][name^='Cancel'],
+  input[type='button'][value^='cancel'],
+  input[type='button'][value^='Cancel'] {
+    @include uva_secondary_button();
+  }
+
+  .button.link, a.btn-link, button.btn-link {
+    @include uva_link_button();
+  }
+
+  .navIntraTool {
+    li {
+      span {
+        a {
+          @media #{$phone}{
+            @include uva_secondary_button();
+          }
+        }
+        &.current{
+          @media #{$phone}{
+            @include uva_primary_button();
+          }
+        }
+      }
+    }
+  }
+
+  .#{$namespace}toolTitleNav{
+    .#{$namespace}toolTitleNav__link{
+      text-transform: $uva-button-text-transform !important;
+
+      .#{$namespace}itemTitle {
+        text-transform: $uva-button-text-transform !important;
+        letter-spacing: normal !important;
+      }
+    }
+  }
+  @media #{$desktop} {
+    .#{$namespace}toolTitleNav{
+      .#{$namespace}toolTitleNav__link{
+        @include uva_secondary_button();
+        line-height: 18px !important;
+        padding: 0.4em 0.8em 0.45em 0.8em !important;
+        font-family: $font-family !important;
+        font-size: 12px !important;
+        display: inline-block;
+
+        &:before {
+          font-family: 'FontAwesome' !important;
+        }
+
+        .#{$namespace}itemTitle {
+          font-size: 12px !important;
+          -webkit-font-smoothing: auto !important;
+        }
+      }
+    }
+  }
+}
+
+// -------------------------------------------------------------------------------------------------------------------
+//  Synoptic Tools and Help/News buttons (tool title actions)
+// -------------------------------------------------------------------------------------------------------------------
+body {
+  @media #{$tablet} {
+    .#{$namespace}toolTitleNav {
+      .#{$namespace}toolTitleNav__link {
+        @include uva_secondary_button();
+        font-size: 12px !important;
+      }
+    }
+    sakai-iframe-myworkspace,
+    .#{$namespace}sakai-iframe-site,
+    .uva-synoptic-announcements {
+      .#{$namespace}itemTitle {
+        display: inline !important;
+        font-size: 12px !important;
+      }
+    }
+  }
+}
+
+// -------------------------------------------------------------------------------------------------------------------
+//  Resources Tool
+//   - style secondary buttons
+// -------------------------------------------------------------------------------------------------------------------
+body {
+  // Site Resources
+  .#{$namespace}sakai-resources {
+    .inactive {
+      button {
+        span {
+          color: $uva-button-secondary-text-color !important;
+        }
+      }
+    }
+  }
+
+  // Upload Files
+  #addContentForm {
+    input[type="button"] {
+      &#finish {
+        @include uva_primary_button();
+      }
+    }
+  }
+
+  // Create Citation List
+  #citationsPortletBody {
+    #PickResource,
+    #CreateCitation,
+    #ImportCitation,
+    #addSectionButton {
+      @include uva_secondary_button();
+    }
+    input[type="button"][value="Done"] {
+      @include uva_primary_button();
+    }
+    .h1Editor {
+      input[type="button"] {
+        @include uva_secondary_button();
+      }
+    }
+  }
+
+  // Trash
+  #restoreForm {
+    #restore-button {
+      @include uva_primary_button();
+    }
+  }
+
+  // Transfer Files
+  input[type="button"][value="Return"] {
+    @include uva_secondary_button();
+  }
+
+  // Quota
+  form[name="quotaForm"] {
+    input[type="submit"][name="eventSubmit_doCancel"] {
+      @include uva_secondary_button();
+    }
+  }
+}
+
+// -------------------------------------------------------------------------------------------------------------------
+//  Messages Tool
+//   - style secondary buttons
+// -------------------------------------------------------------------------------------------------------------------
+body {
+  .#{$namespace}sakai-messages {
+
+    // Folder navigation
+    #prefs_pvt_form {
+      .itemNav {
+        .btn-primary {
+          @include uva_secondary_button();
+        }
+      }
+      .searchNav {
+        #adv_button {
+          input[type="submit"] {
+            @include uva_secondary_button();
+          }
+        }
+      }
+      #adv_input {
+        input[type="submit"].button_search {
+          @include uva_secondary_button();
+        }
+      }
+    }
+
+    // Compose Message
+    #compose {
+      input[type="submit"][value="Add attachments"],
+      input[type="submit"][value="Preview"],
+      input[type="submit"][value="Save Draft"] {
+        @include uva_secondary_button();
+      }
+    }
+
+    // Preview
+    #pvtMsgDetail {
+      input[type="submit"][value="Back"] {
+        @include uva_secondary_button();
+      }
+    }
+  }
+}
+// -------------------------------------------------------------------------------------------------------------------
+//  Announcements Tool
+//   - style secondary buttons
+// -------------------------------------------------------------------------------------------------------------------
+body {
+  .#{$namespace}sakai-announcements {
+
+    // Listing
+    form[name="firstpageForm"],
+    form[name="prevpageForm"],
+    form[name="nextpageForm"],
+    form[name="lastpageForm"] {
+      input[type="submit"] {
+        @include uva_secondary_button();
+      }
+    }
+
+    // View Announcement
+    form[name="formII"] {
+      .itemNav {
+        input[type="submit"][name="eventSubmit_doPrev_message"],
+        input[type="submit"][name="eventSubmit_doLinkcancel"],
+        input[type="submit"][name="eventSubmit_doNext_message"] {
+          @include uva_secondary_button();
+        }
+      }
+    }
+
+    // Preview
+    form[name="form2"] {
+      input[type="submit"][name="eventSubmit_doPreviewrevise"] {
+        @include uva_secondary_button();
+      }
+    }
+  }
+}
+
+// -------------------------------------------------------------------------------------------------------------------
+//  Assignments Tool
+//   - style secondary buttons
+// -------------------------------------------------------------------------------------------------------------------
+body {
+  .#{$namespace}sakai-assignment-grades {
+
+    // Pager
+    .assignment-pager {
+      form[name="firstpageForm"],
+      form[name="prevpageForm"],
+      form[name="nextpageForm"],
+      form[name="lastpageForm"] {
+        input[type="submit"] {
+          @include uva_secondary_button();
+        }
+      }
+    }
+
+    // Listing
+    form[name="listAssignmentsForm"] {
+      #btnRemove {
+        @include uva_secondary_button();
+      }
+    }
+
+    // Preview
+    #previewAssignmentsForm {
+      input[type="button"][name="revise"],
+      input[type="button"][name="done"] {
+        @include uva_secondary_button();
+      }
+    }
+
+    // View Submissions
+    #defaultGradeForm {
+      input[type="button"][name="apply"] {
+        @include uva_secondary_button();
+      }
+    }
+  }
+}
+
+// -------------------------------------------------------------------------------------------------------------------
+//  Gradebook Classic Tool
+//   - style secondary buttons
+// -------------------------------------------------------------------------------------------------------------------
+body {
+  .#{$namespace}sakai-gradebook-tool {
+
+    // Gradebook Item
+    #gbForm {
+      .nav {
+        input[type="submit"] {
+          @include uva_secondary_button();
+        }
+      }
+      .gbContainerNav {
+        input[type="submit"] {
+          @include uva_secondary_button();
+        }
+      }
+      .gbButtonBar {
+        input[type="submit"][value="Clear Changes"] {
+          @include uva_secondary_button();
+        }
+      }
+      .gradingTable {
+        input[type="submit"] {
+          @include uva_secondary_button();
+        }
+      }
+    }
+
+    // All Grades
+    #gbForm {
+      .listNav,
+      .gbListView {
+        input[type="submit"] {
+          @include uva_secondary_button();
+        }
+      }
+    }
+
+    // Course Grades
+    #gbForm {
+      input[type="submit"][value="Download"],
+      input[type="submit"][value="Clear Changes"],
+      input[type="submit"][value="Replace Ungraded Items"] {
+        @include uva_secondary_button();
+      }
+    }
+
+    // Course Grade Options
+    #gbForm {
+      .itemName {
+        input[type="submit"][value="Change grade type"] {
+          @include uva_secondary_button();
+        }
+      }
+    }
+
+    // Import Grades
+    #gbForm {
+      input[type="submit"][value="Choose File"] {
+        @include uva_secondary_button();
+      }
+    }
+  }
+}
+
+// -------------------------------------------------------------------------------------------------------------------
+//  Syllabus Tool
+//   - style secondary buttons
+// -------------------------------------------------------------------------------------------------------------------
+body {
+
+  // Listing/Inline Edit
+  .editable-popup {
+    .editableform {
+      button[type="submit"].editable-submit {
+        @include uva_primary_button();
+
+        .ui-icon {
+          background-image: url(/library/webjars/jquery-ui/1.11.3/images/ui-icons_ffffff_256x240.png) !important;
+        }
+      }
+    }
+  }
+
+  .#{$namespace}sakai-syllabus {
+
+    // Edit Details
+    #readview {
+      input[type="submit"][value="Add attachments"],
+      input[type="submit"][value="Preview"],
+      input[type="submit"][value="Save Draft"] {
+        @include uva_secondary_button();
+      }
+    }
+
+    // Bulk Edit
+    input[type="submit"][value="Reset"] {
+      @include uva_secondary_button();
+    }
+
+  }
+}
+
+// -------------------------------------------------------------------------------------------------------------------
+//  Forums Tool
+//   - style secondary buttons
+// -------------------------------------------------------------------------------------------------------------------
+body {
+  .#{$namespace}sakai-forums {
+
+    // Add/Edit Forum/Topic
+    #revise {
+      input[type="submit"][value="Add attachments"],
+      input[type="submit"][value="Save Settings & Add Topic"],
+      input[type="submit"][value="Delete Forum"],
+      input[type="submit"][value="Save Draft"] {
+        @include uva_secondary_button();
+      }
+    }
+
+    // Statistics and Grading
+    #dfStatisticsForm {
+      .navPanel {
+        .itemNav {
+          input[type="submit"] {
+            @include uva_secondary_button();
+          }
+        }
+      }
+    }
+
+    // Start a Conversation
+    #dfCompose {
+      input[type="submit"][value="Add attachments"] {
+        @include uva_secondary_button();
+      }
+    }
+
+    // Forum Settings
+    #revise {
+      .permissionRow {
+        .permissionCustomize {
+          @include uva_secondary_button();
+
+          &.ui-state-active {
+            @include uva_primary_button();
+          }
+        }
+      }
+    }
+  }
+}
+
+// -------------------------------------------------------------------------------------------------------------------
+//  Lessons Tool
+//   - red delete button
+// -------------------------------------------------------------------------------------------------------------------
+body {
+ .#{$namespace}sakai-lessonbuildertool {
+    .deleteButton {
+      @include uva_red_button();
+    }
+  }
+}
+
+// -------------------------------------------------------------------------------------------------------------------
+//  Tests and Quizzes Tool
+//   - style secondary buttons
+// -------------------------------------------------------------------------------------------------------------------
+body {
+  .#{$namespace}sakai-samigo {
+    // Add / Edit Item
+    #itemForm {
+      input[type="submit"][value="Add Attachments"],
+      input[type="submit"][value="Upload"] {
+        @include uva_secondary_button();
+      }
+    }
+
+    // Add / Edit Part
+    .attachmentEditor {
+      input[type="submit"] {
+        @include uva_secondary_button();
+      }
+    }
+
+    // Publish
+    #publishAssessmentForm {
+      input[type="submit"] {
+        @include uva_secondary_button();
+      }
+      input[type="submit"].active {
+        @include uva_primary_button();
+      }
+    }
+
+    // Student View
+    #takeAssessmentForm {
+      input[type="submit"] {
+        @include uva_secondary_button();
+      }
+      input[type="submit"].active {
+        @include uva_primary_button();
+      }
+    }
+
+    // Event Log
+    #eventLogId {
+      input[type="submit"] {
+        @include uva_secondary_button();
+      }
+      input[type="submit"].active {
+        @include uva_primary_button();
+      }
+    }
+  }
+}
+
+// -------------------------------------------------------------------------------------------------------------------
+//  Calendar Tool
+//   - style secondary buttons
+// -------------------------------------------------------------------------------------------------------------------
+body {
+  .#{$namespace}sakai-schedule {
+
+    // Calendar by Week
+    form[name="weekform"] {
+      input[type="submit"][name="eventSubmit_doPrev"],
+      input[type="submit"][name="eventSubmit_doToday"],
+      input[type="submit"][name="eventSubmit_doNext"] {
+        @include uva_secondary_button();
+      }
+    }
+
+    .viewLinkControl {
+      padding: 0 !important;
+
+      a {
+        color: $uva-button-secondary-text-color !important;
+        text-decoration: none !important;
+        padding: 0.4em 0.8em 0.45em 0.8em;
+        display: inline-block;
+      }
+
+      &:hover {
+        a {
+          color: $uva-button-secondary-hover-text-color !important;
+        }
+      }
+    }
+
+    // Add/Edit Event
+    input[type="submit"][name="eventSubmit_doEditfrequency"],
+    input[type="submit"][name="eventSubmit_doAttachments"] {
+      @include uva_secondary_button();
+    }
+
+    // Event
+    form[name="navigatorform"] {
+      input[type="submit"][name="eventSubmit_doPrev_activity"],
+      input[type="submit"][name="eventSubmit_doToday"],
+      input[type="submit"][name="eventSubmit_doNext_activity"] {
+        @include uva_secondary_button();
+      }
+    }
+    form[name="form"] {
+      input[type="submit"][name="eventSubmit_doDelete"] {
+        @include uva_secondary_button();
+      }
+    }
+
+    // Fields
+    form[name="Options"] {
+      input[type="submit"][name="eventSubmit_doAddfield"] {
+        @include uva_secondary_button();
+      }
+    }
+  }
+}

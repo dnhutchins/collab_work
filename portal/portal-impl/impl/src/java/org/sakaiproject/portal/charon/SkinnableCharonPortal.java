@@ -102,6 +102,7 @@ import org.sakaiproject.portal.util.PortalUtils;
 import org.sakaiproject.portal.util.ToolURLManagerImpl;
 import org.sakaiproject.portal.util.ToolUtils;
 import org.sakaiproject.portal.util.URLUtils;
+import org.sakaiproject.profile2.service.ProfileImageService;
 import org.sakaiproject.site.api.Site;
 import org.sakaiproject.site.api.SitePage;
 import org.sakaiproject.site.api.ToolConfiguration;
@@ -1860,6 +1861,13 @@ public class SkinnableCharonPortal extends HttpServlet implements Portal {
         rcontext.put("loginUserFirstName", loginUserFirstName);
         rcontext.put("loginUserDispId", loginUserDispId);
         rcontext.put("loginUserId", loginUserId);
+
+        ProfileImageService profileImageService =
+            (ProfileImageService)
+                ComponentManager.get("org.sakaiproject.profile2.service.ProfileImageService");
+        String profileImageURL =
+            profileImageService.getProfileImageURL(session.getUserId(), loginUserDispId, true);
+        rcontext.put("profileImageURL", profileImageURL);
       }
       rcontext.put("displayUserloginInfo", displayUserloginInfo && loginUserDispId != null);
     }

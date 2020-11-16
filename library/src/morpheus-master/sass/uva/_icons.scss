@@ -1,0 +1,32 @@
+@import "font-awesome";
+
+  // Workspace Home - globe icon
+  .icon-sakai-motd:before {
+     content: '\f0ac' !important;
+   }
+
+  // Site Overview/Home - dot point list
+  .icon-sakai-home:before,
+  .icon-sakai-iframe-site:before {
+    content: '\f0ca' !important;
+  }
+
+  .icon-sakai-oauth-admin               { @extend .fa-key; }
+  .icon-sakai-joinable-groups           { @extend .fa-users; }
+
+  .#{$namespace}toolTitleNav__link--help-popup {
+    &:before {
+      content: '\f059' !important;
+    }
+
+    &.external-news {
+      &:before {
+        content: '\f1ea' !important;
+      }
+    }
+  }
+
+  .icon-sakai-attendance {
+    @extend .fa-hand-paper-o;
+  }
+

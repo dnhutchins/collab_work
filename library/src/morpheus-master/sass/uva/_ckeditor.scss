@@ -1,0 +1,90 @@
+@mixin font_awesome_button_icon( $unicodeChar ) {
+  font-family: 'FontAwesome';
+  content: $unicodeChar;
+  font-size: 14px;
+  color: #444;
+  text-shadow: 1px 1px 0 #FFF;
+  width: 16px;
+  display: inline-block;
+  line-height: 16px;
+  text-align: center;
+}
+
+body {
+  // Preview plugin
+  #ckeditorPreview.modal {
+    .modal-dialog {
+      width: 94%;
+      max-width: 1200px;
+    }
+    .uvapreview-print {
+      &:before {
+        font-family: 'FontAwesome';
+        content: '\f02f';
+      }
+    }
+  }
+
+  // CKEditor context
+  .cke {
+    // Preview plugin
+    .cke_button__uvapreview {
+      .cke_button_icon {
+        display: none;
+      }
+      .cke_button_label {
+        display: inline;
+      }
+    }
+    // Audio Recorder plugin
+    .cke_button__audiorecorder {
+      .cke_button_icon {
+        background-image: none !important;
+
+        &:before {
+          @include font_awesome_button_icon('\f130');
+        }
+      }
+    }
+    // Audio plugin
+    .cke_button__audio {
+      .cke_button_icon {
+        background-image: none !important;
+
+        &:before {
+          @include font_awesome_button_icon('\f1c7');
+        }
+      }
+    }
+    // KalturaFlash plugin
+    .cke_button__kalturaflash {
+      .cke_button_icon {
+        background-image: none !important;
+
+        &:before {
+          @include font_awesome_button_icon('\f008');
+        }
+      }
+    }
+    // YouTube plugin
+    .cke_button__youtube {
+      .cke_button_icon {
+        background-image: none !important;
+
+        &:before {
+          @include font_awesome_button_icon('\f167');
+        }
+      }
+    }
+    // EncodedImage plugin
+    .cke_button__encodedimage {
+      .cke_button_icon {
+        background-image: none !important;
+
+        &:before {
+          @include font_awesome_button_icon('\f03e');
+        }
+      }
+    }
+  }
+}
