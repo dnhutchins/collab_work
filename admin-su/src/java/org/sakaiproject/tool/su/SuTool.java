@@ -216,6 +216,10 @@ public class SuTool {
       }
     }
 
+    // Fire login event
+    // note: the su'ed userId is passed as the "Resource" not the UserId
+    M_event_service.post(M_event_service.newEvent("sutool.login", validatedUserId, false));
+
     return "redirect";
   }
 
