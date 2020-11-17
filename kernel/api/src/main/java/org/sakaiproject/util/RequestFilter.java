@@ -683,11 +683,51 @@ public class RequestFilter implements Filter {
     // a couple of redirects it should hop off this node.
     String value = getRedirectNode();
     // set the cookie
+    Cookie[] cookies = req.getCookies();
+    boolean has_session = false;
+    boolean cleared = false;
+    if (cookies != null) {
+      for (int i = 0; i < cookies.length; i++) {
+        if (cookies[i].getName() != null && cookies[i].getName().equals(cookieName)) {
+          // check the JSESSIONID for a session
+          // on another host, and if that host is still accepting
+          // requests, just send the client back there
+          value = getRedirectNode(cookies[i].getValue());
+          if (cookies[i].getValue().contains(value)) {
+            has_session = true;
+            log.info("REDIRECT: Sending back to session server");
+          } else {
+            log.info("REDIRECT: Session on closed server, sending to swarm");
+          }
+        }
+      }
+      for (int i = 0; i < cookies.length; i++) {
+        if (!cleared && cookies[i].getName() != null && cookies[i].getName().equals(affinityName)) {
+          // There is an affinity ID, probably from a path cookie
+          // the path of the cookie is not part of the request
+          // so we will invalidate all paths in the current URI.
+          String reqURI = req.getRequestURI();
+          String path = "";
+          for (String part : reqURI.split("/")) {
+            if (part.equals("")) continue;
+            path = path + "/" + part;
+            cookies[i].setValue("");
+            cookies[i].setMaxAge(0);
+            cookies[i].setPath(path);
+            addCookie(res, cookies[i]);
+          }
+          cleared = true;
+          log.info("REDIRECT: Cleared AFFINITYID for redirect");
+        }
+      }
+    }
     Cookie c = new Cookie(cookieName, DOT + value);
     Cookie affinity = new Cookie(affinityName, value);
     c.setPath("/");
+    affinity.setPath("/");
     // Delete the cookie
     c.setMaxAge(0);
+    affinity.setMaxAge(-1);
     if (cookieDomain != null) {
       c.setDomain(cookieDomain);
       affinity.setDomain(cookieDomain);
@@ -696,7 +736,7 @@ public class RequestFilter implements Filter {
       c.setSecure(true);
       affinity.setSecure(true);
     }
-    addCookie(res, c);
+    if (!has_session) addCookie(res, c);
     addCookie(res, affinity);
 
     // We want the non-decoded ones so we don't have to re-encode.
@@ -714,6 +754,10 @@ public class RequestFilter implements Filter {
    * @return The cookie value for a different node.
    */
   protected String getRedirectNode() {
+    return getRedirectNode(null);
+  }
+
+  protected String getRedirectNode(String sessionid) {
     if (m_redirectRandomNode) {
       ClusterService clusterService = (ClusterService) ComponentManager.get(ClusterService.class);
       Map<String, ClusterNode> nodes = clusterService.getServerStatus();
@@ -734,6 +778,30 @@ public class RequestFilter implements Filter {
           activeServers.add(node.getServerId());
         }
       }
+      // Is this server running in swarmmode? if so exclude other swarms
+      Pattern pattern = Pattern.compile(".*-(.*)-.*\\.[0-9]\\.");
+      Matcher m = pattern.matcher(System.getProperty(SAKAI_SERVERID));
+      if (m.find()) {
+        // Yep, this is a swarm node
+        String currentSwarm = m.group(1);
+        List<String> swarmServers = new ArrayList<>(latestNodes.size());
+        for (String node : activeServers) {
+          m = pattern.matcher(node);
+          if (m.find() && m.group(1).equals(currentSwarm)) {
+            swarmServers.add(node);
+          }
+        }
+        activeServers = swarmServers;
+      }
+
+      if (sessionid != null) {
+        for (String activeServer : activeServers) {
+          if (sessionid.contains(activeServer)) {
+            return activeServer;
+          }
+        }
+      }
+
       // Pick a random remaining server if we have one.
       if (!(activeServers.isEmpty())) {
         Random random = new Random();
@@ -1216,7 +1284,19 @@ public class RequestFilter implements Filter {
         sessionId = req.getParameter(ATTR_SESSION);
       }
 
-      // find our session id from our cookie
+      // get cookie, even if not for this server
+      c = findCookie(req, cookieName, null);
+      if (c != null && !c.getValue().contains(getCookieSuffix())) {
+        // Session not from this server
+        if (c.getValue().contains(getRedirectNode(c.getValue()))) {
+          // This appears to be from another active node
+          // redirect there for service
+          log.warn("REDIRECT: Other nodes session, redirecting back to serving node");
+          throw new ClosingException();
+        }
+      }
+
+      // find our session id from our cookie, for this node only
       c = findCookie(req, cookieName, suffix);
 
       if (sessionId == null && c != null) {
