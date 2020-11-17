@@ -183,7 +183,7 @@
         <dependency>
             <groupId>com.auth0</groupId>
             <artifactId>java-jwt</artifactId>
-            <version>${sakai.java.jwt.version}</version>
+            <version>3.1.0</version>
         </dependency>
         <dependency>
             <groupId>org.json</groupId>
