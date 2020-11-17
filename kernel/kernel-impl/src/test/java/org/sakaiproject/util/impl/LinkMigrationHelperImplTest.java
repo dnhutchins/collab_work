@@ -41,8 +41,11 @@ public class LinkMigrationHelperImplTest {
   }
 
   @Test
-  public void testBracketAndNullifySelecedLinks() throws Exception {
+  public void testBracketAndNullifySelectedLinks() throws Exception {
     assertEquals("", impl.bracketAndNullifySelectedLinks(""));
+
+    assertEquals(
+        "This is not a real link", impl.bracketAndNullifySelectedLinks("This is not a real link"));
 
     assertEquals(
         "<a href='http://example.com/'>example.com</a>",

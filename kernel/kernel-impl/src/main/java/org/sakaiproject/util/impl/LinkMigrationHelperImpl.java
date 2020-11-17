@@ -126,7 +126,7 @@ public class LinkMigrationHelperImpl implements LinkMigrationHelper {
     List<String> links = new ArrayList<>();
     int nextLinkAt = 0;
     nextLinkAt = msgBody.indexOf("<a", nextLinkAt);
-    if (nextLinkAt != 0) {
+    if (nextLinkAt > 0) {
       if (msgBody.charAt(nextLinkAt - 1) == '[') nextLinkAt = -1;
     }
     boolean done = false;
