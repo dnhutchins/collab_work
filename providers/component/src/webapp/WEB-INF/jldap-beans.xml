@@ -320,6 +320,7 @@
 		<property name="attributeValueToSakaiUserTypeMap">
 			<map>
 				<entry key="member@virginia.edu"><value>ldap</value></entry>
+				<entry key="affiliate@virginia.edu"><value>ldap</value></entry>
 			</map>
 		</property>
 				
