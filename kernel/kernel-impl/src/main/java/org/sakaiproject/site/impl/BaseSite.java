@@ -184,6 +184,8 @@ public class BaseSite implements Site {
   /** flag to use Dynamic tool categorization instead of toolorder.xml */
   public static final String DYNAMIC_TOOL_CATEGORIZATION = "portal.toolcategories.dynamic";
 
+  private static final String TOOL_ID_HOME = "home";
+
   /**
    * Construct.
    *
@@ -1077,6 +1079,15 @@ public class BaseSite implements Site {
           // mentioned in toolorder.xml
           page.getProperties().removeProperty(SitePage.PAGE_CATEGORY_PROP);
         }
+
+        // special case for overview/home page/tool, as it doesn't contain a tool called 'home'
+        if (StringUtils.equals(toolId, TOOL_ID_HOME)
+            && Boolean.parseBoolean(page.getProperties().getProperty(SitePage.IS_HOME_PAGE))) {
+          newOrder.add(page);
+          p.remove();
+          break;
+        }
+
         List tools = page.getTools();
         for (Iterator t = tools.iterator(); t.hasNext(); ) {
           ToolConfiguration tool = (ToolConfiguration) t.next();
