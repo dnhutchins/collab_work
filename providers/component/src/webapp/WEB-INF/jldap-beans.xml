@@ -253,7 +253,7 @@
 			<map>
 				<entry key="login"><value>uid</value></entry>         
 				<entry key="firstName"><value>givenName</value></entry> 
-				<entry key="preferredFirstName"><value>eduPersonNickname</value></entry>
+				<!--entry key="preferredFirstName"><value>preferredName</value></entry-->
 				<entry key="lastName"><value>sn</value></entry> 
 				<entry key="email"><value>mail</value></entry>  
 				<!--entry key="groupMembership"><value>employeeType</value></entry-->   

@@ -29,12 +29,7 @@
                         </tr>
                         <tr>
                             <td><label>$tlang.getString("usecre.firnam")</label></td>
-                            <td>
-                                $formattedText.escapeHtml($user.FirstName)
-                                #if ($user.Type == "ldap")
-                                    <br>*UVaCollab uses nicknames from the University's LDAP directory for anyone who has specified a &quot;Preferred First Name&quot; in the <a href="http://www.virginia.edu/sis/" target="_blank">Student Information System (SIS)</a> (students) or a &quot;Preferred Name&quot; in <a href="http://its.virginia.edu/integratedsystem" target="_blank">Oracle Self-service</a> (faculty and staff).
-                                #end
-                            </td>
+                            <td>$formattedText.escapeHtml($user.FirstName)</td>
                         </tr>
                         <tr>
                             <td><label>$tlang.getString("usecre.lasnam")</label></td>
