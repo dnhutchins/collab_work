@@ -38,7 +38,7 @@ public class UserValidator implements Validator {
   private static final String TOOL_CONFIG_PREFIX = "toolconfig_";
 
   // Sakai.property key for invalid domains in reset password email requests
-  private static final String SAK_PROP_INVALID_EMAIL_DOMAINS = "resetPass.invalidEmailDomains";
+  private static final String SAK_PROP_INVALID_EMAIL_DOMAINS = "invalidEmailInIdAccountString";
 
   // Message bundle key for wrong type message (invalid domain)
   private static final String WRONG_TYPE_MSG_BUNDLE_KEY = "wrongtype";

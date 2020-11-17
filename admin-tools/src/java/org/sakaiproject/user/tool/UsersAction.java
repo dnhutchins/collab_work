@@ -898,11 +898,17 @@ public class UsersAction extends PagedResourceActionII {
       }
 
       // UVa SAK-6130 prevent @virginia.edu for guest users
-      String invalidDomain =
-          ServerConfigurationService.getString("invalidNonOfficialAccountString");
-      if (!securityService.isSuperUser()
-          && edit.getType().equals("guest")
-          && valueEmail.toLowerCase().endsWith("@" + invalidDomain.toLowerCase())) {
+      final List<String> invalidDomains = getInvalidEmailDomains();
+      boolean isInvalidDomain = false;
+      String invalidDomain = "";
+      for (String thisInvalidDomain : invalidDomains) {
+        if (valueEmail.toLowerCase().endsWith(thisInvalidDomain.toLowerCase())) {
+          isInvalidDomain = true;
+          invalidDomain = thisInvalidDomain;
+          break;
+        }
+      }
+      if (!securityService.isSuperUser() && edit.getType().equals("guest") && isInvalidDomain) {
         addAlert(
             state, rb.getFormattedMessage("email.invalid.domain", new Object[] {invalidDomain}));
         return;
