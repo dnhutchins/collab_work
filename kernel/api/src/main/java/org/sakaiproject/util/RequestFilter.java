@@ -693,9 +693,11 @@ public class RequestFilter implements Filter {
           // on another host, and if that host is still accepting
           // requests, just send the client back there
           value = getRedirectNode(cookies[i].getValue());
-          if (cookies[i].getValue().contains(value)) {
+          log.info(
+              "REDIRECT: " + value + " returned by getRedirectNode(" + cookies[i].getValue() + ")");
+          if (cookies[i].getValue().contains(value) && !value.isEmpty()) {
             has_session = true;
-            log.info("REDIRECT: Sending back to session server");
+            log.info("REDIRECT: Sending back to session server: " + value);
           } else {
             log.info("REDIRECT: Session on closed server, sending to swarm");
           }
@@ -770,7 +772,13 @@ public class RequestFilter implements Filter {
         }
       }
       // This node shouldn't ever be included but it's better safe than sorry.
-      latestNodes.remove(System.getProperty(SAKAI_SERVERID));
+      // ^ That in not always going to be true when testing for availability
+      // for returning to session server. If the sessions's server is missing
+      // and this is the only other server, it should be what gets returned.
+      // sessionid will be non-null in that case
+      if (sessionid == null) {
+        latestNodes.remove(System.getProperty(SAKAI_SERVERID));
+      }
       // Remove all the non-running servers.
       List<String> activeServers = new ArrayList<>(latestNodes.size());
       for (ClusterNode node : latestNodes.values()) {
@@ -779,7 +787,7 @@ public class RequestFilter implements Filter {
         }
       }
       // Is this server running in swarmmode? if so exclude other swarms
-      Pattern pattern = Pattern.compile(".*-(.*)-.*\\.[0-9]\\.");
+      Pattern pattern = Pattern.compile("[^-]*-(.*)-.+\\.\\d+\\.");
       Matcher m = pattern.matcher(System.getProperty(SAKAI_SERVERID));
       if (m.find()) {
         // Yep, this is a swarm node
