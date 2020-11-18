@@ -1,0 +1,48 @@
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<title>My Workspace Information</title>
+<link href="/library/skin/tool_base.css" type="text/css" rel="stylesheet" media="all">
+<link href="/library/skin/morpheus-default/tool.css" type="text/css" rel="stylesheet" media="all">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/vue/2.5.16/vue.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/vue-resource/1.5.0/vue-resource.min.js"></script>
+</head>
+
+<body>
+
+<h4>Create Your Own Collaboration and Course Sites </h4>
+
+<p>Members of the UVa community may create  new <em>collaboration</em> and <em>course</em> sites as follows:</p>
+
+<ol>
+  <li>Click on <b>Worksite Setup</b> in the My Workspace menu (at left).</li>
+  <li>Click the <b>New</b> link at the top of the Worksite Setup screen.</li>
+  <li>Follow the prompts on each screen to complete site setup.</li>
+</ol>
+
+<p>For further guidelines and help, please refer to the built-in <a href="/portal/help/main" target="_blank"><b>Help</b></a>, or contact <a href="mailto:collab-support@virginia.edu">collab-support@virginia.edu</a>.</p>
+
+<div id="usage-stats" v-if="stats" style="border: 1.0px solid rgb(204,204,204); background-color: rgb(240,240,240); padding:5px; margin-right: 10px;">
+<h4>UVACollab Usage Stats</h4>
+<ul>
+  <li>Number of collaboration sites: <b>{{ stats.sites.collaboration.count | formatnumber }}</b> </li>
+  <li>Number of course sites: <b>{{ stats.sites.course.count | formatnumber }}</b>
+    <ul>
+      <li v-for="term in stats.sites.course.terms" v-bind:style="term.active ? 'font-weight: bold;' : ''">{{ term.name }}: {{ term.count | formatnumber }}</li>
+    </ul>
+  </li>
+  <li>Number of users: <b>{{ stats.users | formatnumber }}</b></li>
+</ul>
+<i style="font-size: 12px;">Last updated on {{ stats.updated }}</i>
+</div>
+
+<script type="text/javascript">
+  Vue.filter("formatnumber", function (value) { return value.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ","); });
+  new Vue({
+        el: '#usage-stats',
+        data: { stats: null },
+        mounted: function() { this.$http.get('/access/content/public/usage-stats.json').then(response => { this.stats = response.body }) }
+  });
+</script>
+
+</body></html>
