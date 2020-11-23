@@ -16,6 +16,7 @@
     <version>1.0</version>
   <properties>
     <deploy.target>shared</deploy.target>
+    <tomcat.version>9.0.40</tomcat.version>
   </properties>
 
 
@@ -29,12 +30,12 @@
         <dependency>
             <groupId>org.apache.tomcat</groupId>
             <artifactId>tomcat-catalina</artifactId>
-            <version>8.5.60</version>
+	    <version>${tomcat.version}</version>
         </dependency>
         <dependency>
             <groupId>org.apache.tomcat</groupId>
             <artifactId>tomcat-coyote</artifactId>
-            <version>8.5.60</version>
+	    <version>${tomcat.version}</version>
         </dependency>
     </dependencies>
 
