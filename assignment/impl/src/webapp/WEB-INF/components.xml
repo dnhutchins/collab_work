@@ -227,6 +227,18 @@
         <property name="schedulerManager" ref="org.sakaiproject.api.app.scheduler.SchedulerManager"/>
         <property name="configurableJobProperties">
             <set>
+                <bean id="org.sakaiproject.assignment.impl.conversion.Assignment12ConversionJob.jobWrapper.number"
+                      class="org.sakaiproject.component.app.scheduler.jobs.SpringConfigurableJobProperty">
+                    <property name="required" value="true"/>
+                    <property name="labelResourceKey" value="batchcount.attributes.property"/>
+                    <property name="descriptionResourceKey" value="batchcount.attributes.description"/>
+                </bean>
+                <bean id="org.sakaiproject.assignment.impl.conversion.Assignment12ConversionJob.jobWrapper.number"
+                      class="org.sakaiproject.component.app.scheduler.jobs.SpringConfigurableJobProperty">
+                    <property name="required" value="true"/>
+                    <property name="labelResourceKey" value="batchnum.attributes.property"/>
+                    <property name="descriptionResourceKey" value="batchnum.attributes.description"/>
+                </bean>
                 <bean id="org.sakaiproject.assignment.impl.conversion.Assignment12ConversionJob.jobWrapper.size"
                       class="org.sakaiproject.component.app.scheduler.jobs.SpringConfigurableJobProperty">
                     <property name="required" value="false"/>

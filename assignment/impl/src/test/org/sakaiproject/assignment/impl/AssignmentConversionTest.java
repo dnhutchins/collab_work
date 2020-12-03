@@ -195,7 +195,7 @@ public class AssignmentConversionTest extends AbstractTransactionalJUnit4SpringC
             mockDataProvider.fetchAssignmentSubmissions("cac11b82-64ec-4cc3-87b9-cd0385aebd71"))
         .thenReturn(sXml);
 
-    conversion.runConversion(0, 0);
+    conversion.runConversion(0, 0, 1, 1);
 
     // assignment verification
     Map<String, String> assignmentPropertiesToCheck = new HashMap<>();
@@ -354,7 +354,7 @@ public class AssignmentConversionTest extends AbstractTransactionalJUnit4SpringC
             mockDataProvider.fetchAssignmentSubmissions("447711b7-4148-4be5-912c-3aea3f4dd4b5"))
         .thenReturn(sXml);
 
-    conversion.runConversion(0, 0);
+    conversion.runConversion(0, 0, 1, 1);
 
     Set<String> attachmentsToCheck = new HashSet<>();
     attachmentsToCheck.add(
@@ -529,7 +529,7 @@ public class AssignmentConversionTest extends AbstractTransactionalJUnit4SpringC
             mockDataProvider.fetchAssignmentSubmissions("cd9b83ce-6864-453f-ab5d-059fdb2c9e28"))
         .thenReturn(sXml);
 
-    conversion.runConversion(0, 0);
+    conversion.runConversion(0, 0, 1, 1);
 
     Map<String, String> assignmentPropertiesToCheck = new HashMap<>();
     assignmentPropertiesToCheck.put(
@@ -701,7 +701,7 @@ public class AssignmentConversionTest extends AbstractTransactionalJUnit4SpringC
             mockDataProvider.fetchAssignmentSubmissions("0fe0293a-dbd4-4f8c-ba12-cbb60c3d88b5"))
         .thenReturn(sXml);
 
-    conversion.runConversion(0, 0);
+    conversion.runConversion(0, 0, 1, 1);
 
     Map<String, String> assignmentPropertiesToCheck = new HashMap<>();
     assignmentPropertiesToCheck.put(
@@ -899,7 +899,7 @@ public class AssignmentConversionTest extends AbstractTransactionalJUnit4SpringC
             mockDataProvider.fetchAssignmentSubmissions("0434fb09-ca9a-4808-a9fc-b3f7c88a7134"))
         .thenReturn(sXml);
 
-    conversion.runConversion(0, 0);
+    conversion.runConversion(0, 0, 1, 1);
 
     Map<String, String> assignmentPropertiesToCheck = new HashMap<>();
     assignmentPropertiesToCheck.put(

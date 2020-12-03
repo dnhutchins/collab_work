@@ -124,9 +124,18 @@ public class AssignmentConversionServiceImpl implements AssignmentConversionServ
   }
 
   @Override
-  public void runConversion(int numberOfAttributes, int lengthOfAttribute) {
+  public void runConversion(
+      int numberOfAttributes, int lengthOfAttribute, int batchCount, int batchNum) {
     int assignmentsTotal, progress = 0;
     assignmentsConverted = submissionsConverted = submissionsFailed = assignmentsFailed = 0;
+
+    // COL-6925 job batch support
+    if (batchNum > batchCount) {
+      log.error("batch number cannot be greater than total batch count. doing nothing.");
+      return;
+    }
+    String batchLogName = "";
+    if (batchCount > 1) batchLogName = "batch " + String.valueOf(batchNum);
 
     SimpleModule module =
         new SimpleModule()
@@ -149,7 +158,8 @@ public class AssignmentConversionServiceImpl implements AssignmentConversionServ
       lengthOfAttribute = ReaderConfig.DEFAULT_MAX_ATTRIBUTE_LENGTH;
 
     log.info(
-        "<===== Assignments conversion xml parser limits: number of attributes={}, attribute size={} =====>",
+        "<===== Assignments {} conversion xml parser limits: number of attributes={}, attribute size={} =====>",
+        batchLogName,
         numberOfAttributes,
         lengthOfAttribute);
 
@@ -177,30 +187,73 @@ public class AssignmentConversionServiceImpl implements AssignmentConversionServ
             true);
     serverConfigurationService.registerConfigItem(configItem);
 
-    List<String> preAssignments = dataProvider.fetchAssignmentsToConvert();
+    List<String> preAssignmentsAll = dataProvider.fetchAssignmentsToConvert();
     List<String> postAssignments = assignmentRepository.findAllAssignmentIds();
-    List<String> convertAssignments = new ArrayList<>(preAssignments);
+    List<String> convertAssignments = null;
+
+    // COL-6925
+    // set up 'batching' to run parallel jobs
+    String batchLogRange = "";
+    if (batchCount > 1) {
+      final int remainder = preAssignmentsAll.size() % batchCount;
+      final int baseBatchSize = preAssignmentsAll.size() / batchCount;
+
+      // calculate start/end points for this batch
+      int startIndex = 0;
+      int endIndex = 0;
+      for (int b = 1; b <= batchNum; b++) {
+        int thisBatchSize = baseBatchSize;
+        if (b <= remainder) thisBatchSize++;
+
+        startIndex = endIndex;
+        endIndex += thisBatchSize;
+      }
+
+      if (startIndex >= endIndex) {
+        // 0-size batch (if set size is < batchCount)
+        convertAssignments = new ArrayList<>();
+      } else {
+        if (endIndex > preAssignmentsAll.size()) endIndex = preAssignmentsAll.size();
+
+        batchLogRange =
+            "idx " + String.valueOf(startIndex) + " (i) to " + String.valueOf(endIndex) + " (e)";
+
+        // pull batch from all assignments to ensure no batch collision
+        List<String> preAssignmentsBatch = preAssignmentsAll.subList(startIndex, endIndex);
+
+        convertAssignments = new ArrayList<>(preAssignmentsBatch);
+      }
+
+    } else {
+      // run full job (for catch-all or maven tests)
+      convertAssignments = new ArrayList<>(preAssignmentsAll);
+      batchLogRange = "(all assignments)";
+    }
+
+    // remove already-converted assignments
     convertAssignments.removeAll(postAssignments);
     assignmentsTotal = convertAssignments.size();
 
     log.info(
-        "<===== Assignments pre 12 [{}] and post 12 [{}] to convert {} =====>",
-        preAssignments.size(),
+        "<===== Assignments {} pre 12 [{}] and post 12 [{}] to convert {} {} =====>",
+        batchLogName,
+        preAssignmentsAll.size(),
         postAssignments.size(),
-        assignmentsTotal);
+        assignmentsTotal,
+        batchLogRange);
 
     for (String assignmentId : convertAssignments) {
       try {
         convert(assignmentId);
       } catch (Exception e) {
-        log.warn("Assignment conversion exception for {}", assignmentId, e);
+        log.warn("Assignment {} conversion exception for {}", batchLogName, assignmentId, e);
       }
       int percent =
           new Double(((assignmentsConverted + assignmentsFailed) / (double) assignmentsTotal) * 100)
               .intValue();
       if (progress != percent) {
         progress = percent;
-        log.info("<===== Assignments conversion completed {}% =====>", percent);
+        log.info("<===== Assignments {} conversion completed {}% =====>", batchLogName, percent);
       }
     }
 
@@ -211,10 +264,16 @@ public class AssignmentConversionServiceImpl implements AssignmentConversionServ
             AssignmentConversionServiceImpl.class.getName());
     serverConfigurationService.registerConfigItem(configItem);
 
-    log.info("<===== Assignments converted {} =====>", assignmentsConverted);
-    log.info("<===== Submissions converted {} =====>", submissionsConverted);
-    log.info("<===== Assignments that failed to be converted {} =====>", assignmentsFailed);
-    log.info("<===== Submissions that failed to be converted {} =====>", submissionsFailed);
+    log.info("<===== Assignments {} converted {} =====>", batchLogName, assignmentsConverted);
+    log.info("<===== Submissions {} converted {} =====>", batchLogName, submissionsConverted);
+    log.info(
+        "<===== Assignments {} that failed to be converted {} =====>",
+        batchLogName,
+        assignmentsFailed);
+    log.info(
+        "<===== Submissions {} that failed to be converted {} =====>",
+        batchLogName,
+        submissionsFailed);
   }
 
   private String adjustXmlForGroups(String xml) {

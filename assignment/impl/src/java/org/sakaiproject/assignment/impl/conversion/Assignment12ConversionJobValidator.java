@@ -12,5 +12,11 @@ public class Assignment12ConversionJobValidator implements ConfigurableJobProper
     if (!StringUtils.isNumeric(value)) {
       throw new ConfigurableJobPropertyValidationException(propertyLabel + ".invalid");
     }
+    if (propertyLabel.equals("batchcount.attributes.property") && (Integer.parseInt(value) <= 0)) {
+      throw new ConfigurableJobPropertyValidationException(propertyLabel + ".invalid");
+    }
+    if (propertyLabel.equals("batchnum.attributes.property") && (Integer.parseInt(value) <= 0)) {
+      throw new ConfigurableJobPropertyValidationException(propertyLabel + ".invalid");
+    }
   }
 }

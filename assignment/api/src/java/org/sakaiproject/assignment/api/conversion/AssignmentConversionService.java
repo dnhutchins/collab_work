@@ -9,7 +9,7 @@ public interface AssignmentConversionService {
    *     default
    * @param lengthOfAttribute maximum characters of an attribute, 0 means use default
    */
-  void runConversion(int numberOfAttributes, int lengthOfAttribute);
+  void runConversion(int numberOfAttributes, int lengthOfAttribute, int batchCount, int batchNum);
 
   Object serializeFromXml(String xml, Class clazz);
 }

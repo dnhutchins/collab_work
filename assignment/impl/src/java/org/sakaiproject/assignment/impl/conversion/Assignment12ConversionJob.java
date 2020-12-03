@@ -15,6 +15,8 @@ public class Assignment12ConversionJob implements Job {
 
   public static final String SIZE_PROPERTY = "length.attribute.property";
   public static final String NUMBER_PROPERTY = "number.attributes.property";
+  public static final String BATCHNUM_PROPERTY = "batchnum.attributes.property";
+  public static final String BATCHCOUNT_PROPERTY = "batchcount.attributes.property";
 
   @Setter private AssignmentConversionService assignmentConversionService;
 
@@ -30,7 +32,9 @@ public class Assignment12ConversionJob implements Job {
       JobDataMap map = context.getMergedJobDataMap();
       Integer size = Integer.parseInt((String) map.get(SIZE_PROPERTY));
       Integer number = Integer.parseInt((String) map.get(NUMBER_PROPERTY));
-      assignmentConversionService.runConversion(number, size);
+      Integer batchcount = Integer.parseInt((String) map.get(BATCHCOUNT_PROPERTY));
+      Integer batchnum = Integer.parseInt((String) map.get(BATCHNUM_PROPERTY));
+      assignmentConversionService.runConversion(number, size, batchcount, batchnum);
     }
 
     log.info("<===== Assignment Conversion Job end =====>");
