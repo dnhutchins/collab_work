@@ -15,10 +15,11 @@
 **********************************************************************************/
 --%>
 <h:panelGroup>
-  <h:outputLink rendered="#{SyllabusTool.addItem}" styleClass="button" value="javascript:showConfirmAddHelper();">
+  <h:commandLink action="#{SyllabusTool.processListNew}">
     <span class="fa fa-plus" aria-hidden="true"></span>
-    <h:outputText value="#{msgs.addItemTitle}"/>
-  </h:outputLink>
+    <f:param name="returnToMain" value="true"></f:param>
+    <h:outputText value="#{msgs.bar_new}"/>
+  </h:commandLink>
   <button class="button" id="expandLink" onclick="return false;">
     <span class="fa fa-expand" aria-hidden="true"></span>
     <h:outputText value="#{msgs.expandAll}"/>

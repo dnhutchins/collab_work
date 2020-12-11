@@ -219,7 +219,7 @@
 							</f:facet>
 							<h:inputText value="#{eachEntry.entry.title}"/>
 							<f:verbatim><br/></f:verbatim>
-							<h:commandLink action="#{eachEntry.processListRead}" value="#{msgs.edit_details}" title="#{msgs.goToItem} #{eachEntry.entry.title}" onmousedown="assignWarningClick(this);"/>
+							<h:commandLink action="#{eachEntry.processListRead}" value="#{msgs.edit_details}" title="#{msgs.edit_details}" onmousedown="assignWarningClick(this);"/>
 							
 							
 						</h:column>
@@ -248,18 +248,6 @@
 								<h:outputText value="#{msgs.mainEditHeaderEndTime}"/>
 							</f:facet>
 							<h:inputText styleClass="dateInput dateInputEnd" value="#{eachEntry.endDateString}" id="dataEndDate"/>
-						</h:column>
-						<h:column rendered="#{! SyllabusTool.displayNoEntryMsg && SyllabusTool.calendarExistsForSite}">
-							<f:facet name="header">
-								<h:panelGroup>
-									<h:outputText value="#{msgs.mainEditHeaderInCalendar}"/>
-									<f:verbatim>
-										<br/>
-										<input type="checkbox" onchange="toggleAllCalendarOptions(this);"/>
-									</f:verbatim>
-								</h:panelGroup>
-							</f:facet>
-							<h:selectBooleanCheckbox styleClass="calendarBox" value="#{eachEntry.entry.linkCalendar}" title="#{msgs.selectThisCheckBoxCal}" onchange="checkStartEndDates(this)"/>
 						</h:column>
 						<h:column rendered="#{! SyllabusTool.displayNoEntryMsg}">
 							<f:facet name="header">
