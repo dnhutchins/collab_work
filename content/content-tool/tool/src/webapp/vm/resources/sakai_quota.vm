@@ -9,14 +9,14 @@
 	</div>
 	<div class="instruction">
 	#if ($dropboxMode == 'true')
-		$tlang.getFormattedMessage("quota.instr.param", "Drop Box")
+		$tlang.getFormattedMessage("quota.instr.param", "File Drop")
 	#else
 		$tlang.getFormattedMessage("quota.instr.param", "Resources")
 	#end
 	</div>
 	<div class="highlightPanel">
 	#if ($dropboxMode == 'true')
-		$tlang.getFormattedMessage("quota.using.param", $usagePercent, $usage, $quota, "Drop Box")
+		$tlang.getFormattedMessage("quota.using.param", $usagePercent, $usage, $quota, "File Drop")
 	#else
 		$tlang.getFormattedMessage("quota.using.param", $usagePercent, $usage, $quota, "Resources")
 	#end

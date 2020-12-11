@@ -8950,7 +8950,7 @@ public abstract class BaseContentService
   protected static final String RESOURCEBUNDLE = "resource.bundle.content";
   private ResourceLoader rb = null;
 
-  protected static final String DROPBOX_ID = " Drop Box";
+  protected static final String DROPBOX_ID = " File Drop";
 
   public static final String SITE_UPDATE_ACCESS = "site.upd";
 
