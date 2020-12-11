@@ -177,20 +177,6 @@
 							<f:verbatim>></f:verbatim>
 							<h:outputText styleClass="draftTitlePrefix" rendered="#{eachEntry.status == eachEntry.draftStatus}" value="#{msgs.draftTitlePrefix}" />
 							<h:outputText styleClass="syllabusItemTitle" value="#{eachEntry.entry.title}" />
-							<f:subview id="dateStudent" rendered="#{(eachEntry.entry.startDate != null || eachEntry.entry.endDate != null)}">
-								<f:verbatim><span style="float: right; padding-right: 1em; padding-left: 1em"></f:verbatim>
-									<h:outputText value="#{eachEntry.entry.startDate}">
-										<f:convertDateTime type="date" pattern="EEE MMM dd, yyyy hh:mm a"/>
-									</h:outputText>
-									<h:outputText value=" - " rendered="#{eachEntry.entry.startDate != null && eachEntry.entry.endDate != null}"/>
-									<h:outputText value="#{eachEntry.entry.endDate}" rendered="#{!eachEntry.startAndEndDatesSameDay}">
-								  		<f:convertDateTime type="date" pattern="EEE MMM dd, yyyy hh:mm a"/>
-									</h:outputText>
-									&nbsp;|&nbsp;<h:outputText value="#{eachEntry.entry.endDate}" rendered="#{eachEntry.startAndEndDatesSameDay}">
-								  		<f:convertDateTime type="date" pattern="hh:mm a"/>
-									</h:outputText>
-								<f:verbatim></span></f:verbatim>
-							</f:subview>
 							<f:subview id="dateInstructor" rendered="#{SyllabusTool.editAble == 'true'}">
 								<f:verbatim><span style="float: right; padding-right:1em; padding-left:1em"></f:verbatim>
 									<h:outputText styleClass="" value="#{eachEntry.entry.startDate}">
