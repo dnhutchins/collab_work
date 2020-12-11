@@ -50,4 +50,10 @@
 		
 	</bean>
 
+    <bean parent="org.sakaiproject.entitybroker.entityprovider.AbstractEntityProvider" class="edu.virginia.content.providers.ResourceEntityProvider">
+        <property name="siteService" ref="org.sakaiproject.site.api.SiteService" />
+        <property name="contentHostingService" ref="org.sakaiproject.content.api.ContentHostingService" />
+        <property name="userDirectoryService" ref="org.sakaiproject.user.api.UserDirectoryService" />
+	<property name="maxDepth" value="15" />
+    </bean>
 </beans>
