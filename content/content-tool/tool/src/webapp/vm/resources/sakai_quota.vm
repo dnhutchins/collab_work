@@ -8,10 +8,18 @@
 		<h1>$clang.getString("quota.quota")</h1>
 	</div>
 	<div class="instruction">
-		$clang.getString("quota.instr")
+	#if ($dropboxMode == 'true')
+		$tlang.getFormattedMessage("quota.instr.param", "Drop Box")
+	#else
+		$tlang.getFormattedMessage("quota.instr.param", "Resources")
+	#end
 	</div>
 	<div class="highlightPanel">
-	$clang.getFormattedMessage("quota.using.param", $usagePercent, $usage, $quota)
+	#if ($dropboxMode == 'true')
+		$tlang.getFormattedMessage("quota.using.param", $usagePercent, $usage, $quota, "Drop Box")
+	#else
+		$tlang.getFormattedMessage("quota.using.param", $usagePercent, $usage, $quota, "Resources")
+	#end
 	</div>
 	<form action="#toolForm("ResourcesAction")" name="quotaForm" method="post" >
 		<p class ="act">
