@@ -68,14 +68,20 @@
 	#if($menu)#toolbar($menu)#end
 	<div id="davdocs_intro">
 		<div class="page-header">
-			<h1>$clang.getString("dav.webdav")</h1>
+			<h1>$clang.getString("dav.webdav2")</h1>
 		</div>
-		<p>$clang.getString("dav.graf1").</p>
-		<p>$clang.getString("dav.graf2") <strong>$clang.getString("dav.graf3")</strong>. $clang.getString("dav.graf4").</p>
-		<p>$clang.getString("dav.graf5") <strong>$clang.getString("dav.graf6")</strong> $clang.getString("dav.graf7") <strong>$clang.getString("dav.graf8")</strong> $clang.getString("dav.graf9").</p>
+		<p>$tlang.getString("dav.graf1") <em>$tlang.getString("dav.graf2")</em> $tlang.getString("dav.graf3") <em>$tlang.getString("dav.graf4")</em> $tlang.getString("dav.graf5")</p>
+		<ul>
+			<li>$tlang.getString("dav.graf6") <em>$tlang.getString("dav.graf2")</em> $tlang.getString("dav.graf3") <em>$tlang.getString("dav.graf4")</em>,</li>
+			<li>$tlang.getString("dav.graf7") <em>$tlang.getString("dav.graf2")</em> $tlang.getString("dav.graf3") <em>$tlang.getString("dav.graf4")</em> $tlang.getString("dav.graf8")</li>
+			<li>$tlang.getString("dav.graf9") <strong>$tlang.getString("dav.graf10")</strong> $tlang.getString("dav.graf11")</li>
+		</ul></p>
+		<p><strong>$tlang.getString("dav.graf12")</strong> $tlang.getString("dav.graf13") <em>$tlang.getString("dav.graf2")</em> $tlang.getString("dav.graf14") <em>$tlang.getString("dav.graf4")</em> $tlang.getString("dav.graf15") </p>
 			<div class="sak-banner-error">$clang.getString("dav.copyrt")</div>
 		<div id="davdocs_step1">
-			<p><strong>$clang.getString("dav.graf10") - </strong> $clang.getString("dav.graf11"):</p>
+		<h4>$tlang.getString("dav.setup1")</h4>
+			<ol>
+				<li>$tlang.getString("dav.setup2")<br />
 
 	<p class="form-group">
 <input class="form-control" id="webDavUrl" type="text" value="
@@ -130,8 +136,13 @@ ${server_url}${dav_group}$site_id
 	#end
 	<![endif]-->
 	</div>
-        <p><strong>$clang.getString("dav.graf12") - </strong> $clang.getString("dav.graf13")</p>
+				</li>
+				<li>$tlang.getString("dav.setup3")</li>
+			</ol>
 </div>
+
+
+
 	<iframe src="$webdav_instructions"
 		width="100%"
 		name="webdav_instructions_inner"
