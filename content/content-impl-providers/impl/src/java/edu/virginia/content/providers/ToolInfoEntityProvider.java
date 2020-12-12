@@ -100,7 +100,9 @@ public class ToolInfoEntityProvider extends AbstractEntityProvider
                   + "(select VALUE from SAKAI_SITE_PROPERTY where NAME = 'term' and SITE_ID = SAKAI_SITE.SITE_ID) as term,"
                   + "SAKAI_SITE.TITLE,"
                   + "SAKAI_SITE.TYPE,"
-                  + "SAKAI_SITE.CREATEDBY"
+                  + "SAKAI_SITE.CREATEDBY,"
+                  + "SAKAI_SITE.CREATEDON,"
+                  + "SAKAI_SITE.MODIFIEDON"
                   + " from SAKAI_SITE_TOOL"
                   + "  left join SAKAI_SITE on SAKAI_SITE_TOOL.SITE_ID = SAKAI_SITE.SITE_ID"
                   + " where REGISTRATION = '"
@@ -137,6 +139,8 @@ public class ToolInfoEntityProvider extends AbstractEntityProvider
               createdBy.setUserEmail("");
               siteElem.setCreatedBy(createdBy);
             }
+            siteElem.setCreatedOn(rs.getTimestamp(6));
+            siteElem.setModifiedOn(rs.getTimestamp(7));
           }
         } catch (SQLException e) {
           LOG.error("SQL error occurred getting tool data" + e.getMessage(), e);
@@ -200,6 +204,8 @@ public class ToolInfoEntityProvider extends AbstractEntityProvider
           siteElem.setSiteId(siteId);
           siteElem.setTitle(site.getTitle());
           siteElem.setType(site.getType());
+          siteElem.setCreatedOn(site.getCreatedDate());
+          siteElem.setModifiedOn(site.getModifiedDate());
 
           if ((siteElem.getType() != null) && (siteElem.getType().equalsIgnoreCase("course")))
             siteElem.setTerm((String) site.getProperties().get("term"));

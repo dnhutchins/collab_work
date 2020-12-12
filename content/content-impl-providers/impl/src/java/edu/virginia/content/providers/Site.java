@@ -1,11 +1,15 @@
 package edu.virginia.content.providers;
 
+import java.util.Date;
+
 public class Site {
   private String id;
   private String title;
   private String type;
   private String term;
   private User createdBy;
+  private Date createdOn;
+  private Date modifiedOn;
 
   public void setSiteId(String value) {
     this.id = value;
@@ -45,5 +49,21 @@ public class Site {
 
   public User getCreatedBy() {
     return this.createdBy;
+  }
+
+  public void setCreatedOn(Date value) {
+    this.createdOn = value;
+  }
+
+  public Date getCreatedOn() {
+    return this.createdOn;
+  }
+
+  public void setModifiedOn(Date value) {
+    this.modifiedOn = value;
+  }
+
+  public Date getModifiedOn() {
+    return this.modifiedOn;
   }
 }
