@@ -86,6 +86,15 @@ public class ToolInfoEntityProvider extends AbstractEntityProvider
         try {
           c = M_sql.borrowConnection();
           String sql = null;
+          String ltiWhere = "";
+          if (toolContext.startsWith("sakai.web.168-")) {
+            String ltiToolId = toolContext.replaceAll("sakai.web.168-", "");
+            toolContext = "sakai.web.168";
+            ltiWhere =
+                "and (select 1 from lti_content where placement=SAKAI_SITE_TOOL.TOOL_ID and tool_id='"
+                    + ltiToolId
+                    + "')";
+          }
           org.sakaiproject.tool.api.Tool toolReg = toolManager.getTool(toolContext);
           if (toolReg == null)
             throw new IllegalArgumentException(
@@ -108,6 +117,7 @@ public class ToolInfoEntityProvider extends AbstractEntityProvider
                   + " where REGISTRATION = '"
                   + toolReg.getId()
                   + "'"
+                  + ltiWhere
                   + "  and SAKAI_SITE.IS_SOFTLY_DELETED = 0";
           st = c.createStatement();
           rs = st.executeQuery(sql);
