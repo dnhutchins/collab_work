@@ -87,6 +87,11 @@
       <artifactId>quartz</artifactId>
     </dependency>
     <dependency>
+      <groupId>org.ocpsoft.prettytime</groupId>
+      <artifactId>prettytime</artifactId>
+      <version>4.0.1.Final</version>
+    </dependency>
+    <dependency>
       <groupId>org.sakaiproject.onedrive</groupId>
       <artifactId>sakai-onedrive-api</artifactId>
       <version>${project.version}</version>

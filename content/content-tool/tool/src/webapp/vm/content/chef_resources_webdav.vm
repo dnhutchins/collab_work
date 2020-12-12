@@ -137,7 +137,14 @@ ${server_url}${dav_group}$site_id
 	<![endif]-->
 	</div>
 				</li>
-				<li>$tlang.getString("dav.setup3")</li>
+			#if("$!login_token_enabled" == "true")
+				<li>$tlang.getFormattedMessage("dav.setup3", ${login_token_expires})<br />
+					<p class="form-group">
+					<textarea class="form-control" id="loginToken" readonly>${login_token_jwt}</textarea>
+					</p>
+				</li>
+			#end
+				<li>$tlang.getString("dav.setup4")</li>
 			</ol>
 </div>
 

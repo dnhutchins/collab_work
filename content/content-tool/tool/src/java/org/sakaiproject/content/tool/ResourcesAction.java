@@ -57,6 +57,7 @@ import javax.servlet.http.HttpServletResponse;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.io.FilenameUtils;
 import org.apache.commons.lang3.StringUtils;
+import org.ocpsoft.prettytime.PrettyTime;
 import org.quartz.JobDetail;
 import org.quartz.JobKey;
 import org.quartz.Scheduler;
@@ -144,6 +145,7 @@ import org.sakaiproject.user.api.User;
 import org.sakaiproject.user.api.UserDirectoryService;
 import org.sakaiproject.user.api.UserNotDefinedException;
 import org.sakaiproject.util.FileItem;
+import org.sakaiproject.util.JWTAuth;
 import org.sakaiproject.util.ParameterParser;
 import org.sakaiproject.util.RequestFilter;
 import org.sakaiproject.util.Resource;
@@ -4992,6 +4994,21 @@ public class ResourcesAction extends PagedResourceHelperAction // VelocityPortle
     }
 
     context.put("webdav_instructions", webdav_instructions);
+
+    boolean login_token_enabled = false;
+    try {
+      JWTAuth jwt = new JWTAuth(eid);
+      String auth_jwt = jwt.getToken();
+      if (auth_jwt != null) {
+        context.put("login_token_jwt", auth_jwt);
+        PrettyTime pt = new PrettyTime();
+        context.put("login_token_expires", pt.formatDuration(jwt.getTokenExpiration()));
+        login_token_enabled = true;
+      }
+    } catch (Exception e) {
+      log.info("WebDAV login via JWT token disabled", e);
+    }
+    context.put("login_token_enabled", login_token_enabled);
 
     // TODO: Consider whether we should return a trivial session
     // or a null in the case of anonymous users.
