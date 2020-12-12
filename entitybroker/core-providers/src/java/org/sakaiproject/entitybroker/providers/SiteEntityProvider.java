@@ -63,6 +63,7 @@ import org.sakaiproject.entitybroker.entityprovider.search.Search;
 import org.sakaiproject.entitybroker.providers.model.EntityGroup;
 import org.sakaiproject.entitybroker.providers.model.EntitySite;
 import org.sakaiproject.entitybroker.util.AbstractEntityProvider;
+import org.sakaiproject.entitybroker.util.PageTitleHelper;
 import org.sakaiproject.entitybroker.util.TemplateParseUtil;
 import org.sakaiproject.event.api.EventTrackingService;
 import org.sakaiproject.exception.IdInvalidException;
@@ -553,7 +554,7 @@ public class SiteEntityProvider extends AbstractEntityProvider
       pageData.put("position", page.getPosition());
       pageData.put("siteId", page.getSiteId());
       pageData.put("skin", page.getSkin());
-      pageData.put("title", page.getTitle());
+      pageData.put("title", PageTitleHelper.prefixTitle(siteId, page.getTitle()));
       pageData.put("url", page.getUrl());
       if (includeProps) {
         // get the properties
