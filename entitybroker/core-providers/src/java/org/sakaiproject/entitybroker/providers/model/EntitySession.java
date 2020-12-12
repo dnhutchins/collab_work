@@ -44,6 +44,8 @@ public class EntitySession implements Session {
   private String userEid;
   @EntityFieldRequired private String userId;
   private boolean active = true;
+  private String serverId;
+  private String serverFQDN;
 
   private long currentTime = System.currentTimeMillis();
 
@@ -149,6 +151,22 @@ public class EntitySession implements Session {
 
   public boolean isActive() {
     return active;
+  }
+
+  public String getServerId() {
+    return serverId;
+  }
+
+  public void setServerId(String serverId) {
+    this.serverId = serverId;
+  }
+
+  public String getServerFQDN() {
+    return serverFQDN;
+  }
+
+  public void setServerFQDN(String serverFQDN) {
+    this.serverFQDN = serverFQDN;
   }
 
   // END BASIC GETTERS and SETTERS

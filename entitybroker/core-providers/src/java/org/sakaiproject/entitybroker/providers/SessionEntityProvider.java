@@ -157,6 +157,8 @@ public class SessionEntityProvider extends AbstractEntityProvider
       es = new EntitySession(s);
       es.setId(null); // SAK-19669 - do not allow session id to be visible for current session
     }
+    es.setServerId(serverConfigurationService.getServerId());
+    es.setServerFQDN(serverConfigurationService.getString("serverName"));
     return es;
   }
 
@@ -188,6 +190,8 @@ public class SessionEntityProvider extends AbstractEntityProvider
       throw new IllegalArgumentException("Cannot find session with id: " + sessionId);
     }
     EntitySession es = new EntitySession(s);
+    es.setServerId(serverConfigurationService.getServerId());
+    es.setServerFQDN(serverConfigurationService.getString("serverName"));
     return es;
   }
 
@@ -339,17 +343,19 @@ public class SessionEntityProvider extends AbstractEntityProvider
     List<EntitySession> sessions = new ArrayList<EntitySession>();
     EntitySession es = (EntitySession) getCurrentSession();
     if (es != null) {
+      es.setServerId(serverConfigurationService.getServerId());
+      es.setServerFQDN(serverConfigurationService.getString("serverName"));
       sessions.add(es);
     }
     return sessions;
   }
 
   public String[] getHandledInputFormats() {
-    return new String[] {Formats.HTML, Formats.XML, Formats.JSON};
+    return new String[] {Formats.HTML, Formats.XML, Formats.JSON, Formats.JSONP};
   }
 
   public String[] getHandledOutputFormats() {
-    return new String[] {Formats.HTML, Formats.XML, Formats.JSON, Formats.FORM};
+    return new String[] {Formats.HTML, Formats.XML, Formats.JSON, Formats.FORM, Formats.JSONP};
   }
 
   private RequestGetter requestGetter;
