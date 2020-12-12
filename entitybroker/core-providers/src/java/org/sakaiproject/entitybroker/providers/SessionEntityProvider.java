@@ -155,7 +155,8 @@ public class SessionEntityProvider extends AbstractEntityProvider
     Session s = sessionManager.getCurrentSession();
     if (s != null) {
       es = new EntitySession(s);
-      es.setId(null); // SAK-19669 - do not allow session id to be visible for current session
+    } else {
+      return null;
     }
     es.setServerId(serverConfigurationService.getServerId());
     es.setServerFQDN(serverConfigurationService.getString("serverName"));
