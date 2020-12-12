@@ -25,6 +25,7 @@ import org.sakaiproject.tool.api.Placement;
 import org.sakaiproject.tool.api.ToolManager;
 import org.sakaiproject.user.api.User;
 import org.sakaiproject.user.api.UserDirectoryService;
+import org.sakaiproject.user.api.UserNotDefinedException;
 import org.springframework.validation.Errors;
 import org.springframework.validation.Validator;
 
@@ -103,23 +104,67 @@ public class UserValidator implements Validator {
       return;
     }
 
-    // User doesn't exist, null out the user and transfer to next page
-    Collection<User> c = this.userDirectoryService.findUsersByEmail(retUser.getEmail().trim());
-    if (CollectionUtils.isEmpty(c)) {
-      log.debug("no such email: {}", retUser.getEmail());
-      retUser.setUser(null);
+    String providedUserMarker =
+        serverConfigurationService.getString("invalidNonOfficialAccountString");
+    if (retUser.getEmail().endsWith(providedUserMarker)) {
+      log.debug("user input ends with local domain name");
+      errors.reject(WRONG_TYPE_MSG_BUNDLE_KEY, "wrong type");
       return;
     }
 
-    // Email is tied to more than one user, null out the user and transfer to next page
-    else if (c.size() > 1) {
-      log.warn("more than one account with email: {}", retUser.getEmail());
-      retUser.setUser(null);
-      return;
-    }
+    User user = null;
+
+    // UVa SAK-1771
+    // UVa modification to ensure external user is able to reset password;
+    //     query the user Eid vs the user email attribute.
+    Boolean queryUserEid =
+        serverConfigurationService.getBoolean("passwordreset.queryUserEid", Boolean.FALSE);
+    if (queryUserEid) {
+
+      User userByEid = null;
+      try {
+        userByEid = this.userDirectoryService.getUserByEid(retUser.getEmail().trim());
+        log.debug(
+            "userByEid, Id: "
+                + userByEid.getId()
+                + " of type "
+                + userByEid.getType()
+                + " with email: "
+                + userByEid.getEmail().trim());
+        log.debug(
+            "userByEid, Eid: "
+                + userByEid.getEid()
+                + " with displayId: "
+                + userByEid.getDisplayId());
+      } catch (UserNotDefinedException e) {
+        log.debug("userByEid, cannot find user with Eid= " + retUser.getEmail().trim());
+        errors.reject("nosuchusereid", "user with this eid=email address not found");
+        retUser.setUser(null);
+        return;
+      }
+      user = userByEid;
+
+    } else { // end UVa mod
+
+      // User doesn't exist, null out the user and transfer to next page
+      Collection<User> c = this.userDirectoryService.findUsersByEmail(retUser.getEmail().trim());
+      if (CollectionUtils.isEmpty(c)) {
+        log.debug("no such email: {}", retUser.getEmail());
+        retUser.setUser(null);
+        return;
+      }
+
+      // Email is tied to more than one user, null out the user and transfer to next page
+      else if (c.size() > 1) {
+        log.warn("more than one account with email: {}", retUser.getEmail());
+        retUser.setUser(null);
+        return;
+      }
+
+      user = (User) c.iterator().next();
+    } // end of Sakai original code
 
     // Email belongs to super user, null out the user and transfer to next page
-    User user = (User) c.iterator().next();
     if (securityService.isSuperUser(user.getId())) {
       log.warn("tryng to change superuser password");
       retUser.setUser(null);
