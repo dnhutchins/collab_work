@@ -1,0 +1,129 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<beans xmlns="http://www.springframework.org/schema/beans"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans.xsd">
+   
+   
+	<bean id="org.sakaiproject.springframework.orm.hibernate.impl.AdditionalHibernateMappingsImpl.feedback"
+		class="org.sakaiproject.springframework.orm.hibernate.impl.AdditionalHibernateMappingsImpl">
+		<property name="mappingResources">
+			<list>
+				<value>
+					edu/yale/its/amt/component/app/feedback/FeedbackComment.hbm.xml
+				</value>				
+			</list>
+		</property>	
+   </bean>       
+    
+    <!-- Corresponds to FeedbackServiceImpl --> 
+              
+	<bean id="edu.yale.its.amt.app.feedback.FeedbackService"
+		class="edu.yale.its.amt.component.app.feedback.FeedbackServiceImpl"
+		 scope="singleton" init-method="init" destroy-method="destroy" >
+       
+		<property name="commentDAO">
+			<ref bean="edu.yale.its.amt.component.app.feedback.FeedbackManager" />
+		</property>
+        
+        <property name="toolManager">
+           <ref bean="org.sakaiproject.tool.api.ToolManager" />
+           <!--
+			<ref bean="org.sakaiproject.api.kernel.tool.ToolManager" />
+           -->
+		</property>        
+        
+        <property name="sessionManager">
+           <ref bean="org.sakaiproject.tool.api.SessionManager" />
+           <!--
+			<ref bean="org.sakaiproject.api.kernel.session.SessionManager" />
+           -->
+		</property>
+ 
+        <property name="groupService">           
+           <ref bean="org.sakaiproject.authz.api.AuthzGroupService" />           
+           <!--
+			<ref bean="org.sakaiproject.service.legacy.authzGroup.AuthzGroupService" />
+           -->
+		</property>
+
+        <!-- UVa addition for sending immediate email notificatios  -->
+        <property name="emailService">
+            <ref bean="org.sakaiproject.email.api.EmailService" />
+                </property>
+        <property name="userDirectoryService">
+            <ref bean="org.sakaiproject.user.api.UserDirectoryService" />
+                </property>
+
+        <!--
+		<property name="logger">
+			<ref bean="org.sakaiproject.service.framework.log.Logger" />
+		</property>        
+		<property name="notificationService">
+			<ref bean="org.sakaiproject.service.legacy.notification.NotificationService" />
+		</property>
+        -->
+	</bean>
+
+    <!-- Corresponds to CommentDAOImpl  -->
+	<bean id="edu.yale.its.amt.component.app.feedback.FeedbackManager"
+		class="org.springframework.transaction.interceptor.TransactionProxyFactoryBean">
+		<property name="transactionManager">           
+			<ref bean="org.sakaiproject.springframework.orm.hibernate.GlobalTransactionManager" />           
+		</property>
+		<property name="target">
+          <bean
+             class="edu.yale.its.amt.component.app.feedback.CommentDAOImpl"
+             scope="singleton">            
+             <property name="sessionFactory">                          
+               <ref bean="org.sakaiproject.springframework.orm.hibernate.GlobalSessionFactory" />               
+             </property>                
+          </bean>
+		</property>
+		<property name="transactionAttributes">
+			<props>
+				<prop key="*">PROPAGATION_REQUIRED</prop>
+			</props>
+		</property>
+	</bean>
+	
+	<!--  Quartz Job notifies viewers of unread feedback  -->
+	<bean id="edu.yale.its.amt.component.app.feedback.FeedbackNotifyJob"
+   		class="edu.yale.its.amt.component.app.feedback.FeedbackNotifyJob"
+   		init-method="init" destroy-method="destroy">
+   		
+   		<property name="emailService" ref="org.sakaiproject.email.api.EmailService" />
+   		
+        <property name="userDirectoryService" ref="org.sakaiproject.user.api.UserDirectoryService" />
+        
+        <property name="siteService" ref="org.sakaiproject.site.api.SiteService" />
+        
+        <property name="groupService" ref="org.sakaiproject.authz.api.AuthzGroupService" />		
+   		
+   		<!-- 
+   		<property name="toolManager">
+           <ref bean="org.sakaiproject.tool.api.ToolManager" />           
+		</property>
+        <property name="sessionManager">
+           <ref bean="org.sakaiproject.tool.api.SessionManager" />           
+		</property>
+        
+		 -->
+   </bean>
+   
+   <!-- this is the helper that will register the above bean with the job scheduler -->
+
+   <bean id="org.sakaiproject.api.app.scheduler.JobBeanWrapper.feedbackNotifyJob"
+      class="org.sakaiproject.component.app.scheduler.jobs.SpringJobBeanWrapper"
+      scope="singleton" init-method="init">
+      <property name="beanId">
+         <value>edu.yale.its.amt.component.app.feedback.FeedbackNotifyJob</value>
+      </property>
+      <property name="jobName">
+         <value>Anonymous Feedback Notification</value>
+      </property>
+      <property name="schedulerManager">
+         <ref bean="org.sakaiproject.api.app.scheduler.SchedulerManager" />
+      </property>
+   </bean>
+
+</beans>

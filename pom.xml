@@ -206,7 +206,8 @@
                 <module>web</module>
                 <module>webjars</module>
                 <module>webservices</module>
-                <module>yaft</module>
+		<module>yaft</module>
+		<module>yale-feedback</module>
             </modules>
         </profile>
 

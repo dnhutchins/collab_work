@@ -1,0 +1,50 @@
+<?xml version="1.0"?>
+
+<registration>
+  <tool
+     id="yale.feedback"
+     title="Anonymous Feedback"
+     description="For posting anonymous feedback to owners of a site.">			
+
+		<configuration name="icon" value="fa-commenting" />
+
+		<configuration name="longDescription">
+			True to its name, Anonymous Feedback allows your students to share their comments and questions without revealing their identities, which can calm insecurities, eliminate embarrassment, and encourage more open communication. Submitted feedback is visible to all instructors included in the site.
+		</configuration>
+
+		<configuration name="gallery">
+			[
+			  {
+			    "asset": {
+			      "type": "image",
+			      "src": "/access/content/public/sitebuilder/yale.feedback/anonfeedback-instructorview.png",
+			      "height": 480,
+			      "width": 640
+			    },
+			    "caption": ""
+			  },{
+			    "asset": {
+			      "type": "image",
+			      "src": "/access/content/public/sitebuilder/yale.feedback/anonfeedback-studentview.png",
+			      "height": 480,
+			      "width": 640
+			    },
+			    "caption": ""
+			  }
+			]
+		</configuration>
+
+     <category name="course" />
+     <category name="collaboration"/>
+ 
+     <configuration name="functions.require" value="feedback.create|feedback.view" />
+     <configuration name="feedback.timestamps" value="true"/>
+     <configuration name="feedback.maxlength" value="5000"/>
+     
+  </tool>
+	
+  <function name="feedback.create"/>
+  <function name="feedback.delete"/>
+  <function name="feedback.view"/> 
+  
+</registration>

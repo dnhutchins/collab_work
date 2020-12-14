@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<project>
+    <pomVersion>3</pomVersion>
+    <extend>../../master/project.xml</extend>
+    <name>Yale Feedback Help</name>
+    <groupId>yale</groupId>
+    <id>yale-feedback-help</id>
+	<currentVersion>${sakai.version}</currentVersion>
+    <organization>
+        <name>Yale University</name>
+        <url>http://www.yale.edu/</url>
+    </organization>
+    <inceptionYear>2006</inceptionYear>
+
+	<properties>
+		<deploy.type>jar</deploy.type>
+        <deploy.target>shared</deploy.target>
+	</properties>
+    
+    <build>
+       
+      <sourceDirectory>src</sourceDirectory>
+
+      <resources>
+        <resource>
+          <directory>src</directory>
+        </resource>
+      </resources>
+     
+    </build>
+    
+</project>

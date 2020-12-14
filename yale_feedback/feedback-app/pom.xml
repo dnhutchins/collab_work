@@ -1,0 +1,116 @@
+<?xml version="1.0"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0">
+  <modelVersion>4.0.0</modelVersion>
+  
+  <parent>
+    <groupId>yale</groupId>
+    <artifactId>feedback-base</artifactId>    
+    <version>20.1</version>
+    <relativePath>../pom.xml</relativePath>
+  </parent>
+  
+  <name>Yale Feedback Tool App</name>
+  
+  <artifactId>yale-feedback-tool</artifactId>
+  <organization>
+        <name>Yale University</name>
+        <url>http://www.yale.edu/</url>
+  </organization>
+  <inceptionYear>2006</inceptionYear>
+  
+  <packaging>war</packaging> 
+
+	<dependencies> 
+	
+	    <!--  Sakai JSF dependencies  -->
+	
+	    <dependency>
+           <!-- <groupId>org.sakaiproject</groupId> -->
+           <groupId>org.sakaiproject.jsf</groupId>
+           <!-- <artifactId>sakai-jsf-sun-ri-tool</artifactId> Dave commented out -->
+	   <!-- maven dependency coords were remapped - see:
+		https://jira.sakaiproject.org/browse/SAK-17362 -->
+           <artifactId>jsf-tool-sun</artifactId>
+           <!-- <version>${sakai.version}</version> -->
+           <version>${sakai.version}</version>
+           <type>pom</type>
+        </dependency>
+        
+        <!-- tomahawk tags are being used, so we have to pull them seperately -->
+		<dependency>
+			<groupId>org.apache.myfaces.tomahawk</groupId>
+			<artifactId>tomahawk</artifactId>
+			<version>1.1.11</version>
+		</dependency>
+	
+	    <dependency>
+          <groupId>javax.servlet</groupId>
+          <artifactId>servlet-api</artifactId>
+          <version>${sakai.servletapi.version}</version>
+        </dependency>
+        
+	    <dependency>
+			<groupId>javax.servlet.jsp</groupId>
+			<artifactId>jsp-api</artifactId>
+			<version>2.2</version>  <!-- UVa: use Sakai 10.2 jsp version -->
+		</dependency>
+		
+	    <dependency>
+    	    <groupId>yale</groupId>
+        	<artifactId>yale-feedback-api</artifactId>
+			<version>${sakai.version}</version>
+			<scope>provided</scope>			        
+	    </dependency>  	    
+		
+		<!-- we are running a webapp in tomcat so we need the servlet api -->
+		<dependency>
+			<groupId>javax.servlet</groupId>
+			<artifactId>servlet-api</artifactId>
+			<version>${sakai.servletapi.version}</version>
+		</dependency>	
+		
+		<!--  Sakai Kernel  --> 
+		<dependency>
+	      	<groupId>org.sakaiproject.kernel</groupId>
+	      	<artifactId>sakai-component-manager</artifactId>
+	    </dependency>
+        
+        <dependency>
+	      	<groupId>org.sakaiproject.kernel</groupId>
+	      	<artifactId>sakai-kernel-api</artifactId>
+	    </dependency>
+	   
+	    <dependency>
+	      	<groupId>org.sakaiproject.kernel</groupId>
+	      	<artifactId>sakai-kernel-util</artifactId>
+	    </dependency> 
+
+        <dependency>
+          <groupId>commons-logging</groupId>
+          <artifactId>commons-logging</artifactId>
+          <version>1.0.4</version>
+        </dependency>
+
+	</dependencies>
+
+	<build>
+
+		<sourceDirectory>src/java</sourceDirectory>
+
+		<resources>
+			<resource>
+				<directory>${basedir}/src/bundle</directory>
+				<includes>
+					<include>**/*.properties</include>
+				</includes>
+			</resource>
+			<resource>
+				<directory>${basedir}/src/java</directory>
+				<includes>
+					<include>**/*.xml</include>
+				</includes>
+			</resource>
+		</resources>
+	
+	</build>
+</project>

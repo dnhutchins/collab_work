@@ -1,0 +1,92 @@
+<?xml version="1.0"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0">
+  <modelVersion>4.0.0</modelVersion>  
+  <parent>
+    <groupId>yale</groupId>
+    <artifactId>feedback-base</artifactId>    
+    <version>20.1</version>
+    <relativePath>../pom.xml</relativePath>
+  </parent>
+  <name>Yale Feedback Tool Components</name>
+  <groupId>yale</groupId>
+  <artifactId>yale-feedback-components</artifactId> 
+  
+  <organization>
+        <name>Yale University</name>
+        <url>http://www.yale.edu/</url>
+  </organization>
+  <inceptionYear>2006</inceptionYear>
+  
+  <packaging>sakai-component</packaging>
+  <properties>
+    <deploy.target>components</deploy.target>
+  </properties>
+
+    <dependencies>
+    	<dependency>
+        	<groupId>yale</groupId>
+	        <artifactId>yale-feedback-api</artifactId>
+			<version>${sakai.version}</version>			        
+    	</dependency>
+      
+        <dependency>
+        	<groupId>yale</groupId>
+	        <artifactId>yale-feedback-component-shared</artifactId>
+			<version>${sakai.version}</version>			        
+	    </dependency> 	    
+	     
+		<dependency>
+	      	<groupId>org.sakaiproject.kernel</groupId>
+	      	<artifactId>sakai-component-manager</artifactId>
+	    </dependency>
+        
+        <dependency>
+	      	<groupId>org.sakaiproject.kernel</groupId>
+	      	<artifactId>sakai-kernel-api</artifactId>
+	    </dependency>
+	   
+	    <dependency>
+	      	<groupId>org.sakaiproject.kernel</groupId>
+	      	<artifactId>sakai-kernel-util</artifactId>
+	    </dependency>     
+      
+        <dependency>
+            <groupId>commons-dbcp</groupId>
+            <artifactId>commons-dbcp</artifactId>
+            <version>1.2.2</version>            
+        </dependency>
+
+  		<dependency>
+  			<groupId>${sakai.hibernate.groupId}</groupId>
+  			<artifactId>${sakai.hibernate.artifactId}</artifactId>
+	  		<version>${sakai.hibernate.version}</version>
+  		</dependency>
+  		
+    </dependencies>
+  
+  <build>
+
+      <sourceDirectory>src/java</sourceDirectory>
+
+        <resources>
+          <resource>
+            <directory>${basedir}/src/bundle</directory>
+              <includes>
+                <include>**/*.properties</include>
+              </includes>
+          </resource>
+
+          <resource>
+            <directory>src/java</directory>
+              <includes>
+                <include>**/*.xml</include>
+              </includes>
+              <excludes>
+                <exclude>**/web.xml</exclude>
+              </excludes>
+          </resource>
+      </resources>     
+
+    </build>
+    
+</project>

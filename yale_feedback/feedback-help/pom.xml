@@ -1,0 +1,33 @@
+<?xml version="1.0"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0">
+  <modelVersion>4.0.0</modelVersion>
+  <parent>
+    <artifactId>master</artifactId>
+    <groupId>org.sakaiproject</groupId>
+    <version>20.1</version>
+    <relativePath>../../master/pom.xml</relativePath>
+  </parent>
+  
+  <groupId>org.sakaiproject</groupId>
+  
+  <artifactId>yale-feedback-help</artifactId>
+  <name>Yale Feedback Tool Help</name>
+  
+  <packaging>jar</packaging>
+  
+    <properties>		
+        <deploy.target>shared</deploy.target>
+	</properties>
+    
+    <build>
+       
+      <sourceDirectory>src</sourceDirectory>
+
+      <resources>
+        <resource>
+          <directory>src</directory>
+        </resource>
+      </resources>
+     
+    </build>
+</project>

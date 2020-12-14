@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?><project>
+  <parent>
+    <artifactId>master</artifactId>
+    <groupId>org.sakaiproject</groupId>
+    <version>20.1</version>
+    <relativePath>../master/pom.xml</relativePath>
+  </parent>
+  <modelVersion>4.0.0</modelVersion>
+  <groupId>yale</groupId>
+  <artifactId>feedback-base</artifactId>
+  <packaging>pom</packaging>
+  <name>Yale Feedback Tool</name>
+  <modules>
+    <module>components</module>
+    <module>feedback-api</module>
+    <module>feedback-app</module>
+    <module>feedback-comp-shared</module>
+    <module>feedback-help</module>
+  </modules>
+</project>

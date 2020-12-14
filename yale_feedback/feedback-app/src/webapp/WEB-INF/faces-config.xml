@@ -1,0 +1,81 @@
+<?xml version="1.0"?>
+<!DOCTYPE faces-config PUBLIC
+  "-//Sun Microsystems, Inc.//DTD JavaServer Faces Config 1.0//EN"
+  "http://java.sun.com/dtd/web-facesconfig_1_0.dtd">
+
+<faces-config>  
+   
+  <managed-bean>
+     <managed-bean-name>toolui</managed-bean-name>
+     <managed-bean-class>edu.yale.its.amt.tool.feedback.FeedbackUI</managed-bean-class>
+     <managed-bean-scope>session</managed-bean-scope>
+     <managed-property>
+		<description>feedbackService</description>
+		<property-name>feedbackService</property-name>
+		<value>#{Components["edu.yale.its.amt.app.feedback.FeedbackService"]}</value>
+     </managed-property>
+  </managed-bean>
+
+    <converter>
+     <converter-id>commentConverter</converter-id>
+     <converter-class>edu.yale.its.amt.tool.feedback.CommentConverter</converter-class>
+   </converter>
+
+   <validator>
+     <validator-id>commentValidator</validator-id>
+     <validator-class>edu.yale.its.amt.tool.feedback.CommentValidator</validator-class>
+   </validator>
+  
+  <navigation-rule>
+     
+     <navigation-case>
+       <from-outcome>main</from-outcome>
+       <to-view-id>/feedback/main.jsp</to-view-id>
+     </navigation-case>
+     
+     <navigation-case>
+       <from-outcome>gologin</from-outcome>
+       <to-view-id>/feedback/login.jsp</to-view-id>
+     </navigation-case>
+      
+     <navigation-case>
+       <from-outcome>gomember</from-outcome>
+       <to-view-id>/feedback/entry_member.jsp</to-view-id>
+     </navigation-case>
+     
+     <navigation-case>
+       <from-outcome>goowner</from-outcome>
+       <to-view-id>/feedback/entry_owner.jsp</to-view-id>
+     </navigation-case>
+     
+     <navigation-case>
+       <from-outcome>gosingle</from-outcome>
+       <to-view-id>/feedback/view_single.jsp</to-view-id>
+     </navigation-case>
+     
+     <navigation-case>
+       <from-outcome>gonope</from-outcome>
+       <to-view-id>/feedback/entry_nope.jsp</to-view-id>
+     </navigation-case>
+     
+     <navigation-case>
+       <from-outcome>goadded</from-outcome>
+       <to-view-id>/feedback/member_added.jsp</to-view-id>
+     </navigation-case>
+     
+     <navigation-case>
+       <from-outcome>goaddfailed</from-outcome>
+       <to-view-id>/feedback/member_add_failed.jsp</to-view-id>
+     </navigation-case>
+     
+   </navigation-rule>  
+  
+  <navigation-rule>
+      <from-view-id>/feedback/entry_member.jsp</from-view-id>
+      <navigation-case>
+       <from-outcome>cancel</from-outcome>
+       <to-view-id>/feedback/main.jsp</to-view-id>
+      </navigation-case>
+   </navigation-rule>
+
+</faces-config>

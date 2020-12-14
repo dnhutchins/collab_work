@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<project>
+	<pomVersion>3</pomVersion>
+	<extend>../master/project.xml</extend>
+	<name>Yale Feedback Tool</name>
+	<groupId>yale</groupId>
+	<id>feedbacktool</id>
+	<currentVersion>${sakai.version}</currentVersion>
+	<organization>
+		<name>Yale University</name>
+		<url>http://www.yale.edu/</url>
+	</organization>
+	<inceptionYear>2006</inceptionYear> 
+
+    <dependencies>
+		<dependency>
+			<groupId>sakaiproject</groupId>
+			<artifactId>sakai</artifactId>
+			<version>${sakai.plugin.version}</version>
+			<type>plugin</type>
+		</dependency>
+	</dependencies>
+
+    <build>	
+	</build>
+
+</project>
