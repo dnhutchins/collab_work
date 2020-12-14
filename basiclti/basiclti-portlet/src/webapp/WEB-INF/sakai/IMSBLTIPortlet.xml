@@ -279,7 +279,7 @@
                 <configuration name="imsti.key" value="Collab" />
 
                 <configuration name="imsti.pagetitle" value="Panopto" />
-                <configuration name="imsti.tooltitle" value="For questions and support, contact classrooms@virginia.edu"/>
+                <configuration name="imsti.tooltitle" value="Panopto"/>
                 <configuration name="imsti.newpage" value="on" />
                 <configuration name="imsti.maximize" value="off" />
                 <configuration name="imsti.frameheight" />
