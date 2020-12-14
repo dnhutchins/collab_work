@@ -71,7 +71,9 @@
                 <module>feedback</module>
                 <module>gradebookng</module>
                 <module>help</module>
-                <module>hierarchy</module>
+		<module>hierarchy</module>
+		<module>irubric-core</module>
+                <module>irubric-tool</module>
                 <module>jobscheduler</module>
                 <module>jsf</module>
                 <module>jsf2</module>

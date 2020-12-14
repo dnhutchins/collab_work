@@ -5,7 +5,7 @@
     <parent>
         <artifactId>irubric</artifactId>
         <groupId>org.sakaiproject</groupId>
-        <version>11-SNAPSHOT</version>
+        <version>20.1</version>
     </parent>
     <groupId>org.sakaiproject</groupId>
     <artifactId>irubric-impl</artifactId>
@@ -34,6 +34,11 @@
         <dependency>
           <groupId>org.sakaiproject.edu-services.sections</groupId>
           <artifactId>sections-api</artifactId>
+        </dependency>
+
+         <dependency>
+            <groupId>commons-lang</groupId>
+            <artifactId>commons-lang</artifactId>
         </dependency>
 
         <dependency>
