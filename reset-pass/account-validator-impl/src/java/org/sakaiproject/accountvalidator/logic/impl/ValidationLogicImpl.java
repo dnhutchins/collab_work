@@ -575,8 +575,12 @@ public class ValidationLogicImpl implements ValidationLogic {
         emailAddresses,
         renderedTemplate,
         serverConfigurationService.getString(
-            "mail.support", "support@" + serverConfigurationService.getServerName()),
+            "accountValidator.checkValidations.fromEmailAddress",
+            serverConfigurationService.getString(
+                "mail.support", "support@" + serverConfigurationService.getServerName())),
         serverConfigurationService.getString(
-            "mail.support.name", serverConfigurationService.getString("support.name")));
+            "accountValidator.checkValidations.fromEmailName",
+            serverConfigurationService.getString(
+                "mail.support.name", serverConfigurationService.getString("support.name"))));
   }
 }

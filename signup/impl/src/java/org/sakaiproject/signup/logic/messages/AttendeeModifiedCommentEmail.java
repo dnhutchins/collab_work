@@ -130,7 +130,7 @@ public class AttendeeModifiedCommentEmail extends SignupEmailBase {
 
   @Override
   public String getFromAddress() {
-    return modifier.getEmail();
+    return getServerFromAddress();
   }
 
   @Override

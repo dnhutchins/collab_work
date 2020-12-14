@@ -93,9 +93,11 @@ public class ForumsEmailService {
       String fromName = ServerConfigurationService.getString("ui.service", "LocalSakaiName");
 
       String fromEmailAddress =
-          DiscussionForumTool.getResourceBundleString(
-              "email.fromAddress",
-              new Object[] {ServerConfigurationService.getString("serverName", "localhost")});
+          ServerConfigurationService.getString(
+              "setup.request",
+              DiscussionForumTool.getResourceBundleString(
+                  "email.fromAddress",
+                  new Object[] {ServerConfigurationService.getString("serverName", "localhost")}));
       log.info(fromEmailAddress);
 
       String anonAwareAuthor = getAnonAwareAuthor(reply);

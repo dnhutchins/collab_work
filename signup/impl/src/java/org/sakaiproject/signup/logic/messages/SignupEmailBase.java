@@ -143,7 +143,9 @@ public abstract class SignupEmailBase implements SignupEmailNotification, Meetin
   public abstract String getMessage();
 
   /** get the from address for this email */
-  public abstract String getFromAddress();
+  public String getFromAddress() {
+    return getServerFromAddress();
+  }
 
   /** get the subject for this email */
   public abstract String getSubject();

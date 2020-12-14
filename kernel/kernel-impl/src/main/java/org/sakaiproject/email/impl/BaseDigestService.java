@@ -366,7 +366,9 @@ public abstract class BaseDigestService implements DigestService, SingleStorageU
       // if use has no email address we can't send it
       if ((to == null) || (to.length() == 0)) return;
 
-      String from = "postmaster@" + serverConfigurationService.getServerName();
+      String from =
+          serverConfigurationService.getString(
+              "setup.request", "postmaster@" + serverConfigurationService.getServerName());
       String subject =
           serverConfigurationService.getString("ui.service", "Sakai")
               + " "

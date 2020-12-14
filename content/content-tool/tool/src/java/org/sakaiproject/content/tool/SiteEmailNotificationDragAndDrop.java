@@ -193,9 +193,7 @@ public class SiteEmailNotificationDragAndDrop extends SiteEmailNotification {
             "setup.request", "no-reply@" + serverConfigurationService.getServerName());
     String userDisplay = serverConfigurationService.getString("ui.service", "Sakai");
     String no_reply = "From: \"" + userDisplay + "\" <" + userEmail + ">";
-    String from = getFrom(event);
-
-    return from;
+    return no_reply;
   }
 
   protected List getHeaders(Event event) {
