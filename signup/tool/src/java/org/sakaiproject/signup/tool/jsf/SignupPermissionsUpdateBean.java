@@ -93,13 +93,15 @@ public class SignupPermissionsUpdateBean {
     String desc = "";
     Object[] params = null;
     if (realmItem.isSiteLevel()) {
-      params = new Object[] {realmItem.getSiteTitle(), realmItem.getRefId()};
-      desc = MessageFormat.format(Utilities.rb.getString("permission.info.for.site.scope"), params);
+      StringBuffer newMsg = new StringBuffer();
+      newMsg.append(Utilities.rb.getString("permission.info.for.site.scope"));
+      newMsg.append(realmItem.getSiteTitle());
+      desc = newMsg.toString();
     } else {
       params =
           new Object[] {realmItem.getSiteTitle(), realmItem.getGroupTitle(), realmItem.getRefId()};
-      desc =
-          MessageFormat.format(Utilities.rb.getString("permission.info.for.group.scope"), params);
+      /* UVa: do not display this message: permission.info.for.group.scope */
+      desc = MessageFormat.format("", params);
     }
 
     return doPermissions(realmItem.getRefId(), desc);

@@ -72,6 +72,7 @@
 								
 					<sakai:doc_section>
 							<h:panelGrid columns="2" styleClass="instruction" style="width:80%;" columnClasses="note,desc">
+<%-- UVa, comment this out
 								<h:outputText value="#{msgs.organizer_note_name}&nbsp;" escape="false" />
 								<h:outputText value="#{msgs.permission_note_for_disabled_button_case}" escape="false"/> 																												
 							
@@ -79,7 +80,10 @@
 							<h:outputText value="#{msgs.permission_note_for_group_realm_case}" escape="false"/>
 							
 							<h:outputText value="&nbsp;" escape="false" rendered="#{SignupPermissionsUpdateBean.admin}"/>
+ adjust for Note before desc --%>
+<%-- UVa, comment out all notes 
 							<h:outputText value="#{msgs.permission_note_for_admin_advice}" escape="false" rendered="#{SignupPermissionsUpdateBean.admin}"/>
+remove admin note --%>
 							
 							</h:panelGrid>
 					</sakai:doc_section>										
