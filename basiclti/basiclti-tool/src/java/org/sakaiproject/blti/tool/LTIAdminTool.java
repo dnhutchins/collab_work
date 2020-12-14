@@ -414,22 +414,10 @@ public class LTIAdminTool extends VelocityPortletPaneledAction {
     }
     context.put("hasContents", (totalCount > 0));
 
-    // get paging index
-    Integer index = (Integer) state.getAttribute(ATTR_SORT_INDEX);
-    if (index == null) {
-      index = 0;
-    }
-    if (index == -1) {
-      index = (count_contents - 1) / pageSize * pageSize;
-    } else if (index >= count_contents) {
-      index = Math.max(0, count_contents - 1);
-    }
-    int lastIndex = index + pageSize - 1;
-
     // put all in the context
-    context.put("sortIndex", (index + 1));
-    context.put("sortLastIndex", Math.min(lastIndex + 1, count_contents));
-    context.put("sortPageSize", pageSize);
+    // context.put("sortIndex", (index + 1));
+    // context.put("sortLastIndex", Math.min(lastIndex + 1, count_contents));
+    // context.put("sortPageSize", pageSize);
     context.put(ATTR_LAST_SORTED_FIELD, state.getAttribute(ATTR_LAST_SORTED_FIELD));
     context.put(ATTR_ASCENDING_ORDER, state.getAttribute(ATTR_ASCENDING_ORDER));
 
@@ -439,7 +427,7 @@ public class LTIAdminTool extends VelocityPortletPaneledAction {
       Map<String, String> siteURLMap = new HashMap<String, String>(); // cache for site URL
       contents =
           (List<Map<String, Object>>)
-              ltiService.getContents(search, order, index, lastIndex, getSiteId(state));
+              ltiService.getContents(search, order, 0, 5000, getSiteId(state));
       for (Map<String, Object> content : contents) {
 
         Long tool_id_long = null;
