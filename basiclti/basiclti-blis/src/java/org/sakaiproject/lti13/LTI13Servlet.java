@@ -31,11 +31,15 @@ import io.jsonwebtoken.UnsupportedJwtException;
 import java.io.IOException;
 import java.io.PrintWriter;
 import java.security.Key;
+import java.security.KeyFactory;
 import java.security.KeyPair;
 import java.security.KeyPairGenerator;
 import java.security.NoSuchAlgorithmException;
 import java.security.interfaces.RSAPublicKey;
+import java.security.spec.PKCS8EncodedKeySpec;
+import java.security.spec.X509EncodedKeySpec;
 import java.util.ArrayList;
+import java.util.Base64;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.Iterator;
@@ -43,8 +47,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
-import java.util.logging.Level;
-import java.util.logging.Logger;
 import javax.servlet.ServletConfig;
 import javax.servlet.ServletException;
 import javax.servlet.http.HttpServlet;
@@ -110,12 +112,30 @@ public class LTI13Servlet extends HttpServlet {
     }
     if (tokenKeyPair == null) {
       try {
+        String pubkey = ServerConfigurationService.getString("basiclti.token.signing.pubkey", null);
+        String privkey =
+            ServerConfigurationService.getString("basiclti.token.signing.privkey", null);
+        if (pubkey != null && privkey != null) {
+          log.info("Loading tokenKeyPair from properties");
+          Base64.Decoder decoder = Base64.getUrlDecoder();
+          X509EncodedKeySpec pubspec = new X509EncodedKeySpec(decoder.decode(pubkey));
+          PKCS8EncodedKeySpec privspec = new PKCS8EncodedKeySpec(decoder.decode(privkey));
+          KeyFactory keyFactory = KeyFactory.getInstance("RSA");
+          tokenKeyPair =
+              new KeyPair(keyFactory.generatePublic(pubspec), keyFactory.generatePrivate(privspec));
+        }
+      } catch (Exception e) {
+        log.warn("Unable to load tokenKeyPair from properties", e);
+      }
+    }
+    if (tokenKeyPair == null) {
+      try {
+        log.info("Generating new tokenKeyPair");
         KeyPairGenerator keyGen = KeyPairGenerator.getInstance("RSA");
         keyGen.initialize(2048);
         tokenKeyPair = keyGen.genKeyPair();
       } catch (NoSuchAlgorithmException ex) {
-        Logger.getLogger(LTI13Servlet.class.getName())
-            .log(Level.SEVERE, "Unable to generate tokenKeyPair", ex);
+        log.error("Unable to generate tokenKeyPair", ex);
       }
     }
   }
