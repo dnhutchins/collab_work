@@ -145,6 +145,7 @@
                 <configuration name="final.splash" value="true"/>
         </tool>
         -->
+
         <tool
                         id="sakai.imslti.pebble"
                         title="Pebble Pad"
@@ -200,6 +201,7 @@
                 <configuration name="final.allowlori" value="true"/>
                 <configuration name="final.contentlink" value="true"/>
         </tool>
+
         <tool
                         id="sakai.imslti.piazza"
                         title="Piazza"
@@ -255,171 +257,6 @@
                 <configuration name="final.allowlori" value="true"/>
                 <configuration name="final.contentlink" value="true"/>
         </tool>
-                <tool
-                        id="sakai.imslti.bbcollabdev"
-                        title="Bb Collaborate LTI (dev)"
-                        description="Bb Collaborate LTI (dev)">
-
-                <configuration name="sakai:portlet-pre-render" value="true" />
-
-                <category name="course" />
-                <category name="collaboration" />
-
-
-                <configuration name="functions.require" />
-                <configuration name="sakai:menuClass" value="icon-sakai-lessonbuildertool"/>
-
-                <configuration name="imsti.launch"
-                   value="https://lti.bbcollab.com/collaborate/webconferencing" />
-                <configuration name="imsti.xml" />
-                <configuration name="imsti.secret" />
-                <configuration name="imsti.key" value="uovsakaidev" />
-
-                <configuration name="imsti.pagetitle" />
-                <configuration name="imsti.tooltitle" value = "Blackboard Collaborate LTI (dev)"/>
-                <configuration name="imsti.newpage" value="off" />
-                <configuration name="imsti.maximize" value="off" />
-                <configuration name="imsti.frameheight" value="1024" />
-                <configuration name="imsti.debug"  value="off" />
-                <configuration name="imsti.releasename" value="on"/>
-                <configuration name="imsti.releaseemail" value="on"/>
-                <configuration name="imsti.custom" />
-                <configuration name="imsti.allowsettings" value="off"/>
-                <configuration name="imsti.allowroster" value="on"/>
-                <configuration name="imsti.allowoutcomes" value="off"/>
-                <configuration name="imsti.allowlori" value="off"/>
-                <configuration name="imsti.contentlink" />
-
-                <configuration name="final.launch" value="true"/>
-                <configuration name="final.xml" value="true"/>
-                <configuration name="final.secret" value="true"/>
-                <configuration name="final.key" value="true"/>
-
-                <configuration name="final.pagetitle" value="false"/>
-                <configuration name="final.tooltitle" value="true"/>
-                <configuration name="final.newpage" value="true"/>
-                <configuration name="final.maximize" value="false"/>
-                <configuration name="final.frameheight" value="true"/>
-                <configuration name="final.debug" value="true"/>
-                <configuration name="final.releasename" value="true"/>
-                <configuration name="final.releaseemail" value="true"/>
-                <configuration name="final.custom" value="true"/>
-                <configuration name="final.allowsettings" value="true"/>
-                <configuration name="final.allowroster" value="true"/>
-                <configuration name="final.allowoutcomes" value="true"/>
-                <configuration name="final.allowlori" value="true"/>
-                <configuration name="final.contentlink" value="true"/>
-        </tool>
-                <tool
-                        id="sakai.imslti.bbcollabtest"
-                        title="Bb Collaborate LTI (test)"
-                        description="Bb Collaborate LTI (test)">
-
-                <configuration name="sakai:portlet-pre-render" value="true" />
-
-                <category name="course" />
-                <category name="collaboration" />
-
-
-                <configuration name="functions.require" />
-                <configuration name="sakai:menuClass" value="icon-sakai-lessonbuildertool"/>
-
-                <configuration name="imsti.launch"
-                   value="https://lti.bbcollab.com/collaborate/webconferencing" />
-                <configuration name="imsti.xml" />
-                <configuration name="imsti.secret" />
-                <configuration name="imsti.key" value="uovsakaitest" />
-
-                <configuration name="imsti.pagetitle" />
-                <configuration name="imsti.tooltitle" value = " Blackboard Collaborate LTI(test)"/>
-                <configuration name="imsti.newpage" value="off" />
-                <configuration name="imsti.maximize" value="off" />
-                <configuration name="imsti.frameheight" value="1024" />
-                <configuration name="imsti.debug"  value="off" />
-                <configuration name="imsti.releasename" value="on"/>
-                <configuration name="imsti.releaseemail" value="on"/>
-                <configuration name="imsti.custom" />
-                <configuration name="imsti.allowsettings" value="off"/>
-                <configuration name="imsti.allowroster" value="on"/>
-                <configuration name="imsti.allowoutcomes" value="off"/>
-                <configuration name="imsti.allowlori" value="off"/>
-                <configuration name="imsti.contentlink" />
-
-                <configuration name="final.launch" value="true"/>
-                <configuration name="final.xml" value="true"/>
-                <configuration name="final.secret" value="true"/>
-                <configuration name="final.key" value="true"/>
-
-                <configuration name="final.pagetitle" value="false"/>
-                <configuration name="final.tooltitle" value="true"/>
-                <configuration name="final.newpage" value="true"/>
-                <configuration name="final.maximize" value="false"/>
-                <configuration name="final.frameheight" value="true"/>
-                <configuration name="final.debug" value="true"/>
-                <configuration name="final.releasename" value="true"/>
-                <configuration name="final.releaseemail" value="true"/>
-                <configuration name="final.custom" value="true"/>
-                <configuration name="final.allowsettings" value="true"/>
-                <configuration name="final.allowroster" value="true"/>
-                <configuration name="final.allowoutcomes" value="true"/>
-                <configuration name="final.allowlori" value="true"/>
-                <configuration name="final.contentlink" value="true"/>
-        </tool>
-                 <tool
-                        id="sakai.imslti.bbcollabprod"
-                        title="Blackboard Collaborate LTI"
-                        description="Blackboard Collaborate LTI">
-
-                <configuration name="sakai:portlet-pre-render" value="true" />
-
-                <category name="course" />
-                <category name="collaboration" />
-
-
-                <configuration name="functions.require" />
-                <configuration name="sakai:menuClass" value="icon-sakai-lessonbuildertool"/>
-
-                <configuration name="imsti.launch"
-                   value="https://lti.bbcollab.com/collaborate/webconferencing" />
-                <configuration name="imsti.xml" />
-                <configuration name="imsti.secret" />
-                <configuration name="imsti.key" value="uovsakaiprod" />
-
-                <configuration name="imsti.pagetitle" />
-                <configuration name="imsti.tooltitle" value = "Blackboard Collaborate LTI"/>
-                <configuration name="imsti.newpage" value="off" />
-                <configuration name="imsti.maximize" value="off" />
-                <configuration name="imsti.frameheight" value="1024" />
-                <configuration name="imsti.debug"  value="off" />
-                <configuration name="imsti.releasename" value="on"/>
-                <configuration name="imsti.releaseemail" value="on"/>
-                <configuration name="imsti.custom" />
-                <configuration name="imsti.allowsettings" value="off"/>
-                <configuration name="imsti.allowroster" value="on"/>
-                <configuration name="imsti.allowoutcomes" value="off"/>
-                <configuration name="imsti.allowlori" value="off"/>
-                <configuration name="imsti.contentlink" />
-
-                <configuration name="final.launch" value="true"/>
-                <configuration name="final.xml" value="true"/>
-                <configuration name="final.secret" value="true"/>
-                <configuration name="final.key" value="true"/>
-
-                <configuration name="final.pagetitle" value="false"/>
-                <configuration name="final.tooltitle" value="true"/>
-                <configuration name="final.newpage" value="true"/>
-                <configuration name="final.maximize" value="false"/>
-                <configuration name="final.frameheight" value="true"/>
-                <configuration name="final.debug" value="true"/>
-                <configuration name="final.releasename" value="true"/>
-                <configuration name="final.releaseemail" value="true"/>
-                <configuration name="final.custom" value="true"/>
-                <configuration name="final.allowsettings" value="true"/>
-                <configuration name="final.allowroster" value="true"/>
-                <configuration name="final.allowoutcomes" value="true"/>
-                <configuration name="final.allowlori" value="true"/>
-                <configuration name="final.contentlink" value="true"/>
-        </tool>  
        
         <tool
                         id="sakai.imslti.panopto"
@@ -476,6 +313,7 @@
                 <configuration name="final.allowlori" value="true"/>
                 <configuration name="final.contentlink" value="true"/>
         </tool>
+
         <tool
                         id="sakai.imslti.seasoi"
                         title="OI@SEAS"
@@ -577,118 +415,6 @@
                 <configuration name="final.newpage" value="false"/>
                 <configuration name="final.maximize" value="false"/>
                 <configuration name="final.frameheight" value="false"/>
-                <configuration name="final.debug" value="true"/>
-                <configuration name="final.releasename" value="true"/>
-                <configuration name="final.releaseemail" value="true"/>
-                <configuration name="final.custom" value="true"/>
-                <configuration name="final.allowsettings" value="true"/>
-                <configuration name="final.allowroster" value="true"/>
-                <configuration name="final.allowoutcomes" value="true"/>
-                <configuration name="final.allowlori" value="true"/>
-                <configuration name="final.contentlink" value="true"/>
-        </tool>
-       
-                <tool
-                        id="sakai.imslti.collaborateultraprod"
-                        title="Collaborate Ultra"
-                        description="Collaborate Ultra">
-
-                <configuration name="sakai:portlet-pre-render" value="true" />
-
-                <category name="course" />
-                <category name="collaboration" />
-
-
-                <configuration name="functions.require" />
-                <configuration name="sakai:menuClass" value="icon-sakai-lessonbuildertool"/>
-
-                <configuration name="imsti.launch"
-                   value="https://us-lti.bbcollab.com/lti" />
-                <configuration name="imsti.xml" />
-                <configuration name="imsti.secret" />
-                <configuration name="imsti.key" value="UOV_lti_production " />
-
-                <configuration name="imsti.pagetitle" />
-                <configuration name="imsti.tooltitle" value = "Collaborate Ultra"/>
-                <configuration name="imsti.newpage" value="off" />
-                <configuration name="imsti.maximize" value="off" />
-                <configuration name="imsti.frameheight" value="1024" />
-                <configuration name="imsti.debug"  value="off" />
-                <configuration name="imsti.releasename" value="on"/>
-                <configuration name="imsti.releaseemail" value="on"/>
-                <configuration name="imsti.custom" />
-                <configuration name="imsti.allowsettings" value="off"/>
-                <configuration name="imsti.allowroster" value="on"/>
-                <configuration name="imsti.allowoutcomes" value="off"/>
-                <configuration name="imsti.allowlori" value="off"/>
-                <configuration name="imsti.contentlink" />
-
-                <configuration name="final.launch" value="true"/>
-                <configuration name="final.xml" value="true"/>
-                <configuration name="final.secret" value="true"/>
-                <configuration name="final.key" value="true"/>
-
-                <configuration name="final.pagetitle" value="false"/>
-                <configuration name="final.tooltitle" value="true"/>
-                <configuration name="final.newpage" value="true"/>
-                <configuration name="final.maximize" value="false"/>
-                <configuration name="final.frameheight" value="true"/>
-                <configuration name="final.debug" value="true"/>
-                <configuration name="final.releasename" value="true"/>
-                <configuration name="final.releaseemail" value="true"/>
-                <configuration name="final.custom" value="true"/>
-                <configuration name="final.allowsettings" value="true"/>
-                <configuration name="final.allowroster" value="true"/>
-                <configuration name="final.allowoutcomes" value="true"/>
-                <configuration name="final.allowlori" value="true"/>
-                <configuration name="final.contentlink" value="true"/>
-        </tool>       
-
-                <tool
-                        id="sakai.imslti.collaborateultradevtest"
-                        title="Collaborate Ultra Dev/Test"
-                        description="Collaborate Ultra">
-
-                <configuration name="sakai:portlet-pre-render" value="true" />
-
-                <category name="course" />
-                <category name="collaboration" />
-
-
-                <configuration name="functions.require" />
-                <configuration name="sakai:menuClass" value="icon-sakai-lessonbuildertool"/>
-
-                <configuration name="imsti.launch"
-                   value="https://us-lti.bbcollab.com/lti" />
-                <configuration name="imsti.xml" />
-                <configuration name="imsti.secret" />
-                <configuration name="imsti.key" value="UOV_lti_development" />
-
-                <configuration name="imsti.pagetitle" />
-                <configuration name="imsti.tooltitle" value = "Collaborate Ultra Dev/Test"/>
-                <configuration name="imsti.newpage" value="off" />
-                <configuration name="imsti.maximize" value="off" />
-                <configuration name="imsti.frameheight" value="1024" />
-                <configuration name="imsti.debug"  value="off" />
-                <configuration name="imsti.releasename" value="on"/>
-                <configuration name="imsti.releaseemail" value="on"/>
-                <configuration name="imsti.custom" />
-                <configuration name="imsti.allowsettings" value="off"/>
-                <configuration name="imsti.allowroster" value="on"/>
-                <configuration name="imsti.allowoutcomes" value="off"/>
-                <configuration name="imsti.allowlori" value="off"/>
-                <configuration name="imsti.contentlink" />
-
-                <configuration name="final.launch" value="true"/>
-                <configuration name="final.xml" value="true"/>
-                <configuration name="final.secret" value="true"/>
-                <configuration name="final.key" value="true"/>
-
-                <configuration name="final.pagetitle" value="false"/>
-                <configuration name="final.tooltitle" value="true"/>
-                <configuration name="final.newpage" value="true"/>
-                <configuration name="final.maximize" value="false"/>
-                <configuration name="final.frameheight" value="true"/>
                 <configuration name="final.debug" value="true"/>
                 <configuration name="final.releasename" value="true"/>
                 <configuration name="final.releaseemail" value="true"/>
