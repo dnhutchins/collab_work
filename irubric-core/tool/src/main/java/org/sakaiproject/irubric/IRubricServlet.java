@@ -40,7 +40,6 @@ import org.sakaiproject.tool.api.SessionManager;
 import org.sakaiproject.tool.api.ToolManager;
 import org.sakaiproject.tool.gradebook.facades.Authn;
 import org.sakaiproject.tool.gradebook.facades.Authz;
-import org.sakaiproject.tool.gradebook.facades.ContextManagement;
 import org.sakaiproject.util.ResourceLoader;
 
 /**
@@ -80,7 +79,6 @@ public class IRubricServlet extends HttpServlet {
   private IRubricService iRubricService;
   private Authz authzService;
   private Authn authnService;
-  private ContextManagement contextMgm;
   private SessionManager sessionManager;
   private SecurityService securityService;
   private SiteService siteService;
@@ -100,9 +98,9 @@ public class IRubricServlet extends HttpServlet {
     iRubricService = (IRubricService) ComponentManager.get(IRUBRIC_SERVICE);
     authzService = (Authz) ComponentManager.get("org_sakaiproject_tool_gradebook_facades_Authz");
     authnService = (Authn) ComponentManager.get("org_sakaiproject_tool_gradebook_facades_Authn");
-    contextMgm =
-        (ContextManagement)
-            ComponentManager.get("org_sakaiproject_tool_gradebook_facades_ContextManagement");
+    // contextMgm =
+    //    (ContextManagement)
+    //        ComponentManager.get("org_sakaiproject_tool_gradebook_facades_ContextManagement");
     sessionManager =
         (SessionManager) ComponentManager.get("org.sakaiproject.tool.api.SessionManager");
     toolManager = (ToolManager) ComponentManager.get("org.sakaiproject.tool.api.ToolManage");
@@ -172,7 +170,7 @@ public class IRubricServlet extends HttpServlet {
     if (!cmd.equals(CMD_GET_ATTACHED_RUBRIC)) {
       if (gradebookUid == null) {
         authnService.setAuthnContext(request);
-        gradebookUid = contextMgm.getGradebookUid(request);
+        // gradebookUid = contextMgm.getGradebookUid(request);
       }
 
       String rosterStudentId = request.getParameter("rosterStudentId");
@@ -437,7 +435,7 @@ public class IRubricServlet extends HttpServlet {
         || purpose.equals(CMD_VIEW)
         || purpose.equals(CMD_GRADE_ALL)
         || purpose.equals(CMD_VIEW_UNGRADED)) {
-        /*String studentId = request.getParameter(iRubricService.P_ROS_ID);  */
+      /*String studentId = request.getParameter(iRubricService.P_ROS_ID);  */
 
       String urlParam = request.getParameter(IRubricService.P_GDB_ITEM_ID);
 
