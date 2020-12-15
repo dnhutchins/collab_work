@@ -19,6 +19,7 @@ import static org.sakaiproject.mailarchive.api.MailArchiveService.HEADER_INNER_C
 import static org.sakaiproject.mailarchive.api.MailArchiveService.HEADER_OUTER_CONTENT_TYPE;
 import static org.sakaiproject.mailarchive.api.MailArchiveService.HEADER_SUBJECT;
 
+import com.google.common.net.InternetDomainName;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
@@ -168,8 +169,20 @@ public class SakaiMessageHandlerFactory implements MessageHandlerFactory {
       public void recipient(String to) throws RejectException {
         SplitEmailAddress address = SplitEmailAddress.parse(to);
 
-        if (serverConfigurationService.getServerName().equalsIgnoreCase(address.getDomain())) {
-          // || serverConfigurationService.getServerNameAliases().contains(address.getDomain())) {
+        String serverDomain = serverConfigurationService.getServerName();
+        String recipientDomain = address.getDomain();
+
+        if (serverConfigurationService.getBoolean("mail.acceptdomain.permissive", false)) {
+          try {
+            serverDomain = InternetDomainName.from(serverDomain).topPrivateDomain().toString();
+            recipientDomain =
+                InternetDomainName.from(recipientDomain).topPrivateDomain().toString();
+          } catch (Exception e) {
+            log.warn("Failed to extract root domains for permissive mail acceptance", e);
+          }
+        }
+
+        if (serverDomain.equalsIgnoreCase(recipientDomain)) {
           Recipient recipient = new Recipient();
           recipient.address = address;
           recipient.channel = getMailArchiveChannel(address.getLocal());
