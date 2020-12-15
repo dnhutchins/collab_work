@@ -827,6 +827,17 @@ public class MailboxAction extends PagedResourceActionII {
             if (alias == null) {
               aliasService.removeTargetAliases(channel.getReference());
             } else {
+              // UVa adds test for whether sites are restricted to
+              // a single site email address.  UVa SAK-2747.
+              Boolean singleSiteEmailAlias =
+                  ServerConfigurationService.getBoolean(
+                      "mailarchive.singleSiteEmailAlias", Boolean.FALSE);
+
+              if (singleSiteEmailAlias) {
+                // Limit the site email to a single alias, so first
+                // remove any existing aliases.
+                aliasService.removeTargetAliases(channel.getReference());
+              }
               aliasService.setAlias(alias, channel.getReference());
             }
           } catch (IdInvalidException iie) {
