@@ -516,7 +516,7 @@
         <div class="col-md-10">
             <h:panelGrid>
                 <samigo:wysiwyg rows="140" value="#{publishedSettings.submissionMessage}" hasToggle="yes" mode="author" >
-                    <f:validateLength maximum="4000"/>
+                    <f:validateLength maximum="20000"/>
                 </samigo:wysiwyg>
             </h:panelGrid>
         </div>
