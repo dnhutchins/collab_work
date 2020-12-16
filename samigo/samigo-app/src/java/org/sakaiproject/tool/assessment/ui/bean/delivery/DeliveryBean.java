@@ -2194,8 +2194,11 @@ public class DeliveryBean implements Serializable {
 
     String siteId = fromUrl ? publishedAssessment.getOwnerSiteId() : AgentFacade.getCurrentSiteId();
     return PersistenceService.getInstance()
-        .getAuthzQueriesFacade()
-        .hasPrivilege(SamigoConstants.AUTHZ_TAKE_ASSESSMENT, siteId);
+            .getAuthzQueriesFacade()
+            .hasPrivilege(SamigoConstants.AUTHZ_TAKE_ASSESSMENT, siteId)
+        || PersistenceService.getInstance()
+            .getAuthzQueriesFacade()
+            .hasPrivilege(SamigoConstants.AUTHZ_PUBLISH_ASSESSMENT_ANY, siteId);
   }
 
   private boolean isRemoved() {
