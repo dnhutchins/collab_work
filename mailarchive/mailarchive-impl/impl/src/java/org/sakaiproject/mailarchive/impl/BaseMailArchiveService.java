@@ -926,7 +926,10 @@ public abstract class BaseMailArchiveService extends BaseMessage
      */
     public String getFormattedBody() {
       if (getHtmlBody() != null && getHtmlBody().length() > 0) return getHtmlBody();
-      else return Web.encodeUrlsAsHtml(FormattedText.convertPlaintextToFormattedText(m_body));
+      else
+        return Web.encodeUrlsAsHtml(
+            FormattedText.convertPlaintextToFormattedText(
+                FormattedText.decodeNumericCharacterReferences(m_body)));
     } // getHtmlBody
 
     /**
