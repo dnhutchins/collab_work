@@ -316,11 +316,11 @@ public class PublishedAssessmentEntityProviderImpl
   }
 
   public String[] getHandledOutputFormats() {
-    return new String[] {Formats.XML, Formats.JSON};
+    return new String[] {Formats.XML, Formats.JSON, Formats.JSONP};
   }
 
   public String[] getHandledInputFormats() {
-    return new String[] {Formats.XML, Formats.JSON, Formats.HTML};
+    return new String[] {Formats.XML, Formats.JSON, Formats.HTML, Formats.JSONP};
   }
 
   public String createEntity(EntityReference ref, Object entity, Map<String, Object> params) {
