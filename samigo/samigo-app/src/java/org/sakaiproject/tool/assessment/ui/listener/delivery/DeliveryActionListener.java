@@ -41,7 +41,9 @@ import org.apache.commons.math3.util.Precision;
 import org.sakaiproject.component.cover.ComponentManager;
 import org.sakaiproject.event.api.Event;
 import org.sakaiproject.event.api.EventTrackingService;
+import org.sakaiproject.event.api.UsageSession;
 import org.sakaiproject.event.cover.NotificationService;
+import org.sakaiproject.event.cover.UsageSessionService;
 import org.sakaiproject.samigo.util.SamigoConstants;
 import org.sakaiproject.tool.assessment.api.SamigoApiFactory;
 import org.sakaiproject.tool.assessment.data.dao.assessment.AssessmentAccessControl;
@@ -2755,9 +2757,12 @@ public class DeliveryActionListener implements ActionListener {
     AssessmentGradingData ag = delivery.getAssessmentGrading();
     TimedAssessmentQueue queue = TimedAssessmentQueue.getInstance();
     TimedAssessmentGradingModel timedAG = queue.get(ag.getAssessmentGradingId());
+    UsageSession session = UsageSessionService.getSession();
+
     if (isFirstTimeBegin) {
       timedAG =
           new TimedAssessmentGradingModel(
+              session,
               ag.getAssessmentGradingId(),
               timeLimit,
               timeLimit,
@@ -2775,6 +2780,7 @@ public class DeliveryActionListener implements ActionListener {
             Math.round((new Date().getTime() - ag.getAttemptDate().getTime()) / 1000.0f);
         timedAG =
             new TimedAssessmentGradingModel(
+                session,
                 ag.getAssessmentGradingId(),
                 timeLimit,
                 timeLimit - timeElapsed,

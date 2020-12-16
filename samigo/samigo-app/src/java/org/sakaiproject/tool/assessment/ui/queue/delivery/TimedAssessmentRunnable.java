@@ -189,7 +189,8 @@ public class TimedAssessmentRunnable implements Runnable {
                     notiValues.toString(),
                     siteId,
                     true,
-                    SamigoConstants.NOTI_EVENT_ASSESSMENT_TIMED_SUBMITTED));
+                    SamigoConstants.NOTI_EVENT_ASSESSMENT_TIMED_SUBMITTED),
+                timedAG.getSession());
 
             GradingService g = new GradingService();
             g.notifyGradebookByScoringType(ag, publishedAssessment);

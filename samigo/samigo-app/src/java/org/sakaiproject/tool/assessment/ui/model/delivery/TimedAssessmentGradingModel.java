@@ -19,6 +19,7 @@
 package org.sakaiproject.tool.assessment.ui.model.delivery;
 
 import java.util.Date;
+import org.sakaiproject.event.api.UsageSession;
 import org.sakaiproject.tool.assessment.facade.PublishedAssessmentFacade;
 
 /**
@@ -45,6 +46,7 @@ public class TimedAssessmentGradingModel {
   private boolean submittedForGrade = false;
   private String timerId;
   private PublishedAssessmentFacade publishedAssessment;
+  private UsageSession session;
 
   /* 30 sec, this is to allow JScript clock to catch up before server submit the
    * assessment for grade
@@ -62,6 +64,7 @@ public class TimedAssessmentGradingModel {
   public TimedAssessmentGradingModel() {}
 
   public TimedAssessmentGradingModel(
+      UsageSession session,
       Long assessmentGradingId,
       int timeLimit,
       int timeLeft,
@@ -82,9 +85,11 @@ public class TimedAssessmentGradingModel {
     this.localExpirationDate = new Date(localBeginDate.getTime() + timeLeft * 1000L);
     this.timerId = timerId;
     this.publishedAssessment = publishedAssessment;
+    this.session = session;
   }
 
   public TimedAssessmentGradingModel(
+      UsageSession session,
       Long assessmentGradingId,
       int timeLimit,
       int timeLeft,
@@ -109,6 +114,7 @@ public class TimedAssessmentGradingModel {
     this.localExpirationDate = new Date(localBeginDate.getTime() + timeLeft * 1000L);
     this.timerId = timerId;
     this.publishedAssessment = publishedAssessment;
+    this.session = session;
   }
 
   public Long getAssessmentGradingId() {
@@ -211,7 +217,15 @@ public class TimedAssessmentGradingModel {
     return publishedAssessment;
   }
 
+  public String getSiteId() {
+    return publishedAssessment.getOwnerSiteId();
+  }
+
   public void setPublishedAssessment(PublishedAssessmentFacade publishedAssessment) {
     this.publishedAssessment = publishedAssessment;
+  }
+
+  public UsageSession getSession() {
+    return session;
   }
 }
