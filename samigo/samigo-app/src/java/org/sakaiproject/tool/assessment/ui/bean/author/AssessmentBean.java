@@ -26,7 +26,11 @@ import javax.faces.bean.SessionScoped;
 import javax.faces.model.SelectItem;
 import lombok.extern.slf4j.Slf4j;
 import org.sakaiproject.component.cover.ServerConfigurationService;
+import org.sakaiproject.entity.api.ResourceProperties;
+import org.sakaiproject.exception.IdUnusedException;
 import org.sakaiproject.portal.util.PortalUtils;
+import org.sakaiproject.site.api.Site;
+import org.sakaiproject.site.cover.SiteService;
 import org.sakaiproject.tool.assessment.data.ifc.assessment.AssessmentIfc;
 import org.sakaiproject.tool.assessment.data.ifc.assessment.SectionDataIfc;
 import org.sakaiproject.tool.assessment.data.ifc.shared.TypeIfc;
@@ -37,6 +41,7 @@ import org.sakaiproject.tool.assessment.services.shared.TypeService;
 import org.sakaiproject.tool.assessment.ui.bean.delivery.ItemContentsBean;
 import org.sakaiproject.tool.assessment.ui.bean.delivery.SectionContentsBean;
 import org.sakaiproject.tool.assessment.ui.listener.util.ContextUtil;
+import org.sakaiproject.tool.cover.ToolManager;
 
 /* For author: Assessment backing bean.*/
 @Slf4j
@@ -67,6 +72,7 @@ public class AssessmentBean implements Serializable {
   private boolean hasGradingData = false;
   private boolean hasSubmission = false;
   private Boolean showPrintAssessment = null;
+  private boolean showAllowStudentUpdateCb;
 
   /*
    * Creates a new AssessmentBean object.
@@ -78,6 +84,22 @@ public class AssessmentBean implements Serializable {
   }
 
   public void setAssessment(AssessmentIfc assessment) {
+    showAllowStudentUpdateCb =
+        ServerConfigurationService.getBoolean("samigo.showAllowStudentUpdateCb", false);
+    try {
+      Site thisSite = SiteService.getSite(ToolManager.getCurrentPlacement().getContext());
+      ResourceProperties siteProperties = thisSite.getProperties();
+      String localShowAllowStudentUpdateCb =
+          (String) siteProperties.get((String) "samigo.showAllowStudentUpdateCb");
+      if (localShowAllowStudentUpdateCb != null) {
+        if (localShowAllowStudentUpdateCb.equalsIgnoreCase("TRUE")) {
+          showAllowStudentUpdateCb = true;
+        }
+      }
+    } catch (IdUnusedException i) {
+
+    }
+
     try {
       this.assessment = assessment;
       if (assessment instanceof AssessmentFacade) {
@@ -328,6 +350,14 @@ public class AssessmentBean implements Serializable {
       result = assessmentService.isExportable(assessment);
     }
     return result;
+  }
+
+  public boolean isShowAllowStudentUpdateCb() {
+    return showAllowStudentUpdateCb;
+  }
+
+  public void setShowAllowStudentUpdateCb(boolean showAllowStudentUpdateCb) {
+    this.showAllowStudentUpdateCb = showAllowStudentUpdateCb;
   }
 
   public String getCDNQuery() {
