@@ -1,6 +1,15 @@
 <!-- start: chef_assignments_student_view_submission.vm  -->
 #rubricsRequirements
 <script>
+
+var displayUnloadWarning = true;
+function unloadWarn() {
+    if (displayUnloadWarning)
+  return '$tlang.getString("gen.unloadwarn")';
+    else
+  return;
+}
+
 $(document).ready(function(){
     $('#submissionFileCount').val(1);
     $('#addMoreAttachmentControls').click(function(e){
@@ -20,6 +29,8 @@ $(document).ready(function(){
         $('.cloned a').show();
         ASN.resizeFrame('grow');
     });
+
+    window.onbeforeunload = unloadWarn;
     
 });
 </script>
@@ -377,12 +388,12 @@ $(document).ready(function(){
 					#parse ("/vm/assignment/chef_assignments_student_view_feedback_attachments.vm")
 			#end
 			##just show a simple done button for non-electronic submission type
-			<form name="dummyForm" action="#toolForm("AssignmentAction")" method="post" onsubmit="return true;">
+			<form name="dummyForm" action="#toolForm("AssignmentAction")" method="post" onsubmit="displayUnloadWarning = false; return true;">
 				<input type="submit" accesskey="x" name="eventSubmit_doCancel_show_submission" value="$tlang.getString('gen.don')" onclick="SPNR.disableControlsAndSpin( this, null );" />
 				<input type="hidden" name="sakai_csrf_token" value="$sakai_csrf_token" />
 			</form>
 		#else
-	<form name="addSubmissionForm" id="addSubmissionForm" action="#toolForm("AssignmentAction")" method="post" onsubmit="return true;" enctype="multipart/form-data" >
+	<form name="addSubmissionForm" id="addSubmissionForm" action="#toolForm("AssignmentAction")" method="post" onsubmit="displayUnloadWarning = false; return true;" enctype="multipart/form-data" >
 		<input type="hidden" name="eventSubmit_doRead_add_submission_form" value="x" />
 		<input type="hidden" name="option" id="option" value="cancel" />
 		<input type="hidden" name="currentAttachment" value="" />
