@@ -268,6 +268,7 @@ public class BeginDeliveryActionListener implements ActionListener {
       PublishedAssessmentIfc pubAssessment,
       DeliveryBean delivery) {
     AssessmentAccessControlIfc control = pubAssessment.getAssessmentAccessControl();
+    GradingService gradingService = new GradingService();
 
     int totalSubmissions =
         service.getTotalSubmission(
@@ -280,6 +281,9 @@ public class BeginDeliveryActionListener implements ActionListener {
       if (submissionsRemaining < 1) {
         submissionsRemaining = 1;
       }
+      delivery.setNumberRetake(
+          gradingService.getNumberRetake(
+              pubAssessment.getPublishedAssessmentId(), AgentFacade.getAgentString()));
       delivery.setSubmissionsRemaining(submissionsRemaining);
     }
   }

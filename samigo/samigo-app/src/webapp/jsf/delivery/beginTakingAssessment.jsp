@@ -133,6 +133,10 @@
     <h:panelGroup>
     
     <!--  Submissions Allowed Message -->
+    <h:panelGroup rendered="#{delivery.numberRetake > 0}">
+        <h:outputText value="#{deliveryMessages.begin_assessment_msg_retake_allowed}"/>
+    </h:panelGroup>
+    <h:panelGroup rendered="#{delivery.numberRetake <= 0}">
     <h:panelGroup rendered="#{delivery.firstTimeTaking}">
     	<h:outputText value="#{deliveryMessages.begin_assessment_msg_unlimited_submission} " rendered="#{delivery.settings.unlimitedAttempts && !delivery.anonymousLogin}" escape="false"/>
     	
@@ -170,6 +174,7 @@
                 <f:param value="#{delivery.submissionsRemaining}"/>
                 <f:param value="#{delivery.deadlineString}"/>
     	</h:outputFormat>
+    </h:panelGroup>
     </h:panelGroup>
     
 	    <!--  Grading Message -->
