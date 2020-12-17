@@ -269,7 +269,7 @@
             styleClass="form-control-label col-md-2"/>
         <div class=" col-md-10">
             <h:panelGrid rendered="#{publishedSettings.valueMap.description_isInstructorEditable==true}">
-                <samigo:wysiwyg rows="100" columns="400" value="#{publishedSettings.description}" hasToggle="yes" mode="author" >
+                <samigo:wysiwyg rows="100" columns="400" value="#{publishedSettings.description}" hasToggle="no" mode="author" >
                     <f:validateLength maximum="60000"/>
                 </samigo:wysiwyg>
             </h:panelGrid>
@@ -515,7 +515,7 @@
         <h:outputLabel value="#{assessmentSettingsMessages.submission_message}" styleClass="col-md-2 form-control-label"/>
         <div class="col-md-10">
             <h:panelGrid>
-                <samigo:wysiwyg rows="140" value="#{publishedSettings.submissionMessage}" hasToggle="yes" mode="author" >
+                <samigo:wysiwyg rows="140" value="#{publishedSettings.submissionMessage}" hasToggle="no" mode="author" >
                     <f:validateLength maximum="20000"/>
                 </samigo:wysiwyg>
             </h:panelGrid>

@@ -257,7 +257,7 @@
 					<h:panelGrid>
 						<samigo:wysiwyg rows="140"
 							value="#{itemauthor.currentItem.emiAnswerOptionsRich}"
-							hasToggle="yes" mode="author">
+							hasToggle="no" mode="author">
 							<f:validateLength maximum="64000" />
 						</samigo:wysiwyg>
 					</h:panelGrid>
@@ -349,7 +349,7 @@
 			<!-- WYSIWYG -->
 			<h:panelGrid>
 				<samigo:wysiwyg identity="lead_in_statement" rows="140"
-					value="#{itemauthor.currentItem.leadInStatement}" hasToggle="yes" mode="author">
+					value="#{itemauthor.currentItem.leadInStatement}" hasToggle="no" mode="author">
 					<f:validateLength maximum="64000" />
 				</samigo:wysiwyg>
 			</h:panelGrid>
@@ -389,7 +389,7 @@
 							<!-- WYSIWYG -->
 							<h:panelGrid>
 								<samigo:wysiwyg rows="140" value="#{answer.text}"
-									hasToggle="yes" mode="author">
+									hasToggle="no" mode="author">
 									<f:validateLength maximum="64000" />
 								</samigo:wysiwyg>
 

@@ -181,7 +181,7 @@
         <!-- WYSIWYG -->
         <div class="col-md-12">
             <h:panelGrid>
-                <samigo:wysiwyg rows="140" value="#{itemauthor.currentItem.instruction}" hasToggle="yes">
+                <samigo:wysiwyg rows="140" value="#{itemauthor.currentItem.instruction}" hasToggle="no">
                     <f:validateLength maximum="60000"/>
                 </samigo:wysiwyg>
             </h:panelGrid>
@@ -281,7 +281,7 @@
             <h:outputLabel value="#{authorMessages.correct_answer_opti}" styleClass="col-md-2 form-control-label"/>
             <div class="col-md-10">
                 <h:panelGrid>
-                    <samigo:wysiwyg rows="140" value="#{itemauthor.currentItem.corrFeedback}" hasToggle="yes" >
+                    <samigo:wysiwyg rows="140" value="#{itemauthor.currentItem.corrFeedback}" hasToggle="no" >
                         <f:validateLength maximum="60000"/>
                     </samigo:wysiwyg>
                 </h:panelGrid>
@@ -291,7 +291,7 @@
             <h:outputLabel value="#{authorMessages.incorrect_answer_op}" styleClass="col-md-2 form-control-label"/>
             <div class="col-md-10">
                 <h:panelGrid>
-                    <samigo:wysiwyg rows="140" value="#{itemauthor.currentItem.incorrFeedback}" hasToggle="yes" >
+                    <samigo:wysiwyg rows="140" value="#{itemauthor.currentItem.incorrFeedback}" hasToggle="no" >
                         <f:validateLength maximum="60000"/>
                     </samigo:wysiwyg>
                 </h:panelGrid>

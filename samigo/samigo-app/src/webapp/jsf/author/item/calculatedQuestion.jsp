@@ -222,7 +222,7 @@ confirmation dialog
 	  
 	  <!-- WYSIWYG -->
 	  	<h:panelGrid>
-	   		<samigo:wysiwyg rows="140" value="#{itemauthor.currentItem.instruction}" hasToggle="yes" mode="author">
+	   		<samigo:wysiwyg rows="140" value="#{itemauthor.currentItem.instruction}" hasToggle="no" mode="author">
 	     		<f:validateLength maximum="60000"/>
 	   		</samigo:wysiwyg>
 	
@@ -435,7 +435,7 @@ confirmation dialog
 			<!-- WYSIWYG -->
 			<div class="col-md-8">
 				<h:panelGrid>
-					<samigo:wysiwyg rows="140" value="#{itemauthor.currentItem.corrFeedback}" hasToggle="yes" mode="author">
+					<samigo:wysiwyg rows="140" value="#{itemauthor.currentItem.corrFeedback}" hasToggle="no" mode="author">
 						<f:validateLength maximum="60000"/>
 					</samigo:wysiwyg>
 				</h:panelGrid>
@@ -446,7 +446,7 @@ confirmation dialog
 			<!-- WYSIWYG -->
 			<div class="col-md-8">
 				<h:panelGrid>
-					<samigo:wysiwyg rows="140" value="#{itemauthor.currentItem.incorrFeedback}" hasToggle="yes" mode="author">
+					<samigo:wysiwyg rows="140" value="#{itemauthor.currentItem.incorrFeedback}" hasToggle="no" mode="author">
 						<f:validateLength maximum="60000"/>
 					</samigo:wysiwyg>
 				</h:panelGrid>

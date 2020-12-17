@@ -224,15 +224,17 @@
    <div class="form-group row ">
        <h:outputLabel value="#{authorMessages.q_text}" styleClass="col-md-2 form-control-label"/>
        <div class="col-md-8 row">
+       <!-- UVa SAK-6218 disable toggles, enable wysiwyg by default
        <div class="col-md-12">
             <a id="multiple_show_editor" onclick="javascript:show_multiple_text(this);" href="#">
                  <h:outputText id="text" value="#{authorMessages.show_editors}"/> 
             </a>
        </div>
+       -->
        <div class="col-md-12">
           <!-- WYSIWYG -->
           <h:panelGrid>
-              <samigo:wysiwyg rows="140" value="#{itemauthor.currentItem.itemText}" hasToggle="plain" mode="author">
+              <samigo:wysiwyg rows="140" value="#{itemauthor.currentItem.itemText}" hasToggle="no" mode="author">
                   <f:validateLength maximum="60000"/>
               </samigo:wysiwyg>
           </h:panelGrid>
@@ -273,7 +275,7 @@
  </h:panelGroup>
 
    <!-- WYSIWYG -->
-   <samigo:wysiwyg rows="140" value="#{answer.text}" hasToggle="plain" mode="author">
+   <samigo:wysiwyg rows="140" value="#{answer.text}" hasToggle="no" mode="author">
      <f:validateLength maximum="60000"/>
    </samigo:wysiwyg>
 			
@@ -281,7 +283,7 @@
 
         <!-- WYSIWYG -->
   <h:panelGrid rendered="#{itemauthor.target == 'questionpool' || (itemauthor.target != 'questionpool' && (author.isEditPendingAssessmentFlow && assessmentSettings.feedbackAuthoring ne '1') || (!author.isEditPendingAssessmentFlow && publishedSettings.feedbackAuthoring ne '1'))}">
-         <samigo:wysiwyg rows="140" value="#{answer.feedback}" hasToggle="plain" mode="author">
+         <samigo:wysiwyg rows="140" value="#{answer.feedback}" hasToggle="no" mode="author">
            <f:validateLength maximum="60000"/>
          </samigo:wysiwyg>
   </h:panelGrid>
@@ -392,7 +394,7 @@
     <div class="form-group row">
       <h:outputLabel styleClass="col-md-2" value="#{authorMessages.correct_answer_opti}" />
       <div class="col-md-8">
-        <samigo:wysiwyg rows="140" value="#{itemauthor.currentItem.corrFeedback}" hasToggle="plain" mode="author">
+        <samigo:wysiwyg rows="140" value="#{itemauthor.currentItem.corrFeedback}" hasToggle="no" mode="author">
           <f:validateLength maximum="60000"/>
         </samigo:wysiwyg>
       </div>
@@ -400,7 +402,7 @@
     <div class="form-group row">
       <h:outputLabel styleClass="col-md-2" value="#{authorMessages.incorrect_answer_op}" />
       <div class="col-md-8">
-     <samigo:wysiwyg rows="140" value="#{itemauthor.currentItem.incorrFeedback}"  hasToggle="plain" mode="author">
+     <samigo:wysiwyg rows="140" value="#{itemauthor.currentItem.incorrFeedback}"  hasToggle="no" mode="author">
        <f:validateLength maximum="60000"/>
      </samigo:wysiwyg>
       </div>

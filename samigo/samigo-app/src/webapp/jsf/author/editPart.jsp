@@ -60,7 +60,7 @@
         
         <div class="infoEditor">
             <h:outputLabel value="#{authorMessages.information}" />
-            <samigo:wysiwyg rows="140" value="#{sectionBean.sectionDescription}" hasToggle="yes" mode="author">
+            <samigo:wysiwyg rows="140" value="#{sectionBean.sectionDescription}" hasToggle="no" mode="author">
               <f:validateLength maximum="60000"/>
             </samigo:wysiwyg>
         </div>

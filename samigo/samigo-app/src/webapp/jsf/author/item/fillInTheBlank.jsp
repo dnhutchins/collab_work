@@ -130,7 +130,7 @@
 
     <h:panelGrid>
         <samigo:wysiwyg
-                 rows="140" value="#{itemauthor.currentItem.itemText}" hasToggle="yes" mode="author">
+                 rows="140" value="#{itemauthor.currentItem.itemText}" hasToggle="no" mode="author">
                 <f:validateLength maximum="60000"/>
         </samigo:wysiwyg>
     </h:panelGrid>
@@ -210,7 +210,7 @@
             <!-- WYSIWYG -->
             <div class="col-md-8">
                 <h:panelGrid>
-                    <samigo:wysiwyg rows="140" value="#{itemauthor.currentItem.corrFeedback}" hasToggle="yes" mode="author">
+                    <samigo:wysiwyg rows="140" value="#{itemauthor.currentItem.corrFeedback}" hasToggle="no" mode="author">
                         <f:validateLength maximum="60000"/>
                     </samigo:wysiwyg>
                 </h:panelGrid>
@@ -221,7 +221,7 @@
             <!-- WYSIWYG -->
             <div class="col-md-8"> 
                 <h:panelGrid>
-                    <samigo:wysiwyg rows="140" value="#{itemauthor.currentItem.incorrFeedback}" hasToggle="yes" mode="author">
+                    <samigo:wysiwyg rows="140" value="#{itemauthor.currentItem.incorrFeedback}" hasToggle="no" mode="author">
                         <f:validateLength maximum="60000"/>
                     </samigo:wysiwyg>
                  </h:panelGrid>

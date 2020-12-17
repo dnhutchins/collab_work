@@ -126,7 +126,7 @@
         <!-- WYSIWYG -->
         <div class="col-md-8">        
             <h:panelGrid>
-                <samigo:wysiwyg rows="140" value="#{itemauthor.currentItem.itemText}" hasToggle="yes" mode="author">
+                <samigo:wysiwyg rows="140" value="#{itemauthor.currentItem.itemText}" hasToggle="no" mode="author">
                     <f:validateLength maximum="60000"/>
                 </samigo:wysiwyg>
             </h:panelGrid>
@@ -167,7 +167,7 @@
         <!-- WYSIWYG -->
         <div class="col-md-8">
             <h:panelGrid>
-                <samigo:wysiwyg rows="140" value="#{itemauthor.currentItem.generalFeedback}" hasToggle="yes" mode="author">
+                <samigo:wysiwyg rows="140" value="#{itemauthor.currentItem.generalFeedback}" hasToggle="no" mode="author">
                     <f:validateLength maximum="60000"/>
                 </samigo:wysiwyg>
             </h:panelGrid>

@@ -132,7 +132,7 @@
         <!-- WYSIWYG -->
         <div class="col-md-8">
             <h:panelGrid>
-                <samigo:wysiwyg rows="140" value="#{itemauthor.currentItem.instruction}" hasToggle="yes" mode="author">
+                <samigo:wysiwyg rows="140" value="#{itemauthor.currentItem.instruction}" hasToggle="no" mode="author">
                     <f:validateLength maximum="60000"/>
                 </samigo:wysiwyg>
             </h:panelGrid>
@@ -202,7 +202,7 @@
             <div class="col-md-8">
                 <h:panelGrid>
                     <samigo:wysiwyg value="#{itemauthor.currentItem.currentMatchPair.choice}"
-                        rows="140" hasToggle="yes" mode="author">
+                        rows="140" hasToggle="no" mode="author">
                         <f:validateLength maximum="4000" />
                     </samigo:wysiwyg>   
                 </h:panelGrid>
@@ -217,7 +217,7 @@
         <h:outputLabel id="noFeedbackMsg" value="#{authorMessages.feedback_unavailable}" style="#{itemauthor.currentItem.currentMatchPair.sequence != pair.sequence ? 'display: none;' : ''}" />
         <h:panelGrid>
             <samigo:wysiwyg value="#{itemauthor.currentItem.currentMatchPair.match}"
-                rows="140" hasToggle="yes" mode="author">
+                rows="140" hasToggle="no" mode="author">
                 <f:validateLength maximum="4000"/>
             </samigo:wysiwyg>
         </h:panelGrid>
@@ -232,7 +232,7 @@
             <h:outputLabel value="#{authorMessages.correct_match_feedback_opt}" styleClass="col-md-4 col-lg-2 form-control-label"/>
             <div class="col-md-8">
                 <h:panelGrid>
-                    <samigo:wysiwyg rows="140" value="#{itemauthor.currentItem.currentMatchPair.corrMatchFeedback}" hasToggle="yes" mode="author">
+                    <samigo:wysiwyg rows="140" value="#{itemauthor.currentItem.currentMatchPair.corrMatchFeedback}" hasToggle="no" mode="author">
                         <f:validateLength maximum="60000"/>
                     </samigo:wysiwyg>
                </h:panelGrid>
@@ -243,7 +243,7 @@
             <h:outputLabel value="#{authorMessages.incorrect_match_feedback_opt}" styleClass="col-md-4 col-lg-2 form-control-label"/>
             <div class="col-md-8">
                 <h:panelGrid>
-                    <samigo:wysiwyg rows="140" value="#{itemauthor.currentItem.currentMatchPair.incorrMatchFeedback}" hasToggle="yes" mode="author">
+                    <samigo:wysiwyg rows="140" value="#{itemauthor.currentItem.currentMatchPair.incorrMatchFeedback}" hasToggle="no" mode="author">
                         <f:validateLength maximum="60000"/>
                     </samigo:wysiwyg>
                 </h:panelGrid>
@@ -310,7 +310,7 @@
             <h:outputLabel value="#{authorMessages.correct_answer_opti}" styleClass="col-md-4 col-lg-2 form-control-label"/>
             <div class="col-md-8">
                 <h:panelGrid>
-                    <samigo:wysiwyg rows="140" value="#{itemauthor.currentItem.corrFeedback}" hasToggle="yes" mode="author">
+                    <samigo:wysiwyg rows="140" value="#{itemauthor.currentItem.corrFeedback}" hasToggle="no" mode="author">
                         <f:validateLength maximum="60000"/>
                     </samigo:wysiwyg>
                </h:panelGrid>
@@ -320,7 +320,7 @@
             <h:outputLabel value="#{authorMessages.incorrect_answer_op}" styleClass="col-md-4 col-lg-2 form-control-label"/>
             <div class="col-md-8">
                 <h:panelGrid>
-                    <samigo:wysiwyg rows="140" value="#{itemauthor.currentItem.incorrFeedback}" hasToggle="yes" mode="author">
+                    <samigo:wysiwyg rows="140" value="#{itemauthor.currentItem.incorrFeedback}" hasToggle="no" mode="author">
                         <f:validateLength maximum="60000"/>
                     </samigo:wysiwyg>
                 </h:panelGrid>
