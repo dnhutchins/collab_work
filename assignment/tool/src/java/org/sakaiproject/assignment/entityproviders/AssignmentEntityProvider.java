@@ -306,7 +306,7 @@ public class AssignmentEntityProvider extends AbstractEntityProvider
   }
 
   @EntityCustomAction(action = "deepLinkWithPermissions", viewKey = EntityView.VIEW_LIST)
-  public Map<String, String> getAssignmentDeepLinks(EntityView view, Map<String, Object> params) {
+  public Map<String, Object> getAssignmentDeepLinks(EntityView view, Map<String, Object> params) {
 
     String context = view.getPathSegment(2);
     String assignmentId = view.getPathSegment(3);
@@ -318,7 +318,7 @@ public class AssignmentEntityProvider extends AbstractEntityProvider
               + "): e.g. /direct/assignment/deepLinkWithPermissions/{context}/{assignmentId}");
     }
 
-    Map<String, String> assignData = new HashMap<>();
+    Map<String, Object> assignData = new HashMap<>();
 
     try {
       Assignment a = assignmentService.getAssignment(assignmentId);
@@ -346,6 +346,7 @@ public class AssignmentEntityProvider extends AbstractEntityProvider
               allowReadAssignment,
               allowAddAssignment,
               allowSubmitAssignment));
+      assignData.put("isDraft", new Boolean(a.getDraft()));
     } catch (IdUnusedException e) {
       throw new EntityNotFoundException("Assignment or site not found", assignmentId, e);
     } catch (PermissionException e) {
