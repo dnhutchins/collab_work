@@ -27,6 +27,7 @@ import java.util.Arrays;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.Iterator;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.ResourceBundle;
@@ -229,6 +230,8 @@ public class DeliveryBean implements Serializable {
   @Getter @Setter private int questionIndex;
   private boolean next_page;
   @Getter @Setter private boolean reload = true;
+  @Getter @Setter private boolean shuffledAlready = false;
+  @Getter @Setter private LinkedHashMap shuffledBeanMap;
 
   // daisy added these for SelectActionListener
   @Getter @Setter private boolean notTakeable = true;
