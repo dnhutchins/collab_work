@@ -7705,8 +7705,8 @@ public class AssignmentAction extends PagedResourceActionII {
               NEW_ASSIGNMENT_PEERPERIODHOUR,
               NEW_ASSIGNMENT_PEERPERIODMIN,
               "newassig.opedat");
-      Instant peerPeriodMinTime = Instant.from(closeTime.plus(Duration.ofMinutes(10)));
-      // peer assessment must complete at a minimum of 10 mins after close time
+      Instant peerPeriodMinTime = Instant.from(closeTime.plus(Duration.ofMinutes(20)));
+      // peer assessment must complete at a minimum of 20 mins after close time
       if (peerPeriodTime.isBefore(peerPeriodMinTime)) {
         addAlert(state, rb.getString("peerassessment.invliadPeriodTime"));
       }

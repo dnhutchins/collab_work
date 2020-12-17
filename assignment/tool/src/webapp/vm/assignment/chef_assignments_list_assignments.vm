@@ -626,7 +626,7 @@
 								</td>
 								<!-- open col -->
 								<td>
-									$!service.getUsersLocalDateTimeString($!assignment.CloseDate)
+									$!service.getUsersLocalDateTimeString($!service.getPeerAssessmentStartTime($!assignment))
 								</td>
 								<!-- due col -->
 								<td>

@@ -3246,6 +3246,15 @@ public class AssignmentServiceImpl
     return false;
   }
 
+  @Override
+  public Instant getPeerAssessmentStartTime(Assignment assignment) {
+    long peerAssessmentStartTimeInSeconds = assignment.getCloseDate().getEpochSecond();
+    long scheduledInvocationInterval =
+        Long.valueOf(serverConfigurationService.getInt("jobscheduler.invocation.interval", 600));
+
+    return Instant.ofEpochSecond(peerAssessmentStartTimeInSeconds + scheduledInvocationInterval);
+  }
+
   private Collection<Group> getGroupsAllowFunction(String function, String context, String userId) {
     Collection<Group> rv = new HashSet<>();
 

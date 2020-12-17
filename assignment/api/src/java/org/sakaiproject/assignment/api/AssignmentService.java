@@ -753,6 +753,13 @@ public interface AssignmentService extends EntityProducer {
    */
   public boolean isPeerAssessmentClosed(Assignment assignment);
 
+  /**
+   * peer assessments start at an interval of time after the assignment close time
+   *
+   * @return
+   */
+  public Instant getPeerAssessmentStartTime(Assignment assignment);
+
   /** @param assignment */
   public void resetAssignment(Assignment assignment);
 
