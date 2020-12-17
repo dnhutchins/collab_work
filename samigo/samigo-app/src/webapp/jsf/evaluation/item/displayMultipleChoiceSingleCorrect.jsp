@@ -29,20 +29,20 @@ include file for displaying multiple choice single correct survey questions
    <h:column>
    <t:dataList value="#{itemText.answerArraySorted}" var="answer" layout="unorderedList" style="list-style-type:none;">
 
-      <h:graphicImage id="image8" rendered="#{answer.isCorrect || (question.partialCreditFlag && answer.partialCredit gt 0)}"
+      <h:graphicImage id="image8" rendered="#{answer.isCorrect || (question.partialCreditFlag && answer.partialCredit gt 0) && answer.text != ''}"
          alt="#{evaluationMessages.alt_correct}" url="/images/delivery/checkmark.gif" >
       </h:graphicImage>
-      <h:graphicImage id="image9" rendered="#{!answer.isCorrect}"
+      <h:graphicImage id="image9" rendered="#{!answer.isCorrect && answer.text != ''}"
         alt=" " url="/images/delivery/spacer.gif" >
        </h:graphicImage>
 
-      <h:outputText value="#{answer.label}. " escape="false" rendered="#{question.hint == '***'}" />
+      <h:outputText value="#{answer.label}. " escape="false" rendered="#{question.hint == '***' && answer.text != ''}" />
 
-      <h:selectOneRadio id="samigo-mc-single-choice" value="#{question.hint}" disabled="true" rendered="#{question.hint != '***'}">
+      <h:selectOneRadio id="samigo-mc-single-choice" value="#{question.hint}" disabled="true" rendered="#{question.hint != '***' && answer.text != ''}">
         <f:selectItem itemLabel="#{answer.label}. " itemValue="#{answer.sequence}"/>
       </h:selectOneRadio>
 
-      <h:outputLabel for="samigo-mc-single-choice" styleClass="mcAnswerText" value="#{answer.text}" escape="false" >
+      <h:outputLabel for="samigo-mc-single-choice" styleClass="mcAnswerText" value="#{answer.text}" escape="false" rendered="#{answer.text != ''}">
         <f:converter converterId="org.sakaiproject.tool.assessment.jsf.convert.AnswerSurveyConverter" />
       </h:outputLabel><br/><br/>
 

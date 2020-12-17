@@ -28,26 +28,26 @@ include file for displaying multiple choice questions
    <h:column>
    <h:dataTable value="#{itemText.answerArraySorted}" var="answer" width="100%">
     <h:column>
-      <h:graphicImage id="image6" rendered="#{answer.isCorrect}"
+      <h:graphicImage id="image6" rendered="#{answer.isCorrect && answer.text != ''}"
         alt="#{evaluationMessages.alt_correct}" url="/images/delivery/checkmark.gif" >
        </h:graphicImage>
-      <h:graphicImage id="image7" rendered="#{!answer.isCorrect}"
+      <h:graphicImage id="image7" rendered="#{!answer.isCorrect && answer.text != ''}"
         alt=" " url="/images/delivery/spacer.gif" >
        </h:graphicImage>
     </h:column>
     <h:column>
       <h:outputText value="#{answer.label}. " escape="false"
-        rendered="#{question.hint == '***'}" />
+        rendered="#{question.hint == '***' && answer.text != ''}" />
     </h:column>
     <h:column><%-- checkbox or radio button, select answer --%>
       <h:selectManyCheckbox value="#{question.hint}" disabled="true"
-          rendered="#{question.hint != '***'}">
+          rendered="#{question.hint != '***' && answer.text != ''}">
         <f:selectItem itemLabel="#{answer.label}. "
           itemValue="#{answer.sequence}"/>
       </h:selectManyCheckbox>
     </h:column>
     <h:column>
-      <h:outputText styleClass="mcAnswerText" value="#{answer.text}" escape="false" />
+    <h:outputText styleClass="mcAnswerText" value="#{answer.text}" escape="false" rendered="#{answer.text != ''}"/>
     </h:column>
    </h:dataTable>
    </h:column>
