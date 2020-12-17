@@ -169,6 +169,8 @@ public interface AssessmentGradingFacadeQueriesAPI {
 
   public void saveItemGrading(ItemGradingData item);
 
+  public void updateElapsedTimeAssessmentGrading(AssessmentGradingData assessment);
+
   public boolean saveOrUpdateAssessmentGrading(AssessmentGradingData assessment);
 
   // public void setIsLate(AssessmentGradingData assessment);
@@ -256,6 +258,8 @@ public interface AssessmentGradingFacadeQueriesAPI {
       String responseCommentString);
 
   public boolean getHasGradingData(Long publishedAssessmentId);
+
+  public void removeCanceledAssessmentGradingData(AssessmentGradingData data);
 
   public void removeUnsubmittedAssessmentGradingData(AssessmentGradingData data);
 

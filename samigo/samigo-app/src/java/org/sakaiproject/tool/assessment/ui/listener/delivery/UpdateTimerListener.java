@@ -47,10 +47,6 @@ public class UpdateTimerListener implements ActionListener {
    */
   public void processAction(ActionEvent ae) throws AbortProcessingException {
     DeliveryBean delivery = (DeliveryBean) cu.lookupBean("delivery");
-    if (delivery.getNavigation().equals("1")) {
-      delivery.syncTimeElapsedWithServerLinear();
-    } else {
-      delivery.syncTimeElapsedWithServer();
-    }
+    delivery.syncTimeElapsedWithServer();
   }
 }

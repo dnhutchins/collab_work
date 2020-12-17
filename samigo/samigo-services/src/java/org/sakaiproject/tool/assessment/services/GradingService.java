@@ -679,6 +679,16 @@ public class GradingService {
     }
   }
 
+  public void updateElapsedTimeAssessmentGrading(AssessmentGradingData assessment) {
+    try {
+      PersistenceService.getInstance()
+          .getAssessmentGradingFacadeQueries()
+          .updateElapsedTimeAssessmentGrading(assessment);
+    } catch (Exception e) {
+      e.printStackTrace();
+    }
+  }
+
   public void saveOrUpdateAssessmentGrading(AssessmentGradingData assessment) {
     try {
       /*
@@ -2882,6 +2892,16 @@ public class GradingService {
       log.error(e.getMessage(), e);
     }
     return list;
+  }
+
+  public void removeCanceledAssessmentGradingData(AssessmentGradingData data) {
+    try {
+      PersistenceService.getInstance()
+          .getAssessmentGradingFacadeQueries()
+          .removeCanceledAssessmentGradingData(data);
+    } catch (Exception e) {
+      log.error("Exception thrown from removeCanceledAssessmentGradingData" + e.getMessage());
+    }
   }
 
   private void removeUnsubmittedAssessmentGradingData(AssessmentGradingData data) {

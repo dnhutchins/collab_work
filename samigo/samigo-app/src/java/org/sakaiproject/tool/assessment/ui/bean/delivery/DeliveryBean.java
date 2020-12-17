@@ -1083,8 +1083,13 @@ public class DeliveryBean implements Serializable {
   public String saveWork() {
     String nextAction = checkBeforeProceed();
     log.debug("***** next Action={}", nextAction);
+    boolean test_retract = false;
     if (!("safeToProceed").equals(nextAction)) {
-      return nextAction;
+      if (!("isRetracted").equals(nextAction)) {
+        return nextAction;
+      } else {
+        test_retract = true;
+      }
     }
     forGrade = false;
     if (this.actionMode == TAKE_ASSESSMENT || this.actionMode == TAKE_ASSESSMENT_VIA_URL) {
@@ -1109,6 +1114,8 @@ public class DeliveryBean implements Serializable {
                 + timedAG.getExpirationDate().getTime();
         setConfirmation(confirmation);
         lastSave = true;
+      } else if (test_retract) {
+        return "isRetracted";
       }
       try {
         listener.processAction(null);
@@ -1850,27 +1857,8 @@ public class DeliveryBean implements Serializable {
             Math.round((new Date().getTime() - adata.getAttemptDate().getTime()) / 1000.0f);
         log.debug("***setTimeElapsed={}", timeElapsed);
         adata.setTimeElapsed(timeElapsed);
-        setTimeElapse(adata.getTimeElapsed().toString());
-      }
-    }
-  }
-
-  public void syncTimeElapsedWithServerLinear() {
-    if (("takeAssessment").equals(actionString) || ("takeAssessmentViaUrl").equals(actionString)) {
-      if (adata == null) {
-        if (log.isDebugEnabled()) {
-          log.debug("aData is null for actionString" + actionString);
-        }
-        return;
-      }
-      TimedAssessmentQueue queue = TimedAssessmentQueue.getInstance();
-      TimedAssessmentGradingModel timedAG = queue.get(adata.getAssessmentGradingId());
-      if (timedAG != null) {
-        int timeElapsed =
-            Math.round((new Date().getTime() - adata.getAttemptDate().getTime()) / 1000.0f);
-        adata.setTimeElapsed(timeElapsed);
         GradingService gradingService = new GradingService();
-        gradingService.saveOrUpdateAssessmentGradingOnly(adata);
+        gradingService.updateElapsedTimeAssessmentGrading(adata);
         setTimeElapse(adata.getTimeElapsed().toString());
       }
     }
@@ -2010,7 +1998,15 @@ public class DeliveryBean implements Serializable {
 
     log.debug("check 7");
     // check 7: any submission attempt left?
-    if (!getHasSubmissionLeft(numberRetake)) {
+    if (!getHasSubmissionLeft()) {
+      if (adata != null) {
+        removeTimedAssessmentFromQueue();
+        adata.setAttemptDate(null);
+        adata.setTimeElapsed(0);
+        GradingService gradingService = new GradingService();
+        gradingService.saveOrUpdateAssessmentGrading(adata);
+        gradingService.removeCanceledAssessmentGradingData(adata);
+      }
       return "noSubmissionLeft";
     }
 
@@ -2095,7 +2091,11 @@ public class DeliveryBean implements Serializable {
     return checkBeforeProceed(isSubmitForGrade, isFromTimer, isViaUrlLogin);
   }
 
-  private boolean getHasSubmissionLeft(int numberRetake) {
+  private boolean getHasSubmissionLeft() {
+    GradingService service = new GradingService();
+    int numberRetake =
+        service.getNumberRetake(
+            getPublishedAssessment().getPublishedAssessmentId(), AgentFacade.getAgentString());
     boolean hasSubmissionLeft = false;
     int maxSubmissionsAllowed = 9999;
     if ((Boolean.FALSE)
@@ -2109,8 +2109,47 @@ public class DeliveryBean implements Serializable {
       settingsDeliveryBean.setMaxAttempts(maxSubmissionsAllowed);
       settings = settingsDeliveryBean;
     }
+
+    if (!settings.isUnlimitedAttempts()) {
+      PublishedAssessmentService pubService = new PublishedAssessmentService();
+      int totalSubmissions =
+          (pubService.getTotalSubmission(
+                  AgentFacade.getAgentString(),
+                  getPublishedAssessment().getPublishedAssessmentId().toString()))
+              .intValue();
+      setTotalSubmissions(totalSubmissions);
+      int updatedSubmissionsRemaining =
+          publishedAssessment.getAssessmentAccessControl().getSubmissionsAllowed().intValue()
+              - totalSubmissions;
+      setNumberRetake(
+          service.getNumberRetake(
+              getPublishedAssessment().getPublishedAssessmentId(), AgentFacade.getAgentString()));
+      setSubmissionsRemaining(updatedSubmissionsRemaining);
+    }
+
     if (totalSubmissions < maxSubmissionsAllowed + numberRetake) {
       hasSubmissionLeft = true;
+    }
+
+    List submittedAssessments = service.getAllSubmissions(assessmentId);
+    if (!settings.isUnlimitedAttempts()) {
+      String thisUserId = SessionManager.getCurrentSession().getUserId();
+      Iterator submittedAsssessmentIterator = submittedAssessments.iterator();
+      while (submittedAsssessmentIterator.hasNext()) {
+        AssessmentGradingData thisAssessmentGradingData =
+            (AssessmentGradingData) submittedAsssessmentIterator.next();
+        if (thisAssessmentGradingData.getAgentId().equalsIgnoreCase(thisUserId)) {
+          if (this.settings.getMaxAttempts() > 1 && numberRetake < 1) {
+            if (submissionsRemaining == 0) {
+              hasSubmissionLeft = false;
+            }
+          } else {
+            if (submissionsRemaining == 1) {
+              hasSubmissionLeft = false;
+            }
+          }
+        }
+      }
     }
     return hasSubmissionLeft;
   }

@@ -1204,6 +1204,28 @@ public class AssessmentGradingFacadeQueries extends HibernateDaoSupport
     }
   }
 
+  public void updateElapsedTimeAssessmentGrading(AssessmentGradingData assessment) {
+    int retryCount = persistenceHelper.getRetryCount().intValue();
+    while (retryCount > 0) {
+      try {
+        final HibernateCallback<Integer> hcb =
+            session -> {
+              Query q =
+                  session.createQuery(
+                      "update AssessmentGradingData set timeElapsed=:timeElapsed where assessmentGradingId=:assessmentGradingId");
+              q.setInteger("timeElapsed", assessment.getTimeElapsed());
+              q.setLong("assessmentGradingId", assessment.getAssessmentGradingId());
+              return q.executeUpdate();
+            };
+        getHibernateTemplate().execute(hcb);
+        retryCount = 0;
+      } catch (Exception e) {
+        log.warn("problem updating elapsedTime in assessmentGrading: " + e.getMessage());
+        retryCount = persistenceHelper.retryDeadlock(e, retryCount);
+      }
+    }
+  }
+
   public boolean saveOrUpdateAssessmentGrading(AssessmentGradingData assessment) {
     int retryCount = persistenceHelper.getRetryCount();
     boolean success = false;
@@ -2995,6 +3017,26 @@ public class AssessmentGradingFacadeQueries extends HibernateDaoSupport
       } else {
         return a.getSequence() - b.getSequence();
       }
+    }
+  }
+
+  public void removeCanceledAssessmentGradingData(final AssessmentGradingData data) {
+    final HibernateCallback<List<AssessmentGradingData>> hcb =
+        session -> {
+          Query q =
+              session.createQuery(
+                  "from AssessmentGradingData a where a.publishedAssessmentId=? and a.agentId=? "
+                      + "and a.forGrade=? and a.status=? "
+                      + "order by a.submittedDate desc");
+          q.setLong(0, data.getPublishedAssessmentId().longValue());
+          q.setString(1, data.getAgentId());
+          q.setBoolean(2, false);
+          q.setInteger(3, 0);
+          return q.list();
+        };
+    List<AssessmentGradingData> assessmentGradings = getHibernateTemplate().execute(hcb);
+    if (assessmentGradings.size() != 0) {
+      deleteAll(assessmentGradings);
     }
   }
 
