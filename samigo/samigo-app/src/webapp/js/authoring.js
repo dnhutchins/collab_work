@@ -311,9 +311,11 @@ $( document ).ready( function() {
             var minField = $( "#itemForm\\:minPoints\\:answerminptr" );
             if (minField) {
                 var minValue = parseFloat(minField.val());
-                if (minValue > 0) {
-                    validationWarningSetDefault(minField, "");
-                }
+                  //validationWarningSetDefault(minField, "");
+                  minField.val("");
+                  minField.parent().append("<div><small>* Option not available with Partial Credit.</small></div>");
+                  minField.prop("disabled", true);
+                  minField.css({"background-color": "#eee"});
             }
         }
 
