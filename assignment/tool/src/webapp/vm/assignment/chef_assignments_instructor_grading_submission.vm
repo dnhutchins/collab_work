@@ -269,6 +269,7 @@
             #if($submissionType == 1 || $submissionType == 3)
                 #if (($submission.Submitted || !$alertGradeDraft) && $!value_feedback_text && !$!value_feedback_text.isEmpty())
                     <p class="text-info">$tlang.getString("gradingsub.belisthe")</p>
+                    <p class="text-info">$tlang.getString("gradingsub.viewembed")</p>
                     <div class="textarea-holder">
                         <textarea name="$name_feedback_text" id="$name_feedback_text" rows="30" wrap="virtual" cols="80">
                             $formattedText.escapeHtmlFormattedTextarea($!value_feedback_text)
