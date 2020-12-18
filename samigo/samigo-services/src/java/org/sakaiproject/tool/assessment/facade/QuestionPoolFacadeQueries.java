@@ -522,6 +522,20 @@ public class QuestionPoolFacadeQueries extends HibernateDaoSupport
    * @param poolId DOCUMENTATION PENDING
    */
   public void addItemToPool(QuestionPoolItemData qpi) {
+
+    try {
+      // COL-5781 logging
+      log.info(
+          "COL-5781 QuestionPoolFacadeQueries.addItemToPool(): userId="
+              + AgentFacade.getAgentString()
+              + ", itemId="
+              + qpi.getItemId().toString()
+              + ", poolId="
+              + qpi.getQuestionPoolId().toString());
+    } catch (Exception e) {
+      e.printStackTrace();
+    }
+
     int retryCount = PersistenceService.getInstance().getPersistenceHelper().getRetryCount();
     while (retryCount > 0) {
       try {
@@ -777,6 +791,21 @@ public class QuestionPoolFacadeQueries extends HibernateDaoSupport
    * @param poolId DOCUMENTATION PENDING
    */
   public void moveItemToPool(Long itemId, Long sourceId, Long destId) {
+    try {
+      // COL-5781 logging
+      log.info(
+          "COL-5781 QuestionPoolFacadeQueries.moveItemToPool(): userId="
+              + AgentFacade.getAgentString()
+              + ", itemId="
+              + itemId.toString()
+              + ", sourcePoolId="
+              + sourceId.toString()
+              + ", destPoolId="
+              + destId.toString());
+    } catch (Exception e) {
+      e.printStackTrace();
+    }
+
     QuestionPoolItemData qpi = new QuestionPoolItemData(sourceId, itemId);
     int retryCount = PersistenceService.getInstance().getPersistenceHelper().getRetryCount();
     while (retryCount > 0) {
@@ -819,6 +848,24 @@ public class QuestionPoolFacadeQueries extends HibernateDaoSupport
           || qpp.getQuestionPoolId().equals(new Long("0"))) { // indicate a new pool
         insert = true;
       }
+
+      try {
+        // COL-5781 logging
+        if (qpp.getQuestionPoolId() == null || qpp.getQuestionPoolId().equals(new Long("0"))) {
+          log.info(
+              "COL-5781 QuestionPoolFacadeQueries.savePool() (new pool): userId="
+                  + AgentFacade.getAgentString());
+        } else {
+          log.info(
+              "COL-5781 QuestionPoolFacadeQueries.savePool(): userId="
+                  + AgentFacade.getAgentString()
+                  + ", poolId="
+                  + qpp.getQuestionPoolId().toString());
+        }
+      } catch (Exception e) {
+        e.printStackTrace();
+      }
+
       while (retryCount > 0) {
         try {
           getHibernateTemplate().saveOrUpdate(qpp);

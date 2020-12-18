@@ -1123,6 +1123,16 @@ public class QuestionPoolBean implements Serializable {
           // just to skip that item. One could argue for a warning
           // message.
           if (!hasItemInDestPool(sourceItemId, destId)) {
+            // COL-5871 logging
+            log.info(
+                "COL-5871 QuestionPoolBean.moveQuestion(): userId="
+                    + AgentFacade.getAgentString()
+                    + ", itemId="
+                    + sourceItemId
+                    + ", sourcePoolId="
+                    + sourceId
+                    + ", destPoolId="
+                    + destId);
             delegate.moveItemToPool(new Long(sourceItemId), new Long(sourceId), new Long(destId));
           }
           EventTrackingService.post(

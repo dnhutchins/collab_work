@@ -214,6 +214,19 @@ public class QuestionPoolService {
   /** Save a question to a pool. */
   public void addItemToPool(Long itemId, Long poolId) {
     try {
+      // COL-5781 logging
+      log.info(
+          "COL-5781 QuestionPoolService.addItemToPool(): userId="
+              + AgentFacade.getAgentString()
+              + ", itemId="
+              + itemId.toString()
+              + ", poolId="
+              + poolId.toString());
+    } catch (Exception e) {
+      e.printStackTrace();
+    }
+
+    try {
       PersistenceService.getInstance()
           .getQuestionPoolFacadeQueries()
           .addItemToPool(new QuestionPoolItemData(poolId, itemId));
@@ -225,6 +238,21 @@ public class QuestionPoolService {
 
   /** Move a question to a pool. */
   public void moveItemToPool(Long itemId, Long sourceId, Long destId) {
+    try {
+      // COL-5781 logging
+      log.info(
+          "COL-5781 QuestionPoolService.moveItemToPool(): userId="
+              + AgentFacade.getAgentString()
+              + ", itemId="
+              + itemId.toString()
+              + ", sourcePoolId="
+              + sourceId.toString()
+              + ", destPoolId="
+              + destId.toString());
+    } catch (Exception e) {
+      e.printStackTrace();
+    }
+
     try {
       PersistenceService.getInstance()
           .getQuestionPoolFacadeQueries()
@@ -363,6 +391,19 @@ public class QuestionPoolService {
 
   /** Save a question pool. */
   public QuestionPoolFacade savePool(QuestionPoolFacade pool) {
+    try {
+      // COL-5781 logging
+      if (pool.getQuestionPoolId() != null) {
+        log.info(
+            "COL-5781 QuestionPoolService.savePool(): poolId="
+                + pool.getQuestionPoolId().toString());
+      } else {
+        log.info("COL-5781 QuestionPoolService.savePool(): new pool");
+      }
+    } catch (Exception e) {
+      e.printStackTrace();
+    }
+
     try {
       return PersistenceService.getInstance().getQuestionPoolFacadeQueries().savePool(pool);
     } catch (Exception e) {

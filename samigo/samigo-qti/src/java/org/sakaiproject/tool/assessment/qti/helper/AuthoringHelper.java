@@ -784,6 +784,22 @@ public class AuthoringHelper {
           questionPoolItem.setQuestionPoolId(questionpool.getQuestionPoolId());
           questionPoolItem.setItemId(item.getItemId());
           questionpool.addQuestionPoolItem((QuestionPoolItemIfc) questionPoolItem);
+
+          try {
+            // COL-5781 logging
+            if (item.getItemId() != null && questionpool.getQuestionPoolId() != null) {
+              log.info(
+                  "COL-5781 AuthoringHelper.createImportedQuestionPool(): adding item to pool internal list: "
+                      + "userId="
+                      + me
+                      + ", itemId="
+                      + item.getItemId().toString()
+                      + ", poolId="
+                      + questionpool.getQuestionPoolId().toString());
+            }
+          } catch (Exception e) {
+            e.printStackTrace();
+          }
         } // ... end for each item
       }
       // need error message if more than one section, for now

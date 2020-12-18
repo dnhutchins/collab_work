@@ -1002,6 +1002,18 @@ public class ItemAddListener implements ActionListener {
       item = delegate.saveItem(item);
 
       QuestionPoolService qpdelegate = new QuestionPoolService();
+      try {
+        // COL-5781 logging
+        log.info(
+            "COL-5781 ItemAddListener.saveItem() (from question pool form): userId="
+                + AgentFacade.getAgentString()
+                + ", itemId="
+                + item.getItemIdString()
+                + ", poolId="
+                + itemauthor.getQpoolId());
+      } catch (Exception e) {
+        e.printStackTrace();
+      }
 
       if (!qpdelegate.hasItem(item.getItemIdString(), Long.valueOf(itemauthor.getQpoolId()))) {
         qpdelegate.addItemToPool(item.getItemId(), Long.valueOf(itemauthor.getQpoolId()));
@@ -1164,6 +1176,19 @@ public class ItemAddListener implements ActionListener {
         // copy item from p1 to p2.
         // now the item is already in p2. and if you want to edit the original item in the
         // assessment, and reassign it to p2, you will get a duplicate error.
+
+        try {
+          // COL-5781 logging
+          log.info(
+              "COL-5781 ItemAddListener.saveItem() (from quiz form): userId="
+                  + AgentFacade.getAgentString()
+                  + ", itemId="
+                  + item.getItemId().toString()
+                  + ", poolId="
+                  + bean.getSelectedPool());
+        } catch (Exception e) {
+          e.printStackTrace();
+        }
 
         if (!qpdelegate.hasItem(item.getItemIdString(), Long.valueOf(bean.getSelectedPool()))) {
           qpdelegate.addItemToPool(item.getItemId(), Long.valueOf(bean.getSelectedPool()));
