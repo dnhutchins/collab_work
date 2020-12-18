@@ -2416,6 +2416,7 @@ public class AssessmentGradingFacadeQueries extends HibernateDaoSupport
                     + grade.getReview());
             Long publishedItemId = grade.getPublishedItemId();
             ItemDataIfc publishedItemData = (ItemDataIfc) publishedItemHash.get(publishedItemId);
+            if (publishedItemData == null) continue;
             Long typeId = publishedItemData.getTypeId();
             questionNumber = publishedItemData.getSequence();
             if (typeId.equals(TypeIfc.FILL_IN_BLANK)
@@ -2931,6 +2932,22 @@ public class AssessmentGradingFacadeQueries extends HibernateDaoSupport
 
       ItemDataIfc aitem = (ItemDataIfc) publishedItemHash.get(agrade.getPublishedItemId());
       ItemDataIfc bitem = (ItemDataIfc) publishedItemHash.get(bgrade.getPublishedItemId());
+
+      if (aitem == null && bitem == null) {
+        return 0;
+      } else if (aitem == null) {
+        return -1;
+      } else if (bitem == null) {
+        return 1;
+      }
+
+      if (aitem.getSection() == null && bitem.getSection() == null) {
+        return 0;
+      } else if (aitem.getSection() == null) {
+        return -1;
+      } else if (bitem.getSection() == null) {
+        return 1;
+      }
 
       Integer asectionseq = aitem.getSection().getSequence();
       Integer bsectionseq = bitem.getSection().getSequence();
