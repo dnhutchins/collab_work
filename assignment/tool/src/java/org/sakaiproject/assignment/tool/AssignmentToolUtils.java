@@ -44,6 +44,7 @@ import org.sakaiproject.service.gradebook.shared.ConflictingAssignmentNameExcept
 import org.sakaiproject.service.gradebook.shared.GradebookExternalAssessmentService;
 import org.sakaiproject.service.gradebook.shared.GradebookFrameworkService;
 import org.sakaiproject.service.gradebook.shared.GradebookService;
+import org.sakaiproject.service.gradebook.shared.InvalidCategoryException;
 import org.sakaiproject.service.gradebook.shared.InvalidGradeItemNameException;
 import org.sakaiproject.time.api.TimeService;
 import org.sakaiproject.tool.api.ToolManager;
@@ -612,6 +613,9 @@ public class AssignmentToolUtils {
               alerts.add(
                   rb.getFormattedMessage(
                       "addtogradebook.titleInvalidCharacters", "\"" + newAssignment_title + "\""));
+              log.warn(this + ":integrateGradebook " + e.getMessage());
+            } catch (InvalidCategoryException e) {
+              alerts.add(e.getMessage());
               log.warn(this + ":integrateGradebook " + e.getMessage());
             } catch (Exception e) {
               log.warn(this + ":integrateGradebook " + e.getMessage());
