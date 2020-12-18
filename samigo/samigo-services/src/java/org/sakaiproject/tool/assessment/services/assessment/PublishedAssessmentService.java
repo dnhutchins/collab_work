@@ -139,7 +139,8 @@ public class PublishedAssessmentService extends AssessmentService {
           .getPublishedAssessmentFacadeQueries()
           .getPublishedAssessment(Long.valueOf(assessmentId));
     } catch (Exception e) {
-      log.error(e.getMessage(), e);
+      // COL-6589 don't log NumberFormatExceptions
+      if (!(e instanceof NumberFormatException)) log.error(e.getMessage(), e);
       throw new RuntimeException(e);
     }
   }
@@ -154,7 +155,8 @@ public class PublishedAssessmentService extends AssessmentService {
           .getPublishedAssessmentFacadeQueries()
           .getPublishedAssessmentQuick(Long.valueOf(assessmentId));
     } catch (Exception e) {
-      log.error(e.getMessage(), e);
+      // COL-6589 don't log NumberFormatExceptions
+      if (!(e instanceof NumberFormatException)) log.error(e.getMessage(), e);
       throw new RuntimeException(e);
     }
   }
@@ -166,7 +168,8 @@ public class PublishedAssessmentService extends AssessmentService {
           .getPublishedAssessmentFacadeQueries()
           .getPublishedAssessment(Long.valueOf(assessmentId), withGroupsInfo);
     } catch (Exception e) {
-      log.error(e.getMessage(), e);
+      // COL-6589 don't log NumberFormatExceptions
+      if (!(e instanceof NumberFormatException)) log.error(e.getMessage(), e);
       throw new RuntimeException(e);
     }
   }
