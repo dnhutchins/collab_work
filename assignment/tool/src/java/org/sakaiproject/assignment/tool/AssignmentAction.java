@@ -3415,17 +3415,8 @@ public class AssignmentAction extends PagedResourceActionII {
     for (Assignment a : assignments) {
       String gradebookItem = a.getProperties().get(PROP_ASSIGNMENT_ASSOCIATE_GRADEBOOK_ASSIGNMENT);
       if (StringUtils.isNotBlank(gradebookItem)) {
-        String associatedAssignmentTitles = "";
-        if (gAssignmentIdTitles.containsKey(gradebookItem)) {
-          // get the current associated assignment titles first
-          associatedAssignmentTitles = gAssignmentIdTitles.get(gradebookItem) + ", ";
-        }
-
-        // append the current assignment title
-        associatedAssignmentTitles += a.getTitle();
-
         // put the current associated assignment titles back
-        gAssignmentIdTitles.put(gradebookItem, associatedAssignmentTitles);
+        gAssignmentIdTitles.put(gradebookItem, a.getTitle());
       }
     }
 
@@ -3449,7 +3440,10 @@ public class AssignmentAction extends PagedResourceActionII {
           String status = "";
           if (gAssignmentIdTitles.containsKey(gaId)) {
             String assignmentTitle = gAssignmentIdTitles.get(gaId);
-            if (aTitle != null && aTitle.equals(assignmentTitle)) {
+            if (aTitle == null || !aTitle.equals(assignmentTitle)) {
+              // this gradebook item has been associated with other assignment, not selectable
+              status = "disabled";
+            } else if (aTitle != null && aTitle.equals(assignmentTitle)) {
               // this gradebook item is associated with current assignment, make it selected
               status = "selected";
             }
