@@ -43,9 +43,10 @@ $( document ).ready(function() {
     $( "input.ConvertPoint[type='text']" ).change( function() {
         var value = $( this ).val();
         var loc = value.lastIndexOf(',');
+        var decLoc = value.lastIndexOf('.');
         var numberLen = value.length;
         var places = (numberLen - loc);
-        if ( places < 4 && places > 1) {
+        if ( places < 4 && places > 1 && (loc > 0 || decLoc > 0)) {
              var newstr = value.substring(0,loc)+'.'+value.substring(loc+1);
              $( this ).val(newstr);
              value = $( this ).val()
