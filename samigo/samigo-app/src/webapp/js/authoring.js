@@ -222,16 +222,6 @@ function initCalcQuestion() {
 
 $( document ).ready( function() {
 
-    // inputText with class ConvertPoint changes
-    $( "input.ConvertPoint[type='text']" ).change( function() {
-        var value = $( this ).val();
-        if (value) {
-            $( this ).val(value.replace(',','.'));
-        } else {
-            $( this ).val("0")
-        }
-    });
-
     // validation for points
     $( "#itemForm\\:answerptr" ).change( function() {
         var pointValue = parseFloat( $( this ).val() );

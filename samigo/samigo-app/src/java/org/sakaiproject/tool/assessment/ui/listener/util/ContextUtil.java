@@ -19,7 +19,8 @@
 package org.sakaiproject.tool.assessment.ui.listener.util;
 
 import java.io.Serializable;
-import java.text.NumberFormat;
+import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
@@ -27,7 +28,6 @@ import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.LinkedList;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import javax.faces.FactoryFinder;
 import javax.faces.application.Application;
@@ -299,11 +299,7 @@ public class ContextUtil {
   }
 
   public static String getRoundedValue(Double orig, int maxdigit) {
-    Locale loc = new ResourceLoader().getLocale();
-    NumberFormat nf = NumberFormat.getInstance(loc);
-    nf.setGroupingUsed(false);
-    nf.setMaximumFractionDigits(maxdigit);
-    String newscore = nf.format(orig);
+    String newscore = new BigDecimal(orig).setScale(maxdigit, RoundingMode.CEILING).toString();
     return newscore;
   }
 

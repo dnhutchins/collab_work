@@ -38,6 +38,26 @@ function chef_setupformattedtextarea(client_id, shouldToggle, frame_id) {
 	//setMainFrameHeight(frame_id);
 }
 
+$( document ).ready(function() {
+    // inputText with class ConvertPoint changes
+    $( "input.ConvertPoint[type='text']" ).change( function() {
+        var value = $( this ).val();
+        var loc = value.lastIndexOf(',');
+        var numberLen = value.length;
+        var places = (numberLen - loc);
+        if ( places < 4 && places > 1) {
+             var newstr = value.substring(0,loc)+'.'+value.substring(loc+1);
+             $( this ).val(newstr);
+             value = $( this ).val()
+        }
+        if (value) {
+            $( this ).val(value.replace(/,/g,''));
+        } else {
+            $( this ).val("0")
+        }
+    });
+});
+
 function whichradio(el) {
 	var parentTable = $(el).closest('table');
 	var forcedRanking;

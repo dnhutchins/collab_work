@@ -443,7 +443,7 @@ public class QuestionScoreListener implements ActionListener, ValueChangeListene
       try {
         bean.setMaxScore(publishedAssessment.getEvaluationModel().getFixedTotalScore());
       } catch (RuntimeException e) {
-        double score = (double) 0.0;
+        double score = 0.0d;
         Iterator iter2 = publishedAssessment.getSectionArraySorted().iterator();
         while (iter2.hasNext()) {
           SectionDataIfc sdata = (SectionDataIfc) iter2.next();
@@ -854,11 +854,10 @@ public class QuestionScoreListener implements ActionListener, ValueChangeListene
               BigDecimal dataAutoScore = new BigDecimal(gdata.getAutoScore());
               BigDecimal exactTotalAutoScore = new BigDecimal(results.getExactTotalAutoScore());
               exactTotalAutoScore = exactTotalAutoScore.add(dataAutoScore);
-              results.setTotalAutoScore(String.valueOf(exactTotalAutoScore.doubleValue()));
+              results.setTotalAutoScore(exactTotalAutoScore.doubleValue());
             } else {
               results.setTotalAutoScore(
-                  Double.toString(
-                      (Double.valueOf(results.getExactTotalAutoScore())).doubleValue()));
+                  (Double.valueOf(results.getExactTotalAutoScore())).doubleValue());
             }
             results.setItemGradingAttachmentList(itemGradingAttachmentList);
             if (bean.getTypeId().equals("15")) { // CALCULATED_QUESTION Answer Key
@@ -871,9 +870,9 @@ public class QuestionScoreListener implements ActionListener, ValueChangeListene
             if (gdata.getAutoScore() != null) {
               // for example, if an assessment has one fileupload
               // question, the autoscore = null
-              results.setTotalAutoScore(gdata.getAutoScore().toString());
+              results.setTotalAutoScore(gdata.getAutoScore());
             } else {
-              results.setTotalAutoScore(Double.toString(0));
+              results.setTotalAutoScore(0.0d);
             }
             results.setComments(
                 ComponentManager.get(FormattedText.class)

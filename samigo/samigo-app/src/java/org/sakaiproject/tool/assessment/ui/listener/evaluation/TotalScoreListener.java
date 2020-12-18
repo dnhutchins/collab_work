@@ -609,23 +609,23 @@ public class TotalScoreListener implements ActionListener, ValueChangeListener {
 
       if (gdata.getTotalAutoScore() != null) {
         if (gdata.getForGrade()) {
-          results.setTotalAutoScore(gdata.getTotalAutoScore().toString());
+          results.setTotalAutoScore(gdata.getTotalAutoScore());
           results.setForGrade(Boolean.TRUE);
         } else {
-          results.setTotalAutoScore("-");
+          results.setTotalAutoScore((Double) null);
           results.setForGrade(Boolean.FALSE);
         }
-      } else results.setTotalAutoScore("0.0");
+      } else results.setTotalAutoScore(0.0d);
 
       if (gdata.getTotalOverrideScore() != null)
-        results.setTotalOverrideScore(gdata.getTotalOverrideScore().toString());
-      else results.setTotalOverrideScore("0.0");
+        results.setTotalOverrideScore(gdata.getTotalOverrideScore());
+      else results.setTotalOverrideScore(0.0d);
 
       if (gdata.getFinalScore() != null) {
-        results.setFinalScore(gdata.getFinalScore().toString());
+        results.setFinalScore(gdata.getFinalScore());
         results.setScoreSummation(gdata.getFinalScore());
         results.setSubmissionCount(1);
-      } else results.setFinalScore("0.0");
+      } else results.setFinalScore(0.0d);
 
       if (gdata.getTimeElapsed() != null) results.setTimeElapsed(gdata.getTimeElapsed());
       else results.setTimeElapsed(Integer.valueOf(0));
@@ -726,7 +726,7 @@ public class TotalScoreListener implements ActionListener, ValueChangeListener {
       while (it.hasNext()) {
         AgentResults ar = (AgentResults) it.next();
         Double averageScore = ar.getScoreSummation() / ar.getSubmissionCount();
-        ar.setFinalScore(averageScore.toString());
+        ar.setFinalScore(averageScore);
         if (AssessmentGradingData.NO_SUBMISSION.equals(ar.getStatus())) {
           // no student submission, just an instructor-assigned grade, so reset the submission count
           // to 0
@@ -839,10 +839,10 @@ public class TotalScoreListener implements ActionListener, ValueChangeListener {
       // use -1 to indicate this is an unsubmitted agent
       results.setAssessmentGradingId(Long.valueOf(-1));
       results.setForGrade(Boolean.FALSE);
-      results.setTotalAutoScore("-");
-      results.setTotalOverrideScore("-");
+      results.setTotalAutoScore((Double) null);
+      results.setTotalOverrideScore((Double) null);
       results.setSubmittedDate(null);
-      results.setFinalScore("-");
+      results.setFinalScore((Double) null);
       results.setComments("");
       results.setStatus(AssessmentGradingData.NO_SUBMISSION); //  no submission
       agents.add(results);

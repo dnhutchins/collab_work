@@ -136,7 +136,7 @@ public class TotalScoreUpdateListener implements ActionListener {
           AgentResults agentResults = (AgentResults) iter.next();
           if (agentResults.getAssessmentGradingId().equals(Long.valueOf(-1))
               || agentResults.getSubmittedDate() == null) {
-            agentResults.setTotalOverrideScore(applyToUngraded + "");
+            agentResults.setTotalOverrideScore(Double.valueOf(applyToUngraded));
           }
         }
         iter = allAgents.iterator();
@@ -199,7 +199,7 @@ public class TotalScoreUpdateListener implements ActionListener {
             // these are students who have submitted for grades.
             // Add up new score
             newScore = Double.valueOf(newScoreString.toString());
-            agentResults.setFinalScore(newScore + "");
+            agentResults.setFinalScore(newScore);
             BeanUtils.copyProperties(data, agentResults);
             data.setPublishedAssessmentId(bean.getPublishedAssessment().getPublishedAssessmentId());
             if ("-".equals(agentResults.getTotalAutoScore())) {
@@ -219,7 +219,7 @@ public class TotalScoreUpdateListener implements ActionListener {
             // to their scores
             // Add up new score
             newScore = Double.valueOf(newScoreString.toString());
-            agentResults.setFinalScore(newScore + "");
+            agentResults.setFinalScore(newScore);
 
             BeanUtils.copyProperties(data, agentResults);
             data.setAgentId(agentResults.getIdString());
