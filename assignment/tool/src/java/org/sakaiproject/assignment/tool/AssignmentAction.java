@@ -648,6 +648,8 @@ public class AssignmentAction extends PagedResourceActionII {
   private static final String HAS_MULTIPLE_ASSIGNMENTS = "has_multiple_assignments";
   // view all or grouped submission list
   private static final String VIEW_SUBMISSION_LIST_OPTION = "view_submission_list_option";
+  // limit on size of submission uploads - to prevent db meltdown
+  private static final String BLOB_LIMIT_PROPERTY = "assignment.blob_limit";
   /** *********************** SAK-17606 - Upload all grades.csv columns ******************* */
   private static final int IDX_GRADES_CSV_EID = 1;
 
@@ -14787,7 +14789,17 @@ public class AssignmentAction extends PagedResourceActionII {
                     anonymousSubmissionAndEidTable);
           }
 
-          if (state.getAttribute(STATE_MESSAGE) == null) {
+          String badUploadIds =
+              checkAllUploadedSubmissions(
+                  hasSubmissionText,
+                  hasFeedbackText,
+                  hasComment,
+                  submissionTable,
+                  submissions,
+                  assignment);
+          boolean okToProceed = true;
+          if (badUploadIds.length() > 0) okToProceed = false;
+          if (state.getAttribute(STATE_MESSAGE) == null && okToProceed) {
             // update related submissions
             uploadAll_updateSubmissions(
                 state,
@@ -14803,6 +14815,10 @@ public class AssignmentAction extends PagedResourceActionII {
                 submissionTable,
                 submissions,
                 assignment);
+          } else {
+            if (!okToProceed) {
+              addAlert(state, "Upload failed - too much data for " + badUploadIds);
+            }
           }
         }
       }
@@ -14813,6 +14829,47 @@ public class AssignmentAction extends PagedResourceActionII {
       cleanUploadAllContext(state);
       state.setAttribute(STATE_MODE, MODE_INSTRUCTOR_GRADE_ASSIGNMENT);
     }
+  }
+
+  private String checkAllUploadedSubmissions(
+      boolean hasSubmissionText,
+      boolean hasFeedbackText,
+      boolean hasComment,
+      Map<String, UploadGradeWrapper> submissionTable,
+      Set<AssignmentSubmission> submissions,
+      Assignment assignment) {
+
+    boolean aOk = true;
+    int SUBMISSION_LIMIT = serverConfigurationService.getInt(BLOB_LIMIT_PROPERTY, 500000);
+    StringBuffer badIds = new StringBuffer();
+    if (assignment != null && submissions != null) {
+      Iterator sIterator = submissions.iterator();
+      while (sIterator.hasNext()) {
+        AssignmentSubmission s = (AssignmentSubmission) sIterator.next();
+        Set<AssignmentSubmissionSubmitter> users = s.getSubmitters();
+        if (users != null && !users.isEmpty() && users.iterator().next() != null) {
+          String uName = users.iterator().next().getSubmitter();
+
+          if (submissionTable.containsKey(uName)) {
+            UploadGradeWrapper w = (UploadGradeWrapper) submissionTable.get(uName);
+            if (w != null) {
+              int thisUploadTotal = 0;
+              if (hasSubmissionText && w.getText() != null) {
+                thisUploadTotal = thisUploadTotal + w.getText().length();
+              }
+              if (hasFeedbackText && w.getFeedbackText() != null) {
+                thisUploadTotal = thisUploadTotal + w.getFeedbackText().length();
+              }
+              if (hasComment && w.getComment() != null) {
+                thisUploadTotal = thisUploadTotal + w.getComment().length();
+              }
+              if (thisUploadTotal > SUBMISSION_LIMIT) badIds.append(uName + " ");
+            }
+          }
+        }
+      }
+    }
+    return badIds.toString();
   }
 
   private boolean uploadAll_readChoice(List<String> choices, String text) {
