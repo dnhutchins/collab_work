@@ -42,6 +42,7 @@ import org.sakaiproject.tool.assessment.services.assessment.EventLogService;
 import org.sakaiproject.tool.assessment.services.assessment.PublishedAssessmentService;
 import org.sakaiproject.tool.assessment.ui.model.delivery.TimedAssessmentGradingModel;
 import org.sakaiproject.user.cover.UserDirectoryService;
+import org.slf4j.MDC;
 
 /**
  * Title: TimedAssessmentRunnable
@@ -96,6 +97,36 @@ public class TimedAssessmentRunnable implements Runnable {
           // set all the properties right and persist status to DB
           GradingService service = new GradingService();
           AssessmentGradingData ag = service.load(String.valueOf(this.timedAGId), false);
+          EventLogService eventService = new EventLogService();
+          EventLogFacade eventLogFacade = new EventLogFacade();
+          List<EventLogData> eventLogDataList =
+              eventService.getEventLogData(ag.getAssessmentGradingId());
+          EventLogData eventLogData = eventLogDataList.get(0);
+
+          // Change user id for the Gradebook update (if required) and so the event is associated
+          // with the correct userid
+          Session session = sessionManager.getCurrentSession();
+          if (session == null) {
+            session = sessionManager.startSession();
+          }
+
+          session.setUserId(ag.getAgentId());
+          session.setUserEid(UserDirectoryService.getUserEid(ag.getAgentId()));
+
+          // insert info into log4j MDC
+          //
+          if (session != null && !session.getUserId().equals(ag.getAgentId())) {
+            session.setUserId(ag.getAgentId());
+            session.setUserEid(eventLogData.getUserEid());
+          }
+          if (session != null) {
+            MDC.put("sessionId", session.getId());
+            MDC.put("userId", session.getUserId());
+            MDC.put("userEid", session.getUserEid());
+            if (timedAG.getSession() != null) {
+              MDC.put("usageSessionId", timedAG.getSession().getId());
+            }
+          }
 
           log.info(
               "SAMIGO_TIMED_ASSESSMENT:SUBMIT ID:{} userId:{}", this.timedAGId, ag.getAgentId());
@@ -113,16 +144,6 @@ public class TimedAssessmentRunnable implements Runnable {
             usageSessionService.startSession(
                 ag.getAgentId(), serverName, "TimedAssessmentRunnable");
 
-            // Change user id for the Gradebook update (if required) and so the event is associated
-            // with the correct userid
-            Session session = sessionManager.getCurrentSession();
-            if (session == null) {
-              session = sessionManager.startSession();
-            }
-
-            session.setUserId(ag.getAgentId());
-            session.setUserEid(UserDirectoryService.getUserEid(ag.getAgentId()));
-
             ag.setForGrade(Boolean.TRUE);
             ag.setTimeElapsed(timedAG.getTimeLimit());
             ag.setStatus(AssessmentGradingData.SUBMITTED); // this will change status 0 -> 1
@@ -136,10 +157,6 @@ public class TimedAssessmentRunnable implements Runnable {
             service.completeItemGradingData(ag);
             service.saveOrUpdateAssessmentGrading(ag);
 
-            EventLogService eventService = new EventLogService();
-            EventLogFacade eventLogFacade = new EventLogFacade();
-            List eventLogDataList = eventService.getEventLogData(ag.getAssessmentGradingId());
-            EventLogData eventLogData = (EventLogData) eventLogDataList.get(0);
             eventLogData.setErrorMsg(eventLogMessages.getString("timer_submit"));
             eventLogData.setEndDate(submitDate);
             if (eventLogData.getStartDate() != null) {
