@@ -1959,6 +1959,11 @@ public class DeliveryBean implements Serializable {
     log.debug("check 2");
     // check 2: is it still available?
     if (!isFromTimer && isRetracted(isSubmitForGrade) && acceptLateSubmission) {
+      // In case it was auto submitted
+      if (assessmentGrading != null && getAssessmentHasBeenSubmitted(assessmentGrading)) {
+        return "assessmentHasBeenSubmitted";
+      }
+      // If it is only retracted
       return "isRetracted";
     }
 
