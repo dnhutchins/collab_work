@@ -1638,6 +1638,19 @@ public class PublishedAssessmentSettingsBean implements Serializable {
     return list;
   }
 
+  public boolean getIsFeedbackAfterLatest() {
+    if (this.dueDate != null && this.retractDate != null) {
+      if (this.feedbackDate.compareTo(this.retractDate) < 0) {
+        return false;
+      }
+    } else if (this.dueDate != null) {
+      if (this.feedbackDate.compareTo(this.dueDate) < 0) {
+        return false;
+      }
+    }
+    return true;
+  }
+
   public void setEditPubAnonyGradingRestricted(boolean editPubAnonyGradingRestricted) {
     this.editPubAnonyGradingRestricted = editPubAnonyGradingRestricted;
   }

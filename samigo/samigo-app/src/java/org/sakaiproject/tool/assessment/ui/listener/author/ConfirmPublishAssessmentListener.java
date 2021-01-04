@@ -185,6 +185,7 @@ public class ConfirmPublishAssessmentListener implements ActionListener {
         isRetractEarlierThanAvaliable = true;
         assessmentSettings.setStartDate(new Date());
       }
+
       if (!isRetractEarlierThanAvaliable
           && (retractDate != null && dueDate != null && retractDate.before(dueDate))) {
         String dateError3 =
@@ -369,6 +370,15 @@ public class ConfirmPublishAssessmentListener implements ActionListener {
         retractDate = dueDate;
         assessmentSettings.setRetractDate(dueDate);
       }
+    }
+
+    if (!assessmentSettings.getIsFeedbackAfterLatest()) {
+      String dateError =
+          ContextUtil.getLocalizedString(
+              "org.sakaiproject.tool.assessment.bundle.GeneralMessages",
+              "invalid_feedback_too_soon");
+      context.addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, dateError, null));
+      error = true;
     }
     // if auto-submit is enabled, make sure late submission date is set
     if (assessmentSettings.getAutoSubmit() && retractDate == null) {

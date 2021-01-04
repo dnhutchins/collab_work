@@ -634,6 +634,13 @@ public class SavePublishedSettingsListener implements ActionListener {
                 "org.sakaiproject.tool.assessment.bundle.GeneralMessages", "invalid_feedback_date");
         context.addMessage(null, new FacesMessage(feedbackDateErr));
         error = true;
+      } else if (!assessmentSettings.getIsFeedbackAfterLatest()) {
+        String feedbackDateErr =
+            ContextUtil.getLocalizedString(
+                "org.sakaiproject.tool.assessment.bundle.GeneralMessages",
+                "invalid_feedback_too_soon");
+        context.addMessage(null, new FacesMessage(feedbackDateErr));
+        error = true;
       }
 
       if (StringUtils.isNotBlank(assessmentSettings.getFeedbackEndDateString())
