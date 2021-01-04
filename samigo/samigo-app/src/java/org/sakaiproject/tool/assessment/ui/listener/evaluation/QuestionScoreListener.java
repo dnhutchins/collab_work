@@ -25,7 +25,6 @@ import java.util.Collections;
 import java.util.Comparator;
 import java.util.Date;
 import java.util.HashMap;
-import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -42,11 +41,12 @@ import org.sakaiproject.component.cover.ComponentManager;
 import org.sakaiproject.component.cover.ServerConfigurationService;
 import org.sakaiproject.rubrics.logic.RubricsConstants;
 import org.sakaiproject.rubrics.logic.RubricsService;
+import org.sakaiproject.section.api.coursemanagement.EnrollmentRecord;
 import org.sakaiproject.spring.SpringBeanLocator;
 import org.sakaiproject.tool.assessment.data.dao.assessment.AssessmentAccessControl;
 import org.sakaiproject.tool.assessment.data.dao.assessment.EvaluationModel;
-import org.sakaiproject.tool.assessment.data.dao.assessment.PublishedAnswer;
 import org.sakaiproject.tool.assessment.data.dao.assessment.PublishedItemData;
+import org.sakaiproject.tool.assessment.data.dao.grading.ItemGradingAttachment;
 import org.sakaiproject.tool.assessment.data.dao.grading.ItemGradingData;
 import org.sakaiproject.tool.assessment.data.dao.grading.MediaData;
 import org.sakaiproject.tool.assessment.data.ifc.assessment.AnswerIfc;
@@ -57,9 +57,7 @@ import org.sakaiproject.tool.assessment.data.ifc.assessment.SectionDataIfc;
 import org.sakaiproject.tool.assessment.data.ifc.shared.TypeIfc;
 import org.sakaiproject.tool.assessment.facade.AgentFacade;
 import org.sakaiproject.tool.assessment.services.GradingService;
-import org.sakaiproject.tool.assessment.services.PublishedItemService;
 import org.sakaiproject.tool.assessment.services.assessment.PublishedAssessmentService;
-import org.sakaiproject.tool.assessment.ui.bean.author.AssessmentBean;
 import org.sakaiproject.tool.assessment.ui.bean.authz.AuthorizationBean;
 import org.sakaiproject.tool.assessment.ui.bean.evaluation.AgentResults;
 import org.sakaiproject.tool.assessment.ui.bean.evaluation.HistogramScoresBean;
@@ -119,7 +117,6 @@ public class QuestionScoreListener implements ActionListener, ValueChangeListene
     String publishedId = ContextUtil.lookupParam("publishedId");
 
     AuthorizationBean authzBean = (AuthorizationBean) ContextUtil.lookupBean("authorization");
-    AssessmentBean assessmentBean = (AssessmentBean) ContextUtil.lookupBean("assessmentBean");
     PublishedAssessmentService pubService = new PublishedAssessmentService();
     Long pubId = new Long(publishedId);
     String assessmentOwner = pubService.getPublishedAssessmentOwner(pubId);
@@ -197,7 +194,6 @@ public class QuestionScoreListener implements ActionListener, ValueChangeListene
     log.debug("questionScores()");
     try {
       PublishedAssessmentService pubService = new PublishedAssessmentService();
-      PublishedItemService pubItemService = new PublishedItemService();
       // get the PublishedAssessment based on publishedId
       QuestionScoresBean questionBean =
           (QuestionScoresBean) ContextUtil.lookupBean("questionScores");
@@ -207,7 +203,8 @@ public class QuestionScoreListener implements ActionListener, ValueChangeListene
         questionBean.setPublishedAssessment(publishedAssessment);
       }
       // build a hashMap (publishedItemId, publishedItem)
-      Map publishedItemHash = pubService.preparePublishedItemHash(publishedAssessment);
+      Map<Long, ItemDataIfc> publishedItemHash =
+          pubService.preparePublishedItemHash(publishedAssessment);
       log.debug("questionScores(): publishedItemHash.size = " + publishedItemHash.size());
       // build a hashMap (publishedItemTextId, publishedItemText)
       Map<Long, ItemTextIfc> publishedItemTextHash =
@@ -240,7 +237,8 @@ public class QuestionScoreListener implements ActionListener, ValueChangeListene
             thisItemTextIfc.getText(),
             thisItemTextIfc.getItem().getItemId());
       }
-      Map publishedAnswerHash = pubService.preparePublishedAnswerHash(publishedAssessment);
+      Map<Long, AnswerIfc> publishedAnswerHash =
+          pubService.preparePublishedAnswerHash(publishedAssessment);
       // re-attach session and load all lazy loaded parent/child stuff
 
       //			Set<Long> publishedAnswerHashKeySet = publishedAnswerHash.keySet();
@@ -304,23 +302,22 @@ public class QuestionScoreListener implements ActionListener, ValueChangeListene
       }
 
       bean.setPublishedId(publishedId);
-      Date dueDate = null;
 
-      Map map =
+      Map<Long, ArrayList<ItemGradingData>> map =
           getItemScores(Long.valueOf(publishedId), Long.valueOf(itemId), which, isValueChange);
       log.debug("questionScores(): map .size = " + map.size());
       ResourceLoader rb = null;
-      List allscores = new ArrayList();
-      Iterator keyiter = map.keySet().iterator();
-      while (keyiter.hasNext()) {
-        allscores.addAll((List) map.get(keyiter.next()));
+      ArrayList<ItemGradingData> allscores = new ArrayList<>();
+      for (ArrayList<ItemGradingData> thisItem : map.values()) {
+        allscores.addAll(thisItem);
       }
 
       log.debug("questionScores(): allscores.size = " + allscores.size());
 
       // now we need filter by sections selected
-      List scores = new ArrayList(); // filtered list
-      Map useridMap = totalBean.getUserIdMap(TotalScoresBean.CALLED_FROM_QUESTION_SCORE_LISTENER);
+      ArrayList<ItemGradingData> scores = new ArrayList<>(); // filtered list
+      Map<String, EnrollmentRecord> useridMap =
+          totalBean.getUserIdMap(TotalScoresBean.CALLED_FROM_QUESTION_SCORE_LISTENER);
       bean.setUserIdMap(useridMap);
       log.debug("questionScores(): useridMap.size = " + useridMap.size());
 
@@ -333,13 +330,11 @@ public class QuestionScoreListener implements ActionListener, ValueChangeListene
         // skip section filter if it's published to anonymous users
         scores.addAll(allscores);
       } else {
-        Iterator allscores_iter = allscores.iterator();
         // get the Map of all users(keyed on userid) belong to the
         // selected sections
-        while (allscores_iter.hasNext()) {
+        for (ItemGradingData idata : allscores) {
           // AssessmentGradingData data = (AssessmentGradingData)
           // allscores_iter.next();
-          ItemGradingData idata = (ItemGradingData) allscores_iter.next();
           // String agentid =
           // idata.getAssessmentGrading().getAgentId();
           String agentid = idata.getAgentId();
@@ -353,14 +348,13 @@ public class QuestionScoreListener implements ActionListener, ValueChangeListene
 
       log.debug("questionScores(): scores.size = " + scores.size());
 
-      Iterator iter = scores.iterator();
-      List agents = new ArrayList();
+      List<AgentResults> agents = new ArrayList<>();
 
       log.debug("questionScores(): calling populateSections ");
 
       populateSections(
           publishedAssessment, bean, totalBean, scores, pubService); // set up the Q1, Q2... links
-      if (!iter.hasNext()) {
+      if (scores.size() < 1) {
         // this section has no students
         log.debug("questionScores(): this section has no students");
         bean.setAgents(agents);
@@ -373,27 +367,22 @@ public class QuestionScoreListener implements ActionListener, ValueChangeListene
       // List them by item and assessmentgradingid, so we can
       // group answers by item and save them for update use.
 
-      Map scoresByItem = new HashMap();
-      while (iter.hasNext()) {
-        ItemGradingData idata = (ItemGradingData) iter.next();
-        ItemTextIfc pubItemText =
-            (ItemTextIfc) publishedItemTextHash.get(idata.getPublishedItemTextId());
-        AnswerIfc pubAnswer = (AnswerIfc) publishedAnswerHash.get(idata.getPublishedAnswerId());
+      HashMap<String, ArrayList<ItemGradingData>> scoresByItem = new HashMap<>();
+      for (ItemGradingData idata : scores) {
+        ItemTextIfc pubItemText = publishedItemTextHash.get(idata.getPublishedItemTextId());
+        AnswerIfc pubAnswer = publishedAnswerHash.get(idata.getPublishedAnswerId());
 
-        List temp =
-            (ArrayList)
-                scoresByItem.get(idata.getAssessmentGradingId() + ":" + idata.getPublishedItemId());
-        if (temp == null) temp = new ArrayList();
+        ArrayList<ItemGradingData> temp =
+            scoresByItem.get(idata.getAssessmentGradingId() + ":" + idata.getPublishedItemId());
+        if (temp == null) temp = new ArrayList<>();
 
         // Very small numbers, so bubblesort is fast
-        Iterator iter2 = temp.iterator();
-        List newList = new ArrayList();
+        ArrayList<ItemGradingData> newList = new ArrayList<>();
         boolean added = false;
-        while (iter2.hasNext()) {
-          ItemGradingData tmpData = (ItemGradingData) iter2.next();
+        for (ItemGradingData tmpData : temp) {
           ItemTextIfc tmpPublishedText =
               (ItemTextIfc) publishedItemTextHash.get(tmpData.getPublishedItemTextId());
-          AnswerIfc tmpAnswer = (AnswerIfc) publishedAnswerHash.get(tmpData.getPublishedAnswerId());
+          AnswerIfc tmpAnswer = publishedAnswerHash.get(tmpData.getPublishedAnswerId());
 
           if (pubAnswer != null
               && tmpAnswer != null
@@ -436,7 +425,6 @@ public class QuestionScoreListener implements ActionListener, ValueChangeListene
       }
       try {
         bean.setDueDate(publishedAssessment.getAssessmentAccessControl().getDueDate().toString());
-        dueDate = publishedAssessment.getAssessmentAccessControl().getDueDate();
       } catch (RuntimeException e) {
         bean.setDueDate(new Date().toString());
       }
@@ -444,12 +432,9 @@ public class QuestionScoreListener implements ActionListener, ValueChangeListene
         bean.setMaxScore(publishedAssessment.getEvaluationModel().getFixedTotalScore());
       } catch (RuntimeException e) {
         double score = 0.0d;
-        Iterator iter2 = publishedAssessment.getSectionArraySorted().iterator();
-        while (iter2.hasNext()) {
-          SectionDataIfc sdata = (SectionDataIfc) iter2.next();
-          Iterator iter3 = sdata.getItemArraySortedForGrading().iterator();
-          while (iter3.hasNext()) {
-            ItemDataIfc idata = (ItemDataIfc) iter3.next();
+        for (SectionDataIfc sdata :
+            (ArrayList<SectionDataIfc>) publishedAssessment.getSectionArraySorted()) {
+          for (ItemDataIfc idata : (ArrayList<ItemDataIfc>) sdata.getItemArraySortedForGrading()) {
             if (idata.getItemId().equals(Long.valueOf(itemId)))
               score = idata.getScore().doubleValue();
           }
@@ -473,9 +458,7 @@ public class QuestionScoreListener implements ActionListener, ValueChangeListene
         // answer for this question
         // set haveModelShortAnswer to true
         if (item.getTypeId().equals(Long.valueOf(5))) {
-          Iterator iterator = publishedAnswerHash.values().iterator();
-          while (iterator.hasNext()) {
-            PublishedAnswer publishedAnswer = (PublishedAnswer) iterator.next();
+          for (AnswerIfc publishedAnswer : publishedAnswerHash.values()) {
             if (publishedAnswer.getItem().getItemId().equals(item.getItemId())) {
               if (publishedAnswer.getText() == null || publishedAnswer.getText().equals("")) {
                 bean.setHaveModelShortAnswer(false);
@@ -490,7 +473,7 @@ public class QuestionScoreListener implements ActionListener, ValueChangeListene
         log.debug("item==null ");
       }
 
-      List deliveryItems = new ArrayList(); // so we can use the var
+      List<ItemDataIfc> deliveryItems = new ArrayList<>(); // so we can use the var
       if (item != null) deliveryItems.add(item);
       bean.setDeliveryItem(deliveryItems);
 
@@ -519,12 +502,10 @@ public class QuestionScoreListener implements ActionListener, ValueChangeListene
       // authoringHelper.getRemoteUserName() needs servlet stuff
 
       /* Dump the grading and agent information into AgentResults */
-      iter = scoresByItem.values().iterator();
-      while (iter.hasNext()) {
+      for (ArrayList<ItemGradingData> answerList : scoresByItem.values()) {
         AgentResults results = new AgentResults();
         // Get all the answers for this question to put in one grading
         // row
-        List answerList = (List) iter.next();
         results.setItemGradingArrayList(answerList);
         // The list is sorted by item id so that it will come back from the student in a
         // predictable order. This is also required by the getCalcQResult method.
@@ -567,13 +548,11 @@ public class QuestionScoreListener implements ActionListener, ValueChangeListene
                 }
               });
         }
-        Iterator iter2 = answerList.iterator();
-        List itemGradingAttachmentList = new ArrayList();
+        ArrayList<ItemGradingAttachment> itemGradingAttachmentList = new ArrayList<>();
         Map<Long, Set<String>> fibmap = new HashMap<Long, Set<String>>();
         int i = 1;
         Map<Integer, String> answersMap = new HashMap<Integer, String>();
-        while (iter2.hasNext()) {
-          ItemGradingData gdata = (ItemGradingData) iter2.next();
+        for (ItemGradingData gdata : answerList) {
           results.setItemGrading(gdata);
           delegate.extractCalcQAnswersArray(
               answersMap, item, gdata.getAssessmentGradingId(), gdata.getAgentId());
@@ -831,15 +810,6 @@ public class QuestionScoreListener implements ActionListener, ValueChangeListene
                 answerText = checkmarkGif + gdataPubItemText.getSequence() + ":" + noneOfTheAbove;
               }
               log.debug("answerText={}", answerText);
-              String thisAgentId = gdata.getAgentId();
-              boolean agentFound = false;
-              for (Object thisAgent : bean.getAgents()) {
-                AgentResults thisAgentResult = (AgentResults) thisAgent;
-                if (thisAgentResult.getIdString().compareTo(thisAgentId) == 0) {
-                  agentFound = true;
-                  break;
-                }
-              }
             }
           }
 
@@ -923,10 +893,10 @@ public class QuestionScoreListener implements ActionListener, ValueChangeListene
 
       if (bean.isSortAscending()) {
         log.debug("sortAscending");
-        agents = (List) bs.sort();
+        agents = (ArrayList<AgentResults>) bs.sort();
       } else {
         log.debug("!sortAscending");
-        agents = (List) bs.sortDesc();
+        agents = (ArrayList<AgentResults>) bs.sortDesc();
       }
 
       if (bean.getTypeId().equals("9")) {
@@ -954,7 +924,7 @@ public class QuestionScoreListener implements ActionListener, ValueChangeListene
     return true;
   }
 
-  private List sortMatching(List<AgentResults> agentResults) {
+  private List<AgentResults> sortMatching(List<AgentResults> agentResults) {
 
     List<AgentResults> returnValues = new ArrayList<>();
     for (AgentResults thisAgentResult : agentResults) {
@@ -992,12 +962,14 @@ public class QuestionScoreListener implements ActionListener, ValueChangeListene
    * publishedItemId, (Long publishedItemId, Array itemGradings)) itemScoresMap will be refreshed
    * when the next QuestionScore link is click
    */
-  private Map getItemScores(Long publishedId, Long itemId, String which, boolean isValueChange) {
+  private Map<Long, ArrayList<ItemGradingData>> getItemScores(
+      Long publishedId, Long itemId, String which, boolean isValueChange) {
     log.debug("getItemScores");
     GradingService delegate = new GradingService();
     QuestionScoresBean questionScoresBean =
         (QuestionScoresBean) ContextUtil.lookupBean("questionScores");
-    Map itemScoresMap = questionScoresBean.getItemScoresMap();
+    Map<Long, Map<Long, ArrayList<ItemGradingData>>> itemScoresMap =
+        questionScoresBean.getItemScoresMap();
     log.debug("getItemScores: itemScoresMap ==null ?" + itemScoresMap);
     log.debug("getItemScores: isValueChange ?" + isValueChange);
 
@@ -1006,14 +978,14 @@ public class QuestionScoreListener implements ActionListener, ValueChangeListene
         || questionScoresBean.isAnyItemGradingAttachmentListModified()) {
       log.debug("getItemScores: itemScoresMap == null or isValueChange == true ");
       log.debug("getItemScores: isValueChange = " + isValueChange);
-      itemScoresMap = new HashMap();
+      itemScoresMap = new HashMap<>();
       questionScoresBean.setItemScoresMap(itemScoresMap);
       // reset this anyway (because the itemScoresMap will be refreshed as well as the
       // attachment list)
       questionScoresBean.setAnyItemGradingAttachmentListModified(false);
     }
     log.debug("getItemScores: itemScoresMap.size() " + itemScoresMap.size());
-    Map map = (Map) itemScoresMap.get(itemId);
+    Map<Long, ArrayList<ItemGradingData>> map = itemScoresMap.get(itemId);
     if (map == null) {
       log.debug("getItemScores: map == null ");
       map = delegate.getItemScores(publishedId, itemId, which, true);
@@ -1041,7 +1013,7 @@ public class QuestionScoreListener implements ActionListener, ValueChangeListene
 
   private boolean hasCorrectAnswers(Set<AnswerIfc> answerSet) {
     for (AnswerIfc thisAnswer : answerSet) {
-      if (((PublishedAnswer) thisAnswer).getIsCorrect()) {
+      if (thisAnswer.getIsCorrect()) {
         return true;
       }
     }
@@ -1052,17 +1024,16 @@ public class QuestionScoreListener implements ActionListener, ValueChangeListene
       PublishedAssessmentIfc publishedAssessment,
       QuestionScoresBean bean,
       TotalScoresBean totalBean,
-      List scores,
+      List<ItemGradingData> scores,
       PublishedAssessmentService pubService) {
-    List sections = new ArrayList();
+    List<PartData> sections = new ArrayList<>();
     log.debug(
         "questionScores(): populate sctions publishedAssessment.getSectionArraySorted size = "
             + publishedAssessment.getSectionArraySorted().size());
-    Iterator iter = publishedAssessment.getSectionArraySorted().iterator();
     int i = 1;
-    while (iter.hasNext()) {
-      SectionDataIfc section = (SectionDataIfc) iter.next();
-      List items = new ArrayList();
+    for (SectionDataIfc section :
+        (ArrayList<SectionDataIfc>) publishedAssessment.getSectionArraySorted()) {
+      ArrayList<PartData> items = new ArrayList<>();
       PartData part = new PartData();
       boolean isRandomDrawPart =
           pubService.isRandomDrawPart(
@@ -1079,7 +1050,7 @@ public class QuestionScoreListener implements ActionListener, ValueChangeListene
           part.setNumberQuestionsDraw(numberToBeDrawn);
         }
         PublishedAssessmentService publishedAssessmentService = new PublishedAssessmentService();
-        Set itemSet =
+        Set<PublishedItemData> itemSet =
             publishedAssessmentService.getPublishedItemSet(
                 publishedAssessment.getPublishedAssessmentId(), section.getSectionId());
         section.setItemSet(itemSet);
@@ -1090,10 +1061,8 @@ public class QuestionScoreListener implements ActionListener, ValueChangeListene
                 publishedAssessment.getPublishedAssessmentId(), section.getSectionId());
         section.setItemSet(itemSet);
       }
-      Iterator iter2 = section.getItemArraySortedForGrading().iterator();
       int j = 1;
-      while (iter2.hasNext()) {
-        ItemDataIfc item = (ItemDataIfc) iter2.next();
+      for (ItemDataIfc item : (ArrayList<ItemDataIfc>) section.getItemArraySortedForGrading()) {
         PartData partitem = new PartData();
 
         partitem.setPartNumber("" + j);
