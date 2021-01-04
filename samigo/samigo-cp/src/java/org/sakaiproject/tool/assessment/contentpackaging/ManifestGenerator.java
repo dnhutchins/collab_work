@@ -19,10 +19,10 @@
 package org.sakaiproject.tool.assessment.contentpackaging;
 
 import java.io.UnsupportedEncodingException;
+import java.net.URL;
 import java.net.URLDecoder;
 import java.util.Date;
 import java.util.HashMap;
-import java.util.Iterator;
 import java.util.Set;
 import lombok.extern.slf4j.Slf4j;
 import org.sakaiproject.component.cover.ServerConfigurationService;
@@ -31,16 +31,16 @@ import org.sakaiproject.exception.IdUnusedException;
 import org.sakaiproject.exception.PermissionException;
 import org.sakaiproject.exception.ServerOverloadException;
 import org.sakaiproject.exception.TypeException;
-import org.sakaiproject.tool.assessment.data.dao.assessment.Answer;
-import org.sakaiproject.tool.assessment.data.dao.assessment.AnswerFeedback;
-import org.sakaiproject.tool.assessment.data.dao.assessment.AssessmentAttachment;
 import org.sakaiproject.tool.assessment.data.dao.assessment.AssessmentData;
-import org.sakaiproject.tool.assessment.data.dao.assessment.ItemAttachment;
-import org.sakaiproject.tool.assessment.data.dao.assessment.ItemData;
-import org.sakaiproject.tool.assessment.data.dao.assessment.ItemFeedback;
-import org.sakaiproject.tool.assessment.data.dao.assessment.ItemText;
-import org.sakaiproject.tool.assessment.data.dao.assessment.SectionAttachment;
-import org.sakaiproject.tool.assessment.data.dao.assessment.SectionData;
+import org.sakaiproject.tool.assessment.data.ifc.assessment.AnswerFeedbackIfc;
+import org.sakaiproject.tool.assessment.data.ifc.assessment.AnswerIfc;
+import org.sakaiproject.tool.assessment.data.ifc.assessment.AssessmentAttachmentIfc;
+import org.sakaiproject.tool.assessment.data.ifc.assessment.ItemAttachmentIfc;
+import org.sakaiproject.tool.assessment.data.ifc.assessment.ItemDataIfc;
+import org.sakaiproject.tool.assessment.data.ifc.assessment.ItemFeedbackIfc;
+import org.sakaiproject.tool.assessment.data.ifc.assessment.ItemTextIfc;
+import org.sakaiproject.tool.assessment.data.ifc.assessment.SectionAttachmentIfc;
+import org.sakaiproject.tool.assessment.data.ifc.assessment.SectionDataIfc;
 import org.sakaiproject.tool.assessment.data.ifc.shared.TypeIfc;
 import org.sakaiproject.tool.assessment.facade.AssessmentFacade;
 import org.sakaiproject.tool.assessment.facade.SectionFacade;
@@ -73,7 +73,7 @@ public class ManifestGenerator {
   private static String EXPORT_ASSESSMENT_XML = EXPORT_ASSESSMENT + ".xml";
   private Document document;
   private String assessmentId;
-  private HashMap contentMap = new HashMap();
+  private HashMap<String, byte[]> contentMap = new HashMap<>();
   private ContentHostingService contentHostingService;
 
   public ManifestGenerator(String assessmentId) {
@@ -82,7 +82,6 @@ public class ManifestGenerator {
 
   public String getManifest() {
     document = readXMLDocument();
-
     if (document == null) {
       log.info("document == null");
       return "";
@@ -97,47 +96,38 @@ public class ManifestGenerator {
     return newXmlString;
   }
 
-  public HashMap getContentMap() {
+  public HashMap<String, byte[]> getContentMap() {
     return contentMap;
   }
 
   private Document readXMLDocument() {
     document = getDocument();
-
     // Need to create upper level metadata elements
     Element manifestElement = createManifestElement();
     document.appendChild(manifestElement);
-
     // create manifest metadata
     Element metadata = createDefaultNSElement("metadata");
     appendLOMMetadataToElement(EXPORT_ASSESSMENT, metadata);
     manifestElement.appendChild(metadata);
-
     // Need organizations element
     Element organizationsElement = createOrganizationsElement();
     manifestElement.appendChild(organizationsElement);
-
     // resources
     Element resourcesElement = createDefaultNSElement("resources");
     // resource
     Element resourceElement = createResourceElement();
     Element xmlFileElement = createFileElement(EXPORT_ASSESSMENT_XML);
     resourceElement.appendChild(xmlFileElement);
-
     setContentHostingService();
     getAttachments();
     getFCKAttachments();
-    Iterator iter = contentMap.keySet().iterator();
-    String filename = null;
-    Element fileElement = null;
-    while (iter.hasNext()) {
-      filename = ((String) iter.next()).replaceAll(" ", "");
-      fileElement = createFileElement(filename);
+    for (String filenameIn : contentMap.keySet()) {
+      String filename = filenameIn.replaceAll(" ", "");
+      Element fileElement = createFileElement(filename);
       resourceElement.appendChild(fileElement);
     }
     resourcesElement.appendChild(resourceElement);
     manifestElement.appendChild(resourcesElement);
-
     return document;
   }
 
@@ -145,60 +135,36 @@ public class ManifestGenerator {
     try {
       AssessmentService assessmentService = new AssessmentService();
       AssessmentFacade assessment = assessmentService.getAssessment(assessmentId);
-
-      // Assessment attachment
       AssessmentData assessmentData = (AssessmentData) assessment.getData();
-      Set assessmentAttachmentSet = assessmentData.getAssessmentAttachmentSet();
-      Iterator assessmentAttachmentIter = assessmentAttachmentSet.iterator();
       byte[] content = null;
-      String resourceId = null; // resoureId is also the filename (whole
-      // path) in the zip file
-      while (assessmentAttachmentIter.hasNext()) {
-        AssessmentAttachment assessmentAttachment =
-            (AssessmentAttachment) assessmentAttachmentIter.next();
-        resourceId = assessmentAttachment.getResourceId();
+      // Assessment attachment
+      Set<AssessmentAttachmentIfc> assessmentAttachmentSet =
+          assessmentData.getAssessmentAttachmentSet();
+      for (AssessmentAttachmentIfc assessmentAttachment : assessmentAttachmentSet) {
+        String resourceId = assessmentAttachment.getResourceId();
         content = contentHostingService.getResource(resourceId).getContent();
         contentMap.put(resourceId.replace(" ", ""), content);
       }
-
       // Section attachment
-      Set sectionSet = assessment.getSectionSet();
-      Iterator sectionIter = sectionSet.iterator();
-      SectionData sectionData = null;
-      Set sectionAttachmentSet = null;
-      Iterator sectionAttachmentIter = null;
-      SectionAttachment sectionAttachment = null;
-      Set itemSet = null;
-      ItemData itemData = null;
-      Set itemAttachmentSet = null;
-      Iterator itemAttachmentIter = null;
-      ItemAttachment itemAttachment = null;
-      while (sectionIter.hasNext()) {
-        sectionData = (SectionData) ((SectionFacade) sectionIter.next()).getData();
-        sectionAttachmentSet = sectionData.getSectionAttachmentSet();
-        sectionAttachmentIter = sectionAttachmentSet.iterator();
-        while (sectionAttachmentIter.hasNext()) {
-          sectionAttachment = (SectionAttachment) sectionAttachmentIter.next();
-          resourceId = sectionAttachment.getResourceId();
+      Set<SectionFacade> sectionSet = assessment.getSectionSet();
+      for (SectionFacade sectionFacade : sectionSet) {
+        SectionDataIfc sectionData = sectionFacade.getData();
+        Set<SectionAttachmentIfc> sectionAttachmentSet = sectionData.getSectionAttachmentSet();
+        for (SectionAttachmentIfc sectionAttachment : sectionAttachmentSet) {
+          String resourceId = sectionAttachment.getResourceId();
           content = contentHostingService.getResource(resourceId).getContent();
           contentMap.put(resourceId.replace(" ", ""), content);
         }
-
-        itemSet = sectionData.getItemSet();
-        Iterator itemIter = itemSet.iterator();
-        while (itemIter.hasNext()) {
-          itemData = (ItemData) itemIter.next();
-          itemAttachmentSet = itemData.getItemAttachmentSet();
-          itemAttachmentIter = itemAttachmentSet.iterator();
-          while (itemAttachmentIter.hasNext()) {
-            itemAttachment = (ItemAttachment) itemAttachmentIter.next();
-            resourceId = itemAttachment.getResourceId();
+        Set<ItemDataIfc> itemSet = sectionData.getItemSet();
+        for (ItemDataIfc itemData : itemSet) {
+          Set<ItemAttachmentIfc> itemAttachmentSet = itemData.getItemAttachmentSet();
+          for (ItemAttachmentIfc itemAttachment : itemAttachmentSet) {
+            String resourceId = itemAttachment.getResourceId();
             content = contentHostingService.getResource(resourceId).getContent();
             contentMap.put(resourceId.replace(" ", ""), content);
           }
         }
       }
-
     } catch (PermissionException e) {
       log.error(e.getMessage());
     } catch (IdUnusedException e) {
@@ -213,64 +179,40 @@ public class ManifestGenerator {
   private void getFCKAttachments() {
     AssessmentService assessmentService = new AssessmentService();
     AssessmentFacade assessment = assessmentService.getAssessment(assessmentId);
-
     // Assessment FCK attachment
     AssessmentData assessmentData = (AssessmentData) assessment.getData();
     processDescription(assessmentData.getDescription());
     processDescription(assessmentData.getAssessmentAccessControl().getSubmissionMessage());
-
     // Section FCK attachment
-    Set sectionSet = assessment.getSectionSet();
-    Iterator sectionIter = sectionSet.iterator();
-    SectionData sectionData = null;
-    Set itemSet = null;
-    ItemData itemData = null;
-
-    while (sectionIter.hasNext()) {
-      sectionData = (SectionData) ((SectionFacade) sectionIter.next()).getData();
+    Set<SectionFacade> sectionSet = assessment.getSectionSet();
+    for (SectionFacade section : sectionSet) {
+      SectionDataIfc sectionData = section.getData();
       processDescription(sectionData.getDescription());
-
-      itemSet = sectionData.getItemSet();
-      Iterator itemIter = itemSet.iterator();
-      while (itemIter.hasNext()) {
-        itemData = (ItemData) itemIter.next();
+      Set<ItemDataIfc> itemSet = sectionData.getItemSet();
+      for (ItemDataIfc itemData : itemSet) {
         // Question Text
         if (itemData.getTypeId().equals(TypeIfc.MATCHING)
             || itemData.getTypeId().equals(TypeIfc.CALCULATED_QUESTION)) {
           processDescription(itemData.getInstruction());
         }
-        Set itemTextSet = itemData.getItemTextSet();
-        ItemText itemText = null;
-        Iterator itemTextIter = itemTextSet.iterator();
-        while (itemTextIter.hasNext()) {
-          itemText = (ItemText) itemTextIter.next();
+        Set<ItemTextIfc> itemTextSet = itemData.getItemTextSet();
+        for (ItemTextIfc itemText : itemTextSet) {
           processDescription(itemText.getText());
-
           // Answer
-          Set answerSet = itemText.getAnswerSet();
-          Answer answer = null;
-          Iterator answerIter = answerSet.iterator();
-          while (answerIter.hasNext()) {
-            answer = (Answer) answerIter.next();
+          Set<AnswerIfc> answerSet = itemText.getAnswerSet();
+          for (AnswerIfc answer : answerSet) {
             processDescription(answer.getText());
-
             // Answer Feedback
-            Set answerFeedbackSet = answer.getAnswerFeedbackSet();
-            AnswerFeedback answerFeedback = null;
-            Iterator answerFeedbackIter = answerFeedbackSet.iterator();
-            while (answerFeedbackIter.hasNext()) {
-              answerFeedback = (AnswerFeedback) answerFeedbackIter.next();
+            Set<AnswerFeedbackIfc> answerFeedbackSet = answer.getAnswerFeedbackSet();
+            for (AnswerFeedbackIfc answerFeedback : answerFeedbackSet) {
               processDescription(answerFeedback.getText());
             }
           }
         }
 
         // Feedback
-        Set itemFeedbackSet = itemData.getItemFeedbackSet();
-        ItemFeedback itemFeedback = null;
-        Iterator itemFeedbackIter = itemFeedbackSet.iterator();
-        while (itemFeedbackIter.hasNext()) {
-          itemFeedback = (ItemFeedback) itemFeedbackIter.next();
+        Set<ItemFeedbackIfc> itemFeedbackSet = itemData.getItemFeedbackSet();
+        for (ItemFeedbackIfc itemFeedback : itemFeedbackSet) {
           processDescription(itemFeedback.getText());
         }
       }
@@ -278,9 +220,7 @@ public class ManifestGenerator {
   }
 
   private void processDescription(String description) {
-    String prependString =
-        ServerConfigurationService.getAccessUrl() + contentHostingService.REFERENCE_ROOT;
-
+    final String referenceRoot = ContentHostingService.REFERENCE_ROOT;
     // Hardcode here for now because I cannot find the API to get them
     // Also, it is hardcoded in BaseContentService.java
     String siteCollection = "/group/";
@@ -289,7 +229,6 @@ public class ManifestGenerator {
     User user = UserDirectoryService.getCurrentUser();
     String userId = user.getId();
     String eid = user.getEid();
-
     try {
       if (description != null
           && (description.indexOf("<img ") > -1
@@ -301,49 +240,61 @@ public class ManifestGenerator {
         String src = null;
         String resourceId = null;
         String eidResourceId = null;
-
-        String[] splittedString = description.split("<img ");
-        for (int i = 0; i < splittedString.length; i++) {
-          log.debug("splittedString[" + i + "] = " + splittedString[i]);
-          String[] splittedRefString = splittedString[i].split("<a[\n|\\s]+?");
-          for (int j = 0; j < splittedRefString.length; j++) {
-            if (splittedRefString[j].indexOf(prependString) > -1) {
+        String[] stringSplitOnImg = description.split("<img ");
+        for (String imgChunk : stringSplitOnImg) {
+          String[] imgStringSplitOnAnchor = imgChunk.split("<a[\n|\\s]+?");
+          for (String anchorChunk : imgStringSplitOnAnchor) {
+            String accessString = ServerConfigurationService.getAccessPath() + referenceRoot;
+            if (anchorChunk.indexOf(accessString) > -1) {
+              String uriString;
               int offset = 5;
-              srcStartIndex = splittedRefString[j].indexOf("src=\"");
+              srcStartIndex = anchorChunk.indexOf("src=\"");
               if (srcStartIndex == -1) {
-                srcStartIndex = splittedRefString[j].indexOf("href=\"");
+                srcStartIndex = anchorChunk.indexOf("href=\"");
                 offset++;
               }
-              srcEndIndex = splittedRefString[j].indexOf("\"", srcStartIndex + offset);
-              src = splittedRefString[j].substring(srcStartIndex + offset, srcEndIndex);
-
+              srcEndIndex = anchorChunk.indexOf("\"", srcStartIndex + offset);
+              src = anchorChunk.substring(srcStartIndex + offset, srcEndIndex).replace(" ", "");
               try {
-                src = URLDecoder.decode(src, "UTF-8");
-              } catch (UnsupportedEncodingException e) {
-                log.error(e.getMessage());
+                // Ignore the protocol, domain, and port.
+                URL thisUrl = new URL(src);
+                uriString = thisUrl.getFile();
+              } catch (Exception e) {
+                // Maybe a relative path, pass along to see if it starts with /access
+                uriString = src;
               }
-
-              if (src.indexOf(siteCollection) > -1) {
-                resourceId = src.replace(prependString, "");
-                content = contentHostingService.getResource(resourceId).getContent();
-                if (content != null) {
-                  contentMap.put(resourceId.replace(" ", ""), content);
+              // With the domain protocol, domain, and port removed, all valid resources strings
+              // should start with the accessString
+              if (uriString.indexOf(accessString) == 0) {
+                try {
+                  uriString = URLDecoder.decode(uriString, "UTF-8");
+                } catch (UnsupportedEncodingException e) {
+                  log.error(e.getMessage());
+                  e.printStackTrace();
                 }
-              } else if (src.indexOf(userCollection) > -1) {
-                eidResourceId = src.replace(prependString, "");
-                resourceId = eidResourceId.replace(eid, userId);
-                content = contentHostingService.getResource(resourceId).getContent();
-                if (content != null) {
-                  contentMap.put(eidResourceId.replace(" ", ""), content);
+                if (uriString.indexOf(siteCollection) > -1) {
+                  resourceId = uriString.replace(accessString, "");
+                  content = contentHostingService.getResource(resourceId).getContent();
+                  if (content != null) {
+                    contentMap.put(resourceId, content);
+                  }
+                } else if (uriString.indexOf(userCollection) > -1) {
+                  eidResourceId = uriString.replace(accessString, "");
+                  resourceId = eidResourceId.replace(eid, userId);
+                  content = contentHostingService.getResource(resourceId).getContent();
+                  if (content != null) {
+                    contentMap.put(eidResourceId, content);
+                  }
+                } else if (uriString.indexOf(attachment) > -1) {
+                  resourceId = uriString.replace(accessString, "");
+                  content = contentHostingService.getResource(resourceId).getContent();
+                  if (content != null) {
+                    contentMap.put(resourceId, content);
+                  }
+                } else {
+                  log.error("Neither group nor user");
                 }
-              } else if (src.indexOf(attachment) > -1) {
-                resourceId = src.replace(prependString, "");
-                content = contentHostingService.getResource(resourceId).getContent();
-                if (content != null) {
-                  contentMap.put(resourceId.replace(" ", ""), content);
-                }
-              } else {
-                log.error("Neither group nor user");
+                break;
               }
             }
           }
@@ -411,39 +362,32 @@ public class ManifestGenerator {
     resourceElement.setAttributeNS(DEFAULT_NAMESPACE_URI, "identifier", "RESOURCE1");
     resourceElement.setAttributeNS(DEFAULT_NAMESPACE_URI, "type", "imsqti_xmlv1p1");
     resourceElement.setAttributeNS(DEFAULT_NAMESPACE_URI, "href", EXPORT_ASSESSMENT_XML);
-
     return resourceElement;
   }
 
   public Element createFileElement(String href) {
     Element fileElement = createDefaultNSElement("file");
     fileElement.setAttributeNS(DEFAULT_NAMESPACE_URI, "href", href);
-
     return fileElement;
   }
 
   private Element createDefaultNSElement(String elename) {
-
     return getDocument().createElementNS(DEFAULT_NAMESPACE_URI, elename);
   }
 
   private Element createLOMElement(String elename) {
-
     Element imsmdlom = getDocument().createElementNS(IMSMD_NAMESPACE_URI, elename);
     imsmdlom.setPrefix("imsmd");
-
     return imsmdlom;
   }
 
   private Element createLOMElementWithLangstring(String elementName, String text) {
-
     Element element = createLOMElement(elementName);
     // imsmd:langstring
     Element imsmdlangstring = createLOMElement("langstring");
     imsmdlangstring.setAttribute("xml:lang", "en-US");
     setNodeValue(imsmdlangstring, text);
     element.appendChild(imsmdlangstring);
-
     return element;
   }
 
