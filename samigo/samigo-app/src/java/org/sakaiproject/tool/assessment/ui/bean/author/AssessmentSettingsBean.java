@@ -1568,6 +1568,8 @@ public class AssessmentSettingsBean implements Serializable {
   }
 
   public boolean getIsFeedbackAfterLatest() {
+    if (!this.feedbackDelivery.equals("2")) return true;
+    if (this.feedbackDate == null) return false;
     if (this.dueDate != null && this.retractDate != null) {
       if (this.feedbackDate.compareTo(this.retractDate) < 0) {
         return false;
