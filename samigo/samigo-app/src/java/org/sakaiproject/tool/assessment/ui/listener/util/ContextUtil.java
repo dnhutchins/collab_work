@@ -299,7 +299,7 @@ public class ContextUtil {
   }
 
   public static String getRoundedValue(Double orig, int maxdigit) {
-    String newscore = new BigDecimal(orig).setScale(maxdigit, RoundingMode.CEILING).toString();
+    String newscore = new BigDecimal(orig).setScale(maxdigit, RoundingMode.HALF_UP).toString();
     return newscore;
   }
 
