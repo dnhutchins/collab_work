@@ -414,13 +414,23 @@ public class GradingService {
   }
 
   private boolean updateGradebook(AssessmentGradingData data, PublishedAssessmentIfc pub) {
+    PublishedAssessmentService publishedAssessmentService = new PublishedAssessmentService();
     // no need to notify gradebook if this submission is not for grade
     boolean forGrade = (Boolean.TRUE).equals(data.getForGrade());
 
     boolean toGradebook = false;
     EvaluationModelIfc e = pub.getEvaluationModel();
     if (e != null) {
-      String toGradebookString = e.getToGradeBook();
+      // Update this from persistent storage, in case the setting is changed during the take
+      // Which will result in missing grades in the gradebook
+      AssessmentIfc pubFromDB =
+          publishedAssessmentService.getAssessment(pub.getPublishedAssessmentId());
+      String toGradebookString;
+      if (pubFromDB != null) {
+        toGradebookString = pubFromDB.getEvaluationModel().getToGradeBook();
+      } else {
+        toGradebookString = e.getToGradeBook();
+      }
       toGradebook = toGradebookString.equals(EvaluationModelIfc.TO_DEFAULT_GRADEBOOK.toString());
     }
     return (forGrade && toGradebook);
@@ -1712,9 +1722,24 @@ public class GradingService {
 
   private void notifyGradebook(AssessmentGradingData data, PublishedAssessmentIfc pub)
       throws GradebookServiceException {
+    PublishedAssessmentService publishedAssessmentService = new PublishedAssessmentService();
+
     // If the assessment is published to the gradebook, make sure to update the scores in the
     // gradebook
-    String toGradebook = pub.getEvaluationModel().getToGradeBook();
+    // Update this from persistent storage, in case the setting is changed during the take
+    // Which will result in missing grades in the gradebook
+    AssessmentIfc pubFromDB =
+        publishedAssessmentService.getAssessment(pub.getPublishedAssessmentId());
+    String toGradebook;
+    if (pubFromDB != null) {
+      toGradebook =
+          publishedAssessmentService
+              .getAssessment(pub.getPublishedAssessmentId())
+              .getEvaluationModel()
+              .getToGradeBook();
+    } else {
+      toGradebook = pub.getEvaluationModel().getToGradeBook();
+    }
 
     GradebookExternalAssessmentService g = null;
     boolean integrated = IntegrationContextFactory.getInstance().isIntegrated();
@@ -1728,7 +1753,6 @@ public class GradingService {
     GradebookServiceHelper gbsHelper =
         IntegrationContextFactory.getInstance().getGradebookServiceHelper();
 
-    PublishedAssessmentService publishedAssessmentService = new PublishedAssessmentService();
     String currentSiteId =
         publishedAssessmentService.getPublishedAssessmentSiteId(
             pub.getPublishedAssessmentId().toString());
