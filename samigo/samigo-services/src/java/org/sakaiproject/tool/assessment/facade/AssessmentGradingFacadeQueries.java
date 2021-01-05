@@ -3350,6 +3350,24 @@ public class AssessmentGradingFacadeQueries extends HibernateDaoSupport
 
         Date endDate = new Date();
         if (Boolean.FALSE.equals(adata.getForGrade())) {
+          // If a submission already exists for this publishedId and agentId we should leave other
+          // attempts in-progress
+          if (getLastSubmittedAssessmentGradingByAgentId(
+                  adata.getPublishedAssessmentId(), adata.getAgentId(), null)
+              != null) {
+            try {
+              Query sq =
+                  session.createQuery(
+                      "update AssessmentGradingData "
+                          + "set hasAutoSubmissionRun = 1 "
+                          + "where assessmentGradingId=:assessmentGradingId");
+              sq.setLong("assessmentGradingId", adata.getAssessmentGradingId());
+              sq.executeUpdate();
+            } catch (Exception e) {
+              log.warn("Could not mark hasAutoSubmissionRun: " + e.getMessage());
+            }
+            continue;
+          }
 
           // SAM-1088 getting the assessment so we can check to see if last user attempt was after
           // due date
