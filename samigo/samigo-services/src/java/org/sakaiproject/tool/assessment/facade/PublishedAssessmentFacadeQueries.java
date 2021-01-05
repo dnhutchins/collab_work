@@ -760,6 +760,7 @@ public class PublishedAssessmentFacadeQueries extends HibernateDaoSupport
   public PublishedAssessmentFacade getPublishedAssessment(
       Long assessmentId, boolean withGroupsInfo) {
     PublishedAssessmentData a = loadPublishedAssessment(assessmentId);
+    if (a == null) return null; // No assessment by that ID, continuing here will throw an exception
     a.setSectionSet(getSectionSetForAssessment(a)); // this is making things slow -pbd
     Map releaseToGroups = new HashMap();
     if (withGroupsInfo) {
