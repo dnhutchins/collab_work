@@ -55,18 +55,15 @@ function isFromLink() {
     return false;
   }
 }
-
 function noenter(){
 return!(window.event && window.event.keyCode == 13);
 }
-
 function showElements(theForm) {
   str = "Form Elements of form " + theForm.name + ": \n "
   for (i = 0; i < theForm.length; i++)
     str += theForm.elements[i].name + "\n"
   alert(str)
 }
-
 function saveTime()
 {
   //showElements(document.forms[0]);
@@ -90,11 +87,15 @@ function saveTime()
 
 <h:panelGroup rendered="#{delivery.actionString=='previewAssessment'}">
  <f:verbatim><div class="previewMessage"></f:verbatim>
-     <h:outputText value="#{deliveryMessages.ass_preview}" />
+   <div>
+     <h:outputText value="#{deliveryMessages.ass_preview}" escape="false" />
+   </div>
+   <div class="buttonWrapper">
      <h:commandButton value="#{deliveryMessages.done}"
         action="#{person.cleanResourceIdListInPreview}"
         type="submit"
         onclick="return returnToHostUrl(\"#{delivery.selectURL}\");" />
+   </div>
  <f:verbatim></div></f:verbatim>
 </h:panelGroup>
 
@@ -239,11 +240,15 @@ function saveTime()
 <!-- DONE BUTTON FOR PREVIEW ASSESSMENT ONLY -->
 <h:panelGroup rendered="#{delivery.actionString=='previewAssessment'}">
  <f:verbatim><div class="previewMessage"></f:verbatim>
-     <h:outputText value="#{deliveryMessages.ass_preview}" />
+   <div>
+     <h:outputText value="#{deliveryMessages.ass_preview}" escape="false" />
+   </div>
+   <div class="buttonWrapper">
      <h:commandButton value="#{deliveryMessages.done}"
         action="#{person.cleanResourceIdListInPreview}"
         type="submit"
         onclick="return returnToHostUrl(\"#{delivery.selectURL}\");" />
+   </div>
  <f:verbatim></div></f:verbatim>
 </h:panelGroup>
 
@@ -254,4 +259,3 @@ function saveTime()
     </body>
   </html>
 </f:view>
-

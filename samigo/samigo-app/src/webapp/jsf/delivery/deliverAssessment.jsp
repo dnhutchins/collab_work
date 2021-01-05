@@ -271,11 +271,15 @@ document.links[newindex].onclick();
 <!-- DONE BUTTON FOR PREVIEW -->
 <h:panelGroup rendered="#{delivery.actionString=='previewAssessment'}">
   <div class="previewMessage">
-     <h:outputText value="#{deliveryMessages.ass_preview}" />
+    <div>
+     <h:outputText value="#{deliveryMessages.ass_preview}" escape="false" />
+    </div>
+    <div class="buttonWrapper">
      <h:commandButton id="done" value="#{deliveryMessages.done}"
         action="#{person.cleanResourceIdListInPreview}"
         type="submit"
         onclick="return returnToHostUrl(\"#{delivery.selectURL}\");" />
+    </div>
   </div>
 </h:panelGroup>
 
@@ -596,11 +600,15 @@ document.links[newindex].onclick();
 <!-- DONE BUTTON IN PREVIEW -->
 <h:panelGroup rendered="#{delivery.actionString=='previewAssessment'}">
  <f:verbatim><div class="previewMessage"></f:verbatim>
-     <h:outputText value="#{deliveryMessages.ass_preview}" />
+   <div>
+     <h:outputText value="#{deliveryMessages.ass_preview}" escape="false" />
+   </div>
+   <div class="buttonWrapper">
      <h:commandButton value="#{deliveryMessages.done}"
         action="#{person.cleanResourceIdListInPreview}"
         type="submit"
         onclick="return returnToHostUrl(\"#{delivery.selectURL}\");" />
+   </div>
  <f:verbatim></div></f:verbatim>
 </h:panelGroup>
 </h:form>
