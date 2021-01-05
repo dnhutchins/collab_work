@@ -1068,7 +1068,7 @@ public class ExtractionHelper {
       endIndex = splittedString[i].indexOf("\"", splittedString[i].indexOf("\"") + 1);
       oldResourceId = splittedString[i].substring(splittedString[i].indexOf("\"") + 1, endIndex);
       String[] oldSplittedResourceId = oldResourceId.split("/");
-      fullFilePath = unzipLocation + "/" + oldResourceId.replace(" ", "");
+      fullFilePath = unzipLocation + "/" + oldResourceId;
       filename = oldSplittedResourceId[oldSplittedResourceId.length - 1];
       MimetypesFileTypeMap mimetypesFileTypeMap = new MimetypesFileTypeMap();
       contentType = mimetypesFileTypeMap.getContentType(filename);

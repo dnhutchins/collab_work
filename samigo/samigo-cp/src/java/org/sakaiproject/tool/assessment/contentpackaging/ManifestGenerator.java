@@ -254,7 +254,7 @@ public class ManifestGenerator {
                 offset++;
               }
               srcEndIndex = anchorChunk.indexOf("\"", srcStartIndex + offset);
-              src = anchorChunk.substring(srcStartIndex + offset, srcEndIndex).replace(" ", "");
+              src = anchorChunk.substring(srcStartIndex + offset, srcEndIndex);
               try {
                 // Ignore the protocol, domain, and port.
                 URL thisUrl = new URL(src);
