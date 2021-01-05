@@ -7075,7 +7075,7 @@ public class AssignmentAction extends PagedResourceActionII {
 
         // SAK-26322 - add inline as an attachment for the content review service
         if (post && a.getContentReview()) {
-          if (!isHtmlEmpty(text)) {
+          if (!StringUtils.isNotEmpty(text)) {
             prepareInlineForContentReview(text, submission, state, u);
           }
           // Check if we need to post the attachments
@@ -7291,7 +7291,7 @@ public class AssignmentAction extends PagedResourceActionII {
   private void checkSubmissionTextAttachmentInput(
       RunData data, SessionState state, Assignment assignment, String text) {
     // SAK-26329 - determine if the submission has text
-    boolean textIsEmpty = isHtmlEmpty(text);
+    boolean textIsEmpty = StringUtils.isEmpty(text);
     if (assignment != null) {
       // check the submission inputs based on the submission type
       Assignment.SubmissionType submissionType = assignment.getTypeOfSubmission();
