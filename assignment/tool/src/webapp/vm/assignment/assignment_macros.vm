@@ -178,11 +178,13 @@
             </li>
         #end
         #if( $allowUpdateSite )
-            <li #if( $prevAction == false ) class="firstToolBarItem" #set( $prevAction = true ) #end>
-                <span>
-                    <a href="#toolLink( "$action" "doPermissions" )" title="$tlang.getString( "permis" )">$tlang.getString( "permis" )</a>
-                </span>
-            </li>
+            #if( $enableViewPermissions )
+                <li #if( $prevAction == false ) class="firstToolBarItem" #set( $prevAction = true ) #end>
+                    <span>
+                        <a href="#toolLink( "$action" "doPermissions" )" title="$tlang.getString( "permis" )">$tlang.getString( "permis" )</a>
+                    </span>
+                </li>
+            #end
         #end
     </ul>
 #end
@@ -304,13 +306,15 @@
             </li>
         #end
         #if( $allowUpdateSite )
-            <li #if( $prevAction == false ) class="firstToolBarItem" #set( $prevAction = true ) #end>
-                <span>
-                    <a href="javascript:void(0)" title="$tlang.getString( "permis" )" onclick="ASN.submitForm( '$formID', 'permissions', null, null ); return false;">
-                        $tlang.getString( "permis" )
-                    </a>
-                </span>
-            </li>
+            #if( $enableViewPermissions )
+                <li #if( $prevAction == false ) class="firstToolBarItem" #set( $prevAction = true ) #end>
+                    <span>
+                        <a href="javascript:void(0)" title="$tlang.getString( "permis" )" onclick="ASN.submitForm( '$formID', 'permissions', null, null ); return false;">
+                            $tlang.getString( "permis" )
+                        </a>
+                    </span>
+                </li>
+            #end
         #end
     </ul>
 #end

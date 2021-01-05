@@ -958,6 +958,16 @@ public class AssignmentAction extends PagedResourceActionII {
       log.warn(this + ":buildMainPanelContext: Site not found!" + iue.getMessage());
     }
 
+    // display Permissions tab?
+    // default to global sakai prop, override w/ site-level property
+    boolean enableViewPermissions =
+        serverConfigurationService.getBoolean("assignment.enableViewPermissions", true);
+    final String permViewSitePropString =
+        s.getProperties().getProperty("assignment_enable_view_permissions");
+    if (StringUtils.isNotBlank(permViewSitePropString))
+      enableViewPermissions = Boolean.valueOf(permViewSitePropString);
+    context.put("enableViewPermissions", Boolean.valueOf(enableViewPermissions));
+
     // Check whether content review service is enabled, present and enabled for this site
     context.put("allowReviewService", assignmentService.allowReviewService(s));
 
