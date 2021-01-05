@@ -424,7 +424,8 @@ public class GradingService {
       // Update this from persistent storage, in case the setting is changed during the take
       // Which will result in missing grades in the gradebook
       AssessmentIfc pubFromDB =
-          publishedAssessmentService.getAssessment(pub.getPublishedAssessmentId());
+          publishedAssessmentService.getPublishedAssessmentQuick(
+              "" + pub.getPublishedAssessmentId());
       String toGradebookString;
       if (pubFromDB != null) {
         toGradebookString = pubFromDB.getEvaluationModel().getToGradeBook();
@@ -1729,7 +1730,7 @@ public class GradingService {
     // Update this from persistent storage, in case the setting is changed during the take
     // Which will result in missing grades in the gradebook
     AssessmentIfc pubFromDB =
-        publishedAssessmentService.getAssessment(pub.getPublishedAssessmentId());
+        publishedAssessmentService.getPublishedAssessmentQuick("" + pub.getPublishedAssessmentId());
     String toGradebook;
     if (pubFromDB != null) {
       toGradebook =
