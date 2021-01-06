@@ -2044,7 +2044,6 @@
         <ref bean="howdoIembedforumsconversationsonaLessonspage"/>
         <ref bean="howdoIaddachecklistonaLessonspage"/>
         <ref bean="howdoIuploadcontentinazipfileonaLessonspage"/>
-        <ref bean="howdoIaddanexternaltoolonaLessonspage"/>
         <ref bean="howdoIenableLessonssubpagenavigationintheToolMenu"/>
         <ref bean="howdoIassignanownertoaLessonspage"/>
       </list>
@@ -2491,17 +2490,6 @@
     </property>
     <property name="location">
       <value>/sakai_screensteps_lessonsUserGuide/howdoIuploadcontentinazipfileonaLessonspage.html</value>
-    </property>
-  </bean>
-  <bean id="howdoIaddanexternaltoolonaLessonspage" class="org.sakaiproject.component.app.help.model.ResourceBean">
-    <property name="docId">
-      <value>howdoIaddanexternaltoolonaLessonspage</value>
-    </property>
-    <property name="name">
-      <value>How do I add an external tool on a Lessons page?</value>
-    </property>
-    <property name="location">
-      <value>/sakai_screensteps_lessonsUserGuide/howdoIaddanexternaltoolonaLessonspage.html</value>
     </property>
   </bean>
   <bean id="howdoIenableLessonssubpagenavigationintheToolMenu" class="org.sakaiproject.component.app.help.model.ResourceBean">
