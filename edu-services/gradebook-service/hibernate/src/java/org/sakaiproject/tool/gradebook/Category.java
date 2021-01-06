@@ -42,6 +42,7 @@ public class Category implements Serializable {
   private List assignmentList;
   private int assignmentCount;
   private Boolean extraCredit = false;
+  private boolean released = true;
   private Boolean unweighted;
   private Boolean equalWeightAssignments = false;
   private Integer categoryOrder;
@@ -517,5 +518,13 @@ public class Category implements Serializable {
 
   public void setPointsPossible(final Double pointsPossible) {
     this.totalPointsPossible = pointsPossible;
+  }
+
+  public boolean isReleased() {
+    return released;
+  }
+
+  public void setReleased(boolean released) {
+    this.released = released;
   }
 }
