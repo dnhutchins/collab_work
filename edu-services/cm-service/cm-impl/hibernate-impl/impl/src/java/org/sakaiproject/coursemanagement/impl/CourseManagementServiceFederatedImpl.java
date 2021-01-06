@@ -21,6 +21,7 @@ package org.sakaiproject.coursemanagement.impl;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
+import java.util.Date;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Iterator;
@@ -1026,5 +1027,59 @@ public class CourseManagementServiceFederatedImpl implements CourseManagementSer
       }
     }
     return ret;
+  }
+
+  // kbc @ UVa
+  // out of date data
+  public Date getAcademicSessionLastModifiedDate(String academicSessionEid) {
+    for (Iterator implIter = implList.iterator(); implIter.hasNext(); ) {
+      CourseManagementService cm = (CourseManagementService) implIter.next();
+      try {
+        return cm.getAcademicSessionLastModifiedDate(academicSessionEid);
+      } catch (IdNotFoundException ide) {
+        if (log.isDebugEnabled())
+          log.debug(cm + " could not locate academic session " + academicSessionEid);
+      }
+    }
+    return null;
+  }
+
+  public Set<CourseOffering> findOutOfDateCourseOfferingsByAcademicSession(
+      String academicSessionEid) {
+    Set<CourseOffering> resultSet = new HashSet<CourseOffering>();
+    for (Iterator implIter = implList.iterator(); implIter.hasNext(); ) {
+      CourseManagementService cm = (CourseManagementService) implIter.next();
+      Set<CourseOffering> set =
+          cm.findOutOfDateCourseOfferingsByAcademicSession(academicSessionEid);
+      if (set != null) {
+        resultSet.addAll(set);
+      }
+    }
+    return resultSet;
+  }
+
+  public Set<EnrollmentSet> findOutOfDateEnrollmentSetsByAcademicSession(
+      String academicSessionEid) {
+    Set<EnrollmentSet> resultSet = new HashSet<EnrollmentSet>();
+    for (Iterator implIter = implList.iterator(); implIter.hasNext(); ) {
+      CourseManagementService cm = (CourseManagementService) implIter.next();
+      Set<EnrollmentSet> set = cm.findOutOfDateEnrollmentSetsByAcademicSession(academicSessionEid);
+      if (set != null) {
+        resultSet.addAll(set);
+      }
+    }
+    return resultSet;
+  }
+
+  public Set<Section> findOutOfDateSectionsByAcademicSession(String academicSessionEid) {
+    Set<Section> resultSet = new HashSet<Section>();
+    for (Iterator implIter = implList.iterator(); implIter.hasNext(); ) {
+      CourseManagementService cm = (CourseManagementService) implIter.next();
+      Set<Section> set = cm.findOutOfDateSectionsByAcademicSession(academicSessionEid);
+      if (set != null) {
+        resultSet.addAll(set);
+      }
+    }
+    return resultSet;
   }
 }

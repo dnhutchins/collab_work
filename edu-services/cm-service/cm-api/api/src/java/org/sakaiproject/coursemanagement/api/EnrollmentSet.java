@@ -91,4 +91,7 @@ public interface EnrollmentSet {
   public Set<String> getOfficialInstructors();
 
   public void setOfficialInstructors(Set<String> officialInstructors);
+
+  /** Sets the CourseOffering associated with this EnrollmentSet */
+  public void setCourseOffering(CourseOffering courseOffering);
 }

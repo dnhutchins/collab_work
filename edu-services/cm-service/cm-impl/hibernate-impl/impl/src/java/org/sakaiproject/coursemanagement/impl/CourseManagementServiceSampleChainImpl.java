@@ -18,6 +18,7 @@
  */
 package org.sakaiproject.coursemanagement.impl;
 
+import java.util.Date;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -242,6 +243,24 @@ public class CourseManagementServiceSampleChainImpl implements CourseManagementS
   }
 
   public List<CourseOffering> findActiveCourseOfferingsInCanonicalCourse(String eid) {
+    return null;
+  }
+
+  // kbc
+  // out-of-date data methods
+  public Date getAcademicSessionLastModifiedDate(String academicSessionEid) {
+    return null;
+  }
+
+  public Set findOutOfDateCourseOfferingsByAcademicSession(String academicSessionEid) {
+    return null;
+  }
+
+  public Set findOutOfDateEnrollmentSetsByAcademicSession(String academicSessionEid) {
+    return null;
+  }
+
+  public Set findOutOfDateSectionsByAcademicSession(String academicSessionEid) {
     return null;
   }
 }

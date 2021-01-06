@@ -89,4 +89,13 @@
         ]]>
     </query>
 
+ 	<query name="findOutOfDateSectionsByAcademicSession">
+        <![CDATA[
+        from SectionCmImpl as section 
+        where section.courseOffering.academicSession.eid = :academicSessionEid and
+    			(section.lastModifiedDate < current_date() or 
+    			(section.lastModifiedDate is null and section.createdDate < current_date()) )
+        ]]>
+    </query>
+
 </hibernate-mapping>

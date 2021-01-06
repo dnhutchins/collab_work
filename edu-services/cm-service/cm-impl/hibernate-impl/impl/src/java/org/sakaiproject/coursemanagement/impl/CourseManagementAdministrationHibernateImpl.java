@@ -373,14 +373,19 @@ public class CourseManagementAdministrationHibernateImpl extends HibernateDaoSup
       enrollment.setCreatedBy(authn.getUserEid());
       enrollment.setCreatedDate(new Date());
       getHibernateTemplate().save(enrollment);
+      if (log.isDebugEnabled()) {
+        log.debug("adding " + userId + " to " + enrollmentSetEid);
+      }
     } else {
       enrollment = (EnrollmentCmImpl) enrollments.get(0);
       enrollment.setEnrollmentStatus(enrollmentStatus);
       enrollment.setCredits(credits);
       enrollment.setGradingScheme(gradingScheme);
+      if (log.isDebugEnabled() && enrollment.isDropped()) {
+        log.debug("undropping " + userId + " in " + enrollmentSetEid);
+      }
       enrollment.setDropped(false);
       enrollment.setDropDate(dropDate);
-
       enrollment.setLastModifiedBy(authn.getUserEid());
       enrollment.setLastModifiedDate(new Date());
       getHibernateTemplate().update(enrollment);
@@ -401,6 +406,9 @@ public class CourseManagementAdministrationHibernateImpl extends HibernateDaoSup
       return false;
     } else {
       EnrollmentCmImpl enr = (EnrollmentCmImpl) enrollments.get(0);
+      if (log.isDebugEnabled() && !enr.isDropped()) {
+        log.debug("dropping " + userId + " from " + enrollmentSetEid);
+      }
       enr.setDropped(true);
       enr.setLastModifiedBy(authn.getUserEid());
       enr.setLastModifiedDate(new Date());
@@ -506,6 +514,7 @@ public class CourseManagementAdministrationHibernateImpl extends HibernateDaoSup
     MembershipCmImpl member = getMembership(lcUserId, co);
     if (member == null) {
       // Add the new member
+      log.info("adding " + userId + " to " + courseOfferingEid);
       member = new MembershipCmImpl(lcUserId, role, co, status);
       member.setCreatedBy(authn.getUserEid());
       member.setCreatedDate(new Date());
@@ -530,6 +539,7 @@ public class CourseManagementAdministrationHibernateImpl extends HibernateDaoSup
     if (member == null) {
       return false;
     } else {
+      log.info("removing " + userId + " from " + courseOfferingEid);
       getHibernateTemplate().delete(member);
       return true;
     }
@@ -552,6 +562,9 @@ public class CourseManagementAdministrationHibernateImpl extends HibernateDaoSup
       member = new MembershipCmImpl(lcUserId, role, sec, status);
       member.setCreatedBy(authn.getUserEid());
       member.setCreatedDate(new Date());
+      if (log.isDebugEnabled()) {
+        log.debug("adding " + userId + " to " + section.getEid() + " with status " + status);
+      }
       getHibernateTemplate().save(member);
     } else {
       // Update the existing member
@@ -559,6 +572,10 @@ public class CourseManagementAdministrationHibernateImpl extends HibernateDaoSup
       member.setStatus(status);
       member.setLastModifiedBy(authn.getUserEid());
       member.setLastModifiedDate(new Date());
+      if (log.isDebugEnabled()) {
+        log.debug(
+            "updating " + userId + " status in " + section.getEid() + " with status " + status);
+      }
       getHibernateTemplate().update(member);
     }
     return member;

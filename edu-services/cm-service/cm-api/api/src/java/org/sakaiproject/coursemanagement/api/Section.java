@@ -116,4 +116,7 @@ public interface Section {
   public Integer getMaxSize();
 
   public void setMaxSize(Integer maxSize);
+
+  /** Sets the CourseOffering associated with this Section */
+  public void setCourseOffering(CourseOffering courseOffering);
 }

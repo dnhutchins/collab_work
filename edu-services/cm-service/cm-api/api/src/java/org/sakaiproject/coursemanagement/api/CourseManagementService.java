@@ -18,6 +18,7 @@
  */
 package org.sakaiproject.coursemanagement.api;
 
+import java.util.Date;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -485,4 +486,20 @@ public interface CourseManagementService {
    * @return
    */
   public List<CourseOffering> findActiveCourseOfferingsInCanonicalCourse(String eid);
+
+  /**
+   * kbc 2009-03-24 Finds set of a given AcademicSession's CourseOfferings, EnrollmentSets and
+   * Sections whose last modified date is before the current date, or is null and whose created date
+   * is before the current date.
+   *
+   * <p>Used to hide out old CM data that otherwise doesn't get removed.
+   */
+  public Date getAcademicSessionLastModifiedDate(String academicSessionEid);
+
+  public Set<CourseOffering> findOutOfDateCourseOfferingsByAcademicSession(
+      String academicSessionEid);
+
+  public Set<EnrollmentSet> findOutOfDateEnrollmentSetsByAcademicSession(String academicSessionEid);
+
+  public Set<Section> findOutOfDateSectionsByAcademicSession(String academicSessionEid);
 }

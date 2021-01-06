@@ -19,6 +19,7 @@
 package org.sakaiproject.coursemanagement.impl;
 
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Iterator;
@@ -578,5 +579,44 @@ public class CourseManagementServiceHibernateImpl extends HibernateDaoSupport
     map.put("member", "Member");
     map.put("guest", "Guest");
     return map;
+  }
+
+  // kbc
+  // out of date data
+  public Date getAcademicSessionLastModifiedDate(final String academicSessionEid) {
+    final AcademicSessionCmImpl as = (AcademicSessionCmImpl) getAcademicSession(academicSessionEid);
+    return as.getLastModifiedDate();
+  }
+
+  public Set<CourseOffering> findOutOfDateCourseOfferingsByAcademicSession(
+      final String academicSessionEid) {
+    return new HashSet<CourseOffering>(
+        (List<CourseOffering>)
+            getHibernateTemplate()
+                .findByNamedQueryAndNamedParam(
+                    "findOutOfDateCourseOfferingsByAcademicSession",
+                    "academicSessionEid",
+                    academicSessionEid));
+  }
+
+  public Set<EnrollmentSet> findOutOfDateEnrollmentSetsByAcademicSession(
+      final String academicSessionEid) {
+    return new HashSet<EnrollmentSet>(
+        (List<EnrollmentSet>)
+            getHibernateTemplate()
+                .findByNamedQueryAndNamedParam(
+                    "findOutOfDateEnrollmentSetsByAcademicSession",
+                    "academicSessionEid",
+                    academicSessionEid));
+  }
+
+  public Set<Section> findOutOfDateSectionsByAcademicSession(final String academicSessionEid) {
+    return new HashSet<Section>(
+        (List<Section>)
+            getHibernateTemplate()
+                .findByNamedQueryAndNamedParam(
+                    "findOutOfDateSectionsByAcademicSession",
+                    "academicSessionEid",
+                    academicSessionEid));
   }
 }

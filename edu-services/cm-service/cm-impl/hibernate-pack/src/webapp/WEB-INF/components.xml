@@ -60,9 +60,8 @@
 			            	For testing, we use an impl that returns no data.  Replace this
 			            	sample chained impl with your custom impl, if any, or replace the
 			            	federated impl entirely with your own custom impl.
-			            -->
 			            <bean class="org.sakaiproject.coursemanagement.impl.CourseManagementServiceSampleChainImpl"/>
-
+			            -->
             			<!-- The internal, hibernate-backed implementation -->
 						<bean class="org.sakaiproject.coursemanagement.impl.CourseManagementServiceHibernateImpl"
 							init-method="init" destroy-method="destroy">
@@ -135,9 +134,8 @@
 	</bean>
 
 	<!--  Reconciliation Job for CM data -->
-<!--
-   <bean id="sampleCMSyncJob"
-   		class="org.sakaiproject.coursemanagement.impl.job.ClassPathCMSyncJob"
+   <bean id="loadSISData"
+   		class="org.sakaiproject.coursemanagement.impl.job.FilesystemCMSyncJob"
    		init-method="init" destroy-method="destroy">
    		<property name="cmService">
    			<ref bean="org.sakaiproject.coursemanagement.api.CourseManagementService"/>
@@ -145,31 +143,28 @@
    		<property name="cmAdmin">
    			<ref bean="org.sakaiproject.coursemanagement.api.CourseManagementAdministration"/>
    		</property>
-   		<property name="classPathToXml">
-   			<value>org/sakaiproject/coursemanagement/impl/job/sampleCMData.xml</value>
-   		</property>
    		<property name="authzGroupService">
    			<ref bean="org.sakaiproject.authz.api.AuthzGroupService"/>
    		</property>
+    		<property name="sourceDir">
+   			<value>/usr/local/sakai/content/cm/current-data</value>
+   		</property>
    	</bean>
--->
 
    <!-- this is the helper that will register the above bean with the job scheduler -->
-<!--
-   <bean id="org.sakaiproject.api.app.scheduler.JobBeanWrapper.SampleCMSyncJob"
+   <bean id="org.sakaiproject.api.app.scheduler.JobBeanWrapper.LoadSISData"
       class="org.sakaiproject.component.app.scheduler.jobs.SpringJobBeanWrapper"
       init-method="init">
       <property name="beanId">
-         <value>sampleCMSyncJob</value>
+         <value>loadSISData</value>
       </property>
       <property name="jobName">
-         <value>Sample CM Sync Job</value>
+         <value>Load Course Data</value>
       </property>
       <property name="schedulerManager">
          <ref bean="org.sakaiproject.api.app.scheduler.SchedulerManager" />
       </property>
    </bean>
--->
 
     <!-- SAK-29138 - SiteTitleAdvisor default impl registration -->
     <bean id="org.sakaiproject.site.api.SiteTitleAdvisor"

@@ -328,10 +328,12 @@ public class ClassPathCMSyncJobTest extends CourseManagementTestBase {
         cmService.getInstructorsOfRecordIds("biology_101_01_lec01_es").contains("instructor1"));
   }
 
+  /* removing due to redefinition of current session reconciliation
   @Test
   public void testCurrentAcademicSessions() throws Exception {
-    List<AcademicSession> currentAcademicSessions = cmService.getCurrentAcademicSessions();
-    Assert.assertEquals(1, currentAcademicSessions.size());
-    Assert.assertEquals("winter_2007", currentAcademicSessions.get(0).getEid());
+  	List<AcademicSession> currentAcademicSessions = cmService.getCurrentAcademicSessions();
+  	Assert.assertEquals(1, currentAcademicSessions.size());
+  	Assert.assertEquals("winter_2007", currentAcademicSessions.get(0).getEid());
   }
+  */
 }

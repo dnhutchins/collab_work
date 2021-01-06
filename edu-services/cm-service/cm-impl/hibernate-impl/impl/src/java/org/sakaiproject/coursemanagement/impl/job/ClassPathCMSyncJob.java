@@ -36,7 +36,7 @@ import org.sakaiproject.tool.cover.SessionManager;
  * @author <a href="mailto:jholtzman@berkeley.edu">Josh Holtzman</a>
  */
 @Slf4j
-public class ClassPathCMSyncJob extends CmSynchronizer implements Job {
+public class ClassPathCMSyncJob extends CmSynchronizerUva implements Job {
   protected String classPathToXml;
 
   protected AuthzGroupService authzGroupService;

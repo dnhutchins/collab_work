@@ -47,8 +47,14 @@
 			<start-date>9/1/2006</start-date>
 			<end-date>12/31/2006</end-date>
 			<members>
-				<member userEid="co_member_1" role="assistant"/>
-				<member userEid="co_member_2" role="assistant"/>
+				<member>
+					<userEid>co_member_1</userEid>
+					<role>assistant</role>
+				</member>
+				<member>
+					<userEid>co_member_2</userEid>
+					<role>assistant</role>
+				</member>
 			</members>
 		</course-offering>
 
@@ -87,8 +93,14 @@
 			</meetings>
 
 			<members>
-				<member userEid="sec_member_1" role="assistant"/>
-				<member userEid="sec_member_2" role="assistant"/>
+				<member>
+					<userEid>sec_member_1</userEid>
+					<role>assistant</role>
+				</member>
+				<member>
+					<userEid>sec_member_2</userEid>
+					<role>assistant</role>
+				</member>
 			</members>
 		</section>
 	</sections>
