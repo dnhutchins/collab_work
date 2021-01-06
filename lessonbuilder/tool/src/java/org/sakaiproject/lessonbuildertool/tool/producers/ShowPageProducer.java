@@ -104,6 +104,7 @@ import org.sakaiproject.memory.api.Cache;
 import org.sakaiproject.memory.api.MemoryService;
 import org.sakaiproject.portal.util.CSSUtils;
 import org.sakaiproject.portal.util.PortalUtils;
+import org.sakaiproject.site.api.Site;
 import org.sakaiproject.site.api.SiteService;
 import org.sakaiproject.time.api.UserTimeService;
 import org.sakaiproject.tool.api.Placement;
@@ -5049,6 +5050,24 @@ public class ShowPageProducer
     UIBranchContainer toolBar = UIBranchContainer.make(tofill, "tool-bar:");
     boolean studentPage = simplePageBean.isStudentPage(currentPage);
 
+    List<String> lbPropertyNames = new ArrayList<>();
+    lbPropertyNames.add("lessonbuilder.hideForums");
+    lbPropertyNames.add("lessonbuilder.hideAddComments");
+    lbPropertyNames.add("lessonbuilder.hideStudentContent");
+    lbPropertyNames.add("lessonbuilder.hideAddMorePages");
+    lbPropertyNames.add("lessonbuilder.hideAddQuiz");
+    lbPropertyNames.add("lessonbuilder.hideAddAssignment");
+    lbPropertyNames.add("lessonbuilder.hideAddResource");
+    lbPropertyNames.add("lessonbuilder.hideAddMultimedia");
+    lbPropertyNames.add("lessonbuilder.hideAddText");
+    lbPropertyNames.add("lessonbuilder.hideAddWebsite");
+    lbPropertyNames.add("lessonbuilder.show.resource.folder.link");
+    lbPropertyNames.add("lessonbuilder.show.calendar.link");
+    lbPropertyNames.add("lessonbuilder.show.twitter.link");
+
+    Map localPropertyMap = initializeLocalViewProperties(lbPropertyNames);
+    Map globalPropertyMap = initializeGlobalViewProperties(lbPropertyNames);
+
     // toolbar
 
     // dropdowns
@@ -5065,66 +5084,79 @@ public class ShowPageProducer
         "simplepage.reorder-tooltip");
 
     // add content menu
-    createToolBarLink(
-            EditPageProducer.VIEW_ID,
-            tofill,
-            "add-text1",
-            null,
-            currentPage,
-            "simplepage.text.tooltip")
-        .setItemId(null);
-    createFilePickerToolBarLink(
-        ResourcePickerProducer.VIEW_ID,
-        tofill,
-        "add-resource1",
-        null,
-        false,
-        false,
-        currentPage,
-        "simplepage.resource.tooltip");
-    createFilePickerToolBarLink(
-        ResourcePickerProducer.VIEW_ID,
-        tofill,
-        "add-multimedia1",
-        null,
-        true,
-        false,
-        currentPage,
-        "simplepage.multimedia.tooltip");
-    UIInternalLink.makeURL(tofill, "subpage-link1", "#")
-        .decorate(new UITooltipDecorator(messageLocator.getMessage("simplepage.subpage-descrip")));
-    UIInternalLink.makeURL(tofill, "addcontent", "#")
-        .decorate(new UITooltipDecorator(messageLocator.getMessage("simplepage.add-item-page")));
-
-    createToolBarLink(
-            EditPageProducer.VIEW_ID,
-            tofill,
-            "add-text",
-            "simplepage.text",
-            currentPage,
-            "simplepage.text.tooltip")
-        .setItemId(null);
-    createFilePickerToolBarLink(
-        ResourcePickerProducer.VIEW_ID,
-        tofill,
-        "add-multimedia",
-        "simplepage.multimedia",
-        true,
-        false,
-        currentPage,
-        "simplepage.multimedia.tooltip");
-    createFilePickerToolBarLink(
-        ResourcePickerProducer.VIEW_ID,
-        tofill,
-        "add-resource",
-        "simplepage.resource",
-        false,
-        false,
-        currentPage,
-        "simplepage.resource.tooltip");
-    boolean showAddResourceFolderLink =
-        ServerConfigurationService.getBoolean("lessonbuilder.show.resource.folder.link", true);
-    if (showAddResourceFolderLink) {
+    if (!this.getViewFlag(localPropertyMap, globalPropertyMap, "lessonbuilder.hideAddText")) {
+      createToolBarLink(
+              EditPageProducer.VIEW_ID,
+              tofill,
+              "add-text1",
+              null,
+              currentPage,
+              "simplepage.text.tooltip")
+          .setItemId(null);
+    }
+    if (!this.getViewFlag(localPropertyMap, globalPropertyMap, "lessonbuilder.hideAddResource")) {
+      createFilePickerToolBarLink(
+          ResourcePickerProducer.VIEW_ID,
+          tofill,
+          "add-resource1",
+          null,
+          false,
+          false,
+          currentPage,
+          "simplepage.resource.tooltip");
+    }
+    if (!this.getViewFlag(localPropertyMap, globalPropertyMap, "lessonbuilder.hideAddMultimedia")) {
+      createFilePickerToolBarLink(
+          ResourcePickerProducer.VIEW_ID,
+          tofill,
+          "add-multimedia1",
+          null,
+          true,
+          false,
+          currentPage,
+          "simplepage.multimedia.tooltip");
+    }
+    if (!this.getViewFlag(localPropertyMap, globalPropertyMap, "lessonbuilder.hideAddMorePages")) {
+      UIInternalLink.makeURL(tofill, "subpage-link1", "#")
+          .decorate(
+              new UITooltipDecorator(messageLocator.getMessage("simplepage.subpage-descrip")));
+      UIInternalLink.makeURL(tofill, "addcontent", "#")
+          .decorate(new UITooltipDecorator(messageLocator.getMessage("simplepage.add-item-page")));
+    }
+    if (!this.getViewFlag(localPropertyMap, globalPropertyMap, "lessonbuilder.hideAddText")) {
+      createToolBarLink(
+              EditPageProducer.VIEW_ID,
+              tofill,
+              "add-text",
+              "simplepage.text",
+              currentPage,
+              "simplepage.text.tooltip")
+          .setItemId(null);
+    }
+    if (!this.getViewFlag(localPropertyMap, globalPropertyMap, "lessonbuilder.hideAddMultimedia")) {
+      createFilePickerToolBarLink(
+          ResourcePickerProducer.VIEW_ID,
+          tofill,
+          "add-multimedia",
+          "simplepage.multimedia",
+          true,
+          false,
+          currentPage,
+          "simplepage.multimedia.tooltip");
+    }
+    if (!this.getViewFlag(localPropertyMap, globalPropertyMap, "lessonbuilder.hideAddResource")) {
+      createFilePickerToolBarLink(
+          ResourcePickerProducer.VIEW_ID,
+          tofill,
+          "add-resource",
+          "simplepage.resource",
+          false,
+          false,
+          currentPage,
+          "simplepage.resource.tooltip");
+    }
+    if (this.getViewFlag(
+        localPropertyMap, globalPropertyMap, "lessonbuilder.show.resource.folder.link")) {
       createToolBarLink(
               FolderPickerProducer.VIEW_ID,
               tofill,
@@ -5134,9 +5166,11 @@ public class ShowPageProducer
               "simplepage.addfolder.tooltip")
           .setItemId(null);
     }
-    UIComponent subpagelink = UIInternalLink.makeURL(tofill, "subpage-link", "#");
-    subpagelink.decorate(
-        new UITooltipDecorator(messageLocator.getMessage("simplepage.subpage-descrip")));
+    if (!this.getViewFlag(localPropertyMap, globalPropertyMap, "lessonbuilder.hideAddMorePages")) {
+      UIComponent subpagelink = UIInternalLink.makeURL(tofill, "subpage-link", "#");
+      subpagelink.decorate(
+          new UITooltipDecorator(messageLocator.getMessage("simplepage.subpage-descrip")));
+    }
 
     UIOutput.make(tofill, "add-break1");
     UIOutput.make(tofill, "add-break2");
@@ -5154,16 +5188,19 @@ public class ShowPageProducer
         Method expandMethod =
             contentHostingInterface.getMethod("expandZippedResource", new Class[] {String.class});
 
-        UIOutput.make(tofill, "addwebsite-li");
-        createFilePickerToolBarLink(
-            ResourcePickerProducer.VIEW_ID,
-            tofill,
-            "add-website",
-            "simplepage.website",
-            false,
-            true,
-            currentPage,
-            "simplepage.website.tooltip");
+        if (!this.getViewFlag(
+            localPropertyMap, globalPropertyMap, "lessonbuilder.hideAddWebsite")) {
+          UIOutput.make(tofill, "addwebsite-li");
+          createFilePickerToolBarLink(
+              ResourcePickerProducer.VIEW_ID,
+              tofill,
+              "add-website",
+              "simplepage.website",
+              false,
+              true,
+              currentPage,
+              "simplepage.website.tooltip");
+        }
       } catch (NoSuchMethodException nsme) {
         // A: No
       } catch (Exception e) {
@@ -5175,18 +5212,20 @@ public class ShowPageProducer
       UILink announcementsLink = UIInternalLink.makeURL(tofill, "announcements-link", "#");
       announcementsLink.decorate(
           new UITooltipDecorator(messageLocator.getMessage("simplepage.announcements-descrip")));
-      UIOutput.make(tofill, "assignment-li");
-      createToolBarLink(
-          AssignmentPickerProducer.VIEW_ID,
-          tofill,
-          "add-assignment",
-          "simplepage.assignment-descrip",
-          currentPage,
-          "simplepage.assignment");
+      if (!this.getViewFlag(
+          localPropertyMap, globalPropertyMap, "lessonbuilder.hideAddAssignment")) {
+        UIOutput.make(tofill, "assignment-li");
+        createToolBarLink(
+            AssignmentPickerProducer.VIEW_ID,
+            tofill,
+            "add-assignment",
+            "simplepage.assignment-descrip",
+            currentPage,
+            "simplepage.assignment");
+      }
 
-      boolean showEmbedCalendarLink =
-          ServerConfigurationService.getBoolean("lessonbuilder.show.calendar.link", true);
-      if (showEmbedCalendarLink) {
+      if (this.getViewFlag(
+          localPropertyMap, globalPropertyMap, "lessonbuilder.show.calendar.link")) {
         UIOutput.make(tofill, "calendar-li");
         UIOutput.make(tofill, "calendar-link")
             .decorate(
@@ -5196,14 +5235,16 @@ public class ShowPageProducer
         makeCsrf(form, "csrf28");
         UICommand.make(form, "add-calendar", "#{simplePageBean.addCalendar}");
       }
-      UIOutput.make(tofill, "quiz-li");
-      createToolBarLink(
-          QuizPickerProducer.VIEW_ID,
-          tofill,
-          "add-quiz",
-          "simplepage.quiz-descrip",
-          currentPage,
-          "simplepage.quiz");
+      if (!this.getViewFlag(localPropertyMap, globalPropertyMap, "lessonbuilder.hideAddQuiz")) {
+        UIOutput.make(tofill, "quiz-li");
+        createToolBarLink(
+            QuizPickerProducer.VIEW_ID,
+            tofill,
+            "add-quiz",
+            "simplepage.quiz-descrip",
+            currentPage,
+            "simplepage.quiz");
+      }
 
       // Adding 'Embed forum conversations' component
       UIOutput.make(tofill, "forum-summary-li");
@@ -5211,14 +5252,16 @@ public class ShowPageProducer
       forumSummaryLink.decorate(
           new UITooltipDecorator(messageLocator.getMessage("simplepage.forum-summary-descrip")));
 
-      UIOutput.make(tofill, "forum-li");
-      createToolBarLink(
-          ForumPickerProducer.VIEW_ID,
-          tofill,
-          "add-forum",
-          "simplepage.forum-descrip",
-          currentPage,
-          "simplepage.forum.tooltip");
+      if (!this.getViewFlag(localPropertyMap, globalPropertyMap, "lessonbuilder.hideForums")) {
+        UIOutput.make(tofill, "forum-li");
+        createToolBarLink(
+            ForumPickerProducer.VIEW_ID,
+            tofill,
+            "add-forum",
+            "simplepage.forum-descrip",
+            currentPage,
+            "simplepage.forum.tooltip");
+      }
 
       UIOutput.make(tofill, "checklist-li");
       createToolBarLink(
@@ -5234,27 +5277,28 @@ public class ShowPageProducer
       questionlink.decorate(
           new UITooltipDecorator(messageLocator.getMessage("simplepage.question-descrip")));
 
-      UIOutput.make(tofill, "student-li");
-      UIOutput.make(tofill, "add-comments-link")
-          .decorate(
-              new UITooltipDecorator(messageLocator.getMessage("simplepage.comments.tooltip")));
-      UIForm form = UIForm.make(tofill, "add-comments-form");
-      UIInput.make(form, "comments-addBefore", "#{simplePageBean.addBefore}");
-      makeCsrf(form, "csrf25");
-      UICommand.make(form, "add-comments", "#{simplePageBean.addCommentsSection}");
+      if (!ServerConfigurationService.getBoolean("lessonbuilder.hideStudentContent", true)) {
+        UIOutput.make(tofill, "student-li");
+        UIOutput.make(tofill, "add-comments-link")
+            .decorate(
+                new UITooltipDecorator(messageLocator.getMessage("simplepage.comments.tooltip")));
+        UIForm form = UIForm.make(tofill, "add-comments-form");
+        UIInput.make(form, "comments-addBefore", "#{simplePageBean.addBefore}");
+        makeCsrf(form, "csrf25");
+        UICommand.make(form, "add-comments", "#{simplePageBean.addCommentsSection}");
 
-      UIOutput.make(tofill, "studentcontent-li");
-      UIOutput.make(tofill, "add-student-link")
-          .decorate(
-              new UITooltipDecorator(messageLocator.getMessage("simplepage.student-descrip")));
-      form = UIForm.make(tofill, "add-student-form");
-      UIInput.make(form, "add-student-addBefore", "#{simplePageBean.addBefore}");
-      makeCsrf(form, "csrf26");
-      UICommand.make(form, "add-student", "#{simplePageBean.addStudentContentSection}");
+        UIOutput.make(tofill, "studentcontent-li");
+        UIOutput.make(tofill, "add-student-link")
+            .decorate(
+                new UITooltipDecorator(messageLocator.getMessage("simplepage.student-descrip")));
+        form = UIForm.make(tofill, "add-student-form");
+        UIInput.make(form, "add-student-addBefore", "#{simplePageBean.addBefore}");
+        makeCsrf(form, "csrf26");
+        UICommand.make(form, "add-student", "#{simplePageBean.addStudentContentSection}");
+      }
 
-      boolean showEmbedTwitterLink =
-          ServerConfigurationService.getBoolean("lessonbuilder.show.twitter.link", false);
-      if (showEmbedTwitterLink) {
+      if (this.getViewFlag(
+          localPropertyMap, globalPropertyMap, "lessonbuilder.show.twitter.link")) {
         // Adding 'Embed twitter timeline' component
         UIOutput.make(tofill, "twitter-li");
         UILink twitterLink = UIInternalLink.makeURL(tofill, "add-twitter", "#");
@@ -5299,6 +5343,79 @@ public class ShowPageProducer
             "simplepage.blti.app",
             currentPage,
             "simplepage.blti.app.tooltip");
+      }
+    }
+  }
+
+  private Map initializeLocalViewProperties(List<String> propertyNames) {
+
+    HashMap localPropertyMap = new HashMap();
+    ResourceProperties rp = null;
+    SiteService siteService =
+        (SiteService) ComponentManager.get("org.sakaiproject.site.api.SiteService");
+
+    try {
+      Site thisSite = siteService.getSite(simplePageBean.getCurrentSiteId());
+      log.debug("lessonbuilder in site:" + thisSite.getId());
+      rp = thisSite.getProperties();
+      for (String thisPropertyName : propertyNames) {
+        String thisPropertyValue = (String) rp.get(thisPropertyName);
+        log.debug("lessonbuilder getting local property:" + thisPropertyName);
+        if (thisPropertyValue != null) {
+          if (thisPropertyValue.equalsIgnoreCase("false")) {
+            localPropertyMap.put(thisPropertyName, new Boolean(false));
+          } else if ((thisPropertyValue.equalsIgnoreCase("true"))) {
+            localPropertyMap.put(thisPropertyName, new Boolean(true));
+          } else {
+            log.warn(
+                "Unrecognized local property value:"
+                    + thisPropertyValue
+                    + "-"
+                    + thisPropertyName
+                    + "-"
+                    + simplePageBean.getCurrentSiteId());
+          }
+        }
+        log.debug("lessonbuilder property:" + thisPropertyName + " was null");
+      }
+    } catch (Exception e) {
+      if (log.isDebugEnabled()) {
+        log.warn(
+            "Lessonbuilder cannot figure out what site it is in - not initializing any LB local view properties in site:"
+                + simplePageBean.getCurrentSiteId());
+        for (String thisPropertyName : propertyNames) {
+          localPropertyMap.put(thisPropertyName, new Boolean(true));
+        }
+      }
+    }
+    localPropertyMap.forEach((key, value) -> log.debug("local:" + key + "=" + value));
+    return localPropertyMap;
+  }
+
+  private Map initializeGlobalViewProperties(List<String> propertyNames) {
+    HashMap globalPropertyMap = new HashMap();
+    for (String thisPropertyName : propertyNames) {
+      boolean thisGlobalPropertyValue =
+          ServerConfigurationService.getBoolean(thisPropertyName, false);
+      globalPropertyMap.put(thisPropertyName, new Boolean(thisGlobalPropertyValue));
+    }
+    globalPropertyMap.forEach((key, value) -> log.debug("global:" + key + "=" + value));
+    return globalPropertyMap;
+  }
+
+  private boolean getViewFlag(Map localPropertyMap, Map globalPropertyMap, String flagName) {
+    Boolean value = (Boolean) localPropertyMap.get(flagName);
+    //		log.debug("local property value:"+flagName+"="+value.toString());
+
+    if (value != null) {
+      return value.booleanValue();
+    } else {
+      value = (Boolean) globalPropertyMap.get(flagName);
+      log.debug("global property value:" + flagName + "=" + value.toString());
+      if (value != null) {
+        return value.booleanValue();
+      } else {
+        return false;
       }
     }
   }
