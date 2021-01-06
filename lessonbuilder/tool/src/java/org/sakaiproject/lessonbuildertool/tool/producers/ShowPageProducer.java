@@ -5306,7 +5306,9 @@ public class ShowPageProducer
             new UITooltipDecorator(messageLocator.getMessage("simplepage.twitter-descrip")));
       }
       // in case we're on an old system without current BLTI
-      if (bltiEntity != null && ((BltiInterface) bltiEntity).servicePresent()) {
+      if (bltiEntity != null
+          && ((BltiInterface) bltiEntity).servicePresent()
+          && !ServerConfigurationService.getBoolean("lessonbuilder.hideBLTI", true)) {
         Collection<BltiTool> bltiTools = simplePageBean.getBltiTools();
         if (bltiTools != null) {
           int i = 0;
