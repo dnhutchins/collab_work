@@ -120,6 +120,9 @@ span.nextprev {
 .hierarchyWrap {
 	flex: auto;
 }
+.hierarchyWrap a.Mrphs-hierarchy--toolName:not(:first-of-type), .hierarchyWrap a.Mrphs-hierarchy--toolName:not(:first-of-type)~span {
+	display: none;
+}
 div.action span .nextbutton, .Mrphs-siteHierarchy span .nextbutton{
         border: solid 1px !important; 
         padding:2px 5px !important
