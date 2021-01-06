@@ -1024,7 +1024,9 @@ public class SimplePageToolDaoImpl extends HibernateDaoSupport implements Simple
     DetachedCriteria d =
         DetachedCriteria.forClass(SimplePage.class).add(Restrictions.eq("pageId", pageId));
 
-    List l = getHibernateTemplate().findByCriteria(d);
+    HibernateTemplate hib_temp = new HibernateTemplate(getSessionFactory());
+    hib_temp.setCacheQueries(false);
+    List l = hib_temp.findByCriteria(d);
 
     if (l != null && l.size() > 0) {
       return (SimplePage) l.get(0);
