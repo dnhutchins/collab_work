@@ -41,6 +41,7 @@ import org.quartz.Job;
 import org.quartz.JobExecutionContext;
 import org.quartz.JobExecutionException;
 import org.sakaiproject.authz.api.AuthzGroupService;
+import org.sakaiproject.component.cover.ServerConfigurationService;
 import org.sakaiproject.email.cover.EmailService;
 import org.sakaiproject.event.cover.EventTrackingService;
 import org.sakaiproject.event.cover.UsageSessionService;
@@ -194,18 +195,27 @@ public class FilesystemCMSyncJob extends CmSynchronizerUva implements Job {
     // launch mycourses data script
     try {
       // load path from property?
-      String mycoursesScriptPath = "/usr/local/sakai/scripts/maintenance/genmycourses.pl";
+      String uvaScriptsRoot =
+          ServerConfigurationService.getString("uvaScriptsPath", "/usr/local/sakai/scripts");
+      String mycoursesScriptPath = uvaScriptsRoot + "/genmycourses.pl";
       log.info("Executing mycourses script: " + mycoursesScriptPath);
 
-      Process mycoursesProc = Runtime.getRuntime().exec("/usr/bin/perl " + mycoursesScriptPath);
-      BufferedReader mycoursesIn =
-          new BufferedReader(new InputStreamReader(mycoursesProc.getInputStream()));
-      String mycoursesInLine = null;
-      while ((mycoursesInLine = mycoursesIn.readLine()) != null) {
-        log.info("genmycourses.pl: " + mycoursesInLine);
-      }
+      File gmc = new File(mycoursesScriptPath);
+      if (gmc.exists()) {
 
-      log.info("Execution of " + mycoursesScriptPath + " complete.");
+        Process mycoursesProc = Runtime.getRuntime().exec("/usr/bin/perl " + mycoursesScriptPath);
+        BufferedReader mycoursesIn =
+            new BufferedReader(new InputStreamReader(mycoursesProc.getInputStream()));
+        String mycoursesInLine = null;
+        while ((mycoursesInLine = mycoursesIn.readLine()) != null) {
+          log.info("genmycourses.pl: " + mycoursesInLine);
+        }
+
+        log.info("Execution of " + mycoursesScriptPath + " complete.");
+
+      } else {
+        log.error(mycoursesScriptPath + " not found.");
+      }
     } catch (Exception e) {
       e.printStackTrace();
     }
