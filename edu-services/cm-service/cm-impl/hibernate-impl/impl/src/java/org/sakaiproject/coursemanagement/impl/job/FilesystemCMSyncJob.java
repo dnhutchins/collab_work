@@ -197,7 +197,7 @@ public class FilesystemCMSyncJob extends CmSynchronizerUva implements Job {
       String mycoursesScriptPath = "/usr/local/sakai/scripts/maintenance/genmycourses.pl";
       log.info("Executing mycourses script: " + mycoursesScriptPath);
 
-      Process mycoursesProc = Runtime.getRuntime().exec("perl " + mycoursesScriptPath);
+      Process mycoursesProc = Runtime.getRuntime().exec("/usr/bin/perl " + mycoursesScriptPath);
       BufferedReader mycoursesIn =
           new BufferedReader(new InputStreamReader(mycoursesProc.getInputStream()));
       String mycoursesInLine = null;
