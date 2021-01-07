@@ -166,6 +166,8 @@ public final class AssignmentConstants {
   public static final String ALLOW_RESUBMIT_NUMBER = "allow_resubmit_number";
   /** submission level of close time */
   public static final String ALLOW_RESUBMIT_CLOSETIME = "allow_resubmit_closeTime";
+  /** submission level late submit time */
+  public static final String ALLOW_LATESUBMIT_CLOSETIME = "allow_latesubmit_closeTime";
   /** submission by different user */
   public static final String SUBMITTER_USER_ID = "submitted_user_id";
   /** resource property that marks the attachment as being the inline submission (boolean) */
@@ -233,6 +235,13 @@ public final class AssignmentConstants {
   public static final String ALLOW_RESUBMIT_CLOSEMIN = "allow_resubmit_closeMin";
   public static final String ALLOW_RESUBMIT_CLOSE_EPOCH_MILLIS =
       "allow_resubmit_close_epoch_millis";
+
+  // submission level of late-submit due time
+  public static final String ALLOW_LATESUBMIT_CLOSEMONTH = "allow_latesubmit_closeMonth";
+  public static final String ALLOW_LATESUBMIT_CLOSEDAY = "allow_latesubmit_closeDay";
+  public static final String ALLOW_LATESUBMIT_CLOSEYEAR = "allow_latesubmit_closeYear";
+  public static final String ALLOW_LATESUBMIT_CLOSEHOUR = "allow_latesubmit_closeHour";
+  public static final String ALLOW_LATESUBMIT_CLOSEMIN = "allow_latesubmit_closeMin";
 
   public static final String GRADE_SUBMISSION_DONT_CLEAR_CURRENT_ATTACHMENTS =
       "grade_submission_dont_clear_current_attachments";

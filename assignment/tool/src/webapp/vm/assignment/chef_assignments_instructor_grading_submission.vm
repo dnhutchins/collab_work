@@ -662,6 +662,55 @@
                 #end
             </div>
         #end
+        #if(!$assignment.getAllowPeerAssessment())
+            #if($hasLateSubmit)
+                #set($lateSubmitStyle="display:block")
+            #else
+                #set($lateSubmitStyle="display:none")
+            #end
+            #set($lateSubmitCheckboxName="allowLateToggle")
+            #if(!$showLateSubmitOptions)
+                #set($lateSubmitDisabled="disabled")
+                #if($hasLateSubmit)
+                    #set($lateSubmitCheckboxName="")
+                    #set($lateSubmitHiddenName="allowLateToggle")
+                #end
+            #end
+            <div class="form-group #if(!$showLateSubmitOptions) inactive#end" id="tempAllowLate">
+                <input type="checkbox" id="$!lateSubmitCheckboxName" name ="$!lateSubmitCheckboxName" $!lateSubmitDisabled #if($hasLateSubmit) checked="checked"#end onclick="if(checked){document.getElementById('allowLateSubmitContainer').style.display = 'block';ASN.resizeFrame();}else{document.getElementById('allowLateSubmitContainer').style.display = 'none';}" />
+                #if(!$showLateSubmitOptions && $hasLateSubmit)
+                <input type="hidden" id="$!lateSubmitHiddenName" name="$!lateSubmitHiddenName" value="notnull">
+                #end
+                <label for="allowLateToggle">$tlang.getString("allowLateSubmit")</label>
+                <div id="allowLateSubmitContainer" style="$!lateSubmitStyle">
+                    <span id="allowLateSubmitTime">
+                    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<label for="allowLateSubmitDate">
+                        $tlang.getString("gen.acesubunt")
+                    </label>&nbsp;
+                    <input type="text" id="allowLateSubmitDate" name="allowLateSubmitDate" class="datepicker" $!lateSubmitDisabled value="">
+
+                    <script type="text/javascript">
+                        localDatePicker({
+                            #if(!$showLateSubmitOptions)
+                            icon:0,
+                            #end
+                            input:'#allowLateSubmitDate',
+                            useTime:1,
+                            val:"$value_LateSubmitYear$H$value_LateSubmitMonth$H$value_LateSubmitDay $value_LateSubmitHour:$value_LateSubmitMin",
+                            parseFormat: 'YYYY-MM-DD HH:mm',
+                            ashidden:{
+                                month:"allow_latesubmit_closeMonth",
+                                day:"allow_latesubmit_closeDay",
+                                year:"allow_latesubmit_closeYear",
+                                hour:"allow_latesubmit_closeHour",
+                                minute:"allow_latesubmit_closeMin"
+                            }
+                        });
+                    </script>
+                    </span>
+                </div> <!-- End of the allowLateSubmitContainer -->
+            </div> <!-- End of tmpAllowLate -->
+        #end
         #if ($nonElectronic)
             ## hidden value for non-electronic submission
             <input type="hidden" name="$name_allowResubmitNumber" id="allowResubmitNumber" value="0"/>
@@ -679,42 +728,45 @@
                     #end
                     onclick="if(checked){document.getElementById('allowResubmitContainer').style.display = 'block';ASN.resizeFrame();}else{document.getElementById('allowResubmitContainer').style.display = 'none';}"/>
                 <label for="allowResToggle">$tlang.getString("allowResubmit")</label>
-            </div>
-            <div id="allowResubmitContainer" style="$!resubmitStyle">
-                <span id="allowResubmitNumber">
-                    <label for="allowResubmitNumberSelect">$tlang.getString("allow.resubmit.number")</label>
+                <div id="allowResubmitContainer" style="$!resubmitStyle">
+                  <span id="allowResubmitNumber">
+                    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<label for="allowResubmitNumberSelect">
+                        $tlang.getString("allow.resubmit.number")
+                    </label>&nbsp;
                     <select name="$name_allowResubmitNumber" id="allowResubmitNumberSelect">
                         #foreach ($i in [1..10])
                             <option value="$i" #if($i==$!value_allowResubmitNumber)selected="selected"#end>
                                 $i
                             </option>
                         #end
-                        <option value="-1" #if($!value_allowResubmitNumber == -1)selected="selected"#end>
-                            $tlang.getString("allow.resubmit.number.unlimited")
-                        </option>
+                        <option value="-1" #if($!value_allowResubmitNumber == -1)selected="selected"#end>$tlang.getString("allow.resubmit.number.unlimited")</option>
                     </select>
-                </span>
-                <span>&nbsp;</span>
-                <span id="allowResubmitTime">
-                    <label for="allowResubmitDate">$tlang.getString("gen.acesubunt")</label>
-                    <input type="text" id="allowResubmitDate" name="allowResubmitDate" class="datepicker" value=""/>
-                    <script>
+                  </span>
+                  <span>&nbsp;</span>
+                  <span id="allowResubmitTime">
+                    <label for="allowResubmitDate">
+                        $tlang.getString("gen.acesubunt")
+                    </label>&nbsp;
+                    <input type="text" id="allowResubmitDate" name="allowResubmitDate" class="datepicker" value="">
+
+                    <script type="text/javascript">
                         localDatePicker({
-                            input: '#allowResubmitDate',
-                            useTime: 1,
-                            val: "$value_ResubmitYear$H$value_ResubmitMonth$H$value_ResubmitDay $value_ResubmitHour:$value_ResubmitMin",
+                            input:'#allowResubmitDate',
+                            useTime:1,
+                            val:"$value_ResubmitYear$H$value_ResubmitMonth$H$value_ResubmitDay $value_ResubmitHour:$value_ResubmitMin",
                             parseFormat: 'YYYY-MM-DD HH:mm',
-                            ashidden: {
-                                month: "allow_resubmit_closeMonth",
-                                day: "allow_resubmit_closeDay",
-                                year: "allow_resubmit_closeYear",
-                                hour: "allow_resubmit_closeHour",
-                                minute: "allow_resubmit_closeMin"
+                            ashidden:{
+                                month:"allow_resubmit_closeMonth",
+                                day:"allow_resubmit_closeDay",
+                                year:"allow_resubmit_closeYear",
+                                hour:"allow_resubmit_closeHour",
+                                minute:"allow_resubmit_closeMin"
                             }
                         });
                     </script>
-                </span>
-            </div> <!-- End of the allowResubmitContainer -->
+                  </span>
+                </div> <!-- End of the allowResubmitContainer -->
+            </div>
         #end
         <div class="navPanel">
             <div class="act">

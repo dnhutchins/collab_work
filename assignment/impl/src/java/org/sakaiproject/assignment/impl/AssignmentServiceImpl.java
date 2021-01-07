@@ -2429,6 +2429,18 @@ public class AssignmentServiceImpl
               userId);
 
       if (submission != null) {
+        // check for submission-level late submit option, override assignment if present
+        if (!assignment.getAllowPeerAssessment()) {
+          String lateSubmitCloseTimeString =
+              submission.getProperties().get(AssignmentConstants.ALLOW_LATESUBMIT_CLOSETIME);
+
+          if (lateSubmitCloseTimeString != null) {
+            isBeforeAssignmentCloseDate =
+                !currentTime.isAfter(
+                    Instant.ofEpochMilli(Long.parseLong(lateSubmitCloseTimeString)));
+          }
+        }
+
         // check for allow resubmission or not first
         // return true if resubmission is allowed and current time is before resubmission close time
         // get the resubmit settings from submission object first

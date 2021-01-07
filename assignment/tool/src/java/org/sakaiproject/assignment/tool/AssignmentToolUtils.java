@@ -379,6 +379,14 @@ public class AssignmentToolUtils {
         properties.remove(ALLOW_RESUBMIT_NUMBER);
       }
 
+      if (options.get(ALLOW_LATESUBMIT_CLOSETIME) != null) {
+        // get late submit time
+        properties.put(
+            ALLOW_LATESUBMIT_CLOSETIME, (String) options.get(ALLOW_LATESUBMIT_CLOSETIME));
+      } else {
+        properties.remove(ALLOW_LATESUBMIT_CLOSETIME);
+      }
+
       // the instructor comment
       String feedbackCommentString =
           StringUtils.trimToNull((String) options.get(GRADE_SUBMISSION_FEEDBACK_COMMENT));

@@ -1350,9 +1350,15 @@ public class AssignmentAction extends PagedResourceActionII {
     AssignmentSubmission s = null;
     boolean newAttachments = false;
 
+    User submitter = (User) state.getAttribute("student");
+
     if (assignment != null) {
       context.put("assignment", assignment);
-      context.put("canSubmit", assignmentService.canSubmit(assignment));
+      context.put(
+          "canSubmit",
+          Boolean.valueOf(
+              assignmentService.canSubmit(
+                  assignment, (submitter == null ? null : submitter.getId()))));
 
       Map<String, Reference> assignmentAttachmentReferences = new HashMap<>();
       assignment
@@ -1445,7 +1451,6 @@ public class AssignmentAction extends PagedResourceActionII {
         context.put("nonElectronicType", Boolean.TRUE);
       }
 
-      User submitter = (User) state.getAttribute("student");
       if (submitter == null) {
         submitter = user;
       }
@@ -3903,6 +3908,25 @@ public class AssignmentAction extends PagedResourceActionII {
           ALLOW_RESUBMIT_CLOSEMIN);
       assignment_resubmission_option_into_context(context, state);
 
+      // put the late submission info into context
+      putTimePropertiesInContext(
+          context,
+          state,
+          "LateSubmit",
+          ALLOW_LATESUBMIT_CLOSEMONTH,
+          ALLOW_LATESUBMIT_CLOSEDAY,
+          ALLOW_LATESUBMIT_CLOSEYEAR,
+          ALLOW_LATESUBMIT_CLOSEHOUR,
+          ALLOW_LATESUBMIT_CLOSEMIN);
+      assignment_late_submission_option_into_context(context, state);
+
+      // only show late submit options if student hasn't submitted
+      final boolean hasStudentSubmission =
+          (!SubmissionStatus.NO_SUBMISSION.equals(
+                  assignmentService.getSubmissionCannonicalStatus(s))
+              && s.getUserSubmission());
+      context.put("showLateSubmitOptions", !hasStudentSubmission);
+
       boolean isAdditionalNotesEnabled = false;
       Site st = null;
       try {
@@ -6000,6 +6024,9 @@ public class AssignmentAction extends PagedResourceActionII {
       // put resubmission option into state
       assignment_resubmission_option_into_state(a, submission, state);
 
+      // put late submission option into state
+      assignment_late_submission_option_into_state(a, submission, state);
+
       // show submission view unless group submission with group error
       String _mode = MODE_STUDENT_VIEW_SUBMISSION;
       if (a.getIsGroup() && !rangeAndGroups.validateUserGroups(state, u.getId(), a)) {
@@ -6381,6 +6408,7 @@ public class AssignmentAction extends PagedResourceActionII {
     state.removeAttribute(RUBRIC_STATE_DETAILS);
 
     resetAllowResubmitParams(state);
+    resetAllowLateSubmitParams(state);
   }
 
   /** Action is to cancel the preview grade process */
@@ -6710,8 +6738,10 @@ public class AssignmentAction extends PagedResourceActionII {
     String aReference = (String) state.getAttribute(VIEW_SUBMISSION_ASSIGNMENT_REFERENCE);
     Assignment a = getAssignment(aReference, "post_save_submission", state);
 
-    if (assignmentService.canSubmit(a)) {
-      ParameterParser params = data.getParameters();
+    ParameterParser params = data.getParameters();
+    String studentId = params.get("submit_on_behalf_of");
+
+    if (assignmentService.canSubmit(a, (StringUtils.isEmpty(studentId) ? null : studentId))) {
       // retrieve the submission text (as formatted text)
       boolean checkForFormattingErrors =
           true; // check formatting error whether the student is posting or saving
@@ -6732,7 +6762,6 @@ public class AssignmentAction extends PagedResourceActionII {
 
       User u = (User) state.getAttribute(STATE_USER);
       User submitter = null;
-      String studentId = params.get("submit_on_behalf_of");
       if (studentId != null && !studentId.equals("-1")) {
         // SAK-23817: return to the Assignments List by Student
         state.setAttribute(FROM_VIEW, MODE_INSTRUCTOR_VIEW_STUDENTS_ASSIGNMENT);
@@ -9343,6 +9372,21 @@ public class AssignmentAction extends PagedResourceActionII {
   }
 
   /**
+   * whether the late submit option has been changed
+   *
+   * @param state
+   * @param a
+   * @return
+   */
+  private boolean change_latesubmit_option(SessionState state, Map<String, String> properties) {
+    if (properties != null) {
+      return propertyValueChanged(
+          state, properties, AssignmentConstants.ALLOW_LATESUBMIT_CLOSETIME);
+    }
+    return false;
+  }
+
+  /**
    * whether there is a change between state variable and object's property value
    *
    * @param state
@@ -11562,6 +11606,9 @@ public class AssignmentAction extends PagedResourceActionII {
 
         // put the resubmission info into state
         assignment_resubmission_option_into_state(a, s, state);
+
+        // put the latesubmission info into state
+        assignment_late_submission_option_into_state(a, s, state);
       }
     }
   }
@@ -12722,6 +12769,20 @@ public class AssignmentAction extends PagedResourceActionII {
         // record whether the resubmission options has been changed or not
         hasChange = hasChange || change_resubmit_option(state, submission.getProperties());
 
+        // allow late submit due time
+        if (params.getString("allowLateToggle") != null) {
+          // read in allowLateSubmit params
+          readAllowLateSubmitParams(params, state, submission);
+        } else {
+          state.removeAttribute(AssignmentConstants.ALLOW_LATESUBMIT_CLOSETIME);
+
+          if (!"read".equals(gradeOption)) {
+            resetAllowLateSubmitParams(state);
+          }
+        }
+        // record whether the late submission options have been changed or not
+        hasChange = hasChange || change_latesubmit_option(state, submission.getProperties());
+
         if (state.getAttribute(STATE_MESSAGE) == null) {
           String grade = (String) state.getAttribute(GRADE_SUBMISSION_GRADE);
           grade = (typeOfGrade == SCORE_GRADE_TYPE) ? scalePointGrade(state, grade, factor) : grade;
@@ -12840,6 +12901,81 @@ public class AssignmentAction extends PagedResourceActionII {
     state.setAttribute(ALLOW_RESUBMIT_CLOSEMIN, state.getAttribute(NEW_ASSIGNMENT_DUEMIN));
     state.removeAttribute(AssignmentConstants.ALLOW_RESUBMIT_CLOSETIME);
     state.removeAttribute(AssignmentConstants.ALLOW_RESUBMIT_NUMBER);
+  }
+
+  /**
+   * read in the late submit parameters into state variables
+   *
+   * @param params
+   * @param state
+   * @return the time set for the late submit close OR null if it is not set
+   */
+  private Instant readAllowLateSubmitParams(
+      ParameterParser params, SessionState state, AssignmentSubmission submission) {
+    Instant lateSubmitCloseTime =
+        putTimeInputInState(
+            params,
+            state,
+            ALLOW_LATESUBMIT_CLOSEMONTH,
+            ALLOW_LATESUBMIT_CLOSEDAY,
+            ALLOW_LATESUBMIT_CLOSEYEAR,
+            ALLOW_LATESUBMIT_CLOSEHOUR,
+            ALLOW_LATESUBMIT_CLOSEMIN,
+            "date.closedate");
+    state.setAttribute(
+        AssignmentConstants.ALLOW_LATESUBMIT_CLOSETIME,
+        String.valueOf(lateSubmitCloseTime.toEpochMilli()));
+    // no need to show alert if the late submission setting has not changed
+    if (lateSubmitCloseTime != null
+        && (submission == null || change_latesubmit_option(state, submission.getProperties()))) {
+      // validate against parent assignment due date
+      // (require user correction)
+      Instant dueTime = null;
+      try {
+        dueTime = submission.getAssignment().getDueDate();
+      } catch (Exception e) {
+        //
+      }
+      if (dueTime != null && lateSubmitCloseTime.isBefore(dueTime)) {
+        addAlert(state, rb.getString("acesubdea7"));
+      } else {
+        // validate against current date & parent assignment close date
+        // (allow bypass on 2nd click)
+        Instant closeTime = null;
+        try {
+          closeTime = submission.getAssignment().getCloseDate();
+        } catch (Exception e) {
+          //
+        }
+        String lateSubmitWarnString = "";
+        if (closeTime != null
+            && lateSubmitCloseTime.isBefore(closeTime)
+            && state.getAttribute(NEW_ASSIGNMENT_PAST_CLOSE_DATE) == null) {
+          state.setAttribute(NEW_ASSIGNMENT_PAST_CLOSE_DATE, Boolean.TRUE);
+          lateSubmitWarnString = "acesubdea9";
+        } else if (lateSubmitCloseTime.isBefore(Instant.now())
+            && state.getAttribute(NEW_ASSIGNMENT_PAST_CLOSE_DATE) == null) {
+          state.setAttribute(NEW_ASSIGNMENT_PAST_CLOSE_DATE, Boolean.TRUE);
+          lateSubmitWarnString = "acesubdea8";
+        } else {
+          // clean the warning flag after user confirm
+          state.removeAttribute(NEW_ASSIGNMENT_PAST_CLOSE_DATE);
+        }
+        if (state.getAttribute(NEW_ASSIGNMENT_PAST_CLOSE_DATE) != null) {
+          addAlert(state, rb.getString(lateSubmitWarnString));
+        }
+      }
+    }
+    return lateSubmitCloseTime;
+  }
+
+  protected void resetAllowLateSubmitParams(SessionState state) {
+    state.setAttribute(ALLOW_LATESUBMIT_CLOSEMONTH, state.getAttribute(NEW_ASSIGNMENT_DUEMONTH));
+    state.setAttribute(ALLOW_LATESUBMIT_CLOSEDAY, state.getAttribute(NEW_ASSIGNMENT_DUEDAY));
+    state.setAttribute(ALLOW_LATESUBMIT_CLOSEYEAR, state.getAttribute(NEW_ASSIGNMENT_DUEYEAR));
+    state.setAttribute(ALLOW_LATESUBMIT_CLOSEHOUR, state.getAttribute(NEW_ASSIGNMENT_DUEHOUR));
+    state.setAttribute(ALLOW_LATESUBMIT_CLOSEMIN, state.getAttribute(NEW_ASSIGNMENT_DUEMIN));
+    state.removeAttribute(AssignmentConstants.ALLOW_LATESUBMIT_CLOSETIME);
   }
 
   /** Populate the state object, if needed - override to do something! */
@@ -15847,6 +15983,75 @@ public class AssignmentAction extends PagedResourceActionII {
           ALLOW_RESUBMIT_CLOSEYEAR,
           ALLOW_RESUBMIT_CLOSEHOUR,
           ALLOW_RESUBMIT_CLOSEMIN);
+    }
+  }
+
+  private void assignment_late_submission_option_into_context(Context context, SessionState state) {
+    String allowLateSubmitTimeString =
+        state.getAttribute(AssignmentConstants.ALLOW_LATESUBMIT_CLOSETIME) != null
+            ? (String) state.getAttribute(AssignmentConstants.ALLOW_LATESUBMIT_CLOSETIME)
+            : null;
+    boolean hasLateSubmit = false;
+
+    // put allow late submit time information into context
+    putTimePropertiesInContext(
+        context,
+        state,
+        "LateSubmit",
+        ALLOW_LATESUBMIT_CLOSEMONTH,
+        ALLOW_LATESUBMIT_CLOSEDAY,
+        ALLOW_LATESUBMIT_CLOSEYEAR,
+        ALLOW_LATESUBMIT_CLOSEHOUR,
+        ALLOW_LATESUBMIT_CLOSEMIN);
+
+    // late submit close time
+    Instant lateSubmitCloseTime = null;
+    if (allowLateSubmitTimeString != null) {
+      // already exists in state (saved)
+      hasLateSubmit = true;
+      lateSubmitCloseTime = Instant.ofEpochMilli(Long.parseLong(allowLateSubmitTimeString));
+    }
+    // put into context
+    context.put("hasLateSubmit", hasLateSubmit);
+    if (lateSubmitCloseTime != null) {
+      context.put(
+          "lateSubmitCloseTime",
+          assignmentService.getUsersLocalDateTimeString(lateSubmitCloseTime));
+    }
+  }
+
+  private void assignment_late_submission_option_into_state(
+      Assignment a, AssignmentSubmission s, SessionState state) {
+
+    String allowLateSubmitTimeString = null;
+
+    if (s != null) {
+      // if submission is present, get the late submission values from submission object first
+      allowLateSubmitTimeString =
+          s.getProperties().get(AssignmentConstants.ALLOW_LATESUBMIT_CLOSETIME);
+    }
+
+    Instant allowLateSubmitTime = null;
+    if (allowLateSubmitTimeString != null) {
+      // if already exists (saved), use as default vals
+      state.setAttribute(AssignmentConstants.ALLOW_LATESUBMIT_CLOSETIME, allowLateSubmitTimeString);
+      allowLateSubmitTime = Instant.ofEpochMilli(Long.parseLong(allowLateSubmitTimeString));
+    } else {
+      // if not exists, use assignment's close time
+      state.removeAttribute(AssignmentConstants.ALLOW_LATESUBMIT_CLOSETIME);
+      allowLateSubmitTime = a.getCloseDate();
+    }
+
+    if (allowLateSubmitTime != null) {
+      // set up related state variables
+      putTimePropertiesInState(
+          state,
+          allowLateSubmitTime,
+          ALLOW_LATESUBMIT_CLOSEMONTH,
+          ALLOW_LATESUBMIT_CLOSEDAY,
+          ALLOW_LATESUBMIT_CLOSEYEAR,
+          ALLOW_LATESUBMIT_CLOSEHOUR,
+          ALLOW_LATESUBMIT_CLOSEMIN);
     }
   }
 
