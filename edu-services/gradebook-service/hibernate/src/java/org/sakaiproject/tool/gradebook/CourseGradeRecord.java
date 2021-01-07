@@ -123,7 +123,18 @@ public class CourseGradeRecord extends AbstractGradeRecord {
     if (this.enteredGrade == null) {
       return this.autoCalculatedGrade;
     } else {
-      return getCourseGrade().getGradebook().getSelectedGradeMapping().getValue(this.enteredGrade);
+      String thisGradeMappingName =
+          getCourseGrade().getGradebook().getSelectedGradeMapping().getName();
+      StringBuffer thisEnteredGrade = new StringBuffer();
+      thisEnteredGrade.append(enteredGrade);
+      thisEnteredGrade.append(" ");
+      thisEnteredGrade.append(thisGradeMappingName);
+      thisEnteredGrade.append("/");
+      thisEnteredGrade.append(enteredGrade);
+      return getCourseGrade()
+          .getGradebook()
+          .getSelectedGradeMapping()
+          .getValue(thisEnteredGrade.toString());
     }
   }
 

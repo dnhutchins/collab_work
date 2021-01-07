@@ -15,6 +15,10 @@ package org.sakaiproject.tool.gradebook;
 
 import java.math.BigDecimal;
 import java.util.Collection;
+import java.util.HashMap;
+import java.util.Iterator;
+import java.util.Map;
+import java.util.Set;
 import org.sakaiproject.service.gradebook.shared.GradebookService;
 
 /**
@@ -69,11 +73,12 @@ public class CourseGrade extends GradableObject {
     BigDecimal total = new BigDecimal("0");
     BigDecimal average = new BigDecimal("0");
 
+    Map thisStrippedGradeMap = getStrippedGradeMap();
     for (final CourseGradeRecord record : gradeRecords) {
-      final Double score = record.getGradeAsPercentage();
-
-      // Skip manual-only course grades.
-      if ((record.getEnteredGrade() != null) && (score == null)) {
+      // Double score = record.getGradeAsPercentage();
+      Double score = getGradeAsPercentage(thisStrippedGradeMap, record);
+      // Skip manual-only course grades or cases where there is no auto-calculated grade
+      if ((record.getEnteredGrade() != null) | (score == null)) {
         continue;
       }
 
@@ -104,5 +109,26 @@ public class CourseGrade extends GradableObject {
 
   public void setAverageScore(final Double averageScore) {
     this.averageScore = averageScore;
+  }
+
+  private Map getStrippedGradeMap() {
+    Map thisGmap = getGradebook().getSelectedGradeMapping().getGradeMap();
+    Set gmKeys = thisGmap.keySet();
+    Iterator gmKeysIterator = gmKeys.iterator();
+    HashMap<String, Double> strippedKeyMap = new HashMap();
+    while (gmKeysIterator.hasNext()) {
+      String thisKey = (String) gmKeysIterator.next();
+      String[] parsedKey = thisKey.split(" ");
+      strippedKeyMap.put(parsedKey[0], (Double) thisGmap.get(thisKey));
+    }
+    return strippedKeyMap;
+  }
+
+  private Double getGradeAsPercentage(Map gradeLevels, CourseGradeRecord cgRecord) {
+    if (cgRecord.getAutoCalculatedGrade() == null) {
+      return null;
+    } else {
+      return cgRecord.getAutoCalculatedGrade();
+    }
   }
 }
