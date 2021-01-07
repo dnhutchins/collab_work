@@ -472,18 +472,29 @@ public abstract class CmSynchronizerUva {
 
           if (log.isDebugEnabled()) log.debug(">>>> section.getEid() = " + providerId);
 
-          Set<String> groupRealms = (Set<String>) authzGroupService.getAuthzGroupIds(providerId);
-          for (String realmId : groupRealms) {
-            AuthzGroup authzGroup;
-            try {
-              if (log.isDebugEnabled()) log.debug(">>>>> Saving authzGroup " + realmId);
-              authzGroup = authzGroupService.getAuthzGroup(realmId);
-              authzGroupService.save(authzGroup);
-            } catch (GroupNotDefinedException e) {
-              e.printStackTrace();
-            } catch (AuthzPermissionException e) {
-              e.printStackTrace();
-            } catch (Exception e) {
+          try {
+            Set<String> groupRealms = authzGroupService.getAuthzGroupIds(providerId);
+            if (log.isDebugEnabled())
+              log.debug(">>>> number of realms for " + providerId + " = " + groupRealms.size());
+            for (String realmId : groupRealms) {
+              AuthzGroup authzGroup;
+              try {
+                if (log.isDebugEnabled()) log.debug(">>>>> Saving authzGroup " + realmId);
+                authzGroup = authzGroupService.getAuthzGroup(realmId);
+                authzGroupService.save(authzGroup);
+              } catch (GroupNotDefinedException e) {
+                e.printStackTrace();
+              } catch (AuthzPermissionException e) {
+                e.printStackTrace();
+              } catch (Exception e) {
+                e.printStackTrace();
+              }
+            }
+            if (log.isDebugEnabled())
+              log.debug(">>>> finished processing realms for " + providerId);
+          } catch (NullPointerException e) {
+            if (log.isDebugEnabled()) {
+              log.debug("Caught error fetching realms for " + providerId + ":");
               e.printStackTrace();
             }
           }
@@ -1193,22 +1204,29 @@ public abstract class CmSynchronizerUva {
                 cmAdmin.updateSection(sect);
 
                 // update section realm(s)
-                Set<String> groupRealms =
-                    (Set<String>) authzGroupService.getAuthzGroupIds(sect.getEid());
-                for (String realmId : groupRealms) {
-                  AuthzGroup authzGroup;
-                  try {
-                    if (log.isDebugEnabled()) log.debug("++ Saving authzGroup " + realmId);
-                    authzGroup = authzGroupService.getAuthzGroup(realmId);
-                    authzGroupService.save(authzGroup);
-                  } catch (GroupNotDefinedException e) {
-                    e.printStackTrace();
-                  } catch (AuthzPermissionException e) {
+                try {
+                  Set<String> groupRealms =
+                      (Set<String>) authzGroupService.getAuthzGroupIds(sect.getEid());
+                  for (String realmId : groupRealms) {
+                    AuthzGroup authzGroup;
+                    try {
+                      if (log.isDebugEnabled()) log.debug("++ Saving authzGroup " + realmId);
+                      authzGroup = authzGroupService.getAuthzGroup(realmId);
+                      authzGroupService.save(authzGroup);
+                    } catch (GroupNotDefinedException e) {
+                      e.printStackTrace();
+                    } catch (AuthzPermissionException e) {
+                      e.printStackTrace();
+                    }
+                  }
+
+                  sectionInfoMsg += sect.getEid() + "\n";
+                } catch (NullPointerException e) {
+                  if (log.isDebugEnabled()) {
+                    log.debug("Caught error fetching realms for " + sect.getEid() + ":");
                     e.printStackTrace();
                   }
                 }
-
-                sectionInfoMsg += sect.getEid() + "\n";
               }
             }
 
