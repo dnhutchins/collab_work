@@ -3149,6 +3149,13 @@ public class GradebookServiceHibernateImpl extends BaseHibernateManager
               }
             }
 
+            /**
+             * class-average grades can fluctuate under drop-n-highest-or-lowest option -- even
+             * without any change in data values -- e.g., on instructor just refreshing webpage
+             * arbitrarily ordering the underlying data list fixes this:
+             */
+            Collections.sort(gradesByCategory);
+
             final int numGrades = gradesByCategory.size();
 
             if (dropHighest > 0 && numGrades > dropHighest + dropLowest) {
