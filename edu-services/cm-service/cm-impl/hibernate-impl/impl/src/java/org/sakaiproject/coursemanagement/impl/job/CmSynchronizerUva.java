@@ -505,6 +505,7 @@ public abstract class CmSynchronizerUva {
       existingWlEnrollments = cmService.getEnrollments(wlEnrollmentSet.getEid());
     }
 
+    // main enrollment handling
     for (Iterator iter = newEnrollmentElements.iterator(); iter.hasNext(); ) {
       Element enrollmentElement = (Element) iter.next();
       String userEid = enrollmentElement.getChildText("userEid");
@@ -523,7 +524,7 @@ public abstract class CmSynchronizerUva {
         }
 
         if (!status.equals("waiting")) {
-
+          // if not a waitlisted enrollment, handle normally
           newUserEids.add(userEid);
 
           // drop any students coming across with "dropped" status
@@ -535,6 +536,7 @@ public abstract class CmSynchronizerUva {
           }
 
         } else {
+          // special waitlist setup/handling on encountering waiting enrollment
           if (log.isDebugEnabled()) log.debug("++++ found waitlist enrollment: " + userEid);
           newWlUserEids.add(userEid);
 
@@ -554,6 +556,7 @@ public abstract class CmSynchronizerUva {
       } // end if userEid.length > 0
     } // end for enrollments iter
 
+    // drop any enrollments that have been removed from XML
     for (Iterator iter = existingEnrollments.iterator(); iter.hasNext(); ) {
       Enrollment existingEnr = (Enrollment) iter.next();
       if (!newUserEids.contains(existingEnr.getUserId())) {
@@ -562,7 +565,16 @@ public abstract class CmSynchronizerUva {
       }
     }
 
+    // more waitlist special casing
+    if (wlEnrollmentSet != null && newWlUserEids.size() > 0) {
+      // if we had any waiting students in the xml, update eset
+      // so out-of-date processing will flag any empty ones
+      // (needed because wl rosters are generated on-the-fly, not
+      // from loading xml that would usually trigger this)
+      updateWaitlistEnrollmentSet(enrollmentSet);
+    }
     if (existingWlEnrollments != null) {
+      // if there were previously existing waiting enrollments, drop the ones that disappeared
       for (Iterator iter = existingWlEnrollments.iterator(); iter.hasNext(); ) {
         Enrollment existingWlEnr = (Enrollment) iter.next();
         if (!newWlUserEids.contains(existingWlEnr.getUserId())) {
@@ -686,10 +698,6 @@ public abstract class CmSynchronizerUva {
 
     cmAdmin.updateEnrollmentSet(enrollmentSet);
 
-    if (isWaitlistEnrollmentSetExists(enrollmentSet)) {
-      updateWaitlistEnrollmentSet(enrollmentSet);
-    }
-
     return enrollmentSet;
   }
 
@@ -749,15 +757,33 @@ public abstract class CmSynchronizerUva {
 
         // waitlist cloning (if a waitlist enrollment set has been created
         if (isWaitlistEnrollmentSetExists(section.getEnrollmentSet())) {
-          if (isWaitlistSectionExists(section)) {
-            // update
-            updateWaitlistSection(section);
-          } else {
-            // add new
-            addWaitlistSection(section);
-          }
+          // first, check enrollments and make sure there's at least one still valid
+          boolean foundValidWlEnrl = false;
+          final String wlEsetEid = getWaitlistEnrollmentSet(section.getEnrollmentSet()).getEid();
+          if (cmService.getEnrollments(wlEsetEid).size() > 0) {
+            // no cm-api method to find non-dropped enrollments exists, so check 'em all
+            for (Enrollment wlEnr : cmService.getEnrollments(wlEsetEid)) {
+              if (wlEnr.getEnrollmentStatus().equals("waiting") && !wlEnr.isDropped()) {
+                foundValidWlEnrl = true;
+                break;
+              }
+            }
 
-          updateSectionMembers(members, cmService.getSection(getWaitlistSection(section).getEid()));
+            if (foundValidWlEnrl) {
+              // only add/update section if at least one non-dropped waitlist enrollment exists
+              // (enrollment-sets & enrollments have already been loaded)
+              if (isWaitlistSectionExists(section)) {
+                // update
+                updateWaitlistSection(section);
+              } else {
+                // add new
+                addWaitlistSection(section);
+              }
+
+              updateSectionMembers(
+                  members, cmService.getSection(getWaitlistSection(section).getEid()));
+            }
+          }
         }
       }
     } catch (JDOMException jde) {
@@ -1228,7 +1254,7 @@ public abstract class CmSynchronizerUva {
                 if (log.isDebugEnabled()) log.debug("+++ Removed instructors");
               }
 
-              esetInfoMsg += eset.getEid() + "\n";
+              // esetInfoMsg += eset.getEid() + "\n";
             }
 
             esetInfoMsg +=
