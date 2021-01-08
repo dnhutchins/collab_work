@@ -91,6 +91,9 @@ public abstract class CmSynchronizerUva {
       throw new RuntimeException(e);
     }
 
+    if (authzGroupService == null)
+      log.warn("AuthzGroupService is null; realm updates will not be triggered.");
+
     try {
       // sleep in between each one to reduce confusion in graylog
       reconcileCourseSets(doc);
@@ -1179,6 +1182,7 @@ public abstract class CmSynchronizerUva {
 
           if (sectionList != null) {
             String sectionInfoMsg = "\n";
+            String sectionDebugMsg = "\n";
             if (log.isDebugEnabled())
               log.debug(
                   "Processing "
@@ -1220,7 +1224,7 @@ public abstract class CmSynchronizerUva {
                     }
                   }
 
-                  sectionInfoMsg += sect.getEid() + "\n";
+                  sectionDebugMsg += sect.getEid() + "\n";
                 } catch (NullPointerException e) {
                   if (log.isDebugEnabled()) {
                     log.debug("Caught error fetching realms for " + sect.getEid() + ":");
@@ -1234,6 +1238,7 @@ public abstract class CmSynchronizerUva {
                 sectionList.size() + " sections found to be out-of-date for " + academicSessionEid;
 
             if (log.isInfoEnabled()) log.info(sectionInfoMsg);
+            if (log.isDebugEnabled()) log.debug(sectionInfoMsg + sectionDebugMsg);
 
           } else {
             if (log.isInfoEnabled())

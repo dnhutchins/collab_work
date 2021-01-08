@@ -2670,6 +2670,11 @@ public abstract class DbAuthzGroupService extends BaseAuthzGroupService implemen
       // read the realm's grants
       List<UserAndRole> grants = getGrants(realm);
 
+      // COL-6590 keep track of maintain roles for possible later re-addition
+      final String maintainRole = realm.getMaintainRole();
+      List<String> activeMaintainers = new ArrayList<String>();
+      List<String> inactiveMaintainers = new ArrayList<String>();
+
       // make a map, user id -> role granted, each for provider and non-provider (or inactive)
       Map<String, String> existing = new HashMap<String, String>();
       Map<String, String> providedInactive = new HashMap<String, String>();
@@ -2702,6 +2707,15 @@ public abstract class DbAuthzGroupService extends BaseAuthzGroupService implemen
             nonProvider.put(uar.userId, uar.role);
           }
         }
+
+        // check maintain status
+        if (maintainRole.equals(uar.role)) {
+          if (uar.active) {
+            if (!activeMaintainers.contains(uar.userId)) activeMaintainers.add(uar.userId);
+          } else {
+            if (!inactiveMaintainers.contains(uar.userId)) inactiveMaintainers.add(uar.userId);
+          }
+        }
       }
 
       // compute the records we need to delete: every existing not in target or not matching
@@ -2729,6 +2743,12 @@ public abstract class DbAuthzGroupService extends BaseAuthzGroupService implemen
           } else {
             if ((targetRole == null) || (!targetRole.equals(role))) {
               toDelete.add(userId);
+
+              // keep maintainer lists updated
+              if (maintainRole.equals(role)) {
+                activeMaintainers.remove(userId);
+                inactiveMaintainers.remove(userId);
+              }
             }
           }
         } catch (UserNotDefinedException e) {
@@ -2812,6 +2832,13 @@ public abstract class DbAuthzGroupService extends BaseAuthzGroupService implemen
 
               // this is either at site level or at the group level but no need to synchronize
               toInsert.add(new UserAndRole(userId, role, active, true));
+
+              // keep maintainer lists updated
+              if (maintainRole.equals(role)) {
+                if (active && !activeMaintainers.contains(userId)) activeMaintainers.add(userId);
+                if (!active && !inactiveMaintainers.contains(userId))
+                  inactiveMaintainers.add(userId);
+              }
             }
           }
         } catch (UserNotDefinedException e) {
@@ -2844,6 +2871,41 @@ public abstract class DbAuthzGroupService extends BaseAuthzGroupService implemen
           } catch (UserNotDefinedException e) {
             log.warn("refreshAuthzGroupInternal() cannot find eid for user: " + userId);
           }
+        }
+      }
+
+      // COL-6590 if removing all maintainers from SITE realm, re-add creator to prevent orphan
+      // sites
+      if (activeMaintainers.size() == 0
+          && SiteService.APPLICATION_ID.equals(ref.getType())
+          && SiteService.SITE_SUBTYPE.equals(ref.getSubType())
+          && !siteService.isSpecialSite(ref.getId())
+          && !siteService.isUserSite(ref.getId())) {
+
+        final String sitePrefix = SiteService.REFERENCE_ROOT + Entity.SEPARATOR;
+        final String siteId = realm.getId().substring(sitePrefix.length());
+        try {
+          final String siteCreatorUid = siteService.getSite(siteId).getCreatedBy().getId();
+          final String siteCreatorEid = siteService.getSite(siteId).getCreatedBy().getEid();
+          String action = "adding";
+          if (StringUtils.isNotEmpty(siteCreatorUid)) {
+            if (inactiveMaintainers.contains(siteCreatorUid)) {
+              // if inactive, make active (delete before inserting)
+              toDelete.add(siteCreatorUid);
+              action = "activating";
+            }
+
+            log.info(
+                "refreshAuthzGroupInternal() preventing orphan site by re-"
+                    + action
+                    + " "
+                    + siteCreatorEid
+                    + " to "
+                    + siteId);
+            toInsert.add(new UserAndRole(siteCreatorUid, maintainRole, true, false));
+          }
+        } catch (Exception e) {
+          log.warn("refreshAuthzGroupInternal() cannot find creator for site '" + siteId + "'");
         }
       }
 

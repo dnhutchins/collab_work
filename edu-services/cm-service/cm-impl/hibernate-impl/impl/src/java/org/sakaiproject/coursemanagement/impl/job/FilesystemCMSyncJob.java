@@ -40,7 +40,6 @@ import org.apache.commons.logging.LogFactory;
 import org.quartz.Job;
 import org.quartz.JobExecutionContext;
 import org.quartz.JobExecutionException;
-import org.sakaiproject.authz.api.AuthzGroupService;
 import org.sakaiproject.component.cover.ServerConfigurationService;
 import org.sakaiproject.email.cover.EmailService;
 import org.sakaiproject.event.cover.EventTrackingService;
@@ -63,11 +62,7 @@ public class FilesystemCMSyncJob extends CmSynchronizerUva implements Job {
 
   protected InputStream xmlInputStream;
 
-  protected AuthzGroupService authzGroupService;
-
-  public void setAuthzGroupService(AuthzGroupService authzGroupService) {
-    this.authzGroupService = authzGroupService;
-  }
+  // authzGroupService setup handled in CmSynchronizerUva
 
   // root filesystem directory (value set in components.xml)
   private final String sourceDir =
@@ -96,6 +91,9 @@ public class FilesystemCMSyncJob extends CmSynchronizerUva implements Job {
       log.error("required property 'coursemanagement.sourcedir' not defined in sakai.properties");
       return;
     }
+
+    if (authzGroupService == null)
+      log.warn("AuthzGroupService is null; realm updates will not be triggered.");
 
     // pause a second to ensure time offset from job start
     pause(1000);
