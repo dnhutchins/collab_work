@@ -252,15 +252,17 @@ public class CourseManagementServiceSampleChainImpl implements CourseManagementS
     return null;
   }
 
-  public Set findOutOfDateCourseOfferingsByAcademicSession(String academicSessionEid) {
+  public Set findOutOfDateCourseOfferingsByAcademicSession(
+      String academicSessionEid, Date startDate) {
     return null;
   }
 
-  public Set findOutOfDateEnrollmentSetsByAcademicSession(String academicSessionEid) {
+  public Set findOutOfDateEnrollmentSetsByAcademicSession(
+      String academicSessionEid, Date startDate) {
     return null;
   }
 
-  public Set findOutOfDateSectionsByAcademicSession(String academicSessionEid) {
+  public Set findOutOfDateSectionsByAcademicSession(String academicSessionEid, Date startDate) {
     return null;
   }
 }

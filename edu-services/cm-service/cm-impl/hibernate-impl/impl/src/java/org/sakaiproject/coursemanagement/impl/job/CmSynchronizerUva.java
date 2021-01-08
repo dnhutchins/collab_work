@@ -19,7 +19,6 @@ package org.sakaiproject.coursemanagement.impl.job;
 
 import java.io.IOException;
 import java.io.InputStream;
-import java.text.DateFormat;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
@@ -70,10 +69,9 @@ public abstract class CmSynchronizerUva {
 
   protected abstract InputStream getXmlInputStream();
 
-  public synchronized void syncAllCmObjects() {
-    long start = System.currentTimeMillis();
-    if (log.isInfoEnabled()) log.info("Starting CM synchronization");
+  public synchronized List<String> syncAllCmObjects() {
     // Load the xml document from the xml stream
+    List<String> termList = null;
     InputStream in = null;
     Document doc = null;
     try {
@@ -94,13 +92,23 @@ public abstract class CmSynchronizerUva {
     }
 
     try {
+      // sleep in between each one to reduce confusion in graylog
       reconcileCourseSets(doc);
-      reconcileAcademicSessions(doc);
+      Thread.sleep(1);
+      termList = reconcileAcademicSessions(doc);
+      Thread.sleep(1);
       reconcileCurrentAcademicSessions();
+      Thread.sleep(1);
       reconcileCanonicalCourses(doc);
+      Thread.sleep(1);
       reconcileCourseOfferings(doc);
+      Thread.sleep(1);
       reconcileEnrollmentSets(doc);
+      Thread.sleep(1);
       reconcileSections(doc);
+      Thread.sleep(1);
+    } catch (Exception e) {
+      e.printStackTrace();
     } finally {
       // Close the input stream
       if (in != null) {
@@ -112,13 +120,14 @@ public abstract class CmSynchronizerUva {
       }
     }
 
-    if (log.isInfoEnabled())
-      log.info("Finished CM synchronization in " + (System.currentTimeMillis() - start) + " ms");
+    return termList;
   }
 
-  protected void reconcileAcademicSessions(Document doc) {
+  protected List<String> reconcileAcademicSessions(Document doc) {
     long start = System.currentTimeMillis();
     if (log.isInfoEnabled()) log.info("Reconciling AcademicSessions");
+
+    List<String> returnList = new ArrayList<String>();
 
     // Get a list of all existing academic sessions
     List existing = cmService.getAcademicSessions();
@@ -144,6 +153,7 @@ public abstract class CmSynchronizerUva {
         } else {
           addAcademicSession(element);
         }
+        returnList.add(eid);
       }
     } catch (JDOMException jde) {
       log.error(jde);
@@ -154,6 +164,7 @@ public abstract class CmSynchronizerUva {
           "Finished reconciling AcademicSessions in "
               + (System.currentTimeMillis() - start)
               + " ms");
+    return returnList;
   }
 
   protected void reconcileCurrentAcademicSessions() {
@@ -1131,15 +1142,11 @@ public abstract class CmSynchronizerUva {
   // does 2 things:
   //		* drop enrollments
   //		* remove instructors
-  protected synchronized void reconcileOutOfDateData() {
+  protected synchronized void reconcileOutOfDateData(final Date startDate) {
     long start = System.currentTimeMillis();
     if (log.isInfoEnabled()) log.info("Reconciling out-of-date data");
 
     List<AcademicSession> currentAcademicSessions = cmService.getCurrentAcademicSessions();
-
-    DateFormat df = new SimpleDateFormat("yyyyMMdd");
-    Date today = new Date();
-    String todayf = df.format(today);
 
     for (Iterator iter = currentAcademicSessions.iterator(); iter.hasNext(); ) {
       AcademicSession academicSession = (AcademicSession) iter.next();
@@ -1148,19 +1155,16 @@ public abstract class CmSynchronizerUva {
 
       // figure out if we ran this academicSession in today's data load
       Date asLMD = cmService.getAcademicSessionLastModifiedDate(academicSessionEid);
-
       if (asLMD != null) {
-        String asLMDf = df.format(asLMD);
-
         // if we did load this academicSession today, then find data that's out of date
-        if (todayf.equals(asLMDf)) {
+        if (asLMD.equals(startDate) || asLMD.after(startDate)) {
           if (log.isDebugEnabled())
             log.debug("Found academic section to check: " + academicSessionEid);
 
           Set<Section> sectionList =
-              cmService.findOutOfDateSectionsByAcademicSession(academicSessionEid);
+              cmService.findOutOfDateSectionsByAcademicSession(academicSessionEid, startDate);
           Set<EnrollmentSet> esetList =
-              cmService.findOutOfDateEnrollmentSetsByAcademicSession(academicSessionEid);
+              cmService.findOutOfDateEnrollmentSetsByAcademicSession(academicSessionEid, startDate);
 
           if (sectionList != null) {
             String sectionInfoMsg = "\n";
@@ -1220,6 +1224,7 @@ public abstract class CmSynchronizerUva {
 
           if (esetList != null) {
             String esetInfoMsg = "\n";
+            String esetDebugMsg = "\n";
             if (log.isDebugEnabled())
               log.debug(
                   "Processing "
@@ -1254,7 +1259,7 @@ public abstract class CmSynchronizerUva {
                 if (log.isDebugEnabled()) log.debug("+++ Removed instructors");
               }
 
-              // esetInfoMsg += eset.getEid() + "\n";
+              esetDebugMsg += eset.getEid() + "\n";
             }
 
             esetInfoMsg +=
@@ -1263,11 +1268,18 @@ public abstract class CmSynchronizerUva {
                     + academicSessionEid;
 
             if (log.isInfoEnabled()) log.info(esetInfoMsg);
+            if (log.isDebugEnabled()) log.debug(esetInfoMsg + esetDebugMsg);
 
           } else {
             if (log.isInfoEnabled())
               log.info("No enrollment-sets found to be out-of-date for " + academicSessionEid);
           } // end if esetList != null
+        } else {
+          if (log.isInfoEnabled())
+            log.info(
+                "Skipping out-of-date check for "
+                    + academicSessionEid
+                    + " (not modified since start of job)");
         } // end if as.MLD = today
       } else {
         if (log.isDebugEnabled()) log.debug("Null Last Modified Date for " + academicSessionEid);

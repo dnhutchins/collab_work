@@ -589,34 +589,35 @@ public class CourseManagementServiceHibernateImpl extends HibernateDaoSupport
   }
 
   public Set<CourseOffering> findOutOfDateCourseOfferingsByAcademicSession(
-      final String academicSessionEid) {
+      final String academicSessionEid, final Date startDate) {
     return new HashSet<CourseOffering>(
         (List<CourseOffering>)
             getHibernateTemplate()
                 .findByNamedQueryAndNamedParam(
                     "findOutOfDateCourseOfferingsByAcademicSession",
-                    "academicSessionEid",
-                    academicSessionEid));
+                    new String[] {"academicSessionEid", "startDate"},
+                    new Object[] {academicSessionEid, startDate}));
   }
 
   public Set<EnrollmentSet> findOutOfDateEnrollmentSetsByAcademicSession(
-      final String academicSessionEid) {
+      final String academicSessionEid, final Date startDate) {
     return new HashSet<EnrollmentSet>(
         (List<EnrollmentSet>)
             getHibernateTemplate()
                 .findByNamedQueryAndNamedParam(
                     "findOutOfDateEnrollmentSetsByAcademicSession",
-                    "academicSessionEid",
-                    academicSessionEid));
+                    new String[] {"academicSessionEid", "startDate"},
+                    new Object[] {academicSessionEid, startDate}));
   }
 
-  public Set<Section> findOutOfDateSectionsByAcademicSession(final String academicSessionEid) {
+  public Set<Section> findOutOfDateSectionsByAcademicSession(
+      final String academicSessionEid, final Date startDate) {
     return new HashSet<Section>(
         (List<Section>)
             getHibernateTemplate()
                 .findByNamedQueryAndNamedParam(
                     "findOutOfDateSectionsByAcademicSession",
-                    "academicSessionEid",
-                    academicSessionEid));
+                    new String[] {"academicSessionEid", "startDate"},
+                    new Object[] {academicSessionEid, startDate}));
   }
 }

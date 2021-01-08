@@ -17,9 +17,9 @@
         <version name="version" type="integer" column="VERSION"/>
 
 		<property name="lastModifiedBy" column="LAST_MODIFIED_BY" />
-		<property name="lastModifiedDate" type="date" column="LAST_MODIFIED_DATE" />
+		<property name="lastModifiedDate" type="timestamp" column="LAST_MODIFIED_DATE" />
 		<property name="createdBy" column="CREATED_BY" />
-		<property name="createdDate" type="date" column="CREATED_DATE" />
+		<property name="createdDate" type="timestamp" column="CREATED_DATE" />
 
         <property name="eid" column="ENTERPRISE_ID" type="string" unique="true" not-null="true" />
         <property name="title" column="TITLE" type="string" not-null="true" />

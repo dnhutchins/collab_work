@@ -497,9 +497,11 @@ public interface CourseManagementService {
   public Date getAcademicSessionLastModifiedDate(String academicSessionEid);
 
   public Set<CourseOffering> findOutOfDateCourseOfferingsByAcademicSession(
-      String academicSessionEid);
+      String academicSessionEid, Date startDate);
 
-  public Set<EnrollmentSet> findOutOfDateEnrollmentSetsByAcademicSession(String academicSessionEid);
+  public Set<EnrollmentSet> findOutOfDateEnrollmentSetsByAcademicSession(
+      String academicSessionEid, Date startDate);
 
-  public Set<Section> findOutOfDateSectionsByAcademicSession(String academicSessionEid);
+  public Set<Section> findOutOfDateSectionsByAcademicSession(
+      String academicSessionEid, Date startDate);
 }

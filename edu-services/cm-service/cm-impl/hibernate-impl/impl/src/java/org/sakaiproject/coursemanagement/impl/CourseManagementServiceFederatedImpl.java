@@ -1045,12 +1045,12 @@ public class CourseManagementServiceFederatedImpl implements CourseManagementSer
   }
 
   public Set<CourseOffering> findOutOfDateCourseOfferingsByAcademicSession(
-      String academicSessionEid) {
+      String academicSessionEid, Date startDate) {
     Set<CourseOffering> resultSet = new HashSet<CourseOffering>();
     for (Iterator implIter = implList.iterator(); implIter.hasNext(); ) {
       CourseManagementService cm = (CourseManagementService) implIter.next();
       Set<CourseOffering> set =
-          cm.findOutOfDateCourseOfferingsByAcademicSession(academicSessionEid);
+          cm.findOutOfDateCourseOfferingsByAcademicSession(academicSessionEid, startDate);
       if (set != null) {
         resultSet.addAll(set);
       }
@@ -1059,11 +1059,12 @@ public class CourseManagementServiceFederatedImpl implements CourseManagementSer
   }
 
   public Set<EnrollmentSet> findOutOfDateEnrollmentSetsByAcademicSession(
-      String academicSessionEid) {
+      String academicSessionEid, Date startDate) {
     Set<EnrollmentSet> resultSet = new HashSet<EnrollmentSet>();
     for (Iterator implIter = implList.iterator(); implIter.hasNext(); ) {
       CourseManagementService cm = (CourseManagementService) implIter.next();
-      Set<EnrollmentSet> set = cm.findOutOfDateEnrollmentSetsByAcademicSession(academicSessionEid);
+      Set<EnrollmentSet> set =
+          cm.findOutOfDateEnrollmentSetsByAcademicSession(academicSessionEid, startDate);
       if (set != null) {
         resultSet.addAll(set);
       }
@@ -1071,11 +1072,12 @@ public class CourseManagementServiceFederatedImpl implements CourseManagementSer
     return resultSet;
   }
 
-  public Set<Section> findOutOfDateSectionsByAcademicSession(String academicSessionEid) {
+  public Set<Section> findOutOfDateSectionsByAcademicSession(
+      String academicSessionEid, Date startDate) {
     Set<Section> resultSet = new HashSet<Section>();
     for (Iterator implIter = implList.iterator(); implIter.hasNext(); ) {
       CourseManagementService cm = (CourseManagementService) implIter.next();
-      Set<Section> set = cm.findOutOfDateSectionsByAcademicSession(academicSessionEid);
+      Set<Section> set = cm.findOutOfDateSectionsByAcademicSession(academicSessionEid, startDate);
       if (set != null) {
         resultSet.addAll(set);
       }

@@ -31,6 +31,7 @@ import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.io.PrintWriter;
 import java.io.StringWriter;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Iterator;
 import java.util.List;
@@ -67,7 +68,13 @@ public class FilesystemCMSyncJob extends CmSynchronizerUva implements Job {
     this.authzGroupService = authzGroupService;
   }
 
-  private String sourceDir;
+  // root filesystem directory (value set in components.xml)
+  private final String sourceDir =
+      ServerConfigurationService.getString("coursemanagement.sourcedir");
+
+  // directory containing dummy/support xml files
+  private final String supportXmlDirectory =
+      ServerConfigurationService.getString("coursemanagement.supportdir", "support");
 
   public void init() {
     if (log.isInfoEnabled()) log.info("init()");
@@ -85,99 +92,106 @@ public class FilesystemCMSyncJob extends CmSynchronizerUva implements Job {
   /** {@inheritDoc} */
   public void execute(JobExecutionContext ctx) throws JobExecutionException {
 
-    // sneak the name to figure out the subdir.
-    String[] split = ctx.getTrigger().getJobKey().getName().split(":", 2);
+    // set up some vars
+    String xmlDirectory = "";
+    boolean runSupport = true; // proces same-term files in /support
+    boolean reconcileOod = true; // detect and flag items dropped from xml
+    String oodLogMessage =
+        "Skipping out-of-date processing due to error(s) during normal data load.";
 
-    String jobName = "";
-    if (split.length > 1) {
-      jobName = split[1]; // Get the last argument.
+    // split quartz job name to get args
+    final String jobName = ctx.getTrigger().getJobKey().getName();
+    String[] args = jobName.split(" ");
+
+    // parse args
+    // accepted arguments:
+    //    -dir <directory>          : specify from which directory to load files
+    //    -no-support or -nosupport : don't run dummy/support data files
+    for (int i = 1; i < args.length; i++) {
+      // old job legacy support (support files duplicated in each run dir)
+      if (args[i].startsWith(":")) {
+        xmlDirectory = args[i].substring(1);
+        runSupport = false;
+      }
+
+      // new arg format
+      if (args[i].startsWith("-")) {
+        if (args[i].equals("-dir")) {
+          // new format for directory arg
+          i++;
+          xmlDirectory = args[i];
+        } else if (args[i].equals("-nosupport") || args[i].equals("-no-support")) {
+          // whether to run support files
+          runSupport = false;
+        } else {
+          // no match
+          log.warn("unrecognized argument: '" + args[i] + "'");
+        }
+      }
     }
 
-    loginToSakai();
+    // if running just the support files, don't double-run or process OOD
+    if (xmlDirectory.equals(this.supportXmlDirectory)) {
+      runSupport = false;
+      reconcileOod = false;
+      oodLogMessage = "Skipping out-of-date processing for support-only job.";
+    }
 
-    log.info("Starting CM Synchronization");
-
-    List<File> fileList = getFileList(jobName);
+    // get list of files
+    List<File> fileList = getFileList(xmlDirectory);
 
     if (fileList == null) {
       log.error("fileList is null!  Throwing exception.");
       throw new JobExecutionException("fileList is null!");
     }
-
     if (fileList.size() == 0) {
       log.info("fileList is empty (jobName=" + jobName + ")!  Nothing to do!");
+      reconcileOod = false;
+      oodLogMessage = "Skipping out-of-date processing for empty file list.";
     }
 
-    // kbc - keep a bool to record if we hit any exceptions during the run
-    //				so we don't process any data as "out of date"
-    boolean reconcileOutOfDateDataCheck = true;
+    // additional logging
+    log.info("processing support files: " + String.valueOf(runSupport));
 
-    for (Iterator<File> fit = fileList.iterator(); fit.hasNext(); ) {
+    // begin work
+    loginToSakai();
 
-      File ff = fit.next();
-      InputStream stream = null;
+    for (Iterator<File> fileIter = fileList.iterator(); fileIter.hasNext(); ) {
+      File thisXmlFile = fileIter.next();
 
-      log.info("Start Processing: " + ff.getAbsolutePath());
+      final List<String> processedTerms = processXmlFile(thisXmlFile);
 
-      try {
-        stream = new BufferedInputStream(new FileInputStream(ff));
-        setXmlInputStream(stream);
-        syncAllCmObjects();
-      } catch (FileNotFoundException e) {
-        log.error("FileNotFoundException while reading files from sourceDir: " + e.getMessage());
-      } catch (RuntimeException rte) {
-        // Should we have special exception handling here?  e.g. email notification.
-        // Perhaps we could implement this in log4j instead.
-        log.error("RuntimeException while synchronizing: " + rte.getMessage(), rte);
+      // cancel OOD processing if return list is null; empty just means
+      // no <academic-session>s were in this XML file
+      reconcileOod = (reconcileOod && processedTerms != null);
 
-        // get stack trace for inclusion in email
-        StringWriter sw = new StringWriter();
-        rte.printStackTrace(new PrintWriter(sw));
-        String rteStackTrace = sw.toString();
-
-        // send mail
-        String errEmailFrom = "postmaster@collab.itc.virginia.edu";
-        String errEmailTo = "collab-oncall@virginia.edu";
-        String errEmailSubject = "ALERT: CmSync Error";
-        String errEmailText =
-            "The following error was encountered while processing\n   "
-                + ff.getAbsolutePath()
-                + "\n"
-                + "which has caused the contents of this file to be loaded incompletely:\n\n"
-                + rteStackTrace;
-
-        EmailService emailService = new EmailService();
-        emailService.send(
-            errEmailFrom, errEmailTo, errEmailSubject, errEmailText, null, null, null);
-
-        // kbc - don't process OOD data if we got ANY errors
-        reconcileOutOfDateDataCheck = false;
-      } finally {
-        try {
-          if (stream != null) {
-            stream.close();
+      if (runSupport) {
+        List<File> supportXmlFiles = getSupportFiles(processedTerms);
+        for (File supportXmlFile : supportXmlFiles) {
+          if (supportXmlFile != null) {
+            pause(1);
+            processXmlFile(supportXmlFile);
           }
-        } catch (IOException e) {
-          log.error("Exception while closing stream: " + e);
         }
       }
-
-      log.info("Finished Processing: " + ff.getAbsolutePath());
+      pause(1);
     }
 
-    // now fix out of date data for entire run
-    try {
-      if (reconcileOutOfDateDataCheck) {
-        reconcileOutOfDateData();
-      } else {
-        log.info("Not reconciling OOD data due to exceptions during CM Data load.");
+    // fix out of date data for entire run
+    if (reconcileOod) {
+      try {
+        reconcileOutOfDateData(ctx.getTrigger().getStartTime());
+      } catch (Exception e) {
+        // log.error("Exception while reconcilng out-of-date data: " + e);
+        e.printStackTrace();
       }
-    } catch (Exception e) {
-      // log.error("Exception while reconcilng out-of-date data: " + e);
-      e.printStackTrace();
+    } else {
+      log.info(oodLogMessage);
     }
 
-    // now launch mycourses data script
+    pause(1);
+
+    // launch mycourses data script
     try {
       // load path from property?
       String mycoursesScriptPath = "/usr/local/sakai/scripts/maintenance/genmycourses.pl";
@@ -196,39 +210,135 @@ public class FilesystemCMSyncJob extends CmSynchronizerUva implements Job {
       e.printStackTrace();
     }
 
+    // finish work
+    pause(1);
     log.info("Finished CM Synchronization");
-
     logoutFromSakai();
+  }
+
+  private List<String> processXmlFile(final File xmlFile) {
+    long start = System.currentTimeMillis();
+
+    // return true if no errors, false if any errors/exceptions
+    List<String> returnVal = null;
+
+    InputStream stream = null;
+
+    log.info("Start Processing: " + xmlFile.getAbsolutePath());
+
+    try {
+      stream = new BufferedInputStream(new FileInputStream(xmlFile));
+      setXmlInputStream(stream);
+      returnVal = syncAllCmObjects();
+    } catch (FileNotFoundException e) {
+      log.error("FileNotFoundException while reading files from sourceDir: " + e.getMessage());
+    } catch (RuntimeException rte) {
+      // Should we have special exception handling here?  e.g. email notification.
+      // Perhaps we could implement this in log4j instead.
+      log.error("RuntimeException while synchronizing: " + rte.getMessage(), rte);
+
+      // get stack trace for inclusion in email
+      StringWriter sw = new StringWriter();
+      rte.printStackTrace(new PrintWriter(sw));
+      String rteStackTrace = sw.toString();
+
+      // send mail
+      String errEmailFrom = "postmaster@collab.itc.virginia.edu";
+      String errEmailTo = "collab-oncall@virginia.edu";
+      String errEmailSubject = "ALERT: CmSync Error";
+      String errEmailText =
+          "The following error was encountered while processing\n   "
+              + xmlFile.getAbsolutePath()
+              + "\n"
+              + "which has caused the contents of this file to be loaded incompletely:\n\n"
+              + rteStackTrace;
+
+      EmailService emailService = new EmailService();
+      emailService.send(errEmailFrom, errEmailTo, errEmailSubject, errEmailText, null, null, null);
+
+    } finally {
+      try {
+        if (stream != null) {
+          stream.close();
+        }
+      } catch (IOException e) {
+        log.error("Exception while closing stream: " + e);
+      }
+    }
+
+    log.info(
+        "Finished Processing: "
+            + xmlFile.getAbsolutePath()
+            + " in "
+            + (System.currentTimeMillis() - start)
+            + " ms");
+    return returnVal;
   }
 
   private void setXmlInputStream(InputStream xmlInputStream) {
     this.xmlInputStream = xmlInputStream;
   }
 
-  private List<File> getFileList(String jobName) {
-    File dir = new File(this.sourceDir + File.separatorChar + jobName);
+  private List<File> getFileList(String xmlDirectory) {
+    File xmlDir = new File(this.sourceDir + File.separatorChar + xmlDirectory);
     XmlSourceFileFilter filter = new XmlSourceFileFilter();
 
-    if (!dir.exists()) {
-      throw new RuntimeException("Path " + dir.getPath() + " does not exist.");
+    if (!xmlDir.exists()) {
+      throw new RuntimeException("Path " + xmlDir.getPath() + " does not exist.");
+    }
+    if (!xmlDir.isDirectory()) {
+      throw new RuntimeException("Path " + xmlDir.getPath() + " is not a directory.");
     }
 
-    if (!dir.isDirectory()) {
-      throw new RuntimeException("Path " + dir.getPath() + " is not a directory.");
-    }
-
-    File[] files = dir.listFiles(filter);
+    File[] files = xmlDir.listFiles(filter);
 
     Arrays.sort(files);
 
     if (log.isInfoEnabled()) {
       for (int i = 0; i < files.length; i++) {
-        log.info("getFileList(\"" + jobName + "\"):" + i + ": " + files[i].getName());
+        log.info("getFileList(\"" + xmlDirectory + "\"):" + i + ": " + files[i].getName());
       }
     }
 
     List<File> list = Arrays.asList(files);
     return list;
+  }
+
+  private List<File> getSupportFiles(final List<String> academicSessionEids) {
+    final List<File> supportFiles = new ArrayList<File>();
+    if (academicSessionEids != null) {
+      for (String termEid : academicSessionEids) {
+        if (termEid != null) {
+          String supportFileName =
+              this.sourceDir
+                  + File.separatorChar
+                  + this.supportXmlDirectory
+                  + File.separatorChar
+                  + "support_"
+                  + termEid
+                  + ".xml";
+
+          File supportXmlFile = new File(supportFileName);
+
+          if (supportXmlFile.exists()
+              && supportXmlFile.isFile()
+              && !supportFiles.contains(supportXmlFile)) {
+            supportFiles.add(supportXmlFile);
+          }
+        }
+      }
+    }
+
+    return supportFiles;
+  }
+
+  private void pause(int ms) {
+    try {
+      // pause for better log readability
+      Thread.sleep(ms);
+    } catch (Exception e) {
+      // nothing
+    }
   }
 
   protected void loginToSakai() {
@@ -251,10 +361,6 @@ public class FilesystemCMSyncJob extends CmSynchronizerUva implements Job {
     // post the logout event
     EventTrackingService.post(
         EventTrackingService.newEvent(UsageSessionService.EVENT_LOGOUT, null, true));
-  }
-
-  public void setSourceDir(String sourceDir) {
-    this.sourceDir = sourceDir;
   }
 
   /* File Filter to read only xml files */

@@ -69,8 +69,8 @@
         <![CDATA[
         from CourseOfferingCmImpl as co 
         where co.academicSession.eid = :academicSessionEid and
-    			(co.lastModifiedDate < current_date() or 
-    			(co.lastModifiedDate is null and co.createdDate < current_date()) )
+    			(co.lastModifiedDate < :startDate or 
+    			(co.lastModifiedDate is null and co.createdDate < :startDate) )
         ]]>
     </query>
 
