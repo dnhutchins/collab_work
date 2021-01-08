@@ -92,6 +92,10 @@ public class FilesystemCMSyncJob extends CmSynchronizerUva implements Job {
 
   /** {@inheritDoc} */
   public void execute(JobExecutionContext ctx) throws JobExecutionException {
+    if (sourceDir == null || sourceDir.equals("")) {
+      log.error("required property 'coursemanagement.sourcedir' not defined in sakai.properties");
+      return;
+    }
 
     // set up some vars
     String xmlDirectory = "";
