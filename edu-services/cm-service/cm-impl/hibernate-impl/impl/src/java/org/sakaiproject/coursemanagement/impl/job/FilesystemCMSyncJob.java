@@ -97,6 +97,9 @@ public class FilesystemCMSyncJob extends CmSynchronizerUva implements Job {
       return;
     }
 
+    // pause a second to ensure time offset from job start
+    pause(1000);
+
     // set up some vars
     String xmlDirectory = "";
     boolean runSupport = true; // proces same-term files in /support
@@ -185,7 +188,7 @@ public class FilesystemCMSyncJob extends CmSynchronizerUva implements Job {
     // fix out of date data for entire run
     if (reconcileOod) {
       try {
-        reconcileOutOfDateData(ctx.getTrigger().getStartTime());
+        reconcileOutOfDateData(ctx.getFireTime());
       } catch (Exception e) {
         // log.error("Exception while reconcilng out-of-date data: " + e);
         e.printStackTrace();
