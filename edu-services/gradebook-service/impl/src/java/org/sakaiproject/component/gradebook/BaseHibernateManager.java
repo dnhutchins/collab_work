@@ -243,9 +243,10 @@ public abstract class BaseHibernateManager extends HibernateDaoSupport {
         getSessionFactory()
             .getCurrentSession()
             .createQuery(
-                "from GradebookAssignment as asn where asn.name = :assignmentname and asn.gradebook.uid = :gradebookuid and asn.removed is false")
+                "from GradebookAssignment as asn where asn.name = :assignmentname and asn.gradebook.uid = :gradebookuid and asn.removed is false order by asn.externallyMaintained desc")
             .setString("assignmentname", assignmentName)
             .setString("gradebookuid", gradebookUid)
+            .setMaxResults(1)
             .uniqueResult();
   }
 

@@ -635,6 +635,12 @@ public class AssignmentToolUtils {
                     newAssignment_maxPoints / (double) a.getScaleFactor(),
                     Date.from(newAssignment_dueTime),
                     false);
+              } catch (ConflictingAssignmentNameException e) {
+                // add alert prompting for change assignment title
+                alerts.add(
+                    rb.getFormattedMessage(
+                        "addtogradebook.nonUniqueTitle.update", "\"" + newAssignment_title + "\""));
+                log.warn(this + ":integrateGradebook " + e.getMessage());
               } catch (Exception e) {
                 alerts.add(rb.getFormattedMessage("cannotfin_assignment", assignmentRef));
                 log.warn("{}", rb.getFormattedMessage("cannotfin_assignment", assignmentRef));

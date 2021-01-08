@@ -271,6 +271,12 @@ public class GradebookExternalAssessmentServiceImpl extends BaseHibernateManager
     // name cannot contain these chars as they are reserved for special columns in import/export
     GradebookHelper.validateGradeItemName(title);
 
+    // Ensure that the assessment name is unique within this gradebook
+    if (isAssignmentDefined(gradebookUid, title)) {
+      throw new ConflictingAssignmentNameException(
+          "An assignment with that name already exists in gradebook uid=" + gradebookUid);
+    }
+
     final HibernateCallback<?> hc =
         new HibernateCallback<Object>() {
           @Override
