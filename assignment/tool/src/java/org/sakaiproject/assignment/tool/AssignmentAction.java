@@ -14318,7 +14318,12 @@ public class AssignmentAction extends PagedResourceActionII {
 
   private String displayGrade(SessionState state, String grade, Integer factor) {
     String currentStateMessage = (String) state.getAttribute(STATE_MESSAGE);
-    if (currentStateMessage == null || currentStateMessage.startsWith(rb.getString("pleasee6"))) {
+    if (currentStateMessage == null
+        || currentStateMessage.startsWith(rb.getString("pleasee6"))
+        || currentStateMessage.matches(
+            "^"
+                + rb.getString("addtogradebook.nonUniqueTitle.update")
+                    .replaceAll("\\{[0-9]*\\}", ".*"))) {
       if (StringUtils.isNotBlank(grade)) {
         grade =
             assignmentService.getGradeDisplay(grade, Assignment.GradeType.SCORE_GRADE_TYPE, factor);
