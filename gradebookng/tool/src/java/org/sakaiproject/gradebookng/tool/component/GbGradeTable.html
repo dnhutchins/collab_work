@@ -46,7 +46,6 @@
                             {if settings.isSetUngradedToZeroEnabled}
                                 <li><a href="javascript:void(0);" class="gb-set-zero-score" role="menuitem"><wicket:message key="coursegrade.option.setungraded" /></a></li>
                             {/if}
-                            {if !settings.isCategoryTypeWeighted}
                                 <li>
                                     <a href="javascript:void(0);" class="gb-toggle-points" role="menuitem">
                                     {if settings.showPoints}
@@ -56,8 +55,15 @@
                                     {/if}
                                     </a>
                                 </li>
-                            {/if}
-                                <li><a href="javascript:void(0);" class="gb-view-course-grade-statistics" role="menuitem"><wicket:message key="coursegrade.option.viewcoursegradestatistics" /></a></li>
+                                <li>
+																	<a href="javascript:void(0);" class="gb-toggle-schema" role="menuitem">
+																	{if settings.showSchema}
+																		<wicket:message key="coursegrade.option.hideschema" />
+																	{else}
+																		<wicket:message key="coursegrade.option.showschema" />
+																	{/if}
+																	</a>
+																</li>
                         </ul>
                     </div>
                 {/if}
@@ -309,7 +315,9 @@
                         </a>
                         <ul class="dropdown-menu dropdown-menu-right" role="menu">
                             <li><a href="javascript:void(0);" class="gb-course-grade-override" role="menuitem"><wicket:message key="coursegrade.option.override"/></a></li>
+                            <!--
                             <li><a href="javascript:void(0);" class="gb-course-grade-override-log" role="menuitem"><wicket:message key="coursegrade.option.overridelog"/></a></li>
+                            -->
                         </ul>
                     </div>
                 {/if}

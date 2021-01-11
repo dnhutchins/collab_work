@@ -15,7 +15,9 @@ package org.sakaiproject.tool.gradebook;
 
 import java.math.BigDecimal;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import org.apache.commons.lang3.StringUtils;
 import org.sakaiproject.service.gradebook.shared.GradebookService;
 
@@ -28,7 +30,7 @@ public class CourseGradeRecord extends AbstractGradeRecord {
 
   private static final long serialVersionUID = 1L;
 
-  private String enteredGrade;
+  private Map<String, String> enteredGrades;
   private Double autoCalculatedGrade; // Not persisted
   private Double calculatedPointsEarned; // Not persisted
   private Double totalPointsPossible; // Not persisted
@@ -120,10 +122,18 @@ public class CourseGradeRecord extends AbstractGradeRecord {
    */
   @Override
   public Double getGradeAsPercentage() {
-    if (this.enteredGrade == null) {
+    return getGradeAsPercentage(
+        getCourseGrade().getGradebook().getSelectedGradeMapping(),
+        getCourseGrade().getDefaultEnteredGradesFilter());
+  }
+
+  public Double getGradeAsPercentage(GradeMapping gradeMapping, String mapFilter) {
+    if (enteredGrades == null) {
+      return autoCalculatedGrade;
+    } else if (!enteredGrades.containsKey(mapFilter)) {
       return this.autoCalculatedGrade;
     } else {
-      return getCourseGrade().getGradebook().getSelectedGradeMapping().getValue(enteredGrade);
+      return gradeMapping.getValue(enteredGrades.get(mapFilter));
     }
   }
 
@@ -137,14 +147,52 @@ public class CourseGradeRecord extends AbstractGradeRecord {
     return (CourseGrade) super.getGradableObject();
   }
 
-  /** @return Returns the enteredGrade. */
+  /** @return Returns the 'default' (non-filtered) enteredGrade. */
   public String getEnteredGrade() {
-    return this.enteredGrade;
+    return getEnteredGrade(null);
   }
 
-  /** @param enteredGrade The enteredGrade to set. */
+  /** @return Returns a specific enteredGrade. */
+  public String getEnteredGrade(String mapFilter) {
+    if (mapFilter == null) {
+      // hibernate map doesn't allow null keys, so a null filter should be the default
+      // (non-filtered)
+      mapFilter = getCourseGrade().getDefaultEnteredGradesFilter();
+    }
+    if (enteredGrades != null) {
+      if (enteredGrades.containsKey(mapFilter)) {
+        return enteredGrades.get(mapFilter);
+      }
+    }
+    return null;
+  }
+
+  /** @return Returns the enteredGrades map */
+  public Map<String, String> getEnteredGrades() {
+    return this.enteredGrades;
+  }
+
+  /** @param enteredGrade set the 'default' (non-filtered) enteredGrade. */
   public void setEnteredGrade(final String enteredGrade) {
-    this.enteredGrade = enteredGrade;
+    setEnteredGrade(null, enteredGrade);
+  }
+
+  /** @param enteredGrade The specific enteredGrade to set. */
+  public void setEnteredGrade(String mapFilter, String enteredGrade) {
+    if (mapFilter == null) {
+      // hibernate map doesn't allow null keys, so a null filter should be the default
+      // (non-filtered)
+      mapFilter = getCourseGrade().getDefaultEnteredGradesFilter();
+    }
+    if (enteredGrades == null) {
+      enteredGrades = new HashMap();
+    }
+    enteredGrades.put(mapFilter, enteredGrade);
+  }
+
+  /** @param enteredGrades The map of enteredGrades to set. */
+  public void setEnteredGrades(Map<String, String> enteredGrades) {
+    this.enteredGrades = enteredGrades;
   }
 
   /** @return Returns the autoCalculatedGrade. */
@@ -159,13 +207,14 @@ public class CourseGradeRecord extends AbstractGradeRecord {
 
   /** @return Returns the displayGrade. */
   public String getDisplayGrade() {
-    if (this.enteredGrade != null) {
-      return this.enteredGrade;
+    return getDisplayGrade(getCourseGrade().getGradebook().getSelectedGradeMapping(), null);
+  }
+
+  public String getDisplayGrade(GradeMapping gradeMapping, String mapFilter) {
+    if (enteredGrades != null && enteredGrades.containsKey(mapFilter)) {
+      return enteredGrades.get(mapFilter);
     } else {
-      return getCourseGrade()
-          .getGradebook()
-          .getSelectedGradeMapping()
-          .getMappedGrade(this.autoCalculatedGrade);
+      return gradeMapping.getMappedGrade(autoCalculatedGrade);
     }
   }
 

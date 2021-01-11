@@ -93,7 +93,18 @@ public class InstructorGradeSummaryGradesPanel extends BasePanel {
 
     final CourseGradeFormatter courseGradeFormatter =
         new CourseGradeFormatter(
-            gradebook, userRole, isCourseGradeVisible, gradebook.isCoursePointsDisplayed(), true);
+            gradebook,
+            userRole,
+            isCourseGradeVisible,
+            gradebook.isCoursePointsDisplayed(),
+            true,
+            false);
+
+    // need multiple grade display but don't need names as we don't show schemas here
+    final Map<String, String> filterList = new HashMap();
+    for (String filter : this.businessService.getSchemeRosterMap(userId).keySet()) {
+      filterList.put(filter, null);
+    }
 
     // TODO catch if this is null, the get(0) will throw an exception
     // TODO also catch the GbException
@@ -158,7 +169,9 @@ public class InstructorGradeSummaryGradesPanel extends BasePanel {
     final CourseGrade courseGrade = this.businessService.getCourseGrade(userId);
 
     addOrReplace(
-        new Label("courseGrade", courseGradeFormatter.format(courseGrade))
+        new Label(
+                "courseGrade",
+                courseGradeFormatter.format(courseGrade, filterList, true, true, true, false))
             .setEscapeModelStrings(false));
 
     addOrReplace(

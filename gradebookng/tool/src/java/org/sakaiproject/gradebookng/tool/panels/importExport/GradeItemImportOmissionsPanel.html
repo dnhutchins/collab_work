@@ -46,6 +46,52 @@
                         </div>
                     </div>
                 </div>
+                <div wicket:id="unknownSchemasContainer">
+                    <div class="panel panel-default">
+                        <div class="panel-heading" role="tab" id="unknownSchemasHeader">
+                            <h3 class="panel-title">
+                                <a role="button" data-toggle="collapse" href="#unknownSchemas" aria-expanded="false" aria-controls="unknownSchemas">
+                                    <wicket:message wicket:id="unknownSchemasHeader">{0} grading schemas could not be found in the Gradebook</wicket:message>
+                                </a>
+                            </h3>
+                        </div>
+                        <div id="unknownSchemas" class="panel-collapse collapse" role="tabpanel" aria-labelledby="unknownSchemasHeader">
+                            <div class="panel-body">
+                                <p class="sak-banner-info">
+                                    <wicket:message wicket:id="unknownSchemasInfo">Grade overrides for these schemas will not be imported.</wicket:message>
+                                </p>
+                                <ul id="unknownSchemasContent">
+                                    <li wicket:id="unknownSchemas">
+                                        <span wicket:id="unknownSchema">LetterGradeMapping</span>
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div wicket:id="invalidOverridesContainer">
+                    <div class="panel panel-default">
+                        <div class="panel-heading" role="tab" id="invalidOverridesHeader">
+                            <h3 class="panel-title">
+                                <a role="button" data-toggle="collapse" href="#invalidOverrides" aria-expanded="false" aria-controls="invalidOverrides">
+                                    <wicket:message wicket:id="invalidOverridesHeader">{0} imported grading schemas have invalid grade values</wicket:message>
+                                </a>
+                            </h3>
+                        </div>
+                        <div id="invalidOverrides" class="panel-collapse collapse" role="tabpanel" aria-labelledby="invalidOverridesHeader">
+                            <div class="panel-body">
+                                <p class="sak-banner-info">
+                                    <wicket:message wicket:id="invalidOverridesInfo">The invalid override values will not be imported.</wicket:message>
+                                </p>
+                                <ul id="invalidOverridesContent">
+                                    <li wicket:id="invalidOverrides">
+                                        <span wicket:id="invalidOverride">LetterGradeMapping</span>
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
             </div>
         </wicket:panel>
     </body>

@@ -55,6 +55,7 @@ import org.sakaiproject.gradebookng.business.importExport.CommentValidator;
 import org.sakaiproject.gradebookng.business.importExport.GradeValidationReport;
 import org.sakaiproject.gradebookng.business.importExport.GradeValidator;
 import org.sakaiproject.gradebookng.business.importExport.HeadingValidationReport;
+import org.sakaiproject.gradebookng.business.importExport.OverrideSchemaReport;
 import org.sakaiproject.gradebookng.business.importExport.UserIdentificationReport;
 import org.sakaiproject.gradebookng.business.model.GbGradeInfo;
 import org.sakaiproject.gradebookng.business.model.GbStudentGradeInfo;
@@ -66,10 +67,14 @@ import org.sakaiproject.gradebookng.business.model.ImportedSpreadsheetWrapper;
 import org.sakaiproject.gradebookng.business.model.ProcessedGradeItem;
 import org.sakaiproject.gradebookng.business.model.ProcessedGradeItem.Status;
 import org.sakaiproject.gradebookng.business.model.ProcessedGradeItemDetail;
+import org.sakaiproject.gradebookng.business.model.ProcessedOverrideGrade;
+import org.sakaiproject.gradebookng.business.model.ProcessedOverrideSchema;
 import org.sakaiproject.gradebookng.tool.model.AssignmentStudentGradeInfo;
 import org.sakaiproject.gradebookng.tool.model.ImportWizardModel;
 import org.sakaiproject.gradebookng.tool.pages.ImportExportPage;
 import org.sakaiproject.service.gradebook.shared.Assignment;
+import org.sakaiproject.service.gradebook.shared.CourseGrade;
+import org.sakaiproject.tool.gradebook.GradeMapping;
 import org.sakaiproject.util.ResourceLoader;
 
 /** Helper to handling parsing and processing of an imported gradebook file */
@@ -85,6 +90,7 @@ public class ImportGradesHelper {
       Pattern.compile("([^\\[]+)(\\[(\\d+([\\.,]\\d+)?)\\])?");
   static final Pattern COMMENT_PATTERN = Pattern.compile("\\* (.+)");
   static final Pattern IGNORE_PATTERN = Pattern.compile("(\\#.+)");
+  static final Pattern GRADE_OVERRIDE_PATTERN = Pattern.compile("(\\^ *(.*))");
 
   // list of mimetypes for each category. Must be compatible with the parser
   public static final String[] XLS_MIME_TYPES = {
@@ -356,6 +362,10 @@ public class ImportGradesHelper {
           }
           row.getCellMap().put(columnTitle, cell);
           break;
+        case GRADE_OVERRIDE:
+          cell.setScore(lineVal);
+          row.getCellMap().put(columnTitle, cell);
+          break;
         case COMMENTS:
           cell.setComment(lineVal);
           row.getCellMap().put(columnTitle, cell);
@@ -483,9 +493,13 @@ public class ImportGradesHelper {
     final List<GbStudentGradeInfo> grades =
         businessService.buildGradeMatrixForImportExport(assignments, null);
 
-    // process file
+    // process file's grades
     List<ProcessedGradeItem> processedGradeItems =
         processImportedGrades(spreadsheetWrapper, assignments, grades);
+
+    // load in grade overrides
+    List<ProcessedOverrideSchema> processedGradeOverrides =
+        processImportedGradeOverrides(spreadsheetWrapper, businessService);
 
     // If the file has orphaned comment columns, tell the user now
     SortedSet<String> orphanedCommentColumns = headingReport.getOrphanedCommentHeadings();
@@ -502,7 +516,9 @@ public class ImportGradesHelper {
     }
 
     // if empty there are no grade columns, tell the user now
-    if (processedGradeItems.isEmpty() && !userReport.getIdentifiedUsers().isEmpty()) {
+    if (processedGradeItems.isEmpty()
+        && processedGradeOverrides.isEmpty()
+        && !userReport.getIdentifiedUsers().isEmpty()) {
       hasValidationErrors = true;
       sourcePanel.error(MessageHelper.getString("importExport.error.noValidGrades"));
     }
@@ -516,8 +532,15 @@ public class ImportGradesHelper {
         break;
       }
     }
+    for (ProcessedOverrideSchema pos : processedGradeOverrides) {
+      if (pos.getStatus() == ProcessedGradeItem.Status.UPDATE) {
+        hasChanges = true;
+        break;
+      }
+    }
 
-    if ((!hasChanges && !processedGradeItems.isEmpty())
+    if (!hasChanges
+        && (!processedGradeItems.isEmpty() || !processedGradeOverrides.isEmpty())
         && !userReport.getIdentifiedUsers().isEmpty()) {
       hasValidationErrors = true;
       sourcePanel.error(MessageHelper.getString("importExport.error.noChanges"));
@@ -536,7 +559,9 @@ public class ImportGradesHelper {
 
     // Setup and return the model
     importWizardModel.setProcessedGradeItems(processedGradeItems);
+    importWizardModel.setProcessedOverrideSchemas(processedGradeOverrides);
     importWizardModel.setUserReport(userReport);
+    importWizardModel.setSchemaReport(spreadsheetWrapper.getSchemaReport());
     return true;
   }
 
@@ -574,7 +599,7 @@ public class ImportGradesHelper {
     for (final ImportedColumn column : spreadsheetWrapper.getColumns()) {
 
       // skip the ignorable columns (ie username, id, any marked for ignore)
-      if (column.isIgnorable()) {
+      if (column.isIgnorable() || column.isCourseGradeOverride()) {
         continue;
       }
 
@@ -668,6 +693,128 @@ public class ImportGradesHelper {
         });
 
     return processedGradeItems;
+  }
+
+  /*
+   * @param spreadsheetWrapper
+   * @param courseGrades
+   * @param usedGradeMappings
+   * @param studentSchemeMap
+   * @return
+   */
+  public static List<ProcessedOverrideSchema> processImportedGradeOverrides(
+      final ImportedSpreadsheetWrapper spreadsheetWrapper,
+      final GradebookNgBusinessService businessService) {
+
+    List<ProcessedOverrideSchema> processedOverrides = new ArrayList<ProcessedOverrideSchema>();
+
+    // set up error reporting
+    OverrideSchemaReport schemaReport = spreadsheetWrapper.getSchemaReport();
+
+    final Map<String, GradeMapping> usedGradeMappings = businessService.getUsedGradeMappings();
+    final Map<String, List<String>> studentSchemeMap =
+        businessService.getStudentGradingSchemesMap();
+
+    // get course grades
+    final Map<String, CourseGrade> courseGrades =
+        businessService.getCourseGrades(
+            new ArrayList<String>(studentSchemeMap.keySet()), usedGradeMappings);
+
+    // for every column, setup the data
+    for (final ImportedColumn column : spreadsheetWrapper.getColumns()) {
+      // skip non-override columns
+      if (!column.isCourseGradeOverride()) {
+        continue;
+      }
+
+      final String columnTitle = StringUtils.trim(column.getColumnTitle());
+
+      // check that mapping exists in gradebook, if not skip it
+      if (!usedGradeMappings.containsKey(columnTitle)) {
+        schemaReport.addUnknownSchema(columnTitle);
+        continue;
+      }
+
+      // set up data for the column (schema)
+      Status status = Status.SKIP;
+
+      final ProcessedOverrideSchema pos = new ProcessedOverrideSchema();
+      pos.setSchemaUid(columnTitle);
+      pos.setSchemaName(usedGradeMappings.get(columnTitle).getName());
+
+      // list of individual overrides (cell values)
+      final List<ProcessedOverrideGrade> pogs = new ArrayList<ProcessedOverrideGrade>();
+
+      final GradeMapping columnGradeMapping = usedGradeMappings.get(columnTitle);
+
+      for (final ImportedRow row : spreadsheetWrapper.getRows()) {
+        final ImportedCell cell = row.getCellMap().get(columnTitle);
+        final String studentUid = row.getStudentUuid();
+
+        if (cell != null) {
+          if (cell.getScore() != null) { // no point in storing null grades
+            String rowGrade = cell.getScore();
+
+            // check that imported override exists in mapping
+            boolean validGrade = false;
+            for (final String schemeGrade : columnGradeMapping.getGrades()) {
+              if (StringUtils.equalsIgnoreCase(schemeGrade, cell.getScore())) {
+                rowGrade = schemeGrade; // ensure proper case
+                validGrade = true;
+                break;
+              }
+            }
+
+            if (!validGrade) {
+              schemaReport.addSchemaWithInvalidGrades(columnTitle);
+              log.debug(
+                  "grade '" + cell.getScore() + "' not found in grade mapping for " + columnTitle);
+            }
+
+            // check that student is even linked to selected mapping within gradebook
+            boolean validScheme = true;
+            if (studentSchemeMap.containsKey(studentUid)) {
+              if (!studentSchemeMap.get(studentUid).contains(columnTitle)) {
+                validScheme = false;
+              }
+            } else {
+              validScheme = false;
+            }
+
+            if (!validScheme) {
+              // is this case worth an on-screen warning? probably not
+              log.debug("grade '" + studentUid + "' not linked to grade mapping " + columnTitle);
+            }
+
+            // diff checking
+            if (validScheme && validGrade) {
+              if (courseGrades.get(studentUid) != null) {
+                final String existingOverride =
+                    courseGrades.get(studentUid).getEnteredGrade(columnTitle);
+
+                if (!StringUtils.equals(existingOverride, rowGrade)) {
+                  // update column status
+                  status = Status.UPDATE;
+
+                  // add individual override to list of overides
+                  ProcessedOverrideGrade pog = new ProcessedOverrideGrade();
+                  pog.setStudentUid(studentUid);
+                  pog.setGrade(rowGrade);
+                  pogs.add(pog);
+                }
+              }
+            }
+          }
+        }
+      }
+
+      // update the list
+      pos.setProcessedOverrideGrades(pogs);
+      pos.setStatus(status);
+      processedOverrides.add(pos);
+    }
+
+    return processedOverrides;
   }
 
   /**
@@ -905,6 +1052,13 @@ public class ImportGradesHelper {
     if (m.matches()) {
       column.setColumnTitle(StringUtils.trimToNull(m.group(1)));
       column.setType(ImportedColumn.Type.COMMENTS);
+      return column;
+    }
+
+    m = GRADE_OVERRIDE_PATTERN.matcher(headerValue);
+    if (m.matches()) {
+      column.setColumnTitle(m.group(2));
+      column.setType(ImportedColumn.Type.GRADE_OVERRIDE);
       return column;
     }
 

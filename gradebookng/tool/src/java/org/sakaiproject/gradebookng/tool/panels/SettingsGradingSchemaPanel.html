@@ -25,6 +25,12 @@
 								<select wicket:id="type" id="gradingschemaType" class="select">
 									<option>Letter Grade</option>
 								</select>
+								<div wicket:id="updateDefaultSchemaWrap" style="margin-left: 10px;">
+									<input type="checkbox" id="updateDefaultSchemaCheck" wicket:id="updateDefaultSchemaCheck"/>
+									<label for="updateDefaultSchemaCheck" style="font-weight: normal;">
+										<wicket:message key="settingspage.gradingschema.updatedefaultschema" />
+									</label>
+								</div>
 							</div>
 							
 							<!--  message about duplicates -->
@@ -32,6 +38,7 @@
 						
 							<!--  schema table -->
 							<div wicket:id="schemaWrap">
+								<p><span style="font-weight: bold;">Used by: </span><span wicket:id="schemaRosterList">LetterGradeMapping</span></p>
 								<table class="table table-striped table-bordered table-hover" style="width: auto;" id="table-grading-schema">
 									<thead>
 									<tr>

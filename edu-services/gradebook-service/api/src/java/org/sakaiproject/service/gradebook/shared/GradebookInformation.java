@@ -17,6 +17,7 @@ import java.io.Serializable;
 import java.util.List;
 import java.util.Map;
 import lombok.Data;
+import org.apache.commons.lang3.StringUtils;
 
 /** Represents the settings for the gradebook */
 @Data
@@ -42,6 +43,8 @@ public class GradebookInformation implements Serializable {
 
   private List<CategoryDefinition> categories;
 
+  private String defaultCourseGradeOverrideFilter;
+
   /** The name of the grading scale, e.g. Pass / Not Pass */
   private String gradeScale;
 
@@ -62,4 +65,24 @@ public class GradebookInformation implements Serializable {
 
   /** Are course grade stats to be shown to students? */
   private boolean courseGradeStatsDisplayed;
+
+  public Map<String, Double> getSelectedGradingScaleBottomPercents() {
+    return this.gradeMappings
+        .stream()
+        .filter(
+            gradeMapping -> StringUtils.equals(gradeMapping.getId(), this.selectedGradeMappingId))
+        .findFirst()
+        .get()
+        .getGradeMap();
+  }
+
+  public void setGradingScaleBottomPercents(
+      String gradingScaleId, Map<String, Double> gradingScaleBottomPercents) {
+    this.gradeMappings
+        .stream()
+        .filter(gradeMapping -> StringUtils.equals(gradeMapping.getId(), gradingScaleId))
+        .findFirst()
+        .get()
+        .setGradeMap(gradingScaleBottomPercents);
+  }
 }

@@ -40,6 +40,7 @@ import org.apache.wicket.model.ResourceModel;
 import org.sakaiproject.gradebookng.business.model.ProcessedGradeItem;
 import org.sakaiproject.gradebookng.business.model.ProcessedGradeItem.Status;
 import org.sakaiproject.gradebookng.business.model.ProcessedGradeItem.Type;
+import org.sakaiproject.gradebookng.business.model.ProcessedOverrideSchema;
 import org.sakaiproject.gradebookng.tool.component.GbStyle;
 import org.sakaiproject.gradebookng.tool.component.GbStyleableWebMarkupContainer;
 import org.sakaiproject.gradebookng.tool.model.ImportWizardModel;
@@ -57,6 +58,7 @@ public class GradeItemImportSelectionStep extends BasePanel {
 
   // a count of the items that can be selected
   private int selectableItems = 0;
+  private int selectableOverrides = 0;
 
   // flag indicating if the 'N/A / no changes' items are hidden
   private boolean naHidden = false;
@@ -77,12 +79,20 @@ public class GradeItemImportSelectionStep extends BasePanel {
     // unpack model
     final ImportWizardModel importWizardModel = this.model.getObject();
 
-    // get the count of items that are selectable
+    // get the counts of items/overrides that are selectable
     GradeItemImportSelectionStep.this.selectableItems =
         importWizardModel
             .getProcessedGradeItems()
             .stream()
             .filter(item -> item.getStatus() != Status.SKIP && item.getStatus() != Status.EXTERNAL)
+            .collect(Collectors.toList())
+            .size();
+
+    GradeItemImportSelectionStep.this.selectableOverrides =
+        importWizardModel
+            .getProcessedOverrideSchemas()
+            .stream()
+            .filter(pos -> pos.getStatus() != Status.SKIP)
             .collect(Collectors.toList())
             .size();
 
@@ -98,7 +108,8 @@ public class GradeItemImportSelectionStep extends BasePanel {
           @Override
           public boolean isVisible() {
             return GradeItemImportSelectionStep.this.naHidden
-                && (GradeItemImportSelectionStep.this.selectableItems == 0);
+                && (GradeItemImportSelectionStep.this.selectableItems == 0)
+                && (GradeItemImportSelectionStep.this.selectableOverrides == 0);
           }
         };
     allHiddenLabel.setOutputMarkupPlaceholderTag(true);
@@ -130,7 +141,8 @@ public class GradeItemImportSelectionStep extends BasePanel {
             // toggle elements
             target.appendJavaScript("$('.no_changes').toggle();");
             target.appendJavaScript("$('.external').toggle();");
-            if (GradeItemImportSelectionStep.this.selectableItems == 0) {
+            if (GradeItemImportSelectionStep.this.selectableItems == 0
+                && GradeItemImportSelectionStep.this.selectableOverrides == 0) {
               target.appendJavaScript("$('.selection_form').toggle();");
               // TODO show a message
             }
@@ -146,6 +158,9 @@ public class GradeItemImportSelectionStep extends BasePanel {
     final List<ProcessedGradeItem> gradeItems = filterListByType(allItems, Type.GB_ITEM);
     final Map<String, ProcessedGradeItem> commentMap = createCommentMap(allItems);
     final Map<String, ProcessedGradeItem> gradeItemMap = createGradeItemMap(allItems);
+
+    final List<ProcessedOverrideSchema> overrideSchemas =
+        importWizardModel.getProcessedOverrideSchemas();
 
     final Form<?> form = new Form("form");
     add(form);
@@ -198,11 +213,17 @@ public class GradeItemImportSelectionStep extends BasePanel {
                         .filter(item -> item.isSelected())
                         .collect(Collectors.toList()),
                     Type.COMMENT);
+            final List<ProcessedOverrideSchema> selectedOverrideSchemas =
+                overrideSchemas
+                    .stream()
+                    .filter(schema -> schema.isSelected())
+                    .collect(Collectors.toList());
 
             log.debug("Selected grade items: {}", selectedGradeItems.size());
             log.debug("Selected grade items: {}", selectedGradeItems);
             log.debug("Selected comment items: {}", selectedCommentItems.size());
             log.debug("Selected comment items: {}", selectedCommentItems);
+            log.debug("Selected override schemas: " + selectedOverrideSchemas.size());
 
             // combine the two lists. since comments can be toggled independently, the
             // selectedGradeItems may not contain the item we need to update
@@ -212,51 +233,59 @@ public class GradeItemImportSelectionStep extends BasePanel {
             itemsToProcess.addAll(selectedGradeItems);
             itemsToProcess.addAll(selectedCommentItems);
 
+            // panel with which to repaint later
+            Component newPanel = null;
+
             // this has an odd model so we need to have the validation in the onSubmit.
             final ImportExportPage page = (ImportExportPage) getPage();
-            if (itemsToProcess.isEmpty()) {
-              error(getString("importExport.selection.noneselected"));
-              page.updateFeedback(target);
-              return;
-            }
 
             // clear any previous errors
             page.clearFeedback();
             page.updateFeedback(target);
 
-            // Process the selected items into the create/update lists
-            // Note that create and modify can only be for gb items - even if comments are
-            // Status.NEW they are handled as part of
-            // the corresponding gb item data import
-            final List<ProcessedGradeItem> itemsToCreate =
-                filterListByType(filterListByStatus(itemsToProcess, Status.NEW), Type.GB_ITEM);
-            final List<ProcessedGradeItem> itemsToUpdate =
-                filterListByStatus(itemsToProcess, Status.UPDATE);
-            final List<ProcessedGradeItem> itemsToModify =
-                filterListByType(filterListByStatus(itemsToProcess, Status.MODIFIED), Type.GB_ITEM);
-
-            log.debug("Items to create: {}", itemsToCreate.size());
-            log.debug("Items to update: {}", itemsToUpdate.size());
-            log.debug("Items to modify: {}", itemsToModify.size());
-
-            // set data for next page
-            importWizardModel.setItemsToCreate(itemsToCreate);
-            importWizardModel.setItemsToUpdate(itemsToUpdate);
-            importWizardModel.setItemsToModify(itemsToModify);
-            importWizardModel.getAssignmentsToCreate().keySet().retainAll(itemsToCreate);
-
-            // create those that need to be created. When finished all, continue.
-            Component newPanel;
-            if (itemsToCreate.size() > 0) {
-              importWizardModel.setStep(1);
-              importWizardModel.setTotalSteps(itemsToCreate.size());
-              newPanel =
-                  new CreateGradeItemStep(
-                      GradeItemImportSelectionStep.this.panelId, Model.of(importWizardModel));
+            if (itemsToProcess.isEmpty() && selectedOverrideSchemas.size() == 0) {
+              // nothing selected, error
+              error(getString("importExport.selection.noneselected"));
+              page.updateFeedback(target);
+              return;
             } else {
-              newPanel =
-                  new GradeImportConfirmationStep(
-                      GradeItemImportSelectionStep.this.panelId, Model.of(importWizardModel));
+              // Process the selected items into the create/update lists
+              // Note that create and modify can only be for gb items - even if comments are
+              // Status.NEW they are handled as part of
+              // the corresponding gb item data import
+              final List<ProcessedGradeItem> itemsToCreate =
+                  filterListByType(filterListByStatus(itemsToProcess, Status.NEW), Type.GB_ITEM);
+              final List<ProcessedGradeItem> itemsToUpdate =
+                  filterListByStatus(itemsToProcess, Status.UPDATE);
+              final List<ProcessedGradeItem> itemsToModify =
+                  filterListByType(
+                      filterListByStatus(itemsToProcess, Status.MODIFIED), Type.GB_ITEM);
+
+              log.debug("Items to create: {}", itemsToCreate.size());
+              log.debug("Items to update: {}", itemsToUpdate.size());
+              log.debug("Items to modify: {}", itemsToModify.size());
+
+              // set data for next page
+              importWizardModel.setItemsToCreate(itemsToCreate);
+              importWizardModel.setItemsToUpdate(itemsToUpdate);
+              importWizardModel.setItemsToModify(itemsToModify);
+              importWizardModel.getAssignmentsToCreate().keySet().retainAll(itemsToCreate);
+
+              // Process the selected overrides
+              importWizardModel.setSelectedOverrideSchemas(selectedOverrideSchemas);
+
+              // create those that need to be created. When finished all, continue.
+              if (itemsToCreate.size() > 0) {
+                importWizardModel.setStep(1);
+                importWizardModel.setTotalSteps(itemsToCreate.size());
+                newPanel =
+                    new CreateGradeItemStep(
+                        GradeItemImportSelectionStep.this.panelId, Model.of(importWizardModel));
+              } else {
+                newPanel =
+                    new GradeImportConfirmationStep(
+                        GradeItemImportSelectionStep.this.panelId, Model.of(importWizardModel));
+              }
             }
 
             // AJAX the new panel into place
@@ -401,7 +430,86 @@ public class GradeItemImportSelectionStep extends BasePanel {
         };
 
     itemList.setReuseItems(true);
-    form.add(itemList);
+
+    final WebMarkupContainer itemWrapper =
+        new WebMarkupContainer("item_import_wrap") {
+          private static final long serialVersionUID = 1L;
+
+          @Override
+          public boolean isVisible() {
+            return (importWizardModel.getProcessedGradeItems().size() > 0);
+          }
+        };
+    itemWrapper.add(itemList);
+
+    // course grade override table
+    final ListView<ProcessedOverrideSchema> overrideList =
+        new ListView<ProcessedOverrideSchema>("overrides", overrideSchemas) {
+          private static final long serialVersionUID = 1L;
+
+          @Override
+          protected void populateItem(final ListItem<ProcessedOverrideSchema> override) {
+
+            final ProcessedOverrideSchema importedOverride = override.getModelObject();
+
+            // set up wrapper
+            final GbStyleableWebMarkupContainer overrideWrap =
+                new GbStyleableWebMarkupContainer("override");
+            overrideWrap.addStyle(GbStyle.GB_ITEM);
+
+            // render the override row
+            final AjaxCheckBox overrideCheckbox =
+                new AjaxCheckBox(
+                    "checkbox", new PropertyModel<Boolean>(importedOverride, "selected")) {
+                  private static final long serialVersionUID = 1L;
+
+                  @Override
+                  protected void onUpdate(final AjaxRequestTarget target) {
+                    if (importedOverride.isSelected()) {
+                      overrideWrap.addStyle(GbStyle.SELECTED);
+                    } else {
+                      overrideWrap.removeStyle(GbStyle.SELECTED);
+                    }
+                    overrideWrap.style();
+                    target.add(overrideWrap);
+                  }
+                };
+            final Label overrideName = new Label("overrideName", importedOverride.getSchemaName());
+            final Label overrideStatus =
+                new Label(
+                    "overrideStatus",
+                    new ResourceModel(
+                        "importExport.status." + importedOverride.getStatus().name()));
+
+            overrideWrap.add(overrideCheckbox);
+            overrideWrap.add(overrideName);
+            overrideWrap.add(overrideStatus);
+            override.add(overrideWrap);
+
+            // no-changes styling
+            if (importedOverride.getStatus() == Status.SKIP) {
+              overrideCheckbox.setVisible(false);
+              overrideWrap.addStyle(GbStyle.NO_CHANGES);
+            }
+            overrideWrap.style();
+          }
+        };
+
+    overrideList.setReuseItems(true);
+
+    final WebMarkupContainer overrideWrapper =
+        new WebMarkupContainer("override_import_wrap") {
+          private static final long serialVersionUID = 1L;
+
+          @Override
+          public boolean isVisible() {
+            return (importWizardModel.getProcessedOverrideSchemas().size() > 0);
+          }
+        };
+    overrideWrapper.add(overrideList);
+
+    form.add(itemWrapper);
+    form.add(overrideWrapper);
   }
 
   /**

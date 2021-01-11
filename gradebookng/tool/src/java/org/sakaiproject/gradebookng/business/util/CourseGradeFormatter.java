@@ -14,7 +14,9 @@
 package org.sakaiproject.gradebookng.business.util;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.wicket.model.StringResourceModel;
 import org.sakaiproject.gradebookng.business.GbCategoryType;
@@ -34,6 +36,7 @@ public class CourseGradeFormatter {
   private final boolean isCourseGradeVisible;
   private final boolean showPoints;
   private final boolean showOverride;
+  private final boolean showGradeSchema;
 
   /**
    * Constructor to initialise the data
@@ -52,13 +55,25 @@ public class CourseGradeFormatter {
       final GbRole currentUserRole,
       final boolean isCourseGradeVisible,
       final boolean showPoints,
-      final boolean showOverride) {
+      final boolean showOverride,
+      final boolean showGradeSchema) {
 
     this.gradebook = gradebook;
     this.currentUserRole = currentUserRole;
     this.isCourseGradeVisible = isCourseGradeVisible;
     this.showPoints = showPoints;
     this.showOverride = showOverride;
+    this.showGradeSchema = showGradeSchema;
+  }
+
+  // legacy constructor for single non-filtered override
+  public CourseGradeFormatter(
+      final Gradebook gradebook,
+      final GbRole currentUserRole,
+      final boolean isCourseGradeVisible,
+      final boolean showPoints,
+      final boolean showOverride) {
+    this(gradebook, currentUserRole, isCourseGradeVisible, showPoints, showOverride, false);
   }
 
   /**
@@ -68,21 +83,46 @@ public class CourseGradeFormatter {
    * @return the formatted display string
    */
   public String format(final CourseGrade courseGrade) {
+    return format(courseGrade, null, true, true, false, false);
+  }
 
+  public String format(final CourseGrade courseGrade, final Map<String, String> filters) {
+    return format(courseGrade, filters, true, true, false, false);
+  }
+
+  public String format(
+      final CourseGrade courseGrade,
+      final Map<String, String> filters,
+      final boolean showLetter,
+      final boolean showPercent) {
+    return format(courseGrade, filters, showLetter, showPercent, false, false);
+  }
+
+  public String format(
+      final CourseGrade courseGrade,
+      Map<String, String> filters,
+      final boolean showLetter,
+      final boolean showPercent,
+      final boolean addStyling,
+      final boolean multiLine) {
     String rval = null;
+
+    if (filters == null) {
+      filters = new HashMap();
+    }
 
     // something has gone wrong and there's no course grade!
     if (courseGrade == null) {
       rval = MessageHelper.getString("coursegrade.display.none");
       // instructor, can view
     } else if (this.currentUserRole == GbRole.INSTRUCTOR) {
-      rval = build(courseGrade);
+      rval = build(courseGrade, filters, showLetter, showPercent, addStyling, multiLine);
       // TA, permission check
     } else if (this.currentUserRole == GbRole.TA) {
       if (!this.isCourseGradeVisible) {
         rval = MessageHelper.getString("label.coursegrade.nopermission");
       } else {
-        rval = build(courseGrade);
+        rval = build(courseGrade, filters, showLetter, showPercent, addStyling, multiLine);
       }
       // student, check if course grade released, and permission check
     } else {
@@ -90,7 +130,7 @@ public class CourseGradeFormatter {
         if (!this.isCourseGradeVisible) {
           rval = MessageHelper.getString("label.coursegrade.nopermission");
         } else {
-          rval = build(courseGrade);
+          rval = build(courseGrade, filters, showLetter, showPercent, addStyling, multiLine);
         }
       } else {
         rval = MessageHelper.getString("label.coursegrade.studentnotreleased");
@@ -111,45 +151,45 @@ public class CourseGradeFormatter {
    *
    * @return formatted string ready for display
    */
-  private String build(final CourseGrade courseGrade) {
+  private String build(
+      final CourseGrade courseGrade,
+      final Map<String, String> filters,
+      final boolean showLetter,
+      final boolean showPercent,
+      final boolean addStyling,
+      final boolean multiLine) {
     final List<String> parts = new ArrayList<>();
 
-    // letter grade
-    String letterGrade = null;
-    if (this.showOverride && StringUtils.isNotBlank(courseGrade.getEnteredGrade())) {
-      letterGrade = courseGrade.getEnteredGrade();
-    } else {
-      letterGrade = courseGrade.getMappedGrade();
-    }
-
-    if (StringUtils.isNotBlank(letterGrade)
-        && (this.gradebook.isCourseLetterGradeDisplayed() || shouldDisplayFullCourseGrade())) {
-      parts.add(letterGrade);
-    }
-
-    // percentage
-    // not shown in final grade mode
-    final String calculatedGrade =
-        FormatHelper.formatStringAsPercentage(courseGrade.getCalculatedGrade());
-
-    if (StringUtils.isNotBlank(calculatedGrade)
-        && (this.gradebook.isCourseAverageDisplayed() || shouldDisplayFullCourseGrade())) {
-      if (parts.isEmpty()) {
-        parts.add(
-            new StringResourceModel(
-                    "coursegrade.display.percentage-first", null, new Object[] {calculatedGrade})
-                .getString());
-      } else {
-        parts.add(
-            new StringResourceModel(
-                    "coursegrade.display.percentage-second", null, new Object[] {calculatedGrade})
-                .getString());
+    // letter grade / calculated percent
+    String letterGradeDisplay = null;
+    if (filters.size() > 0) {
+      List<String> multiStringList = new ArrayList();
+      boolean allEmpty = true;
+      for (String filterId : filters.keySet()) {
+        final String mappedGrade =
+            buildMappedGrade(
+                courseGrade, filterId, filters.get(filterId), showLetter, showPercent, addStyling);
+        if (StringUtils.isNotEmpty(mappedGrade)) {
+          multiStringList.add(mappedGrade);
+          allEmpty = false;
+        } else {
+          multiStringList.add(MessageHelper.getString("coursegrade.display.none"));
+        }
       }
+      if (!allEmpty)
+        letterGradeDisplay =
+            StringUtils.join(multiStringList, this.getGradeSeparator(this.showGradeSchema));
+    } else {
+      letterGradeDisplay =
+          buildMappedGrade(courseGrade, null, null, showLetter, showPercent, addStyling);
     }
+
+    if (StringUtils.isNotEmpty(letterGradeDisplay)) parts.add(letterGradeDisplay);
 
     // requested points
+    final List<String> scoreParts = new ArrayList<>();
     if (this.showPoints) {
-
+      String pointsDisplay = null;
       // don't display points for weighted category type
       final GbCategoryType categoryType = GbCategoryType.valueOf(this.gradebook.getCategory_type());
       if (categoryType != GbCategoryType.WEIGHTED_CATEGORY) {
@@ -166,38 +206,146 @@ public class CourseGradeFormatter {
         // if instructor, show the points if requested
         // otherwise check the settings
         if (shouldDisplayFullCourseGrade() || this.gradebook.isCoursePointsDisplayed()) {
-          if (pointsEarned != null && totalPointsPossible != null) {
+          if (pointsEarned != null && totalPointsPossible != null && totalPointsPossible > 0) {
             final String pointsEarnedDisplayString =
                 FormatHelper.formatGradeForDisplay(pointsEarned);
             final String totalPointsPossibleDisplayString =
                 FormatHelper.formatGradeForDisplay(totalPointsPossible);
             if (parts.isEmpty()) {
-              parts.add(
+              pointsDisplay =
                   MessageHelper.getString(
                       "coursegrade.display.points-first",
                       pointsEarnedDisplayString,
-                      totalPointsPossibleDisplayString));
+                      totalPointsPossibleDisplayString);
             } else {
-              parts.add(
-                  MessageHelper.getString(
-                      "coursegrade.display.points-second",
-                      pointsEarnedDisplayString,
-                      totalPointsPossibleDisplayString));
+              if (addStyling) {
+                pointsDisplay =
+                    MessageHelper.getString(
+                        "coursegrade.display.points-styled", pointsEarned, totalPointsPossible);
+              } else {
+                pointsDisplay =
+                    MessageHelper.getString(
+                        "coursegrade.display.points-second", pointsEarned, totalPointsPossible);
+              }
             }
           }
         }
       }
+      if (StringUtils.isNotEmpty(pointsDisplay)) {
+        scoreParts.add(pointsDisplay);
+      }
     }
+
+    // percentage
+    if (showPercent
+        && (this.gradebook.isCourseAverageDisplayed() || shouldDisplayFullCourseGrade())) {
+      String calculatedGrade =
+          FormatHelper.formatStringAsPercentage(courseGrade.getCalculatedGrade());
+
+      if (StringUtils.isNotBlank(calculatedGrade)) {
+        if (parts.isEmpty() && scoreParts.isEmpty()) {
+          scoreParts.add(
+              new StringResourceModel(
+                      "coursegrade.display.percentage-first", null, new Object[] {calculatedGrade})
+                  .getString());
+        } else {
+          if (addStyling) {
+            scoreParts.add(
+                new StringResourceModel(
+                        "coursegrade.display.percentage-styled",
+                        null,
+                        new Object[] {calculatedGrade})
+                    .getString());
+          } else {
+            scoreParts.add(
+                new StringResourceModel(
+                        "coursegrade.display.percentage-second",
+                        null,
+                        new Object[] {calculatedGrade})
+                    .getString());
+          }
+        }
+      }
+    }
+
+    // combine point/percent (always same line)
+    if (!scoreParts.isEmpty()) parts.add(String.join(" ", scoreParts));
 
     // if parts is empty, there are no grades, display a -
     if (parts.isEmpty()) {
       parts.add(MessageHelper.getString("coursegrade.display.none"));
     }
 
-    return String.join(" ", parts);
+    return String.join(this.getPartSeparator(multiLine), parts);
   }
 
   private boolean shouldDisplayFullCourseGrade() {
     return GbRole.INSTRUCTOR.equals(this.currentUserRole) || GbRole.TA.equals(this.currentUserRole);
+  }
+
+  private String buildMappedGrade(
+      final CourseGrade courseGrade,
+      final String filterId,
+      final String filterName,
+      final boolean showLetter,
+      final boolean showPercent,
+      final boolean addStyling) {
+    boolean hasOverride = false;
+
+    // letter grade
+    String letterGrade = null;
+    if (showLetter) {
+      if (this.showOverride && StringUtils.isNotBlank(courseGrade.getEnteredGrade(filterId))) {
+        letterGrade = courseGrade.getEnteredGrade(filterId);
+        hasOverride = true;
+      } else {
+        if (courseGrade.getCalculatedGrade() != null && StringUtils.isNotBlank(filterId)) {
+          // lookup mapped grade value based on calculated grade
+          letterGrade = courseGrade.getMappedGrade(filterId);
+        } else {
+          // return default mapped grade
+          letterGrade = courseGrade.getMappedGrade();
+        }
+      }
+      // if we're showing the scheme but the grade's empty, display a "-"
+      if (showGradeSchema && StringUtils.isBlank(letterGrade)) {
+        letterGrade = "-";
+      }
+    }
+
+    if (StringUtils.isNotBlank(letterGrade)
+        && (this.gradebook.isCourseLetterGradeDisplayed() || shouldDisplayFullCourseGrade())) {
+      if (this.showGradeSchema) {
+        final String filterDisplay =
+            MessageHelper.getString("coursegrade.display.overridefilter", filterName);
+        if (addStyling) {
+          letterGrade +=
+              " " + MessageHelper.getString("coursegrade.display.styledfilter", filterDisplay);
+        } else {
+          letterGrade += " " + filterDisplay;
+        }
+      }
+
+      if (addStyling) {
+        String overrideStyle = "";
+        if (hasOverride) overrideStyle = " class=\"gb-cg-override\"";
+        return MessageHelper.getString(
+            "coursegrade.display.styledletter", overrideStyle, letterGrade);
+      }
+    }
+
+    return letterGrade;
+  }
+
+  // returns either "<br />" or " / "
+  private String getGradeSeparator(final boolean multiLine) {
+    if (multiLine) return MessageHelper.getString("coursegrade.display.separator.line");
+    return " " + MessageHelper.getString("coursegrade.display.separator.grade") + " ";
+  }
+
+  // returns either "<br />" or " "
+  private String getPartSeparator(final boolean multiLine) {
+    if (multiLine) return MessageHelper.getString("coursegrade.display.separator.line");
+    return " ";
   }
 }

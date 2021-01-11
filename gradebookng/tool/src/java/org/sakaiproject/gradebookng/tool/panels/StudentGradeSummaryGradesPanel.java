@@ -101,7 +101,14 @@ public class StudentGradeSummaryGradesPanel extends BasePanel {
             GbRole.STUDENT,
             gradebook.isCourseGradeDisplayed(),
             gradebook.isCoursePointsDisplayed(),
-            true);
+            true,
+            false);
+
+    // need multiple schemas, but don't need the names here
+    final Map<String, String> filterList = new HashMap();
+    for (String filter : this.businessService.getSchemeRosterMap(userId).keySet()) {
+      filterList.put(filter, null);
+    }
 
     // build up table data
     final Map<Long, GbGradeInfo> grades = this.businessService.getGradesForStudent(userId);
@@ -215,7 +222,15 @@ public class StudentGradeSummaryGradesPanel extends BasePanel {
     final CourseGrade courseGrade = this.businessService.getCourseGrade(userId);
 
     courseGradePanel.addOrReplace(
-        new Label("courseGrade", courseGradeFormatter.format(courseGrade))
+        new Label(
+                "courseGrade",
+                courseGradeFormatter.format(
+                    courseGrade,
+                    filterList,
+                    gradebook.isCourseLetterGradeDisplayed(),
+                    true,
+                    true,
+                    false))
             .setEscapeModelStrings(false));
 
     final GbAjaxLink courseGradeStatsLink =

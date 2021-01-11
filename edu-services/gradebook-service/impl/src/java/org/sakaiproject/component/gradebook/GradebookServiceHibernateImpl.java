@@ -46,8 +46,10 @@ import org.hibernate.Query;
 import org.hibernate.Session;
 import org.hibernate.StaleObjectStateException;
 import org.hibernate.criterion.Restrictions;
+import org.sakaiproject.authz.api.AuthzGroupService;
 import org.sakaiproject.authz.cover.SecurityService;
 import org.sakaiproject.component.api.ServerConfigurationService;
+import org.sakaiproject.coursemanagement.api.CourseManagementService;
 import org.sakaiproject.hibernate.HibernateCriterionUtils;
 import org.sakaiproject.rubrics.logic.RubricsService;
 import org.sakaiproject.section.api.coursemanagement.CourseSection;
@@ -89,6 +91,7 @@ import org.sakaiproject.tool.gradebook.GradebookAssignment;
 import org.sakaiproject.tool.gradebook.GradingEvent;
 import org.sakaiproject.tool.gradebook.LetterGradePercentMapping;
 import org.sakaiproject.tool.gradebook.facades.Authz;
+import org.sakaiproject.user.api.UserDirectoryService;
 import org.sakaiproject.util.ResourceLoader;
 import org.springframework.orm.hibernate4.HibernateCallback;
 import org.springframework.orm.hibernate4.HibernateOptimisticLockingFailureException;
@@ -101,6 +104,9 @@ public class GradebookServiceHibernateImpl extends BaseHibernateManager
   private Authz authz;
   private GradebookPermissionService gradebookPermissionService;
   protected SiteService siteService;
+  protected CourseManagementService cmService;
+  protected AuthzGroupService authzGroupService;
+  protected UserDirectoryService userDirectoryService;
 
   @Setter protected ServerConfigurationService serverConfigService;
 
@@ -485,14 +491,9 @@ public class GradebookServiceHibernateImpl extends BaseHibernateManager
     // add in details about the selected one
     final GradeMapping selectedGradeMapping = gradebook.getSelectedGradeMapping();
     if (selectedGradeMapping != null) {
-
       rval.setSelectedGradingScaleUid(selectedGradeMapping.getGradingScale().getUid());
       rval.setSelectedGradeMappingId(Long.toString(selectedGradeMapping.getId()));
 
-      // note that these are not the DEFAULT bottom percents but the configured ones per gradebook
-      Map<String, Double> gradeMap = selectedGradeMapping.getGradeMap();
-      gradeMap = GradeMappingDefinition.sortGradeMapping(gradeMap);
-      rval.setSelectedGradingScaleBottomPercents(gradeMap);
       rval.setGradeScale(selectedGradeMapping.getGradingScale().getName());
     }
 
@@ -3444,9 +3445,14 @@ public class GradebookServiceHibernateImpl extends BaseHibernateManager
   /** {@inheritDoc} */
   @Override
   public List<GradingEvent> getGradingEvents(final String studentId, final long assignmentId) {
+    return getGradingEvents(studentId, assignmentId, null);
+  }
 
+  @Override
+  public List<GradingEvent> getGradingEvents(
+      final String studentId, final long assignmentId, final String eventFilter) {
     if (log.isDebugEnabled()) {
-      log.debug("getGradingEvents called for studentId:" + studentId);
+      log.debug("getGradingEvents called for studentId:" + studentId + ", " + eventFilter);
     }
 
     List<GradingEvent> rval = new ArrayList<>();
@@ -3458,12 +3464,22 @@ public class GradebookServiceHibernateImpl extends BaseHibernateManager
 
     final HibernateCallback<List<GradingEvent>> hc =
         session -> {
-          final Query q =
-              session.createQuery(
-                  "from GradingEvent as ge where ge.studentId=:studentId and ge.gradableObject.id=:assignmentId order by date_graded desc");
-          q.setParameter("studentId", studentId);
-          q.setParameter("assignmentId", assignmentId);
-          return q.list();
+          if (StringUtils.isBlank(eventFilter)) {
+            Query q =
+                session.createQuery(
+                    "from GradingEvent as ge where ge.studentId=:studentId and ge.gradableObject.id=:assignmentId and ge.filter is NULL order by ge.dateGraded");
+            q.setParameter("studentId", studentId);
+            q.setParameter("assignmentId", assignmentId);
+            return q.list();
+          } else {
+            Query q =
+                session.createQuery(
+                    "from GradingEvent as ge where ge.studentId=:studentId and ge.gradableObject.id=:assignmentId and ge.filter=:filter order by ge.dateGraded");
+            q.setParameter("studentId", studentId);
+            q.setParameter("assignmentId", assignmentId);
+            q.setParameter("filter", eventFilter);
+            return q.list();
+          }
         };
 
     rval = getHibernateTemplate().execute(hc);
@@ -3719,25 +3735,28 @@ public class GradebookServiceHibernateImpl extends BaseHibernateManager
   @Override
   public org.sakaiproject.service.gradebook.shared.CourseGrade getCourseGradeForStudent(
       final String gradebookUid, final String userUuid) {
-    return this.getCourseGradeForStudents(gradebookUid, Collections.singletonList(userUuid))
+    return this.getCourseGradeForStudent(gradebookUid, userUuid, null);
+  }
+
+  @Override
+  public org.sakaiproject.service.gradebook.shared.CourseGrade getCourseGradeForStudent(
+      String gradebookUid, String userUuid, Map gradeMappings) {
+    return this.getCourseGradeForStudents(
+            gradebookUid, Collections.singletonList(userUuid), gradeMappings)
         .get(userUuid);
   }
 
   @Override
   public Map<String, org.sakaiproject.service.gradebook.shared.CourseGrade>
       getCourseGradeForStudents(final String gradebookUid, final List<String> userUuids) {
+    return this.getCourseGradeForStudents(gradebookUid, userUuids, null, null);
+  }
 
-    final Map<String, org.sakaiproject.service.gradebook.shared.CourseGrade> rval = new HashMap<>();
-
-    try {
-      final Gradebook gradebook = getGradebook(gradebookUid);
-      final GradeMapping gradeMap = gradebook.getSelectedGradeMapping();
-
-      rval.putAll(this.getCourseGradeForStudents(gradebookUid, userUuids, gradeMap.getGradeMap()));
-    } catch (final Exception e) {
-      log.error("Error in getCourseGradeForStudents", e);
-    }
-    return rval;
+  @Override
+  public Map<String, org.sakaiproject.service.gradebook.shared.CourseGrade>
+      getCourseGradeForStudents(
+          final String gradebookUid, final List<String> userUuids, final Map gradeMappings) {
+    return this.getCourseGradeForStudents(gradebookUid, userUuids, gradeMappings, null);
   }
 
   @Override
@@ -3745,7 +3764,8 @@ public class GradebookServiceHibernateImpl extends BaseHibernateManager
       getCourseGradeForStudents(
           final String gradebookUid,
           final List<String> userUuids,
-          final Map<String, Double> gradeMap) {
+          final Map gradeMappings,
+          final Map<String, Double> singleSchema) {
     final Map<String, org.sakaiproject.service.gradebook.shared.CourseGrade> rval = new HashMap<>();
 
     try {
@@ -3760,13 +3780,15 @@ public class GradebookServiceHibernateImpl extends BaseHibernateManager
       }
 
       final List<GradebookAssignment> assignments = getAssignmentsCounted(gradebook.getId());
+      final GradeMapping defaultGradeMap = gradebook.getSelectedGradeMapping();
+
+      // gradeMap MUST be sorted for the grade mapping to apply correctly
+      final Map<String, Double> sortedGradeMap =
+          (singleSchema == null) ? null : GradeMappingDefinition.sortGradeMapping(singleSchema);
 
       // this takes care of drop/keep scores
       final List<CourseGradeRecord> gradeRecords =
           getPointsEarnedCourseGradeRecords(getCourseGrade(gradebook.getId()), userUuids);
-
-      // gradeMap MUST be sorted for the grade mapping to apply correctly
-      final Map<String, Double> sortedGradeMap = GradeMappingDefinition.sortGradeMapping(gradeMap);
 
       gradeRecords.forEach(
           gr -> {
@@ -3777,7 +3799,7 @@ public class GradebookServiceHibernateImpl extends BaseHibernateManager
             cg.setId(gr.getCourseGrade().getId());
 
             // set entered grade
-            cg.setEnteredGrade(gr.getEnteredGrade());
+            cg.setEnteredGrades(gr.getEnteredGrades());
 
             // set date recorded
             cg.setDateRecorded(gr.getDateRecorded());
@@ -3799,11 +3821,28 @@ public class GradebookServiceHibernateImpl extends BaseHibernateManager
                 calculatedGrade = bd.doubleValue();
               }
 
-              // mapped grade
-              final String mappedGrade =
-                  GradeMapping.getMappedGrade(sortedGradeMap, calculatedGrade);
-              log.debug("calculatedGrade: {} -> mappedGrade: {}", calculatedGrade, mappedGrade);
-              cg.setMappedGrade(mappedGrade);
+              if (singleSchema != null) {
+                // when querying for single-schema, ONLY return one mapped grade from that schema
+                final String mappedGrade =
+                    GradeMapping.getMappedGrade(sortedGradeMap, calculatedGrade);
+                log.debug("calculatedGrade: {} -> mappedGrade: {}", calculatedGrade, mappedGrade);
+                cg.setMappedGrade(mappedGrade);
+              } else {
+                // when not single-schema, return default and filtered mapped grades
+                final String mappedGrade = defaultGradeMap.getMappedGrade(calculatedGrade);
+                cg.setMappedGrade(mappedGrade);
+
+                // additional mapped grades
+                if (gradeMappings != null) {
+                  for (Object filter : gradeMappings.keySet()) {
+                    GradeMapping filterGradeMapping =
+                        (GradeMapping) gradeMappings.get((String) filter);
+
+                    String filterMappedGrade = filterGradeMapping.getMappedGrade(calculatedGrade);
+                    cg.setMappedGrade((String) filter, filterMappedGrade);
+                  }
+                }
+              }
 
               // points
               cg.setPointsEarned(
@@ -3826,6 +3865,11 @@ public class GradebookServiceHibernateImpl extends BaseHibernateManager
   @Override
   public void updateGradebookSettings(
       final String gradebookUid, final GradebookInformation gbInfo) {
+    this.updateGradebookSettings(gradebookUid, gbInfo, false);
+  }
+
+  public void updateGradebookSettings(
+      final String gradebookUid, final GradebookInformation gbInfo, boolean updateSelectedMap) {
     if (gradebookUid == null) {
       throw new IllegalArgumentException("null gradebookUid " + gradebookUid);
     }
@@ -3846,33 +3890,99 @@ public class GradebookServiceHibernateImpl extends BaseHibernateManager
           "There is no gradebook associated with this id: " + gradebookUid);
     }
 
-    final Map<String, Double> bottomPercents = gbInfo.getSelectedGradingScaleBottomPercents();
+    GradebookInformation oldGradebookInformation = getGradebookInformation(gradebookUid);
 
-    // Before we do any work, check if any existing course grade overrides might be left in an
-    // unmappable state
-    final List<CourseGradeRecord> courseGradeOverrides =
-        getHibernateTemplate().execute(session -> getCourseGradeOverrides(gradebook));
-    courseGradeOverrides.forEach(
-        cgr -> {
-          if (!bottomPercents.containsKey(cgr.getEnteredGrade())) {
-            throw new UnmappableCourseGradeOverrideException(
-                "The grading schema could not be updated as it would leave some course grade overrides in an unmappable state.");
-          }
-        });
+    // are we updating the selected grade map?
+    final boolean gbSelectedMapChanged =
+        !StringUtils.equals(
+            oldGradebookInformation.getSelectedGradeMappingId(),
+            gbInfo.getSelectedGradeMappingId());
 
-    // iterate all available grademappings for this gradebook and set the one that we have the ID
-    // and bottomPercents for
+    // iterate all available grademappings for this gradebook and update those that need it
     final Set<GradeMapping> gradeMappings = gradebook.getGradeMappings();
-    gradeMappings.forEach(
-        gradeMapping -> {
-          if (StringUtils.equals(
-              Long.toString(gradeMapping.getId()), gbInfo.getSelectedGradeMappingId())) {
-            gradebook.setSelectedGradeMapping(gradeMapping);
+    boolean foundUnmappableState = false; // used later to throw an exception
+    for (GradeMapping gradeMapping : gradeMappings) {
+      // update the various mapping thresholds
+      updateGradeMapping(
+          gradeMapping.getId(),
+          gbInfo
+              .getGradeMappings()
+              .stream()
+              .filter(
+                  newGradeMapping ->
+                      StringUtils.equals(
+                          Long.toString(gradeMapping.getId()), newGradeMapping.getId()))
+              .findFirst()
+              .get()
+              .getGradeMap());
 
-            // update the map values
-            updateGradeMapping(gradeMapping.getId(), bottomPercents);
+      // if we're attempting to change the gb's selected map, check that no existing entered
+      // overrides will be left in an unmappable state
+      if (updateSelectedMap
+          && gbSelectedMapChanged
+          && StringUtils.equals(
+              Long.toString(gradeMapping.getId()), gbInfo.getSelectedGradeMappingId())) {
+        // get list of enrollmentsets to check
+        final List<String> esetEids = new ArrayList<String>();
+        try {
+          Set<String> providerIds =
+              this.authzGroupService.getProviderIds(
+                  "/site/" + siteService.getSite(gradebookUid).getId());
+          for (String providerId : providerIds) {
+            try {
+              String esetEid = this.cmService.getSection(providerId).getEnrollmentSet().getEid();
+              if (!esetEids.contains(esetEid)) {
+                esetEids.add(esetEid);
+              }
+            } catch (NullPointerException npe) {
+              log.debug(
+                  "caught exception looking up enrollment set for '"
+                      + providerId
+                      + "': "
+                      + npe.getMessage());
+              npe.printStackTrace();
+            }
           }
-        });
+        } catch (Exception e) {
+          foundUnmappableState = true;
+          log.debug("caught exception trying looking up provider ids for site");
+          e.printStackTrace();
+        }
+
+        // get list of course grades
+        List<CourseGradeRecord> courseGradeOverrides =
+            getHibernateTemplate().execute(session -> getCourseGradeOverrides(gradebook));
+        for (CourseGradeRecord cgr : courseGradeOverrides) {
+          if (!gbInfo
+              .getSelectedGradingScaleBottomPercents()
+              .containsKey(cgr.getEnteredGrade(gbInfo.getDefaultCourseGradeOverrideFilter()))) {
+            // prior to multi-roster support, this threw an exception up front. However,
+            // it seems unnecessary to cancel ALL intended edits if the only problem
+            // is that we can't change the default gradebook mapping, so instead we'll
+            // note the failure and throw the exception at the end (after saving changes)
+            boolean isEnrolled = false;
+            try {
+              final String studentEid =
+                  userDirectoryService.getUser(cgr.getStudentId()).getDisplayId();
+              for (String esetEid : esetEids) {
+                if (this.cmService.isEnrolled(studentEid, esetEid)) {
+                  isEnrolled = true;
+                  break;
+                }
+              }
+            } catch (Exception e) {
+              log.debug("caught exception while looking up user " + cgr.getStudentId());
+              e.printStackTrace();
+            }
+            if (!isEnrolled) {
+              foundUnmappableState = true;
+              break;
+            }
+          }
+        }
+        if (!foundUnmappableState) gradebook.setSelectedGradeMapping(gradeMapping);
+      }
+    }
 
     // set grade type, but only if sakai.property is true OR user is admin
     final boolean gradeTypeAvailForNonAdmins =
@@ -4002,6 +4112,12 @@ public class GradebookServiceHibernateImpl extends BaseHibernateManager
 
     // persist
     updateGradebook(gradebook);
+
+    // if we failed to update default scheme earlier
+    if (foundUnmappableState) {
+      throw new UnmappableCourseGradeOverrideException(
+          "The gradebook's default schema could not be changed as it would leave some course grade overrides in an unmappable state.");
+    }
   }
 
   public Authz getAuthz() {
@@ -4029,6 +4145,18 @@ public class GradebookServiceHibernateImpl extends BaseHibernateManager
     return this.siteService;
   }
 
+  public void setCmService(CourseManagementService cmService) {
+    this.cmService = cmService;
+  }
+
+  public void setAuthzGroupService(AuthzGroupService authzGroupService) {
+    this.authzGroupService = authzGroupService;
+  }
+
+  public void setUserDirectoryService(UserDirectoryService userDirectoryService) {
+    this.userDirectoryService = userDirectoryService;
+  }
+
   @Override
   public Set getGradebookGradeMappings(final Long gradebookId) {
     return (Set)
@@ -4053,7 +4181,10 @@ public class GradebookServiceHibernateImpl extends BaseHibernateManager
 
   @Override
   public void updateCourseGradeForStudent(
-      final String gradebookUid, final String studentUuid, final String grade) {
+      final String gradebookUid,
+      final String studentUuid,
+      final String filter,
+      final String grade) {
 
     // must be instructor type person
     if (!currentUserHasEditPerm(gradebookUid)) {
@@ -4095,13 +4226,13 @@ public class GradebookServiceHibernateImpl extends BaseHibernateManager
 
     } else {
       // if passed in grade override is same as existing grade override, nothing to do
-      if (StringUtils.equals(courseGradeRecord.getEnteredGrade(), grade)) {
+      if (StringUtils.equals(courseGradeRecord.getEnteredGrade(filter), grade)) {
         return;
       }
     }
 
     // set the grade override
-    courseGradeRecord.setEnteredGrade(grade);
+    courseGradeRecord.setEnteredGrade(filter, grade);
     // record the last grade override date
     courseGradeRecord.setDateRecorded(new Date());
 
@@ -4110,7 +4241,8 @@ public class GradebookServiceHibernateImpl extends BaseHibernateManager
     gradingEvent.setGradableObject(courseGradeRecord.getCourseGrade());
     gradingEvent.setGraderId(getUserUid());
     gradingEvent.setStudentId(studentUuid);
-    gradingEvent.setGrade(courseGradeRecord.getEnteredGrade());
+    gradingEvent.setFilter(filter);
+    gradingEvent.setGrade(courseGradeRecord.getEnteredGrade(filter));
 
     // save
     getHibernateTemplate().saveOrUpdate(courseGradeRecord);
@@ -4131,6 +4263,7 @@ public class GradebookServiceHibernateImpl extends BaseHibernateManager
       rval.add(
           new GradeMappingDefinition(
               mapping.getId(),
+              mapping.getUid(),
               mapping.getName(),
               GradeMappingDefinition.sortGradeMapping(mapping.getGradeMap()),
               GradeMappingDefinition.sortGradeMapping(mapping.getDefaultBottomPercents())));

@@ -15,11 +15,15 @@ package org.sakaiproject.gradebookng.tool.panels;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
+import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
+import java.util.TreeMap;
 import java.util.stream.Collectors;
+import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.math3.stat.descriptive.DescriptiveStatistics;
 import org.apache.wicket.AttributeModifier;
@@ -29,6 +33,7 @@ import org.apache.wicket.ajax.form.AjaxFormComponentUpdatingBehavior;
 import org.apache.wicket.ajax.markup.html.form.AjaxButton;
 import org.apache.wicket.markup.html.WebMarkupContainer;
 import org.apache.wicket.markup.html.basic.Label;
+import org.apache.wicket.markup.html.form.CheckBox;
 import org.apache.wicket.markup.html.form.ChoiceRenderer;
 import org.apache.wicket.markup.html.form.DropDownChoice;
 import org.apache.wicket.markup.html.form.Form;
@@ -51,17 +56,20 @@ import org.sakaiproject.gradebookng.tool.stats.CourseGradeStatistics;
 import org.sakaiproject.service.gradebook.shared.CourseGrade;
 import org.sakaiproject.service.gradebook.shared.GradeMappingDefinition;
 
+@Slf4j
 public class SettingsGradingSchemaPanel extends BasePanel implements IFormModelUpdateListener {
 
   private static final long serialVersionUID = 1L;
 
-  IModel<GbSettings> model;
+  IModel<Map<String, Object>> model;
 
   WebMarkupContainer schemaWrap;
   WebMarkupContainer statsWrap;
   CourseGradeStatistics stats;
   ListView<GbGradingSchemaEntry> schemaView;
+  GbSettings gbSettings;
   private List<GradeMappingDefinition> gradeMappings;
+  TreeMap<String, List<String>> schemeRosterMap;
   boolean expanded;
   String gradingSchemaName;
   DescriptiveStatistics statistics;
@@ -90,7 +98,7 @@ public class SettingsGradingSchemaPanel extends BasePanel implements IFormModelU
   boolean dirty;
 
   public SettingsGradingSchemaPanel(
-      final String id, final IModel<GbSettings> model, final boolean expanded) {
+      final String id, final IModel<Map<String, Object>> model, final boolean expanded) {
     super(id, model);
     this.model = model;
     this.expanded = expanded;
@@ -100,18 +108,26 @@ public class SettingsGradingSchemaPanel extends BasePanel implements IFormModelU
   public void onInitialize() {
     super.onInitialize();
 
+    // unpack model
+    final Map<String, Object> modelData = this.model.getObject();
+    this.gbSettings = (GbSettings) modelData.get("gbSettings");
+    this.schemeRosterMap = (TreeMap<String, List<String>>) modelData.get("schemeRosterMap");
+
     // get all mappings available for this gradebook
-    this.gradeMappings = this.model.getObject().getGradebookInformation().getGradeMappings();
+    this.gradeMappings = this.gbSettings.getGradebookInformation().getGradeMappings();
 
     // get current one
     this.configuredGradeMappingId =
-        this.model.getObject().getGradebookInformation().getSelectedGradeMappingId();
+        this.gbSettings.getGradebookInformation().getSelectedGradeMappingId();
 
     // set the value for the dropdown
     this.currentGradeMappingId = this.configuredGradeMappingId;
 
+    // setup the grading schema name
+    this.gbSettings.setSchemaRosterList(getSchemaRosterList());
+
     // setup the grading scale schema entries
-    this.model.getObject().setGradingSchemaEntries(getGradingSchemaEntries());
+    this.gbSettings.setGradingSchemaEntries(getGradingSchemaEntries());
 
     // get the course grade map
     this.courseGradeMap = getCourseGrades();
@@ -159,11 +175,13 @@ public class SettingsGradingSchemaPanel extends BasePanel implements IFormModelU
     add(settingsGradingSchemaPanel);
 
     // grading scale type chooser
-    final List<String> gradingSchemaList = new ArrayList<>(gradeMappingMap.keySet());
+    final List<String> gradingSchemaList =
+        new ArrayList<String>(sortByValue(gradeMappingMap).keySet());
     final DropDownChoice<String> typeChooser =
         new DropDownChoice<>(
             "type",
-            new PropertyModel<String>(this.model, "gradebookInformation.selectedGradeMappingId"),
+            new PropertyModel<String>(
+                this.gbSettings, "gradebookInformation.selectedGradeMappingId"),
             gradingSchemaList,
             new ChoiceRenderer<String>() {
               private static final long serialVersionUID = 1L;
@@ -181,6 +199,29 @@ public class SettingsGradingSchemaPanel extends BasePanel implements IFormModelU
     typeChooser.setNullValid(false);
     typeChooser.setModelObject(this.currentGradeMappingId);
     settingsGradingSchemaPanel.add(typeChooser);
+
+    // set-as-default checkbox
+    final WebMarkupContainer updateDefaultSchemaWrap =
+        new WebMarkupContainer("updateDefaultSchemaWrap") {
+          @Override
+          public boolean isVisible() {
+            return !StringUtils.equals(
+                SettingsGradingSchemaPanel.this.currentGradeMappingId,
+                Long.toString(
+                    SettingsGradingSchemaPanel.this
+                        .businessService
+                        .getGradebook()
+                        .getSelectedGradeMapping()
+                        .getId()));
+          }
+        };
+    final CheckBox updateDefaultSchemaCheck =
+        new CheckBox(
+            "updateDefaultSchemaCheck",
+            new PropertyModel<Boolean>(this.gbSettings, "updateDefaultGradingSchema")) {};
+    updateDefaultSchemaWrap.add(updateDefaultSchemaCheck);
+    updateDefaultSchemaWrap.setOutputMarkupPlaceholderTag(true);
+    settingsGradingSchemaPanel.add(updateDefaultSchemaWrap);
 
     // add warning if the schema has been modified
     this.modifiedSchema =
@@ -207,10 +248,14 @@ public class SettingsGradingSchemaPanel extends BasePanel implements IFormModelU
 
     // render the grading schema table
     this.schemaWrap = new WebMarkupContainer("schemaWrap");
+    this.schemaWrap.add(
+        new Label(
+            "schemaRosterList", new PropertyModel<String>(this.gbSettings, "schemaRosterList")));
     this.schemaView =
         new ListView<GbGradingSchemaEntry>(
             "schemaView",
-            new PropertyModel<List<GbGradingSchemaEntry>>(this.model, "gradingSchemaEntries")) {
+            new PropertyModel<List<GbGradingSchemaEntry>>(
+                this.gbSettings, "gradingSchemaEntries")) {
 
           private static final long serialVersionUID = 1L;
 
@@ -244,8 +289,7 @@ public class SettingsGradingSchemaPanel extends BasePanel implements IFormModelU
                     // remove this entry from the model data
                     final GbGradingSchemaEntry current = item.getModelObject();
                     SettingsGradingSchemaPanel.this
-                        .model
-                        .getObject()
+                        .gbSettings
                         .getGradingSchemaEntries()
                         .remove(current);
 
@@ -277,13 +321,24 @@ public class SettingsGradingSchemaPanel extends BasePanel implements IFormModelU
             SettingsGradingSchemaPanel.this.currentGradeMappingId =
                 (String) typeChooser.getDefaultModelObject();
 
+            updateDefaultSchemaWrap.setVisible(
+                !StringUtils.equals(
+                    SettingsGradingSchemaPanel.this.currentGradeMappingId,
+                    Long.toString(
+                        SettingsGradingSchemaPanel.this
+                            .businessService
+                            .getGradebook()
+                            .getSelectedGradeMapping()
+                            .getId())));
+
+            SettingsGradingSchemaPanel.this.gbSettings.setSchemaRosterList(getSchemaRosterList());
+
             // refresh data
-            SettingsGradingSchemaPanel.this
-                .model
-                .getObject()
-                .setGradingSchemaEntries(getGradingSchemaEntries());
+            SettingsGradingSchemaPanel.this.gbSettings.setGradingSchemaEntries(
+                getGradingSchemaEntries());
 
             // repaint table
+            target.add(updateDefaultSchemaWrap);
             target.add(SettingsGradingSchemaPanel.this.schemaWrap);
 
             // set the warning if required
@@ -311,7 +366,7 @@ public class SettingsGradingSchemaPanel extends BasePanel implements IFormModelU
             // add a new empty mapping to the model data
             final List<GbGradingSchemaEntry> entries = getGradingSchemaList();
             entries.add(stubGradingSchemaMapping());
-            SettingsGradingSchemaPanel.this.model.getObject().setGradingSchemaEntries(entries);
+            SettingsGradingSchemaPanel.this.gbSettings.setGradingSchemaEntries(entries);
 
             // repaint table
             target.add(SettingsGradingSchemaPanel.this.schemaWrap);
@@ -387,10 +442,25 @@ public class SettingsGradingSchemaPanel extends BasePanel implements IFormModelU
       bottomPercents.put(schemaEntry.getGrade(), schemaEntry.getMinPercent());
     }
 
-    this.model
-        .getObject()
+    // update default scheme selection
+    this.gbSettings.getGradebookInformation().setSelectedGradeMappingId(this.currentGradeMappingId);
+
+    // update default override filter (scheme name)
+    final String defaultFilter =
+        this.gradeMappings
+            .stream()
+            .filter(
+                gradeMapping ->
+                    StringUtils.equals(gradeMapping.getId(), this.currentGradeMappingId))
+            .findFirst()
+            .get()
+            .getUid();
+    this.gbSettings.getGradebookInformation().setDefaultCourseGradeOverrideFilter(defaultFilter);
+
+    // update grade mapping
+    this.gbSettings
         .getGradebookInformation()
-        .setSelectedGradingScaleBottomPercents(bottomPercents);
+        .setGradingScaleBottomPercents(this.currentGradeMappingId, bottomPercents);
 
     this.configuredGradeMappingId = this.currentGradeMappingId;
   }
@@ -419,24 +489,94 @@ public class SettingsGradingSchemaPanel extends BasePanel implements IFormModelU
 
     // note that we sort based on name so we need to pull the right name out of the list of
     // mappings, for both cases
-    this.gradingSchemaName = getGradingSchema(this.currentGradeMappingId).getName();
+    final GradeMappingDefinition gmd = getGradingSchema(this.currentGradeMappingId);
+    this.gradingSchemaName = gmd.getName();
 
-    if (StringUtils.equals(this.currentGradeMappingId, this.configuredGradeMappingId)) {
-      // get the values from the configured grading scale (sorted by the service)
-      bottomPercents =
-          this.model.getObject().getGradebookInformation().getSelectedGradingScaleBottomPercents();
-    } else {
-      // get the default values for the chosen grading scale and sort them
-      bottomPercents =
-          GradeMappingDefinition.sortGradeMapping(
-              getGradingSchema(this.currentGradeMappingId).getDefaultBottomPercents());
-    }
+    // get the configured values for the chosen grading scale and sort accordingly
+    bottomPercents =
+        gmd.sortGradeMapping(
+            this.gradeMappings
+                .stream()
+                .filter(
+                    gradeMapping ->
+                        StringUtils.equals(gradeMapping.getId(), this.currentGradeMappingId))
+                .findFirst()
+                .get()
+                .getGradeMap());
 
     return bottomPercents;
   }
 
+  private String getSchemaRosterList() {
+    final String currentGradingSchemaUid =
+        this.gradeMappings
+            .stream()
+            .filter(
+                gradeMapping ->
+                    StringUtils.equals(gradeMapping.getId(), this.currentGradeMappingId))
+            .findFirst()
+            .get()
+            .getUid();
+
+    final List<String> currentRosterList;
+    if (this.schemeRosterMap.containsKey(currentGradingSchemaUid)) {
+      currentRosterList = this.schemeRosterMap.get(currentGradingSchemaUid);
+    } else {
+      currentRosterList = new ArrayList<String>();
+    }
+
+    // format roster list for display
+    final List<String> formattedRosters = new ArrayList();
+    if (currentRosterList.size() > 0) {
+      for (String roster : currentRosterList) {
+        formattedRosters.add(this.businessService.formatRosterDisplay(roster));
+      }
+    }
+
+    // sort the list
+    Collections.sort(formattedRosters);
+
+    // add default scheme text to the end
+    final String manuallyAdded = getString("settingspage.gradingschema.rosterless");
+    if (!currentRosterList.contains(manuallyAdded)
+        && StringUtils.equals(
+            currentGradeMappingId,
+            Long.toString(this.businessService.getGradebook().getSelectedGradeMapping().getId()))) {
+      formattedRosters.add(manuallyAdded);
+    }
+
+    // now add rest of rosters used by the selected scheme
+    String rosterDisplayString;
+    if (formattedRosters.size() > 0) {
+      rosterDisplayString = StringUtils.join(formattedRosters, ", ");
+    } else {
+      rosterDisplayString = "--";
+    }
+
+    return rosterDisplayString;
+  }
+
   public boolean isExpanded() {
     return this.expanded;
+  }
+
+  private static <K, V extends Comparable<? super V>> Map<K, V> sortByValue(Map<K, V> map) {
+    List<Map.Entry<K, V>> list = new LinkedList<>(map.entrySet());
+    Collections.sort(
+        list,
+        new Comparator<Map.Entry<K, V>>() {
+          @Override
+          public int compare(Map.Entry<K, V> e1, Map.Entry<K, V> e2) {
+            return (e1.getValue()).compareTo(e2.getValue());
+          }
+        });
+
+    Map<K, V> result = new LinkedHashMap<>();
+    for (Map.Entry<K, V> entry : list) {
+      result.put(entry.getKey(), entry.getValue());
+    }
+
+    return result;
   }
 
   /**
@@ -537,7 +677,7 @@ public class SettingsGradingSchemaPanel extends BasePanel implements IFormModelU
       // fetch current data from model, sort and refresh the table
       final List<GbGradingSchemaEntry> schemaList = getGradingSchemaList();
 
-      SettingsGradingSchemaPanel.this.model.getObject().setGradingSchemaEntries(schemaList);
+      SettingsGradingSchemaPanel.this.gbSettings.setGradingSchemaEntries(schemaList);
       this.target.add(SettingsGradingSchemaPanel.this.schemaWrap);
     }
 
@@ -561,7 +701,7 @@ public class SettingsGradingSchemaPanel extends BasePanel implements IFormModelU
 
       // get current values
       final List<GbGradingSchemaEntry> currentValues =
-          SettingsGradingSchemaPanel.this.model.getObject().getGradingSchemaEntries();
+          SettingsGradingSchemaPanel.this.gbSettings.getGradingSchemaEntries();
       final Map<String, Double> currentGradeMapping =
           new HashMap<>(SettingsHelper.asMap(currentValues));
 
@@ -581,7 +721,7 @@ public class SettingsGradingSchemaPanel extends BasePanel implements IFormModelU
    */
   private List<GbGradingSchemaEntry> getGradingSchemaList() {
     final List<GbGradingSchemaEntry> schemaList =
-        SettingsGradingSchemaPanel.this.model.getObject().getGradingSchemaEntries();
+        SettingsGradingSchemaPanel.this.gbSettings.getGradingSchemaEntries();
     schemaList.sort(Collections.reverseOrder());
     return schemaList;
   }

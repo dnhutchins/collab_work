@@ -40,6 +40,7 @@ public class ImportedColumn implements Serializable {
     COMMENTS,
     USER_ID,
     USER_NAME,
+    GRADE_OVERRIDE,
     IGNORE;
   }
 
@@ -59,6 +60,15 @@ public class ImportedColumn implements Serializable {
    */
   public boolean isGradeItem() {
     return this.type == Type.GB_ITEM_WITH_POINTS || this.type == Type.GB_ITEM_WITHOUT_POINTS;
+  }
+
+  /**
+   * Helper to determine if the type of column is a course grade override
+   *
+   * @return
+   */
+  public boolean isCourseGradeOverride() {
+    return this.type == Type.GRADE_OVERRIDE;
   }
 
   /**

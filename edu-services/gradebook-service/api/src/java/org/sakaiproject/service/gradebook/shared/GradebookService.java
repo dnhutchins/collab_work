@@ -91,7 +91,7 @@ public interface GradebookService {
   }
 
   /** Array of chars that are not allowed at the beginning of a gb item title */
-  public static final String[] INVALID_CHARS_AT_START_OF_GB_ITEM_NAME = {"#", "*", "["};
+  public static final String[] INVALID_CHARS_AT_START_OF_GB_ITEM_NAME = {"#", "*", "[", "^"};
 
   /**
    * Comparator to ensure correct ordering of letter grades, catering for + and - in the grade This
@@ -751,6 +751,19 @@ public interface GradebookService {
       String gradebookUid, Assignment assignment, Double pointsPossible);
 
   /**
+   * Gets the grading events for the given student, assignment, and specified filter (for
+   * multi-roster sites)
+   *
+   * @param studentId
+   * @param assignmentId
+   * @param filterString
+   * @return List of GradingEvent objects.
+   */
+  @SuppressWarnings("rawtypes")
+  public List getGradingEvents(
+      final String studentId, final long assignmentId, final String filterString);
+
+  /**
    * Computes the Average Course Grade as a letter.
    *
    * @param gradebookUid
@@ -818,29 +831,32 @@ public interface GradebookService {
    *
    * @param gradebookUid
    * @param userUuid uuid of the user
+   * @param gradeMappings map of filter-to-grademapping
    * @return The {@link CourseGrade} for the student
    */
   CourseGrade getCourseGradeForStudent(String gradebookUid, String userUuid);
+
+  CourseGrade getCourseGradeForStudent(String gradebookUid, String userUuid, Map gradeMappings);
 
   /**
    * Get the course grade for a list of students
    *
    * @param gradebookUid
    * @param userUuids uuids of the users
+   * @param gradeMappings map of filter-to-grademapping
+   * @param singleSchema (optional) if present, return cgs for *only* this schema
    * @return a Map of {@link CourseGrade} for the students. Key is the student uuid.
    */
   Map<String, CourseGrade> getCourseGradeForStudents(String gradebookUid, List<String> userUuids);
 
-  /**
-   * Get the course grade for a list of students using the given grading schema
-   *
-   * @param gradebookUid
-   * @param userUuids uuids of the users
-   * @param schema the grading schema (bottom percents) to use in the calculation
-   * @return a Map of {@link CourseGrade} for the students. Key is the student uuid.
-   */
   Map<String, CourseGrade> getCourseGradeForStudents(
-      String gradebookUid, List<String> userUuids, Map<String, Double> schema);
+      String gradebookUid, List<String> userUuids, Map gradeMappings);
+
+  Map<String, CourseGrade> getCourseGradeForStudents(
+      String gradebookUid,
+      List<String> userUuids,
+      Map gradeMappings,
+      Map<String, Double> singleSchema);
 
   /**
    * Get a list of CourseSections that the current user has access to in the given gradebook. This
@@ -859,6 +875,9 @@ public interface GradebookService {
    * @param gbInfo GradebookInformation object
    */
   void updateGradebookSettings(String gradebookUid, GradebookInformation gbInfo);
+
+  void updateGradebookSettings(
+      String gradebookUid, GradebookInformation gbInfo, boolean updateSelectedMap);
 
   /**
    * Return the GradeMappings for the given gradebook. The normal getGradebook(siteId) doesn't
@@ -884,7 +903,8 @@ public interface GradebookService {
    * @param studentUuid uuid of the student
    * @param grade the new course grade
    */
-  void updateCourseGradeForStudent(String gradebookUid, String studentUuid, String grade);
+  void updateCourseGradeForStudent(
+      String gradebookUid, String studentUuid, String filter, String grade);
 
   /**
    * Updates the categorized order of an assignment

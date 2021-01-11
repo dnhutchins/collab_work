@@ -16,6 +16,7 @@ package org.sakaiproject.gradebookng.tool.panels.importExport;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.wicket.AttributeModifier;
 import org.apache.wicket.ajax.AjaxEventBehavior;
@@ -27,6 +28,7 @@ import org.apache.wicket.markup.html.list.ListView;
 import org.apache.wicket.markup.html.panel.Panel;
 import org.apache.wicket.model.IModel;
 import org.apache.wicket.model.StringResourceModel;
+import org.sakaiproject.gradebookng.business.importExport.OverrideSchemaReport;
 import org.sakaiproject.gradebookng.business.importExport.UserIdentificationReport;
 import org.sakaiproject.gradebookng.business.model.GbUser;
 import org.sakaiproject.gradebookng.tool.model.ImportWizardModel;
@@ -39,6 +41,7 @@ import org.sakaiproject.gradebookng.tool.model.ImportWizardModel;
  *
  * @author bjones86
  */
+@Slf4j
 public class GradeItemImportOmissionsPanel extends Panel {
   IModel<ImportWizardModel> model;
 
@@ -52,25 +55,49 @@ public class GradeItemImportOmissionsPanel extends Panel {
   public void onInitialize() {
     super.onInitialize();
     UserIdentificationReport report = model.getObject().getUserReport();
+    OverrideSchemaReport schemaReport = model.getObject().getSchemaReport();
     final WebMarkupContainer omissionsContainer = new WebMarkupContainer("omissionsContainer");
 
-    // Create the accordion headers and unknown users supplemental information message
+    // Create the accordion headers and supplemental information message
     final Label missingUsersHeader;
     final Label unknownUsersHeader;
     final Label unknownUsersInfo;
+    final Label unknownSchemasHeader;
+    final Label unknownSchemasInfo;
+    final Label invalidOverridesHeader;
+    final Label invalidOverridesInfo;
     String missingUsersHeaderMsgKey =
         "importExport.selection.omissions.missingUsers.header.singular";
     String unknownUsersHeaderMsgKey =
         "importExport.selection.omissions.unknownUsers.header.singular";
     String unknownUsersInfoMsgKey = "importExport.selection.omissions.unknownUsers.info.singular";
+    String unknownSchemasHeaderMsgKey =
+        "importExport.selection.omissions.unknownSchemas.header.singular";
+    String unknownSchemasInfoMsgKey =
+        "importExport.selection.omissions.unknownSchemas.info.singular";
+    String invalidOverridesHeaderMsgKey =
+        "importExport.selection.omissions.invalidOverrides.header.singular";
+    String invalidOverridesInfoMsgKey =
+        "importExport.selection.omissions.invalidOverrides.info.singular";
     final int numMissingUsers = report.getMissingUsers().size();
     final int numUnknownUsers = report.getUnknownUsers().size();
+    final int numUnknownSchemas = schemaReport.getUnknownSchemas().size();
+    final int numInvalidOverrides = schemaReport.getSchemasWithInvalidGrades().size();
     if (numMissingUsers > 1) {
       missingUsersHeaderMsgKey = "importExport.selection.omissions.missingUsers.header.plural";
     }
     if (numUnknownUsers > 1) {
       unknownUsersHeaderMsgKey = "importExport.selection.omissions.unknownUsers.header.plural";
       unknownUsersInfoMsgKey = "importExport.selection.omissions.unknownUsers.info.plural";
+    }
+    if (numUnknownSchemas > 1) {
+      unknownSchemasHeaderMsgKey = "importExport.selection.omissions.unknownSchemas.header.plural";
+      unknownSchemasInfoMsgKey = "importExport.selection.omissions.unknownSchemas.info.plural";
+    }
+    if (numInvalidOverrides > 1) {
+      invalidOverridesHeaderMsgKey =
+          "importExport.selection.omissions.invalidOverrides.header.plural";
+      invalidOverridesInfoMsgKey = "importExport.selection.omissions.invalidOverrides.info.plural";
     }
     missingUsersHeader =
         new Label(
@@ -84,6 +111,22 @@ public class GradeItemImportOmissionsPanel extends Panel {
         new Label(
             "unknownUsersInfo",
             new StringResourceModel(unknownUsersInfoMsgKey, null, new Object[] {}));
+    unknownSchemasHeader =
+        new Label(
+            "unknownSchemasHeader",
+            new StringResourceModel(unknownSchemasHeaderMsgKey, null, numUnknownSchemas));
+    unknownSchemasInfo =
+        new Label(
+            "unknownSchemasInfo",
+            new StringResourceModel(unknownSchemasInfoMsgKey, null, new Object[] {}));
+    invalidOverridesHeader =
+        new Label(
+            "invalidOverridesHeader",
+            new StringResourceModel(invalidOverridesHeaderMsgKey, null, numInvalidOverrides));
+    invalidOverridesInfo =
+        new Label(
+            "invalidOverridesInfo",
+            new StringResourceModel(invalidOverridesInfoMsgKey, null, new Object[] {}));
 
     // Missing users accordion and collapse/expand behaviour
     final WebMarkupContainer missingUsersContainer =
@@ -121,11 +164,55 @@ public class GradeItemImportOmissionsPanel extends Panel {
           }
         });
 
+    // unknown schema accordion and collapse/expand behaviour
+    final WebMarkupContainer unknownSchemasContainer =
+        new WebMarkupContainer("unknownSchemasContainer");
+    unknownSchemasContainer.add(
+        new AjaxEventBehavior("shown.bs.collapse") {
+          @Override
+          protected void onEvent(final AjaxRequestTarget ajaxRequestTarget) {
+            unknownSchemasContainer.add(
+                new AttributeModifier("class", "panel-collapse collapse in"));
+          }
+        });
+    unknownSchemasContainer.add(
+        new AjaxEventBehavior("hidden.bs.collapse") {
+          @Override
+          protected void onEvent(final AjaxRequestTarget ajaxRequestTarget) {
+            missingUsersContainer.add(new AttributeModifier("class", "panel-collapse collapse"));
+          }
+        });
+
+    // schemas w/ invalid grades accordion and collapse/expand behaviour
+    final WebMarkupContainer invalidOverridesContainer =
+        new WebMarkupContainer("invalidOverridesContainer");
+    invalidOverridesContainer.add(
+        new AjaxEventBehavior("shown.bs.collapse") {
+          @Override
+          protected void onEvent(final AjaxRequestTarget ajaxRequestTarget) {
+            invalidOverridesContainer.add(
+                new AttributeModifier("class", "panel-collapse collapse in"));
+          }
+        });
+    invalidOverridesContainer.add(
+        new AjaxEventBehavior("hidden.bs.collapse") {
+          @Override
+          protected void onEvent(final AjaxRequestTarget ajaxRequestTarget) {
+            invalidOverridesContainer.add(
+                new AttributeModifier("class", "panel-collapse collapse"));
+          }
+        });
+
     // Sort the omission lists alphabetically
     List<GbUser> missingUsersSorted = new ArrayList<>(report.getMissingUsers());
     List<GbUser> unknownUsersSorted = new ArrayList<>(report.getUnknownUsers());
+    List<String> unknownSchemasSorted = new ArrayList<>(schemaReport.getUnknownSchemas());
+    List<String> invalidOverridesSorted =
+        new ArrayList<>(schemaReport.getSchemasWithInvalidGrades());
     Collections.sort(missingUsersSorted);
     Collections.sort(unknownUsersSorted);
+    Collections.sort(unknownSchemasSorted);
+    Collections.sort(invalidOverridesSorted);
 
     // Create and populate the list of missing users
     final ListView<GbUser> missingUsers =
@@ -153,10 +240,33 @@ public class GradeItemImportOmissionsPanel extends Panel {
           }
         };
 
+    // Create and populate the list of unknown schemas
+    final ListView<String> unknownSchemas =
+        new ListView<String>("unknownSchemas", unknownSchemasSorted) {
+          @Override
+          protected void populateItem(final ListItem<String> item) {
+            final String schema = item.getModelObject();
+            item.add(new Label("unknownSchema", schema));
+          }
+        };
+
+    // Create and populate the list of unknown schemas
+    final ListView<String> invalidOverrides =
+        new ListView<String>("invalidOverrides", invalidOverridesSorted) {
+          @Override
+          protected void populateItem(final ListItem<String> item) {
+            final String schema = item.getModelObject();
+            item.add(new Label("invalidOverride", schema));
+          }
+        };
+
     // Conditionally hide sub-sections or entire container based on counts
     missingUsersContainer.setVisible(numMissingUsers > 0);
     unknownUsersContainer.setVisible(numUnknownUsers > 0);
-    omissionsContainer.setVisible(report.getOmittedUserCount() > 0);
+    unknownSchemasContainer.setVisible(numUnknownSchemas > 0);
+    invalidOverridesContainer.setVisible(numInvalidOverrides > 0);
+    omissionsContainer.setVisible(
+        report.getOmittedUserCount() > 0 || schemaReport.getOmittedSchemaCount() > 0);
 
     // Add the components to the page
     missingUsersContainer.add(missingUsersHeader);
@@ -164,8 +274,16 @@ public class GradeItemImportOmissionsPanel extends Panel {
     unknownUsersContainer.add(unknownUsersHeader);
     unknownUsersContainer.add(unknownUsersInfo);
     unknownUsersContainer.add(unknownUsers);
+    unknownSchemasContainer.add(unknownSchemasHeader);
+    unknownSchemasContainer.add(unknownSchemasInfo);
+    unknownSchemasContainer.add(unknownSchemas);
+    invalidOverridesContainer.add(invalidOverridesHeader);
+    invalidOverridesContainer.add(invalidOverridesInfo);
+    invalidOverridesContainer.add(invalidOverrides);
     omissionsContainer.add(missingUsersContainer);
     omissionsContainer.add(unknownUsersContainer);
+    omissionsContainer.add(unknownSchemasContainer);
+    omissionsContainer.add(invalidOverridesContainer);
     add(omissionsContainer);
   }
 }

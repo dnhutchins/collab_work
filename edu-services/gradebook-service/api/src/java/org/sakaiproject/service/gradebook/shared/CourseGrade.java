@@ -15,6 +15,8 @@ package org.sakaiproject.service.gradebook.shared;
 
 import java.io.Serializable;
 import java.util.Date;
+import java.util.HashMap;
+import java.util.Map;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.builder.ToStringBuilder;
 import org.apache.commons.lang3.builder.ToStringStyle;
@@ -26,9 +28,11 @@ import org.apache.commons.lang3.builder.ToStringStyle;
 public class CourseGrade implements Serializable {
 
   private static final long serialVersionUID = 1L;
+  private static final String defaultEnteredGradesFilter = "";
 
   private Long id;
-  private String enteredGrade;
+  private Map<String, String> enteredGrades;
+  private Map<String, String> mappedGrades;
   private String calculatedGrade;
   private String mappedGrade;
   private Double pointsEarned;
@@ -53,12 +57,43 @@ public class CourseGrade implements Serializable {
     this.id = id;
   }
 
+  public Map<String, String> getEnteredGrades() {
+    return enteredGrades;
+  }
+
   public String getEnteredGrade() {
-    return this.enteredGrade;
+    return getEnteredGrade(null);
+  }
+
+  public String getEnteredGrade(String mapFilter) {
+    if (mapFilter == null) {
+      return getEnteredGrade(defaultEnteredGradesFilter);
+    }
+    if (enteredGrades != null) {
+      if (enteredGrades.containsKey(mapFilter)) {
+        return enteredGrades.get(mapFilter);
+      }
+    }
+    return null;
   }
 
   public void setEnteredGrade(final String enteredGrade) {
-    this.enteredGrade = enteredGrade;
+    setEnteredGrade(null, enteredGrade);
+  }
+
+  public void setEnteredGrade(String mapFilter, String enteredGrade) {
+    if (mapFilter == null) {
+      setEnteredGrade(defaultEnteredGradesFilter, enteredGrade);
+    } else {
+      if (enteredGrades == null) {
+        enteredGrades = new HashMap();
+      }
+      enteredGrades.put(mapFilter, enteredGrade);
+    }
+  }
+
+  public void setEnteredGrades(Map<String, String> enteredGrades) {
+    this.enteredGrades = enteredGrades;
   }
 
   public String getCalculatedGrade() {
@@ -70,11 +105,22 @@ public class CourseGrade implements Serializable {
   }
 
   public String getMappedGrade() {
-    return this.mappedGrade;
+    return getMappedGrade(null);
+  }
+
+  public String getMappedGrade(String mapFilter) {
+    if (mappedGrades != null && mappedGrades.containsKey(mapFilter))
+      return mappedGrades.get(mapFilter);
+    return null;
   }
 
   public void setMappedGrade(final String mappedGrade) {
-    this.mappedGrade = mappedGrade;
+    setMappedGrade(null, mappedGrade);
+  }
+
+  public void setMappedGrade(String mapFilter, String mappedGrade) {
+    if (mappedGrades == null) mappedGrades = new HashMap();
+    this.mappedGrades.put(mapFilter, mappedGrade);
   }
 
   public Double getPointsEarned() {

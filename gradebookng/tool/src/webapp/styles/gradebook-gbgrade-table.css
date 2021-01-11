@@ -110,7 +110,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  height: 32px;
+  min-height: 32px;
 }
 #gradeTableWrapper tbody td .gb-student-cell {
   justify-content: flex-start;
@@ -232,7 +232,7 @@
   color: #999;
 }
 #gradeTableWrapper tbody td .gb-value {
-  line-height: 30px;
+  line-height: 1em;
 }
 #gradeTableWrapper tbody td .gb-value.gb-overridden {
   font-weight: bold;

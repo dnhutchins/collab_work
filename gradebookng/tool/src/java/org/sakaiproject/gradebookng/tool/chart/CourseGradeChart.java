@@ -3,6 +3,7 @@ package org.sakaiproject.gradebookng.tool.chart;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Set;
+import lombok.extern.slf4j.Slf4j;
 import org.apache.wicket.ajax.AjaxRequestTarget;
 import org.sakaiproject.gradebookng.business.util.MessageHelper;
 import org.sakaiproject.gradebookng.tool.model.GbChartData;
@@ -11,6 +12,7 @@ import org.sakaiproject.service.gradebook.shared.GradeMappingDefinition;
 import org.sakaiproject.service.gradebook.shared.GradebookInformation;
 
 /** Panel that renders the course grade chart for a site. */
+@Slf4j
 public class CourseGradeChart extends BaseChart {
 
   private static final long serialVersionUID = 1L;
@@ -73,7 +75,7 @@ public class CourseGradeChart extends BaseChart {
 
     // get the course grades and re-map. Also sorts the data so it is ready for the consumer to use
     final Map<String, CourseGrade> courseGrades =
-        this.businessService.getCourseGrades(this.siteId, schema);
+        this.businessService.getCourseGradesForSchema(this.siteId, schema);
     final GbChartData data = reMap(courseGrades, gradingSchema.keySet());
 
     return data;

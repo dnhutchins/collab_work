@@ -20,6 +20,7 @@ import java.util.Map;
 import lombok.Getter;
 import lombok.Setter;
 import org.sakaiproject.gradebookng.business.importExport.HeadingValidationReport;
+import org.sakaiproject.gradebookng.business.importExport.OverrideSchemaReport;
 import org.sakaiproject.gradebookng.business.importExport.UsernameIdentifier;
 
 /** Wraps an imported file */
@@ -35,11 +36,14 @@ public class ImportedSpreadsheetWrapper implements Serializable {
 
   @Getter private final HeadingValidationReport headingReport;
 
+  @Getter private final OverrideSchemaReport schemaReport;
+
   public ImportedSpreadsheetWrapper() {
     rows = new ArrayList<>();
     columns = new ArrayList<>();
     userIdentifier = null;
     headingReport = new HeadingValidationReport();
+    schemaReport = new OverrideSchemaReport();
   }
 
   public void setRows(List<ImportedRow> rows, Map<String, GbUser> rosterMap) {

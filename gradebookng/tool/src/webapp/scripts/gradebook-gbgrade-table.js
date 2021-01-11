@@ -244,7 +244,8 @@ GbGradeTable.courseGradeRenderer = function (instance, td, row, col, prop, value
     });
   } else if (wasInitialised != cellKey) {
     var valueCell = td.getElementsByClassName('gb-value')[0];
-    GbGradeTable.replaceContents(valueCell, document.createTextNode(value[0]));
+    // for multiple overrides, html is included in the cg "value" to style individually
+    valueCell.innerHTML = value[0];
     if (isOverridden) {
       valueCell.classList.add('gb-overridden');
     } else {
@@ -647,7 +648,7 @@ GbGradeTable.renderTable = function (elementId, tableData) {
     headerTemplate: GbGradeTable.templates.studentHeader,
     _data_: GbGradeTable.students,
     editor: false,
-    width: 220,
+    width: 140,
     sortCompare: function(a, b) {
         return GbGradeTable.studentSorter(a, b);
     }
@@ -658,7 +659,7 @@ GbGradeTable.renderTable = function (elementId, tableData) {
     headerTemplate: GbGradeTable.templates.courseGradeHeader,
     _data_: tableData.courseGrades,
     editor: false,
-    width: GbGradeTable.settings.showPoints ? 220 : 140,
+    width: GbGradeTable.settings.showSchema ? 220 : 140,
     sortCompare: function(a, b) {
         const a_percent = parseFloat(a[1]);
         const b_percent = parseFloat(b[1]);
@@ -1205,6 +1206,12 @@ GbGradeTable.renderTable = function (elementId, tableData) {
   on("click", ".gb-dropdown-menu .gb-toggle-points", function() {
     GbGradeTable.ajax({
       action: 'toggleCourseGradePoints'
+    });
+  }).
+  // Toggle Schema (Course Grade)
+  on("click", ".gb-dropdown-menu .gb-toggle-schema", function() {
+    GbGradeTable.ajax({
+      action: 'toggleCourseGradeSchema'
     });
   }).
   // Move Left (Assignment column)

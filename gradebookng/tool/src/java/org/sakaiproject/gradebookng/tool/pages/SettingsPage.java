@@ -14,8 +14,10 @@
 package org.sakaiproject.gradebookng.tool.pages;
 
 import java.math.BigDecimal;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import org.apache.wicket.Page;
 import org.apache.wicket.ajax.AjaxRequestTarget;
 import org.apache.wicket.ajax.markup.html.form.AjaxButton;
@@ -25,6 +27,7 @@ import org.apache.wicket.markup.head.JavaScriptHeaderItem;
 import org.apache.wicket.markup.html.form.Button;
 import org.apache.wicket.markup.html.form.Form;
 import org.apache.wicket.model.CompoundPropertyModel;
+import org.apache.wicket.model.Model;
 import org.sakaiproject.gradebookng.business.GbCategoryType;
 import org.sakaiproject.gradebookng.business.util.SettingsHelper;
 import org.sakaiproject.gradebookng.tool.component.GbAjaxLink;
@@ -108,6 +111,11 @@ public class SettingsPage extends BasePage {
     final GbSettings gbSettings = new GbSettings(settings);
     final CompoundPropertyModel<GbSettings> formModel = new CompoundPropertyModel<>(gbSettings);
 
+    // augumented model for grading schema panel
+    final Map<String, Object> schemaPanelData = new HashMap<>();
+    schemaPanelData.put("gbSettings", gbSettings);
+    schemaPanelData.put("schemeRosterMap", this.businessService.getSchemeRosterMap());
+
     this.gradeEntryPanel =
         new SettingsGradeEntryPanel("gradeEntryPanel", formModel, this.gradeEntryExpanded);
     this.gradeReleasePanel =
@@ -117,7 +125,8 @@ public class SettingsPage extends BasePage {
     this.categoryPanel =
         new SettingsCategoryPanel("categoryPanel", formModel, this.categoryExpanded);
     this.gradingSchemaPanel =
-        new SettingsGradingSchemaPanel("gradingSchemaPanel", formModel, this.gradingSchemaExpanded);
+        new SettingsGradingSchemaPanel(
+            "gradingSchemaPanel", Model.ofMap(schemaPanelData), this.gradingSchemaExpanded);
 
     // Hide the panel if not showing to non admins and user is not admin
     if (!this.showGradeEntryToNonAdmins && !this.businessService.isSuperUser()) {
@@ -242,13 +251,13 @@ public class SettingsPage extends BasePage {
             // update settings
             try {
               SettingsPage.this.businessService.updateGradebookSettings(
-                  model.getGradebookInformation());
+                  model.getGradebookInformation(), model.isUpdateDefaultGradingSchema());
               getSession().success(getString("settingspage.update.success"));
             } catch (final ConflictingCategoryNameException e) {
               getSession().error(getString("settingspage.update.failure.categorynameconflict"));
               responsePage = getPage();
             } catch (final UnmappableCourseGradeOverrideException e) {
-              getSession().error(getString("settingspage.update.failure.gradingschemamapping"));
+              getSession().warn(getString("settingspage.update.failure.gradingschemamapping"));
               responsePage = getPage();
             } catch (final Exception e) {
               // catch all to prevent stacktraces

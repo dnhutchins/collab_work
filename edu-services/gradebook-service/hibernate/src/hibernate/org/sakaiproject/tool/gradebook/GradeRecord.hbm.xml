@@ -35,7 +35,11 @@
 		</subclass>
 
 		<subclass name="org.sakaiproject.tool.gradebook.CourseGradeRecord" discriminator-value="2">
-			<property name="enteredGrade" column="ENTERED_GRADE" type="string" not-null="false" />
+			<map name="enteredGrades" table="GB_ENTERED_GRADE_MAP_T" cascade="all" lazy="false">
+				<key column="GRADE_RECORD_ID" />
+				<index column="MAP_FILTER" type="string" />
+				<element column="ENTERED_GRADE" type="string" />
+			</map>
 		</subclass>
 
 	</class>

@@ -6,6 +6,7 @@ import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import java.io.Serializable;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Optional;
 import org.apache.commons.lang3.StringUtils;
@@ -20,6 +21,7 @@ import org.sakaiproject.gradebookng.tool.model.GradebookUiSettings;
 import org.sakaiproject.gradebookng.tool.pages.GradebookPage;
 import org.sakaiproject.service.gradebook.shared.CategoryScoreData;
 import org.sakaiproject.service.gradebook.shared.CourseGrade;
+import org.sakaiproject.tool.gradebook.GradeMapping;
 import org.sakaiproject.tool.gradebook.Gradebook;
 
 public class ExcuseGradeAction extends InjectableAction implements Serializable {
@@ -106,7 +108,7 @@ public class ExcuseGradeAction extends InjectableAction implements Serializable 
     final CourseGrade studentCourseGrade = businessService.getCourseGrade(studentUuid);
 
     boolean isOverride = false;
-    String grade = getGrade(studentCourseGrade, page);
+    String grade = getGrade(studentUuid, studentCourseGrade, page);
     String points = "0";
 
     if (studentCourseGrade != null) {
@@ -126,19 +128,35 @@ public class ExcuseGradeAction extends InjectableAction implements Serializable 
         grade, points, isOverride, categoryScore, droppedItems);
   }
 
-  private String getGrade(CourseGrade studentCourseGrade, GradebookPage page) {
+  private String getGrade(String studentUuid, CourseGrade studentCourseGrade, GradebookPage page) {
 
     final GradebookUiSettings uiSettings = page.getUiSettings();
     final Gradebook gradebook = businessService.getGradebook();
+
     final CourseGradeFormatter courseGradeFormatter =
         new CourseGradeFormatter(
             gradebook,
             page.getCurrentRole(),
             businessService.isCourseGradeVisible(businessService.getCurrentUser().getId()),
             uiSettings.getShowPoints(),
-            true);
-    if (studentCourseGrade != null) return courseGradeFormatter.format(studentCourseGrade);
-    else return "-";
+            true,
+            uiSettings.getShowGradingSchema());
+    if (studentCourseGrade != null) {
+      final HashMap<String, GradeMapping> usedGradeMappings =
+          businessService.getUsedGradeMappings();
+      final HashMap<String, String> filterList = new HashMap();
+      for (String filter : businessService.getSchemeRosterMap(studentUuid).keySet()) {
+        filterList.put(filter, usedGradeMappings.get(filter).getName());
+      }
+
+      final boolean isMultiLine =
+          uiSettings.getShowPoints()
+              || (uiSettings.getShowGradingSchema() && usedGradeMappings.size() > 1);
+      return courseGradeFormatter.format(
+          studentCourseGrade, filterList, true, uiSettings.getShowPoints(), true, isMultiLine);
+    } else {
+      return "-";
+    }
   }
 
   private String getCategoryScore(String categoryId, String studentId) {

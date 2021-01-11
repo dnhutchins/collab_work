@@ -19,6 +19,7 @@ import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import java.io.Serializable;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Optional;
 import org.apache.commons.lang3.StringUtils;
@@ -35,6 +36,7 @@ import org.sakaiproject.gradebookng.tool.model.GbGradebookData;
 import org.sakaiproject.gradebookng.tool.pages.GradebookPage;
 import org.sakaiproject.service.gradebook.shared.CategoryScoreData;
 import org.sakaiproject.service.gradebook.shared.CourseGrade;
+import org.sakaiproject.tool.gradebook.GradeMapping;
 import org.sakaiproject.tool.gradebook.Gradebook;
 import org.sakaiproject.util.NumberUtil;
 import org.sakaiproject.util.api.FormattedText;
@@ -176,15 +178,33 @@ public class GradeUpdateAction extends InjectableAction implements Serializable 
 
     final CourseGrade studentCourseGrade = businessService.getCourseGrade(studentUuid);
     final Gradebook gradebook = businessService.getGradebook();
+
+    final HashMap<String, GradeMapping> usedGradeMappings = businessService.getUsedGradeMappings();
+    final HashMap<String, String> filterList = new HashMap();
+    for (String filter : businessService.getSchemeRosterMap(studentUuid).keySet()) {
+      filterList.put(filter, usedGradeMappings.get(filter).getName());
+    }
+
     final CourseGradeFormatter courseGradeFormatter =
         new CourseGradeFormatter(
             gradebook,
             page.getCurrentRole(),
             businessService.isCourseGradeVisible(businessService.getCurrentUser().getId()),
             page.getUiSettings().getShowPoints(),
-            true);
+            true,
+            page.getUiSettings().getShowGradingSchema());
+    final boolean isMultiLine =
+        page.getUiSettings().getShowPoints()
+            || (page.getUiSettings().getShowGradingSchema() && usedGradeMappings.size() > 1);
     final GbCourseGrade gbcg = new GbCourseGrade(studentCourseGrade);
-    gbcg.setDisplayString(courseGradeFormatter.format(studentCourseGrade));
+    gbcg.setDisplayString(
+        courseGradeFormatter.format(
+            studentCourseGrade,
+            filterList,
+            true,
+            page.getUiSettings().getShowPoints(),
+            true,
+            isMultiLine));
 
     final String[] courseGradeData =
         GbGradebookData.getCourseGradeData(gbcg, gradebook.getSelectedGradeMapping().getGradeMap());

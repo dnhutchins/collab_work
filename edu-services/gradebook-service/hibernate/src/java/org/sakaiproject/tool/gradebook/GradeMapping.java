@@ -81,6 +81,10 @@ public class GradeMapping implements Serializable, Comparable<Object> {
     return (getGradingScale() != null) ? getGradingScale().getGrades() : Collections.emptyList();
   }
 
+  public String getUid() {
+    return getGradingScale().getUid();
+  }
+
   /**
    * @return A List of the default grade values. Only used for backward compatibility to
    *     pre-grading-scale mappings.

@@ -57,9 +57,8 @@ import org.sakaiproject.gradebookng.tool.actions.SetScoreForUngradedAction;
 import org.sakaiproject.gradebookng.tool.actions.SetStudentNameOrderAction;
 import org.sakaiproject.gradebookng.tool.actions.SetZeroScoreAction;
 import org.sakaiproject.gradebookng.tool.actions.ToggleCourseGradePoints;
+import org.sakaiproject.gradebookng.tool.actions.ToggleCourseGradeSchema;
 import org.sakaiproject.gradebookng.tool.actions.ViewAssignmentStatisticsAction;
-import org.sakaiproject.gradebookng.tool.actions.ViewCourseGradeLogAction;
-import org.sakaiproject.gradebookng.tool.actions.ViewCourseGradeStatisticsAction;
 import org.sakaiproject.gradebookng.tool.actions.ViewGradeLogAction;
 import org.sakaiproject.gradebookng.tool.actions.ViewGradeSummaryAction;
 import org.sakaiproject.gradebookng.tool.actions.ViewRubricGradeAction;
@@ -105,6 +104,7 @@ public class GradebookPage extends BasePage {
   GbModalWindow deleteItemWindow;
   GbModalWindow assignmentStatisticsWindow;
   GbModalWindow updateCourseGradeDisplayWindow;
+  GbModalWindow courseGradeOverrideLogWindow;
   GbModalWindow sortGradeItemsWindow;
   GbModalWindow courseGradeStatisticsWindow;
   GbModalWindow bulkEditItemsWindow;
@@ -205,7 +205,11 @@ public class GradebookPage extends BasePage {
     this.form.add(this.assignmentStatisticsWindow);
 
     this.updateCourseGradeDisplayWindow = new GbModalWindow("updateCourseGradeDisplayWindow");
+    this.updateCourseGradeDisplayWindow.setInitialWidth(700);
     this.form.add(this.updateCourseGradeDisplayWindow);
+
+    this.courseGradeOverrideLogWindow = new GbModalWindow("courseGradeOverrideLogWindow");
+    this.form.add(this.courseGradeOverrideLogWindow);
 
     this.courseGradeStatisticsWindow = new GbModalWindow("courseGradeStatisticsWindow");
     this.courseGradeStatisticsWindow.setPositionAtTop(true);
@@ -300,16 +304,14 @@ public class GradebookPage extends BasePage {
     this.gradeTable.addEventListener("editComment", new EditCommentAction());
     this.gradeTable.addEventListener("viewGradeSummary", new ViewGradeSummaryAction());
     this.gradeTable.addEventListener("setZeroScore", new SetZeroScoreAction());
-    this.gradeTable.addEventListener("viewCourseGradeLog", new ViewCourseGradeLogAction());
     this.gradeTable.addEventListener("deleteAssignment", new DeleteAssignmentAction());
     this.gradeTable.addEventListener("setUngraded", new SetScoreForUngradedAction());
     this.gradeTable.addEventListener("setStudentNameOrder", new SetStudentNameOrderAction());
     this.gradeTable.addEventListener("toggleCourseGradePoints", new ToggleCourseGradePoints());
+    this.gradeTable.addEventListener("toggleCourseGradeSchema", new ToggleCourseGradeSchema());
     this.gradeTable.addEventListener("editSettings", new EditSettingsAction());
     this.gradeTable.addEventListener("moveAssignmentLeft", new MoveAssignmentLeftAction());
     this.gradeTable.addEventListener("moveAssignmentRight", new MoveAssignmentRightAction());
-    this.gradeTable.addEventListener(
-        "viewCourseGradeStatistics", new ViewCourseGradeStatisticsAction());
     this.gradeTable.addEventListener("excuseGrade", new ExcuseGradeAction());
 
     this.tableArea.add(this.gradeTable);
@@ -551,6 +553,10 @@ public class GradebookPage extends BasePage {
 
   public GbModalWindow getBulkEditItemsWindow() {
     return this.bulkEditItemsWindow;
+  }
+
+  public GbModalWindow getCourseGradeOverrideLogWindow() {
+    return this.courseGradeOverrideLogWindow;
   }
 
   /**

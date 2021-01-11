@@ -28,17 +28,15 @@ import org.apache.wicket.Component;
 import org.apache.wicket.ajax.AjaxRequestTarget;
 import org.apache.wicket.ajax.markup.html.form.AjaxButton;
 import org.apache.wicket.markup.html.WebMarkupContainer;
-import org.apache.wicket.markup.html.basic.Label;
 import org.apache.wicket.markup.html.form.Form;
-import org.apache.wicket.markup.html.list.ListItem;
-import org.apache.wicket.markup.html.list.ListView;
 import org.apache.wicket.model.IModel;
 import org.apache.wicket.model.Model;
 import org.apache.wicket.model.ResourceModel;
 import org.sakaiproject.gradebookng.business.GradeSaveResponse;
 import org.sakaiproject.gradebookng.business.model.ProcessedGradeItem;
-import org.sakaiproject.gradebookng.business.model.ProcessedGradeItem.Type;
 import org.sakaiproject.gradebookng.business.model.ProcessedGradeItemDetail;
+import org.sakaiproject.gradebookng.business.model.ProcessedOverrideGrade;
+import org.sakaiproject.gradebookng.business.model.ProcessedOverrideSchema;
 import org.sakaiproject.gradebookng.business.util.EventHelper;
 import org.sakaiproject.gradebookng.business.util.FormatHelper;
 import org.sakaiproject.gradebookng.business.util.MessageHelper;
@@ -61,9 +59,6 @@ public class GradeImportConfirmationStep extends BasePanel {
 
   private final String panelId;
   private final IModel<ImportWizardModel> model;
-
-  private final String yes = MessageHelper.getString("importExport.confirmation.yes");
-  private final String no = MessageHelper.getString("importExport.confirmation.no");
 
   private boolean errors = false;
 
@@ -93,6 +88,9 @@ public class GradeImportConfirmationStep extends BasePanel {
     Collections.sort(itemsToModify);
     final Map<ProcessedGradeItem, Assignment> assignmentsToCreate =
         importWizardModel.getAssignmentsToCreate();
+
+    final List<ProcessedOverrideSchema> selectedOverrideSchemas =
+        importWizardModel.getSelectedOverrideSchemas();
 
     final Form<?> form = new Form("form");
     add(form);
@@ -142,6 +140,9 @@ public class GradeImportConfirmationStep extends BasePanel {
 
             EventHelper.postImportBeginEvent(getGradebook());
 
+            /*
+             * gradebook item processing
+             */
             final Map<String, Long> assignmentMap = new HashMap<>();
             final List<ProcessedGradeItem> itemsToSave = new ArrayList<>();
             Set<ProcessedGradeItem> errorColumns = new HashSet<>();
@@ -283,6 +284,43 @@ public class GradeImportConfirmationStep extends BasePanel {
                   }
                 });
 
+            /*
+             * grade override processing
+             */
+            selectedOverrideSchemas.forEach(
+                pos -> {
+                  log.debug("Processing override: " + pos);
+
+                  final String gradingSchemeUid = pos.getSchemaName();
+
+                  final List<ProcessedOverrideGrade> pogs = pos.getProcessedOverrideGrades();
+
+                  pogs.forEach(
+                      pog -> {
+                        log.debug("Processing override detail: " + pog);
+
+                        final String studentUid = pog.getStudentUid();
+                        final String newCourseGrade = pog.getGrade();
+
+                        // VALIDATION (?)
+                        // grade validation was already performed at import time (and exluded from
+                        // import) so shouldn't need to re-check here
+
+                        // save
+                        final boolean success =
+                            GradeImportConfirmationStep.this.businessService.updateCourseGrade(
+                                studentUid, gradingSchemeUid, newCourseGrade);
+
+                        if (!success) {
+                          getSession()
+                              .error(
+                                  new ResourceModel("message.addcoursegradeoverride.error")
+                                      .getObject());
+                          errors = true;
+                        }
+                      });
+                });
+
             final ImportExportPage page = (ImportExportPage) getPage();
             if (!errors) {
               // Clear any previous errors
@@ -317,128 +355,19 @@ public class GradeImportConfirmationStep extends BasePanel {
     cancelButton.setDefaultFormProcessing(false);
     form.add(cancelButton);
 
-    // render items to be updated
-    final boolean hasItemsToUpdate = !itemsToUpdate.isEmpty();
-    final WebMarkupContainer gradesUpdateContainer =
-        new WebMarkupContainer("grades_update_container") {
+    // display gradebook items and overrides
+    final GradeItemConfirmationPanel gradeItemsPanel =
+        new GradeItemConfirmationPanel("items_import_container", this.model) {
           private static final long serialVersionUID = 1L;
 
           @Override
           public boolean isVisible() {
-            return hasItemsToUpdate;
+            return (importWizardModel.getItemsToCreate().isEmpty()
+                || itemsToModify.isEmpty()
+                || itemsToModify.isEmpty()
+                || selectedOverrideSchemas.isEmpty());
           }
         };
-    add(gradesUpdateContainer);
-
-    if (hasItemsToUpdate) {
-      final ListView<ProcessedGradeItem> updateList = makeListView("grades_update", itemsToUpdate);
-      updateList.setReuseItems(true);
-      gradesUpdateContainer.add(updateList);
-    }
-
-    // render items to be created
-    final boolean hasItemsToCreate = !assignmentsToCreate.isEmpty();
-    final WebMarkupContainer gradesCreateContainer =
-        new WebMarkupContainer("grades_create_container") {
-          private static final long serialVersionUID = 1L;
-
-          @Override
-          public boolean isVisible() {
-            return hasItemsToCreate;
-          }
-        };
-    add(gradesCreateContainer);
-
-    if (hasItemsToCreate) {
-      final ListView<Assignment> createList =
-          makeAssignmentsToCreateListView(
-              "grades_create", new ArrayList<>(assignmentsToCreate.values()));
-      createList.setReuseItems(true);
-      gradesCreateContainer.add(createList);
-    }
-
-    // render items to be modified
-    final boolean hasItemsToModify = !itemsToModify.isEmpty();
-    final WebMarkupContainer gradesModifyContainer =
-        new WebMarkupContainer("grades_modify_container") {
-          private static final long serialVersionUID = 1L;
-
-          @Override
-          public boolean isVisible() {
-            return hasItemsToModify;
-          }
-        };
-    add(gradesModifyContainer);
-
-    if (hasItemsToModify) {
-      final ListView<ProcessedGradeItem> modifyList = makeListView("grades_modify", itemsToModify);
-      modifyList.setReuseItems(true);
-      gradesModifyContainer.add(modifyList);
-    }
-  }
-
-  /**
-   * Helper to create a listview for what needs to be shown
-   *
-   * @param markupId wicket markup id
-   * @param itemList ist of stuff
-   * @return
-   */
-  private ListView<ProcessedGradeItem> makeListView(
-      final String markupId, final List<ProcessedGradeItem> itemList) {
-
-    final ListView<ProcessedGradeItem> rval =
-        new ListView<ProcessedGradeItem>(markupId, itemList) {
-          private static final long serialVersionUID = 1L;
-
-          @Override
-          protected void populateItem(final ListItem<ProcessedGradeItem> item) {
-
-            final ProcessedGradeItem gradeItem = item.getModelObject();
-
-            String displayTitle = gradeItem.getItemTitle();
-            if (gradeItem.getType() == Type.COMMENT) {
-              displayTitle =
-                  MessageHelper.getString(
-                      "importExport.confirmation.commentsdisplay", gradeItem.getItemTitle());
-            }
-
-            item.add(new Label("title", displayTitle));
-            item.add(new Label("points", gradeItem.getItemPointValue()));
-          }
-        };
-
-    return rval;
-  }
-
-  /**
-   * Helper to create a listview for what needs to be shown for new assignments
-   *
-   * @param markupId wicket markup id
-   * @param itemList list of Assignments populated by the item creation steps
-   */
-  private ListView<Assignment> makeAssignmentsToCreateListView(
-      final String markupId, final List<Assignment> itemList) {
-    final ListView<Assignment> rval =
-        new ListView<Assignment>(markupId, itemList) {
-          @Override
-          protected void populateItem(final ListItem<Assignment> item) {
-            final Assignment assignment = item.getModelObject();
-
-            String extraCredit = assignment.isExtraCredit() ? yes : no;
-            String dueDate = FormatHelper.formatDate(assignment.getDueDate(), "");
-            String releaseToStudents = assignment.isReleased() ? yes : no;
-            String includeInCourseGrades = assignment.isCounted() ? yes : no;
-
-            item.add(new Label("title", assignment.getName()));
-            item.add(new Label("points", assignment.getPoints()));
-            item.add(new Label("extraCredit", extraCredit));
-            item.add(new Label("dueDate", dueDate));
-            item.add(new Label("releaseToStudents", releaseToStudents));
-            item.add(new Label("includeInCourseGrades", includeInCourseGrades));
-          }
-        };
-
-    return rval;
+    add(gradeItemsPanel);
   }
 }

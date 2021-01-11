@@ -16,8 +16,10 @@ package org.sakaiproject.tool.gradebook;
 import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 
 /**
  * Represents the grading events for a group of students in a particular gradebook
@@ -39,6 +41,23 @@ public class GradingEvents implements Serializable {
       list = new ArrayList<>();
     }
     return list;
+  }
+
+  public List getEvents(String studentId, String filter) {
+    List gradingEvents = (List) this.getEvents(studentId);
+    List returnEvents = new ArrayList();
+
+    if (gradingEvents != null) {
+      for (Iterator geIter = gradingEvents.iterator(); geIter.hasNext(); ) {
+        GradingEvent ge = (GradingEvent) geIter.next();
+        if (Objects.equals(filter, ge.getFilter())) {
+
+          returnEvents.add(ge);
+        }
+      }
+    }
+
+    return returnEvents;
   }
 
   public void addEvent(GradingEvent event) {

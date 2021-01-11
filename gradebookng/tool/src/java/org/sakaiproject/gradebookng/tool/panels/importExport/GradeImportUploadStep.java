@@ -168,7 +168,7 @@ public class GradeImportUploadStep extends BasePanel {
           return;
         }
 
-        final Component newPanel =
+        Component newPanel =
             new GradeItemImportSelectionStep(
                 GradeImportUploadStep.this.panelId, Model.of(importWizardModel));
         newPanel.setOutputMarkupId(true);

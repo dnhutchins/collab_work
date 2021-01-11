@@ -20,6 +20,7 @@ import java.io.IOException;
 import java.io.OutputStreamWriter;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.stream.Collectors;
 import org.apache.commons.lang3.BooleanUtils;
@@ -56,6 +57,7 @@ public class ExportPanel extends BasePanel {
 
   private static final String IGNORE_COLUMN_PREFIX = "#";
   private static final String COMMENTS_COLUMN_PREFIX = "*";
+  private static final String GRADE_OVERRIDE_COLUMN_PREFIX = "^ ";
   private static final char CSV_SEMICOLON_SEPARATOR = ';';
   private static final String BOM = "\uFEFF";
 
@@ -77,6 +79,7 @@ public class ExportPanel extends BasePanel {
   boolean includeLastLogDate = false;
   boolean includeCalculatedGrade = false;
   boolean includeGradeOverride = false;
+  boolean includeStudentSchemas = false;
   GbGroup group;
 
   private Component customDownloadLink;
@@ -228,6 +231,16 @@ public class ExportPanel extends BasePanel {
             setDefaultModelObject(ExportPanel.this.includeGradeOverride);
           }
         });
+    add(
+        new AjaxCheckBox("includeStudentSchemas", Model.of(this.includeStudentSchemas)) {
+          private static final long serialVersionUID = 1L;
+
+          @Override
+          protected void onUpdate(final AjaxRequestTarget ajaxRequestTarget) {
+            ExportPanel.this.includeStudentSchemas = !ExportPanel.this.includeStudentSchemas;
+            setDefaultModelObject(ExportPanel.this.includeStudentSchemas);
+          }
+        });
 
     this.group = new GbGroup(null, getString("groups.all"), null, GbGroup.Type.ALL);
 
@@ -363,6 +376,9 @@ public class ExportPanel extends BasePanel {
         }
         final List<Assignment> assignments = this.businessService.getGradebookAssignments(sortBy);
 
+        // get list of schemes used in this gradebook (based on rosters)
+        final List<String> schemes = this.businessService.getUsedGradingSchemesForGradebook();
+
         // no assignments, give a template
         if (assignments.isEmpty()) {
           // with points
@@ -419,6 +435,13 @@ public class ExportPanel extends BasePanel {
                   IGNORE_COLUMN_PREFIX,
                   getString("importExport.export.csv.headers.calculatedGrade")));
         }
+        if (isCustomExport && this.includeStudentSchemas) {
+          header.add(
+              String.format(
+                  "%s%s",
+                  IGNORE_COLUMN_PREFIX,
+                  getString("importExport.export.csv.headers.studentSchemas")));
+        }
         if (isCustomExport && this.includeCourseGrade) {
           header.add(
               String.join(
@@ -427,11 +450,9 @@ public class ExportPanel extends BasePanel {
                   getString("importExport.export.csv.headers.courseGrade")));
         }
         if (isCustomExport && this.includeGradeOverride) {
-          header.add(
-              String.join(
-                  " ",
-                  IGNORE_COLUMN_PREFIX,
-                  getString("importExport.export.csv.headers.gradeOverride")));
+          for (String scheme : schemes) {
+            header.add(String.format("%s%s", GRADE_OVERRIDE_COLUMN_PREFIX, scheme));
+          }
         }
         if (isCustomExport && this.includeLastLogDate) {
           header.add(
@@ -452,6 +473,8 @@ public class ExportPanel extends BasePanel {
         // get the grade matrix
         final List<GbStudentGradeInfo> grades =
             this.businessService.buildGradeMatrixForImportExport(assignments, group);
+        final HashMap<String, List<String>> studentSchemeMap =
+            this.businessService.getStudentGradingSchemesMap();
 
         // add grades
         grades.forEach(
@@ -480,34 +503,45 @@ public class ExportPanel extends BasePanel {
                         : getString("sections.label.none"));
               }
               if (!isCustomExport || this.includeGradeItemScores || this.includeGradeItemComments) {
-                assignments.forEach(
-                    assignment -> {
-                      final GbGradeInfo gradeInfo =
-                          studentGradeInfo.getGrades().get(assignment.getId());
-                      if (gradeInfo != null) {
-                        if (!isCustomExport || this.includeGradeItemScores) {
-                          String grade = FormatHelper.formatGradeForDisplay(gradeInfo.getGrade());
-                          line.add(
-                              StringUtils.removeEnd(
-                                  grade, formattedText.getDecimalSeparator() + "0"));
+                if (assignments.isEmpty()) {
+                  // add empty cell to compensate for examples above
+                  line.add(null); // points
+                  line.add(null); // no points
+                  line.add(null); // points & comments
+                  line.add(null); // ignore
+                } else {
+                  assignments.forEach(
+                      assignment -> {
+                        final GbGradeInfo gradeInfo =
+                            studentGradeInfo.getGrades().get(assignment.getId());
+                        if (gradeInfo != null) {
+                          if (!isCustomExport || this.includeGradeItemScores) {
+                            String grade = FormatHelper.formatGradeForDisplay(gradeInfo.getGrade());
+                            line.add(
+                                StringUtils.removeEnd(
+                                    grade, formattedText.getDecimalSeparator() + "0"));
+                          }
+                          if (!isCustomExport || this.includeGradeItemComments) {
+                            line.add(gradeInfo.getGradeComment());
+                          }
+                        } else {
+                          // Need to account for no grades
+                          if (!isCustomExport || this.includeGradeItemScores) {
+                            line.add(null);
+                          }
+                          if (!isCustomExport || this.includeGradeItemComments) {
+                            line.add(null);
+                          }
                         }
-                        if (!isCustomExport || this.includeGradeItemComments) {
-                          line.add(gradeInfo.getGradeComment());
-                        }
-                      } else {
-                        // Need to account for no grades
-                        if (!isCustomExport || this.includeGradeItemScores) {
-                          line.add(null);
-                        }
-                        if (!isCustomExport || this.includeGradeItemComments) {
-                          line.add(null);
-                        }
-                      }
-                    });
+                      });
+                }
               }
 
               final GbCourseGrade gbCourseGrade = studentGradeInfo.getCourseGrade();
               final CourseGrade courseGrade = gbCourseGrade.getCourseGrade();
+              final List<String> studentSchemes =
+                  studentSchemeMap.get(studentGradeInfo.getStudentUuid());
+              final String calculatedGrade = courseGrade.getCalculatedGrade();
 
               if (isCustomExport && this.includePoints) {
                 line.add(
@@ -515,13 +549,35 @@ public class ExportPanel extends BasePanel {
                         FormatHelper.formatDoubleToDecimal(courseGrade.getPointsEarned())));
               }
               if (isCustomExport && this.includeCalculatedGrade) {
-                line.add(FormatHelper.formatGradeForDisplay(courseGrade.getCalculatedGrade()));
+                line.add(FormatHelper.formatGradeForDisplay(calculatedGrade));
+              }
+              if (isCustomExport && this.includeStudentSchemas) {
+                line.add(StringUtils.join(studentSchemes, ", "));
               }
               if (isCustomExport && this.includeCourseGrade) {
-                line.add(courseGrade.getMappedGrade());
+                if (calculatedGrade != null && schemes.size() > 0) {
+                  final boolean includeScheme = (schemes.size() > 1);
+                  List<String> multiGrade = new ArrayList<String>();
+                  for (String studentScheme : studentSchemes) {
+                    String thisGrade = courseGrade.getMappedGrade(studentScheme);
+                    if (includeScheme) {
+                      thisGrade += " [" + studentScheme + "]";
+                    }
+                    multiGrade.add(thisGrade);
+                  }
+                  line.add(StringUtils.join(multiGrade, ", "));
+                } else {
+                  line.add(courseGrade.getMappedGrade());
+                }
               }
               if (isCustomExport && this.includeGradeOverride) {
-                line.add(FormatHelper.formatGradeForDisplay(courseGrade.getEnteredGrade()));
+                for (String studentScheme : schemes) {
+                  if (studentSchemes.contains(studentScheme)) {
+                    line.add(courseGrade.getEnteredGrade(studentScheme));
+                  } else {
+                    line.add(null);
+                  }
+                }
               }
               if (isCustomExport && this.includeLastLogDate) {
                 if (courseGrade.getDateRecorded() == null) {

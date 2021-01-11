@@ -14,14 +14,17 @@
 package org.sakaiproject.gradebookng.tool.model;
 
 import java.io.Serializable;
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import lombok.Getter;
 import lombok.Setter;
+import org.sakaiproject.gradebookng.business.importExport.OverrideSchemaReport;
 import org.sakaiproject.gradebookng.business.importExport.UserIdentificationReport;
 import org.sakaiproject.gradebookng.business.model.ImportedSpreadsheetWrapper;
 import org.sakaiproject.gradebookng.business.model.ProcessedGradeItem;
+import org.sakaiproject.gradebookng.business.model.ProcessedOverrideSchema;
 import org.sakaiproject.service.gradebook.shared.Assignment;
 
 /** Model object used for the import wizard panels */
@@ -45,16 +48,19 @@ public class ImportWizardModel implements Serializable {
   @Getter @Setter private int totalSteps;
 
   /** List of items from the spreadsheet that need to be created first */
-  @Getter @Setter private List<ProcessedGradeItem> itemsToCreate;
+  @Getter @Setter
+  private List<ProcessedGradeItem> itemsToCreate = new ArrayList<ProcessedGradeItem>();
 
   /** List of items from the spreadsheet that just need their data updated. */
-  @Getter @Setter private List<ProcessedGradeItem> itemsToUpdate;
+  @Getter @Setter
+  private List<ProcessedGradeItem> itemsToUpdate = new ArrayList<ProcessedGradeItem>();
 
   /**
    * List of items from the spreadsheet that need to have the assignment updated and their data
    * updated
    */
-  @Getter @Setter private List<ProcessedGradeItem> itemsToModify;
+  @Getter @Setter
+  private List<ProcessedGradeItem> itemsToModify = new ArrayList<ProcessedGradeItem>();
 
   /**
    * Maps items from the spreadsheet to the assignments that need to be created once the wizard has
@@ -63,6 +69,15 @@ public class ImportWizardModel implements Serializable {
   @Getter @Setter
   private Map<ProcessedGradeItem, Assignment> assignmentsToCreate = new LinkedHashMap<>();
 
+  /** Set of course grade overrides that have been uploaded */
+  @Getter @Setter private List<ProcessedOverrideSchema> processedOverrideSchemas;
+
+  /** Set of course grade overrides that have been selected for import */
+  @Getter @Setter private List<ProcessedOverrideSchema> selectedOverrideSchemas;
+
   /** The {@link UserIdentificationReport} generated during parsing of the raw import file */
   @Getter @Setter private UserIdentificationReport userReport;
+
+  /** The {@link OverrideSchemaReport} generated during parsing of the raw import file */
+  @Getter @Setter private OverrideSchemaReport schemaReport;
 }

@@ -91,6 +91,7 @@ public class GradebookUiSettings implements Serializable {
 
     this.categoryColors = new HashMap<>();
     this.showPoints = false;
+    this.showGradingSchema = false;
     this.gradeSummaryGroupedByCategory = false;
   }
 
@@ -141,6 +142,9 @@ public class GradebookUiSettings implements Serializable {
     this.groupedByCategory = groupedByCategory;
     this.gradeSummaryGroupedByCategory = categoriesEnabled;
   }
+
+  /** For showing/hiding the grading schema */
+  @Getter @Setter private Boolean showGradingSchema;
 
   /**
    * Helper to generate a RGB CSS color string with values between 180-250 to ensure a lighter color

@@ -415,6 +415,7 @@ public class GbGradebookData {
     result.put("isGroupedByCategory", this.uiSettings.isGroupedByCategory());
     result.put("isCourseGradeReleased", this.settings.isCourseGradeDisplayed());
     result.put("showPoints", this.uiSettings.getShowPoints());
+    result.put("showSchema", this.uiSettings.getShowGradingSchema());
     result.put("isUserAbleToEditAssessments", isUserAbleToEditAssessments());
     result.put("isStudentNumberVisible", this.isStudentNumberVisible);
     result.put(

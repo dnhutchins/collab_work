@@ -15,29 +15,43 @@ package org.sakaiproject.gradebookng.tool.panels;
 
 import java.text.NumberFormat;
 import java.text.ParsePosition;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Map.Entry;
+import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.wicket.ajax.AjaxRequestTarget;
 import org.apache.wicket.ajax.markup.html.form.AjaxSubmitLink;
 import org.apache.wicket.extensions.ajax.markup.html.modal.ModalWindow;
+import org.apache.wicket.markup.html.WebMarkupContainer;
 import org.apache.wicket.markup.html.basic.Label;
+import org.apache.wicket.markup.html.basic.MultiLineLabel;
+import org.apache.wicket.markup.html.form.DropDownChoice;
 import org.apache.wicket.markup.html.form.Form;
-import org.apache.wicket.markup.html.form.TextField;
+import org.apache.wicket.markup.html.list.ListItem;
+import org.apache.wicket.markup.html.list.ListView;
 import org.apache.wicket.markup.html.panel.FeedbackPanel;
 import org.apache.wicket.model.IModel;
 import org.apache.wicket.model.Model;
+import org.apache.wicket.model.PropertyModel;
 import org.apache.wicket.model.ResourceModel;
 import org.apache.wicket.model.StringResourceModel;
 import org.sakaiproject.gradebookng.business.GbCategoryType;
 import org.sakaiproject.gradebookng.business.GbRole;
+import org.sakaiproject.gradebookng.business.model.GbCourseGradeOverride;
 import org.sakaiproject.gradebookng.business.model.GbUser;
 import org.sakaiproject.gradebookng.business.util.CourseGradeFormatter;
 import org.sakaiproject.gradebookng.tool.component.GbAjaxButton;
 import org.sakaiproject.gradebookng.tool.component.GbFeedbackPanel;
+import org.sakaiproject.gradebookng.tool.model.GbModalWindow;
+import org.sakaiproject.gradebookng.tool.pages.GradebookPage;
 import org.sakaiproject.service.gradebook.shared.CourseGrade;
 import org.sakaiproject.service.gradebook.shared.GradebookInformation;
+import org.sakaiproject.tool.gradebook.GradeMapping;
 import org.sakaiproject.tool.gradebook.Gradebook;
 
 /**
@@ -47,11 +61,15 @@ import org.sakaiproject.tool.gradebook.Gradebook;
  *
  * @author Steve Swinsburg (steve.swinsburg@gmail.com)
  */
+@Slf4j
 public class CourseGradeOverridePanel extends BasePanel {
 
   private static final long serialVersionUID = 1L;
 
   private final ModalWindow window;
+
+  WebMarkupContainer overrideWrap;
+  ListView<GbCourseGradeOverride> overrideView;
 
   public CourseGradeOverridePanel(
       final String id, final IModel<String> model, final ModalWindow window) {
@@ -62,6 +80,10 @@ public class CourseGradeOverridePanel extends BasePanel {
   @Override
   public void onInitialize() {
     super.onInitialize();
+
+    this.setOutputMarkupId(true);
+
+    final GradebookPage gradebookPage = (GradebookPage) getPage();
 
     // unpack model
     final String studentUuid = (String) getDefaultModelObject();
@@ -76,9 +98,18 @@ public class CourseGradeOverridePanel extends BasePanel {
     final Gradebook gradebook = getGradebook();
     final boolean courseGradeVisible = this.businessService.isCourseGradeVisible(currentUserUuid);
 
-    final CourseGrade courseGrade = this.businessService.getCourseGrade(studentUuid);
+    final HashMap<String, GradeMapping> availableGradeMappings =
+        this.businessService.getUsedGradeMappings();
+
+    final CourseGrade courseGrade =
+        this.businessService.getCourseGrade(studentUuid, availableGradeMappings);
     final CourseGradeFormatter courseGradeFormatter =
-        new CourseGradeFormatter(gradebook, currentUserRole, courseGradeVisible, false, false);
+        new CourseGradeFormatter(
+            gradebook, currentUserRole, courseGradeVisible, false, false, false);
+
+    final CourseGradeFormatter scoreFormatter =
+        new CourseGradeFormatter(
+            gradebook, currentUserRole, courseGradeVisible, true, false, false);
 
     // heading
     CourseGradeOverridePanel.this.window.setTitle(
@@ -89,7 +120,6 @@ public class CourseGradeOverridePanel extends BasePanel {
             .getString());
 
     // form model
-    // we are only dealing with the 'entered grade' so we use this directly
     final Model<String> formModel = new Model<String>(courseGrade.getEnteredGrade());
 
     // form
@@ -97,12 +127,92 @@ public class CourseGradeOverridePanel extends BasePanel {
 
     form.add(new Label("studentName", studentUser.getDisplayName()));
     form.add(new Label("studentEid", studentUser.getDisplayId()));
-    form.add(new Label("points", formatPoints(courseGrade, gradebook)));
-    form.add(new Label("calculated", courseGradeFormatter.format(courseGrade)));
 
-    final TextField<String> overrideField = new TextField<>("overrideGrade", formModel);
-    overrideField.setOutputMarkupId(true);
-    form.add(overrideField);
+    form.add(new Label("totalScore", scoreFormatter.format(courseGrade, null, false, true)));
+
+    // scheme-based override table
+    List<GbCourseGradeOverride> overrides =
+        this.businessService.getGbCourseGradeOverridesForStudent(studentUuid);
+    this.overrideWrap = new WebMarkupContainer("overrideWrap");
+    this.overrideView =
+        new ListView<GbCourseGradeOverride>("overrideView", overrides) {
+          private static final long serialVersionUid = 1L;
+
+          @Override
+          protected void populateItem(final ListItem<GbCourseGradeOverride> item) {
+            final GbCourseGradeOverride rowOverride = item.getModelObject();
+            final String rowScheme = rowOverride.getScheme();
+            final GradeMapping rowGradeMapping = availableGradeMappings.get(rowScheme);
+            final List<String> gradeList = new ArrayList<String>();
+            final String rowEnteredGrade = rowOverride.getGrade();
+            final List<String> rosterList = rowOverride.getRosters();
+            Collections.sort(rosterList);
+
+            // scheme
+            final Label scheme = new Label("scheme", rowGradeMapping.getName());
+            item.add(scheme);
+
+            // rosters
+            String rosterDisplayString;
+            if (rosterList.size() > 0) {
+              final List<String> formattedRosters = new ArrayList();
+              for (String roster : rosterList) {
+                formattedRosters.add(businessService.formatRosterDisplay(roster));
+              }
+              rosterDisplayString = StringUtils.join(formattedRosters, "\n");
+            } else {
+              rosterDisplayString = "none";
+            }
+            final MultiLineLabel rosters = new MultiLineLabel("rosters", rosterDisplayString);
+            item.add(rosters);
+
+            // mapped letter grade
+            HashMap<String, String> rowSchemeList = new HashMap();
+            rowSchemeList.put(rowScheme, rowGradeMapping.getName());
+            final Label mappedGrade =
+                new Label(
+                    "letter", courseGradeFormatter.format(courseGrade, rowSchemeList, true, false));
+            item.add(mappedGrade);
+
+            // override field (dropdown)
+            // gradeList.add(null);
+            if (rowGradeMapping != null) gradeList.addAll(rowGradeMapping.getGrades());
+            final DropDownChoice<String> overrideField =
+                new DropDownChoice<String>(
+                    "overrideGrade", new PropertyModel<String>(rowOverride, "grade"), gradeList) {
+                  @Override
+                  protected String getNullValidDisplayValue() {
+                    return "";
+                  }
+                };
+            overrideField.setNullValid(true);
+            item.add(overrideField);
+
+            // log link
+            final Map<String, String> logModelData = new HashMap<>();
+            logModelData.put("studentUuid", studentUuid);
+            logModelData.put("gradingScheme", rowScheme);
+            item.add(
+                new GbAjaxButton("courseGradeOverrideLog") {
+                  private static final long serialVersionUID = 1L;
+
+                  @Override
+                  public void onSubmit(final AjaxRequestTarget target, final Form<?> form) {
+                    final GbModalWindow window = gradebookPage.getCourseGradeOverrideLogWindow();
+                    window.setComponentToReturnFocusTo(this);
+                    window.setContent(
+                        new CourseGradeOverrideLogPanel(
+                            window.getContentId(), Model.ofMap(logModelData), window));
+                    window.showUnloadConfirmation(false);
+                    window.show(target);
+                  }
+                });
+          }
+        };
+
+    this.overrideWrap.add(this.overrideView);
+    this.overrideWrap.setOutputMarkupId(true);
+    form.add(overrideWrap);
 
     final GbAjaxButton submit =
         new GbAjaxButton("submit") {
@@ -110,39 +220,71 @@ public class CourseGradeOverridePanel extends BasePanel {
 
           @Override
           public void onSubmit(final AjaxRequestTarget target, final Form<?> form) {
-            String newGrade = (String) form.getModelObject();
+            final List<GbCourseGradeOverride> newCourseGradeOverrides =
+                CourseGradeOverridePanel.this.overrideView.getModelObject();
+            if (newCourseGradeOverrides == null) {
+              return;
+            }
+
+            if (newCourseGradeOverrides.size() == 0) {
+              return;
+            }
+
+            final GradebookInformation gbInfo =
+                CourseGradeOverridePanel.this.businessService.getGradebookSettings();
+
+            final String defaultGradingScheme = gbInfo.getSelectedGradingScaleUid();
 
             // validate the grade entered is a valid one for the selected grading schema
             // though we allow blank grades so the override is removed
             // Note: validation is not enforced for final grade mode
-            final GradebookInformation gbInfo =
-                CourseGradeOverridePanel.this.businessService.getGradebookSettings();
-
-            if (StringUtils.isNotBlank(newGrade)) {
-              final Map<String, Double> schema = gbInfo.getSelectedGradingScaleBottomPercents();
-
-              if (!schema.containsKey(newGrade)) {
-                try {
-                  newGrade = getGradeFromNumber(newGrade, schema, currentUserLocale);
-                } catch (NumberFormatException e) {
-                  error(new ResourceModel("message.addcoursegradeoverride.invalid").getObject());
-                  target.addChildren(form, FeedbackPanel.class);
-                  return;
+            boolean totalSuccess = false;
+            boolean lastSuccess = true;
+            for (GbCourseGradeOverride newCourseGradeOverride : newCourseGradeOverrides) {
+              final String gradeScheme = newCourseGradeOverride.getScheme();
+              String newGrade = newCourseGradeOverride.getGrade();
+              if (StringUtils.isNotBlank(newGrade)) {
+                String lookupScheme = gradeScheme;
+                if (StringUtils.isBlank(lookupScheme)) {
+                  lookupScheme = defaultGradingScheme;
+                }
+                final Map<String, Double> schema =
+                    availableGradeMappings.get(lookupScheme).getGradeMap();
+                if (!schema.containsKey(newGrade)) {
+                  try {
+                    newGrade = getGradeFromNumber(newGrade, schema, currentUserLocale);
+                  } catch (NumberFormatException e) {
+                    error(new ResourceModel("message.addcoursegradeoverride.invalid").getObject());
+                    target.addChildren(form, FeedbackPanel.class);
+                    return;
+                  }
                 }
               }
+
+              // save
+              final boolean success =
+                  CourseGradeOverridePanel.this.businessService.updateCourseGrade(
+                      studentUuid, gradeScheme, newGrade);
+
+              if (success) {
+                totalSuccess = lastSuccess && success;
+              } else {
+                error(new ResourceModel("message.addcoursegradeoverride.error").getObject());
+                target.addChildren(form, FeedbackPanel.class);
+              }
+
+              lastSuccess = success;
             }
 
-            // save
-            final boolean success =
-                CourseGradeOverridePanel.this.businessService.updateCourseGrade(
-                    studentUuid, newGrade);
-
-            if (success) {
-              getSession().success(getString("message.addcoursegradeoverride.success"));
+            if (totalSuccess) {
+              String successMessage =
+                  new StringResourceModel(
+                          "message.addcoursegradeoverride.success",
+                          null,
+                          new Object[] {studentUser.getDisplayId()})
+                      .getString();
+              getSession().success(successMessage);
               setResponsePage(getPage().getPageClass());
-            } else {
-              error(new ResourceModel("message.addcoursegradeoverride.error").getObject());
-              target.addChildren(form, FeedbackPanel.class);
             }
           }
         };

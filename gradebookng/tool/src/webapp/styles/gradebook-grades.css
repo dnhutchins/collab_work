@@ -740,3 +740,18 @@ div.wicket-mask-transparent, div.wicket-mask-dark {
   width: 100%;
   margin-bottom: 15px;
 }
+
+/* multi-roster course grade styles */
+.gb-cg-override {
+  font-weight: bold;
+}
+.gb-cg-filter,
+.gb-cg-points {
+  font-size: 0.8em;
+}
+
+.gb-cg-multiline > div > span {
+  display: block;
+  line-height: 1.25em;
+  line-height: 1.5em;
+}

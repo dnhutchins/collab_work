@@ -26,9 +26,14 @@ public class GbSettings implements Serializable {
 
   @Getter @Setter private GradebookInformation gradebookInformation;
 
+  @Getter @Setter private boolean updateDefaultGradingSchema;
+
+  @Getter @Setter private String schemaRosterList;
+
   @Getter @Setter private List<GbGradingSchemaEntry> gradingSchemaEntries;
 
   public GbSettings(final GradebookInformation gradebookInformation) {
     this.gradebookInformation = gradebookInformation;
+    this.updateDefaultGradingSchema = true;
   }
 }

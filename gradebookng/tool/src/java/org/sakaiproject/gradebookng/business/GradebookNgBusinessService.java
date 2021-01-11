@@ -40,6 +40,7 @@ import lombok.Setter;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
+import org.sakaiproject.authz.api.AuthzGroupService;
 import org.sakaiproject.authz.api.GroupProvider;
 import org.sakaiproject.authz.api.Member;
 import org.sakaiproject.authz.api.SecurityAdvisor;
@@ -63,6 +64,7 @@ import org.sakaiproject.gradebookng.business.exception.GbAccessDeniedException;
 import org.sakaiproject.gradebookng.business.exception.GbException;
 import org.sakaiproject.gradebookng.business.importExport.CommentValidator;
 import org.sakaiproject.gradebookng.business.model.GbCourseGrade;
+import org.sakaiproject.gradebookng.business.model.GbCourseGradeOverride;
 import org.sakaiproject.gradebookng.business.model.GbGradeCell;
 import org.sakaiproject.gradebookng.business.model.GbGradeInfo;
 import org.sakaiproject.gradebookng.business.model.GbGradeLog;
@@ -102,6 +104,7 @@ import org.sakaiproject.site.api.Group;
 import org.sakaiproject.site.api.Site;
 import org.sakaiproject.site.api.SiteService;
 import org.sakaiproject.tool.api.ToolManager;
+import org.sakaiproject.tool.gradebook.GradeMapping;
 import org.sakaiproject.tool.gradebook.Gradebook;
 import org.sakaiproject.tool.gradebook.GradingEvent;
 import org.sakaiproject.user.api.CandidateDetailProvider;
@@ -160,6 +163,8 @@ public class GradebookNgBusinessService {
   @Setter private RubricsService rubricsService;
 
   @Setter private FormattedText formattedText;
+
+  @Setter private AuthzGroupService authzGroupService;
 
   public static final String GB_PREF_KEY = "GBNG-";
   public static final String ASSIGNMENT_ORDER_PROP = "gbng_assignment_order";
@@ -637,7 +642,7 @@ public class GradebookNgBusinessService {
   public Map<String, CourseGrade> getCourseGrades(final String siteId) {
     final Gradebook gradebook = this.getGradebook(siteId);
     final List<String> studentUuids = this.getGradeableUsers(siteId);
-    return this.getCourseGrades(gradebook, studentUuids, null);
+    return this.getCourseGrades(gradebook, studentUuids, this.getUsedGradeMappings());
   }
 
   /**
@@ -649,11 +654,17 @@ public class GradebookNgBusinessService {
    * @return the map of course grades for students, key = studentUuid, value = course grade, or an
    *     empty map
    */
-  public Map<String, CourseGrade> getCourseGrades(
+  public Map<String, CourseGrade> getCourseGradesForSchema(
       final String siteId, final Map<String, Double> schema) {
     final Gradebook gradebook = this.getGradebook(siteId);
     final List<String> studentUuids = this.getGradeableUsers(siteId);
-    return this.getCourseGrades(gradebook, studentUuids, schema);
+    Map<String, CourseGrade> rval = new HashMap<>();
+    if (schema != null) {
+      rval =
+          this.gradebookService.getCourseGradeForStudents(
+              gradebook.getUid(), studentUuids, null, schema);
+    }
+    return rval;
   }
 
   /**
@@ -665,7 +676,13 @@ public class GradebookNgBusinessService {
    */
   public Map<String, CourseGrade> getCourseGrades(final List<String> studentUuids) {
     final Gradebook gradebook = this.getGradebook();
-    return this.getCourseGrades(gradebook, studentUuids, null);
+    return this.getCourseGrades(gradebook, studentUuids, this.getUsedGradeMappings());
+  }
+
+  public Map<String, CourseGrade> getCourseGrades(
+      final List<String> studentUuids, final Map<String, GradeMapping> gradeMappings) {
+    final Gradebook gradebook = this.getGradebook();
+    return this.getCourseGrades(gradebook, studentUuids, gradeMappings);
   }
 
   /**
@@ -674,24 +691,20 @@ public class GradebookNgBusinessService {
    *
    * @param gradebook the gradebook
    * @param studentUuids uuids for the students
-   * @param gradeMap the grade mapping to use. This should be left blank if you are displaying
-   *     grades to students so that the currently persisted value is used.
+   * @param gradeMapping the grade mapping(s) to use. This should be left blank if you are
+   *     displaying grades to students so that the currently persisted value is used.
    * @return the map of course grades for students, key = studentUuid, value = course grade, or an
    *     empty map
    */
   private Map<String, CourseGrade> getCourseGrades(
       final Gradebook gradebook,
       final List<String> studentUuids,
-      final Map<String, Double> gradeMap) {
+      final Map<String, GradeMapping> gradeMappings) {
     Map<String, CourseGrade> rval = new HashMap<>();
     if (gradebook != null) {
-      if (gradeMap != null) {
-        rval =
-            this.gradebookService.getCourseGradeForStudents(
-                gradebook.getUid(), studentUuids, gradeMap);
-      } else {
-        rval = this.gradebookService.getCourseGradeForStudents(gradebook.getUid(), studentUuids);
-      }
+      rval =
+          this.gradebookService.getCourseGradeForStudents(
+              gradebook.getUid(), studentUuids, gradeMappings);
     }
     return rval;
   }
@@ -703,10 +716,16 @@ public class GradebookNgBusinessService {
    * @return coursegrade. May have null fields if the coursegrade has not been released
    */
   public CourseGrade getCourseGrade(final String studentUuid) {
+    return this.getCourseGrade(studentUuid, this.getUsedGradeMappings());
+  }
+
+  public CourseGrade getCourseGrade(
+      final String studentUuid, final HashMap<String, GradeMapping> gradeMappings) {
 
     final Gradebook gradebook = this.getGradebook();
     final CourseGrade courseGrade =
-        this.gradebookService.getCourseGradeForStudent(gradebook.getUid(), studentUuid);
+        this.gradebookService.getCourseGradeForStudent(
+            gradebook.getUid(), studentUuid, gradeMappings);
 
     // handle the special case in the gradebook service where totalPointsPossible = -1
     if (courseGrade != null
@@ -1303,13 +1322,25 @@ public class GradebookNgBusinessService {
       boolean isCourseGradeVisible,
       GradebookUiSettings settings) {
     // Get the course grades
-    final Map<String, CourseGrade> courseGrades = getCourseGrades(studentUuids);
+    final HashMap<String, GradeMapping> usedGradeMappings = this.getUsedGradeMappings();
+    final Map<String, CourseGrade> courseGrades = getCourseGrades(studentUuids, usedGradeMappings);
+    final Map<String, List<String>> studentGradingSchemes = this.getStudentGradingSchemesMap();
+    // stopwatch.timeWithContext("buildGradeMatrix", "studentGradingSchemesMap",
+    // stopwatch.getTime());
 
     // Setup the course grade formatter
     // TODO we want the override except in certain cases. Can we hard code this?
+    final boolean isMultiLineCourseGrade =
+        settings.getShowPoints()
+            || (settings.getShowGradingSchema() && getUsedGradeMappings().size() > 1);
     final CourseGradeFormatter courseGradeFormatter =
         new CourseGradeFormatter(
-            gradebook, role, isCourseGradeVisible, settings.getShowPoints(), true);
+            gradebook,
+            role,
+            isCourseGradeVisible,
+            settings.getShowPoints(),
+            true,
+            settings.getShowGradingSchema());
 
     for (final GbUser student : gbStudents) {
       // Create and add the user info
@@ -1319,7 +1350,18 @@ public class GradebookNgBusinessService {
       String uid = student.getUserUuid();
       final CourseGrade courseGrade = courseGrades.get(uid);
       final GbCourseGrade gbCourseGrade = new GbCourseGrade(courseGrades.get(uid));
-      gbCourseGrade.setDisplayString(courseGradeFormatter.format(courseGrade));
+      final Map<String, String> overrideSchemes = new HashMap();
+      for (String scheme : studentGradingSchemes.get(uid)) {
+        overrideSchemes.put(scheme, usedGradeMappings.get(scheme).getName());
+      }
+      gbCourseGrade.setDisplayString(
+          courseGradeFormatter.format(
+              courseGrade,
+              overrideSchemes,
+              true,
+              settings.getShowPoints(),
+              true,
+              isMultiLineCourseGrade));
       sg.setCourseGrade(gbCourseGrade);
 
       // Add to map so we can build on it later
@@ -2440,15 +2482,29 @@ public class GradebookNgBusinessService {
   }
 
   /**
-   * Get the grade log for the given student and assignment
+   * Get the grade log for the given student and assignment (this version used by regular assignment
+   * log lookups, which have no scheme-based filter)
    *
    * @param studentUuid
    * @param assignmentId
    * @return
    */
   public List<GbGradeLog> getGradeLog(final String studentUuid, final long assignmentId) {
+    return getGradeLog(studentUuid, assignmentId, null);
+  }
+
+  /**
+   * Get the grade log for the given student, assignment, and grading scheme
+   *
+   * @param studentUuid
+   * @param assignmentId
+   * @param gradingScheme
+   * @return
+   */
+  public List<GbGradeLog> getGradeLog(
+      final String studentUuid, final long assignmentId, final String gradingScheme) {
     final List<GradingEvent> gradingEvents =
-        this.gradebookService.getGradingEvents(studentUuid, assignmentId);
+        this.gradebookService.getGradingEvents(studentUuid, assignmentId, gradingScheme);
 
     final List<GbGradeLog> rval = new ArrayList<>();
     for (final GradingEvent ge : gradingEvents) {
@@ -2467,6 +2523,21 @@ public class GradebookNgBusinessService {
   public GbUser getUser(final String userUuid) {
     try {
       final User u = this.userDirectoryService.getUser(userUuid);
+      return new GbUser(u);
+    } catch (final UserNotDefinedException e) {
+      return null;
+    }
+  }
+
+  /**
+   * Get the user given an eid
+   *
+   * @param userUuid
+   * @return GbUser or null if cannot be found
+   */
+  public GbUser getUserByEid(final String userEid) {
+    try {
+      final User u = this.userDirectoryService.getUserByEid(userEid);
       return new GbUser(u);
     } catch (final UserNotDefinedException e) {
       return null;
@@ -2735,12 +2806,14 @@ public class GradebookNgBusinessService {
    *
    * @param settings GradebookInformation settings
    */
-  public void updateGradebookSettings(final GradebookInformation settings) {
+  public void updateGradebookSettings(
+      final GradebookInformation settings, final boolean updateDefaultSchema) {
 
     final String siteId = getCurrentSiteId();
     final Gradebook gradebook = getGradebook(siteId);
 
-    this.gradebookService.updateGradebookSettings(gradebook.getUid(), settings);
+    this.gradebookService.updateGradebookSettings(
+        gradebook.getUid(), settings, updateDefaultSchema);
 
     EventHelper.postUpdateSettingsEvent(gradebook);
   }
@@ -3057,12 +3130,18 @@ public class GradebookNgBusinessService {
    * @return
    */
   public boolean updateCourseGrade(final String studentUuid, final String grade) {
+    return updateCourseGrade(studentUuid, null, grade);
+  }
+
+  public boolean updateCourseGrade(
+      final String studentUuid, final String scheme, final String grade) {
 
     final String siteId = getCurrentSiteId();
     final Gradebook gradebook = getGradebook(siteId);
 
     try {
-      this.gradebookService.updateCourseGradeForStudent(gradebook.getUid(), studentUuid, grade);
+      this.gradebookService.updateCourseGradeForStudent(
+          gradebook.getUid(), studentUuid, scheme, grade);
       EventHelper.postOverrideCourseGradeEvent(gradebook, studentUuid, grade, grade != null);
       return true;
     } catch (final Exception e) {
@@ -3166,6 +3245,342 @@ public class GradebookNgBusinessService {
     }
 
     return this.securityService.unlock("gradebook.editAssignments", siteRef);
+  }
+
+  /*
+   *	UVa multi-roster support
+   */
+
+  /**
+   * get a flat list of schema UIDs in the current gradebook
+   *
+   * @return List<String>
+   */
+  public List<String> getGradebookSchemaUids() {
+    final Set<GradeMapping> gradebookGradeMappings =
+        this.gradebookService.getGradebookGradeMappings(this.getGradebook().getId());
+    List<String> gbSchemas = new ArrayList<String>();
+
+    for (GradeMapping gbGradeMapping : gradebookGradeMappings) {
+      if (!gbSchemas.contains(gbGradeMapping.getUid())) gbSchemas.add(gbGradeMapping.getUid());
+    }
+
+    return gbSchemas;
+  }
+
+  /**
+   * get a list of all grading schemes being used by this gradebook
+   *
+   * @return List<String>
+   */
+  public List<String> getUsedGradingSchemesForGradebook() {
+    List<String> usedSchemes = new ArrayList<String>();
+    List<String> nonRosterUsers = this.getGradeableUsers();
+    final List<String> gbSchemaUids = getGradebookSchemaUids();
+
+    // check each enrollment's grading scheme, add it if it's not in
+    // it's gross to do all this looping, but it's the only way to be complete
+    for (String rosterEid : this.getRosterEids()) {
+      try {
+        final String esetEid =
+            this.courseManagementService.getSection(rosterEid).getEnrollmentSet().getEid();
+        Set<Enrollment> thisEnrollments = this.courseManagementService.getEnrollments(esetEid);
+
+        for (Enrollment thisEnrollment : thisEnrollments) {
+          final String thisEnrollmentScheme = thisEnrollment.getGradingScheme();
+          if (!thisEnrollment.isDropped()
+              && StringUtils.isNotEmpty(thisEnrollmentScheme)
+              && gbSchemaUids.contains(thisEnrollmentScheme)) {
+            // remove student from non-roster user list
+            GbUser studentUser = this.getUserByEid(thisEnrollment.getUserId());
+            String studentUid = studentUser.getUserUuid();
+            nonRosterUsers.remove(studentUid);
+
+            // add enrollment grading scheme if not already there
+            if (!usedSchemes.contains(thisEnrollmentScheme)) {
+              usedSchemes.add(thisEnrollmentScheme);
+            }
+          }
+        }
+      } catch (NullPointerException npe) {
+        log.warn(
+            "caught exception looking up grading schema for "
+                + rosterEid
+                + ": "
+                + npe.getMessage());
+      }
+    }
+
+    // add default scheme to list?
+    String defaultGradingScheme = this.getGradebook().getSelectedGradeMapping().getUid();
+    if (!usedSchemes.contains(defaultGradingScheme) && nonRosterUsers.size() > 0) {
+      usedSchemes.add(defaultGradingScheme);
+    }
+
+    Collections.sort(usedSchemes);
+    return usedSchemes;
+  }
+
+  /**
+   * get a map of <mapping name> -> <mapping> for the grade mappings in use by this gradebook as
+   * determined by rosters and default mapping
+   *
+   * @return HashMap<String, GradeMapping>
+   */
+  public HashMap<String, GradeMapping> getUsedGradeMappings() {
+    List<String> schemes = getUsedGradingSchemesForGradebook();
+    HashMap<String, GradeMapping> usedGradeMappings = new HashMap();
+    Set<GradeMapping> gradebookGradeMappings =
+        this.gradebookService.getGradebookGradeMappings(this.getGradebook().getId());
+    for (GradeMapping gbGradeMapping : gradebookGradeMappings) {
+      if (schemes.contains(gbGradeMapping.getUid())) {
+        usedGradeMappings.put(gbGradeMapping.getUid(), gbGradeMapping);
+        schemes.remove(gbGradeMapping.getUid());
+      }
+    }
+
+    // check for error?
+    for (String scheme : schemes) {
+      log.warn("grade mapping for " + scheme + " not included in gradebook's mappings");
+    }
+
+    return usedGradeMappings;
+  }
+
+  /**
+   * reformat eset eid to be more 'readable' and succinct
+   *
+   * @return String
+   */
+  public String formatRosterDisplay(final String rosterEid) {
+    try {
+      return this.courseManagementService.getSection(rosterEid).getTitle();
+    } catch (Exception e) {
+      String[] parts = rosterEid.split("_");
+      if (parts.length < 5) {
+        // wrong input format?
+        return rosterEid;
+      }
+      String formattedEid = parts[0] + "_" + parts[4];
+      if (isWaitlistRoster(rosterEid)) { // waitlist section
+        formattedEid += "_WL";
+      }
+      return formattedEid;
+    }
+  }
+
+  /**
+   * check if a given roster is a waitlist (no final grades for them)
+   *
+   * @return boolean
+   */
+  private boolean isWaitlistRoster(final String rosterEid) {
+    return rosterEid.contains("_wl");
+  }
+
+  /**
+   * get list of sectionEids for the current site
+   *
+   * @return List<String> (empty list if no rosters)
+   */
+  public List<String> getRosterEids() {
+    List<String> rosterEids = new ArrayList();
+
+    Set<String> providerIds = this.authzGroupService.getProviderIds("/site/" + getCurrentSiteId());
+    for (String providerId : providerIds) {
+      try {
+        String rosterEid = this.courseManagementService.getSection(providerId).getEid();
+        if (!rosterEids.contains(rosterEid)) {
+          rosterEids.add(rosterEid);
+        }
+      } catch (NullPointerException npe) {
+        log.warn(
+            "caught exception looking up section for '" + providerId + "': " + npe.getMessage());
+        npe.printStackTrace();
+      }
+    }
+    return rosterEids;
+  }
+
+  /**
+   * build map of <student id>-to-<grading scheme list>
+   *
+   * @return HashMap<String, List<String>
+   */
+  public HashMap<String, List<String>> getStudentGradingSchemesMap() {
+    final HashMap<String, List<String>> studentGradingSchemesMap =
+        new HashMap<String, List<String>>();
+    final List<String> gbUsers = this.getGradeableUsers();
+    final List<String> gbSchemaUids = getGradebookSchemaUids();
+
+    // get list of rosters for gradebook
+    final List<String> rosterEidList = getRosterEids();
+    for (String rosterEid : rosterEidList) {
+      try {
+        final Set<Enrollment> enrollments =
+            this.courseManagementService.getEnrollments(
+                this.courseManagementService.getSection(rosterEid).getEnrollmentSet().getEid());
+
+        for (Enrollment enrollment : enrollments) {
+          final String gradingScheme = enrollment.getGradingScheme();
+          if (!enrollment.isDropped()
+              && StringUtils.isNotEmpty(gradingScheme)
+              && gbSchemaUids.contains(gradingScheme)) {
+            final String studentUid = this.getUserByEid(enrollment.getUserId()).getUserUuid();
+
+            List<String> schemes = new ArrayList<String>();
+            if (studentGradingSchemesMap.containsKey(studentUid))
+              schemes = studentGradingSchemesMap.get(studentUid);
+
+            if (!schemes.contains(gradingScheme)) schemes.add(gradingScheme);
+
+            studentGradingSchemesMap.put(studentUid, schemes);
+
+            if (gbUsers.contains(studentUid)) gbUsers.remove(studentUid);
+          }
+        }
+      } catch (Exception e) {
+        log.warn(
+            "caught exception while looking up grading scheme data for "
+                + rosterEid
+                + ": "
+                + e.getMessage());
+      }
+    }
+
+    // now fill in non-roster users
+    final List<String> defSchemeList = new ArrayList<String>();
+    defSchemeList.add(this.getGradebook().getSelectedGradeMapping().getUid());
+    for (String gbUserId : gbUsers) {
+      studentGradingSchemesMap.put(gbUserId, defSchemeList);
+    }
+
+    // sort lists
+    for (String key : studentGradingSchemesMap.keySet()) {
+      Collections.sort(studentGradingSchemesMap.get(key));
+    }
+
+    return studentGradingSchemesMap;
+  }
+
+  /**
+   * fetch a map of <grading scheme>-to-<roster EID list>
+   *
+   * @return TreeMap<String, List<String>>
+   */
+  public TreeMap<String, List<String>> getSchemeRosterMap() {
+    return this.getSchemeRosterMap(null);
+  }
+
+  public TreeMap<String, List<String>> getSchemeRosterMap(final String studentUid) {
+    TreeMap<String, List<String>> schemeRosterMap = new TreeMap();
+
+    // get list of rosters for gradebook
+    final List<String> rosterEidList = getRosterEids();
+    final List<String> gbSchemaUids = getGradebookSchemaUids();
+
+    for (String rosterEid : rosterEidList) {
+      try {
+        if (studentUid != null) {
+          // single student lookup
+          final Enrollment enrollment =
+              this.courseManagementService.findEnrollment(
+                  this.getUser(studentUid).getDisplayId(),
+                  this.courseManagementService.getSection(rosterEid).getEnrollmentSet().getEid());
+
+          if (enrollment != null && !enrollment.isDropped()) {
+            String thisScheme = enrollment.getGradingScheme();
+
+            // if no valid scheme in enrollment, skip it
+            if (StringUtils.isEmpty(thisScheme) || !gbSchemaUids.contains(thisScheme)) continue;
+
+            List<String> mappedRosters = new ArrayList<String>();
+            if (schemeRosterMap.get(thisScheme) != null) {
+              mappedRosters = schemeRosterMap.get(thisScheme);
+            }
+            if (!mappedRosters.contains(rosterEid)) {
+              mappedRosters.add(rosterEid);
+              schemeRosterMap.put(thisScheme, mappedRosters);
+            }
+          }
+
+        } else {
+          // look up all students
+          final Set<Enrollment> enrollments =
+              this.courseManagementService.getEnrollments(
+                  this.courseManagementService.getSection(rosterEid).getEnrollmentSet().getEid());
+
+          for (Enrollment enrollment : enrollments) {
+            if (!enrollment.isDropped()) {
+              final String thisStudentUid = this.getUserByEid(enrollment.getUserId()).getUserUuid();
+              String thisScheme = enrollment.getGradingScheme();
+
+              // if no scheme in enrollment, use gb default
+              if (StringUtils.isEmpty(thisScheme))
+                thisScheme = this.getGradebook().getSelectedGradeMapping().getUid();
+
+              List<String> mappedRosters = new ArrayList<String>();
+              if (schemeRosterMap.get(thisScheme) != null) {
+                mappedRosters = schemeRosterMap.get(thisScheme);
+              }
+              if (!mappedRosters.contains(rosterEid)) {
+                mappedRosters.add(rosterEid);
+                schemeRosterMap.put(thisScheme, mappedRosters);
+              }
+            }
+          }
+        }
+      } catch (Exception e) {
+        log.warn(
+            "caught exception while looking up grading scheme data for "
+                + rosterEid
+                + ": "
+                + e.getMessage());
+      }
+    }
+
+    if (schemeRosterMap.size() == 0) {
+      // no roster-provided schemes found, return gradebook default scheme and empty roster list
+      schemeRosterMap.put(this.getGradebook().getSelectedGradeMapping().getUid(), new ArrayList());
+    }
+
+    return schemeRosterMap;
+  }
+
+  /**
+   * fetch the list of course grade override(s) for the current gradebook if student's on 1 or more
+   * rosters: returns a GbCourseGradeOverride for every possible scheme the student's enrolled for,
+   * even if no grade (yet) set if student's on 0 rosters: returns single default
+   * GbCourseGradeOverride if no rosters
+   *
+   * @return List<GbCourseGradeOverride>
+   */
+  public List<GbCourseGradeOverride> getGbCourseGradeOverridesForStudent(final String studentId) {
+    List<GbCourseGradeOverride> cgOverrideList = new ArrayList<GbCourseGradeOverride>();
+
+    // student's course grade (don't populate mapped grades)
+    CourseGrade courseGrade = getCourseGrade(studentId, null);
+
+    TreeMap<String, List<String>> schemeRosterMap = getSchemeRosterMap(studentId);
+
+    if (schemeRosterMap.size() == 0) {
+      // if user's not enrolled in any rosters, return list of 1 (default) course grade
+      String defaultScheme = this.getGradebook().getSelectedGradeMapping().getUid();
+      String enteredGrade = courseGrade.getEnteredGrade(defaultScheme);
+
+      List rosterList = new ArrayList();
+
+      cgOverrideList.add(new GbCourseGradeOverride(defaultScheme, rosterList, enteredGrade));
+    } else {
+      // populate list of CGOs
+      for (String rowScheme : schemeRosterMap.keySet()) {
+        cgOverrideList.add(
+            new GbCourseGradeOverride(
+                rowScheme, schemeRosterMap.get(rowScheme), courseGrade.getEnteredGrade(rowScheme)));
+      }
+    }
+
+    return cgOverrideList;
   }
 
   /**

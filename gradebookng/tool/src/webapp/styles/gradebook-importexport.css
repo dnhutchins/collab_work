@@ -63,7 +63,8 @@
   text-indent: 15px;
 }
 
-#grade_import_selection tr.no_changes {
+#grade_import_selection tr.no_changes,
+#override_import_selection tr.no_changes {
   color: grey;
 } 
 
@@ -96,4 +97,24 @@ div.previewGradesContainer table {
 
 div.modal-footer.act {
 	padding: 15px;
+}
+
+/* course grade override importing */
+.course_grade_import_column {
+	width: 100px;
+	min-width: 100px;
+	max-width: 100px;
+}
+
+.course_grade_import_name_column {
+	width: 200px;
+	min-width: 200px;
+	max-width: 200px;
+}
+
+.course_grade_check_cell {
+	display: inline-block;
+	width: 25px;
+	min-width: 25px;
+	max-width: 25px;
 }
