@@ -187,6 +187,7 @@ public class SettingsGradeReleasePanel extends BasePanel {
           }
         };
     this.letterGrade.setOutputMarkupPlaceholderTag(true);
+    this.letterGrade.setEnabled(false);
     this.courseGradeType.add(this.letterGrade);
 
     // percentage
