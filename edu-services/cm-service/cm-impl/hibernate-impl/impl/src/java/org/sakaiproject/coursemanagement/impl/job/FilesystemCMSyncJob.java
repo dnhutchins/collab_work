@@ -247,15 +247,15 @@ public class FilesystemCMSyncJob extends CmSynchronizerUva implements Job {
       returnVal = syncAllCmObjects();
     } catch (FileNotFoundException e) {
       log.error("FileNotFoundException while reading files from sourceDir: " + e.getMessage());
-    } catch (RuntimeException rte) {
+    } catch (Exception e) {
       // Should we have special exception handling here?  e.g. email notification.
       // Perhaps we could implement this in log4j instead.
-      log.error("RuntimeException while synchronizing: " + rte.getMessage(), rte);
+      log.error("Exception while synchronizing: " + e.getMessage(), e);
 
       // get stack trace for inclusion in email
       StringWriter sw = new StringWriter();
-      rte.printStackTrace(new PrintWriter(sw));
-      String rteStackTrace = sw.toString();
+      e.printStackTrace(new PrintWriter(sw));
+      String exceptionStackTrace = sw.toString();
 
       // send mail
       String errEmailFrom = "postmaster@collab.itc.virginia.edu";
@@ -265,8 +265,8 @@ public class FilesystemCMSyncJob extends CmSynchronizerUva implements Job {
           "The following error was encountered while processing\n   "
               + xmlFile.getAbsolutePath()
               + "\n"
-              + "which has caused the contents of this file to be loaded incompletely:\n\n"
-              + rteStackTrace;
+              + "which may have caused the contents of this file to be loaded incompletely:\n\n"
+              + exceptionStackTrace;
 
       EmailService emailService = new EmailService();
       emailService.send(errEmailFrom, errEmailTo, errEmailSubject, errEmailText, null, null, null);
@@ -345,15 +345,6 @@ public class FilesystemCMSyncJob extends CmSynchronizerUva implements Job {
     }
 
     return supportFiles;
-  }
-
-  private void pause(int ms) {
-    try {
-      // pause for better log readability
-      Thread.sleep(ms);
-    } catch (Exception e) {
-      // nothing
-    }
   }
 
   protected void loginToSakai() {

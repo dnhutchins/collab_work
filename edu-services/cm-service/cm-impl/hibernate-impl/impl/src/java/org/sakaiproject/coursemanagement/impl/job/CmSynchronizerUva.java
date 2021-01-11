@@ -97,21 +97,22 @@ public abstract class CmSynchronizerUva {
     try {
       // sleep in between each one to reduce confusion in graylog
       reconcileCourseSets(doc);
-      Thread.sleep(1);
+      pause(1);
       termList = reconcileAcademicSessions(doc);
-      Thread.sleep(1);
+      pause(1);
       reconcileCurrentAcademicSessions();
-      Thread.sleep(1);
+      pause(1);
       reconcileCanonicalCourses(doc);
-      Thread.sleep(1);
+      pause(1);
       reconcileCourseOfferings(doc);
-      Thread.sleep(1);
+      pause(1);
       reconcileEnrollmentSets(doc);
-      Thread.sleep(1);
+      pause(1);
       reconcileSections(doc);
-      Thread.sleep(1);
+      pause(1);
     } catch (Exception e) {
-      e.printStackTrace();
+      log.error("Caught exception while syncing data: " + e.getMessage(), e);
+      throw new RuntimeException(e);
     } finally {
       // Close the input stream
       if (in != null) {
@@ -160,6 +161,7 @@ public abstract class CmSynchronizerUva {
       }
     } catch (JDOMException jde) {
       log.error(jde);
+      throw new RuntimeException(jde);
     }
 
     if (log.isInfoEnabled())
@@ -289,6 +291,7 @@ public abstract class CmSynchronizerUva {
       }
     } catch (JDOMException jde) {
       log.error(jde);
+      throw new RuntimeException(jde);
     }
 
     if (log.isInfoEnabled())
@@ -342,6 +345,7 @@ public abstract class CmSynchronizerUva {
       }
     } catch (JDOMException jde) {
       log.error(jde);
+      throw new RuntimeException(jde);
     }
     if (log.isInfoEnabled())
       log.info(
@@ -486,25 +490,25 @@ public abstract class CmSynchronizerUva {
                 authzGroup = authzGroupService.getAuthzGroup(realmId);
                 authzGroupService.save(authzGroup);
               } catch (GroupNotDefinedException e) {
-                e.printStackTrace();
+                if (log.isDebugEnabled()) log.debug(e.getMessage(), e);
               } catch (AuthzPermissionException e) {
-                e.printStackTrace();
+                if (log.isDebugEnabled()) log.debug(e.getMessage(), e);
               } catch (Exception e) {
-                e.printStackTrace();
+                if (log.isDebugEnabled()) log.debug(e.getMessage(), e);
               }
             }
             if (log.isDebugEnabled())
               log.debug(">>>> finished processing realms for " + providerId);
           } catch (NullPointerException e) {
             if (log.isDebugEnabled()) {
-              log.debug("Caught error fetching realms for " + providerId + ":");
-              e.printStackTrace();
+              log.debug("Caught error fetching realms for " + providerId + ":" + e.getMessage(), e);
             }
           }
         }
       }
     } catch (JDOMException jde) {
       log.error(jde);
+      throw new RuntimeException(jde);
     }
 
     if (log.isInfoEnabled())
@@ -813,6 +817,7 @@ public abstract class CmSynchronizerUva {
       }
     } catch (JDOMException jde) {
       log.error(jde);
+      throw new RuntimeException(jde);
     }
     if (log.isInfoEnabled())
       log.info("Finished reconciling Sections in " + (System.currentTimeMillis() - start) + " ms");
@@ -972,6 +977,7 @@ public abstract class CmSynchronizerUva {
       }
     } catch (JDOMException jde) {
       log.error(jde);
+      throw new RuntimeException(jde);
     }
     if (log.isInfoEnabled())
       log.info(
@@ -1218,17 +1224,18 @@ public abstract class CmSynchronizerUva {
                       authzGroup = authzGroupService.getAuthzGroup(realmId);
                       authzGroupService.save(authzGroup);
                     } catch (GroupNotDefinedException e) {
-                      e.printStackTrace();
+                      if (log.isDebugEnabled()) log.debug(e.getMessage(), e);
                     } catch (AuthzPermissionException e) {
-                      e.printStackTrace();
+                      if (log.isDebugEnabled()) log.debug(e.getMessage(), e);
                     }
                   }
 
                   sectionDebugMsg += sect.getEid() + "\n";
                 } catch (NullPointerException e) {
                   if (log.isDebugEnabled()) {
-                    log.debug("Caught error fetching realms for " + sect.getEid() + ":");
-                    e.printStackTrace();
+                    log.debug(
+                        "Caught error fetching realms for " + sect.getEid() + ":" + e.getMessage(),
+                        e);
                   }
                 }
               }
@@ -1314,6 +1321,16 @@ public abstract class CmSynchronizerUva {
           "Finished reconciling out-of-date data in "
               + (System.currentTimeMillis() - start)
               + " ms");
+  }
+
+  // pause job (for better graylog logging)
+  protected void pause(int ms) {
+    try {
+      // pause for better log readability
+      Thread.sleep(ms);
+    } catch (Exception e) {
+      // nothing
+    }
   }
 
   // Dependency Injection
