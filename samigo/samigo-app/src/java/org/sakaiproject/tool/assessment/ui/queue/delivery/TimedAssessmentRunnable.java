@@ -105,11 +105,17 @@ public class TimedAssessmentRunnable implements Runnable {
 
           // Change user id for the Gradebook update (if required) and so the event is associated
           // with the correct userid
-          Session session = sessionManager.getCurrentSession();
-          if (session == null) {
-            session = sessionManager.startSession();
-          }
+          Session session = null;
 
+          if (timedAG.getSession() != null) {
+            sessionManager.setCurrentSession(timedAG.getSession());
+            session = sessionManager.getCurrentSession();
+          } else {
+            session = sessionManager.getCurrentSession();
+            if (session != null) {
+              session = sessionManager.startSession();
+            }
+          }
           session.setUserId(ag.getAgentId());
           session.setUserEid(UserDirectoryService.getUserEid(ag.getAgentId()));
 
@@ -123,8 +129,8 @@ public class TimedAssessmentRunnable implements Runnable {
             MDC.put("sessionId", session.getId());
             MDC.put("userId", session.getUserId());
             MDC.put("userEid", session.getUserEid());
-            if (timedAG.getSession() != null) {
-              MDC.put("usageSessionId", timedAG.getSession().getId());
+            if (timedAG.getUsession() != null) {
+              MDC.put("uSessionId", timedAG.getUsession().getId());
             }
           }
 
@@ -207,7 +213,7 @@ public class TimedAssessmentRunnable implements Runnable {
                     siteId,
                     true,
                     SamigoConstants.NOTI_EVENT_ASSESSMENT_TIMED_SUBMITTED),
-                timedAG.getSession());
+                timedAG.getUsession());
 
             GradingService g = new GradingService();
             g.notifyGradebookByScoringType(ag, publishedAssessment);

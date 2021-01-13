@@ -46,6 +46,7 @@ import org.sakaiproject.event.api.UsageSession;
 import org.sakaiproject.event.cover.NotificationService;
 import org.sakaiproject.event.cover.UsageSessionService;
 import org.sakaiproject.samigo.util.SamigoConstants;
+import org.sakaiproject.tool.api.Session;
 import org.sakaiproject.tool.assessment.api.SamigoApiFactory;
 import org.sakaiproject.tool.assessment.data.dao.assessment.AssessmentAccessControl;
 import org.sakaiproject.tool.assessment.data.dao.assessment.EventLogData;
@@ -92,6 +93,7 @@ import org.sakaiproject.tool.assessment.ui.web.session.SessionUtil;
 import org.sakaiproject.tool.assessment.util.ExtendedTimeDeliveryService;
 import org.sakaiproject.tool.assessment.util.FormatException;
 import org.sakaiproject.tool.assessment.util.SamigoLRSStatements;
+import org.sakaiproject.tool.cover.SessionManager;
 import org.sakaiproject.util.ResourceLoader;
 import org.sakaiproject.util.api.FormattedText;
 
@@ -2805,12 +2807,14 @@ public class DeliveryActionListener implements ActionListener {
     AssessmentGradingData ag = delivery.getAssessmentGrading();
     TimedAssessmentQueue queue = TimedAssessmentQueue.getInstance();
     TimedAssessmentGradingModel timedAG = queue.get(ag.getAssessmentGradingId());
-    UsageSession session = UsageSessionService.getSession();
+    UsageSession usession = UsageSessionService.getSession();
+    Session session = SessionManager.getCurrentSession();
 
     if (isFirstTimeBegin) {
       timedAG =
           new TimedAssessmentGradingModel(
               session,
+              usession,
               ag.getAssessmentGradingId(),
               timeLimit,
               timeLimit,
@@ -2829,6 +2833,7 @@ public class DeliveryActionListener implements ActionListener {
         timedAG =
             new TimedAssessmentGradingModel(
                 session,
+                usession,
                 ag.getAssessmentGradingId(),
                 timeLimit,
                 timeLimit - timeElapsed,
