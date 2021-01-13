@@ -15,6 +15,7 @@ package org.sakaiproject.tool.gradebook;
 
 import java.io.Serializable;
 import java.util.Date;
+import org.apache.commons.lang3.StringUtils;
 
 /**
  * A log of grading activity. A GradingEvent should be saved any time a grade record is added or
@@ -30,6 +31,7 @@ public class GradingEvent implements Comparable<Object>, Serializable {
   private Long id;
   private String graderId;
   private String studentId;
+  private String filter;
   private GradableObject gradableObject;
   private String grade;
   private Date dateGraded;
@@ -40,9 +42,23 @@ public class GradingEvent implements Comparable<Object>, Serializable {
 
   public GradingEvent(
       GradableObject gradableObject, String graderId, String studentId, Object grade) {
+    this(gradableObject, graderId, studentId, null, grade);
+  }
+
+  public GradingEvent(
+      GradableObject gradableObject,
+      String graderId,
+      String studentId,
+      String filter,
+      Object grade) {
     this.gradableObject = gradableObject;
     this.graderId = graderId;
     this.studentId = studentId;
+    if (StringUtils.isBlank(filter)) {
+      this.filter = null;
+    } else {
+      this.filter = filter;
+    }
     if (grade != null) {
       this.grade = grade.toString();
     }
@@ -95,6 +111,18 @@ public class GradingEvent implements Comparable<Object>, Serializable {
 
   public void setStudentId(String studentId) {
     this.studentId = studentId;
+  }
+  /** @return Returns the filter string. */
+  public String getFilter() {
+    return filter;
+  }
+  /** @param studentId The studentId to set. */
+  public void setFilter(String filter) {
+    if (StringUtils.isBlank(filter)) {
+      this.filter = null;
+    } else {
+      this.filter = filter;
+    }
   }
 
   /** @see java.lang.Comparable#compareTo(java.lang.Object) */

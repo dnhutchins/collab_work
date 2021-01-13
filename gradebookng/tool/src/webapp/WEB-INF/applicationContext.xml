@@ -18,6 +18,7 @@
 		<property name="sectionManager" ref="org.sakaiproject.section.api.SectionManager"/>
 		<property name="groupProvider" ref="org.sakaiproject.authz.api.GroupProvider"/>
 		<property name="securityService" ref="org.sakaiproject.authz.api.SecurityService" />
+		<property name="authzGroupService" ref="org.sakaiproject.authz.api.AuthzGroupService" />
 		<property name="rubricsService" ref="org.sakaiproject.rubrics.logic.RubricsService" />
 		<property name="gradebookExternalAssessmentService" ref="org.sakaiproject.service.gradebook.GradebookExternalAssessmentService"/>
 		<property name="formattedText" ref="org.sakaiproject.util.api.FormattedText" />

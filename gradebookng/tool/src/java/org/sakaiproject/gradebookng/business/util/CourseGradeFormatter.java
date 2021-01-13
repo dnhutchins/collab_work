@@ -14,12 +14,15 @@
 package org.sakaiproject.gradebookng.business.util;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.wicket.model.StringResourceModel;
 import org.sakaiproject.gradebookng.business.GbCategoryType;
 import org.sakaiproject.gradebookng.business.GbRole;
 import org.sakaiproject.service.gradebook.shared.CourseGrade;
+import org.sakaiproject.tool.gradebook.GradeMapping;
 import org.sakaiproject.tool.gradebook.Gradebook;
 
 /**
@@ -27,10 +30,12 @@ import org.sakaiproject.tool.gradebook.Gradebook;
  *
  * @author Steve Seinsburg (steve.swinsburg@gmail.com)
  */
+@Slf4j
 public class CourseGradeFormatter {
 
   private final Gradebook gradebook;
   private final GbRole currentUserRole;
+  private final HashMap<String, GradeMapping> usedGradeMappings;
   private final boolean isCourseGradeVisible;
   private final boolean showPoints;
   private final boolean showOverride;
@@ -42,6 +47,7 @@ public class CourseGradeFormatter {
    *
    * @param gradebook the gradebook settings
    * @param currentUserRole role of the current user
+   * @param usedGradeMappings hashmap of mappings (schema) available to gb
    * @param isCourseGradeVisible if the course grade is visible to the user
    * @param showPoints if we are to show points
    * @param showOverride if we are to show the override
@@ -50,15 +56,26 @@ public class CourseGradeFormatter {
   public CourseGradeFormatter(
       final Gradebook gradebook,
       final GbRole currentUserRole,
+      final HashMap<String, GradeMapping> usedGradeMappings,
       final boolean isCourseGradeVisible,
       final boolean showPoints,
       final boolean showOverride) {
-
     this.gradebook = gradebook;
     this.currentUserRole = currentUserRole;
+    this.usedGradeMappings = usedGradeMappings;
     this.isCourseGradeVisible = isCourseGradeVisible;
     this.showPoints = showPoints;
     this.showOverride = showOverride;
+  }
+
+  // legacy constructor for single non-filtered override
+  public CourseGradeFormatter(
+      final Gradebook gradebook,
+      final GbRole currentUserRole,
+      final boolean isCourseGradeVisible,
+      final boolean showPoints,
+      final boolean showOverride) {
+    this(gradebook, currentUserRole, null, isCourseGradeVisible, showPoints, showOverride);
   }
 
   /**
@@ -68,21 +85,36 @@ public class CourseGradeFormatter {
    * @return the formatted display string
    */
   public String format(final CourseGrade courseGrade) {
+    return format(courseGrade, null, true, true);
+  }
 
+  public String format(final CourseGrade courseGrade, final List<String> filters) {
+    return format(courseGrade, filters, true, true);
+  }
+
+  public String format(
+      final CourseGrade courseGrade,
+      List<String> filters,
+      final boolean showLetter,
+      final boolean showPercent) {
     String rval = null;
+
+    if (filters == null) {
+      filters = new ArrayList();
+    }
 
     // something has gone wrong and there's no course grade!
     if (courseGrade == null) {
       rval = MessageHelper.getString("coursegrade.display.none");
       // instructor, can view
     } else if (this.currentUserRole == GbRole.INSTRUCTOR) {
-      rval = build(courseGrade);
+      rval = build(courseGrade, filters, showLetter, showPercent);
       // TA, permission check
     } else if (this.currentUserRole == GbRole.TA) {
       if (!this.isCourseGradeVisible) {
         rval = MessageHelper.getString("label.coursegrade.nopermission");
       } else {
-        rval = build(courseGrade);
+        rval = build(courseGrade, filters, showLetter, showPercent);
       }
       // student, check if course grade released, and permission check
     } else {
@@ -90,7 +122,7 @@ public class CourseGradeFormatter {
         if (!this.isCourseGradeVisible) {
           rval = MessageHelper.getString("label.coursegrade.nopermission");
         } else {
-          rval = build(courseGrade);
+          rval = build(courseGrade, filters, showLetter, showPercent);
         }
       } else {
         rval = MessageHelper.getString("label.coursegrade.studentnotreleased");
@@ -111,40 +143,28 @@ public class CourseGradeFormatter {
    *
    * @return formatted string ready for display
    */
-  private String build(final CourseGrade courseGrade) {
+  private String build(
+      final CourseGrade courseGrade,
+      final List<String> filters,
+      final boolean showLetter,
+      final boolean showPercent) {
     final List<String> parts = new ArrayList<>();
 
-    // letter grade
-    String letterGrade = null;
-    if (this.showOverride && StringUtils.isNotBlank(courseGrade.getEnteredGrade())) {
-      letterGrade = courseGrade.getEnteredGrade();
-    } else {
-      letterGrade = courseGrade.getMappedGrade();
-    }
-
-    if (StringUtils.isNotBlank(letterGrade)
-        && (this.gradebook.isCourseLetterGradeDisplayed() || shouldDisplayFullCourseGrade())) {
-      parts.add(letterGrade);
-    }
-
-    // percentage
-    // not shown in final grade mode
-    final String calculatedGrade =
-        FormatHelper.formatStringAsPercentage(courseGrade.getCalculatedGrade());
-
-    if (StringUtils.isNotBlank(calculatedGrade)
-        && (this.gradebook.isCourseAverageDisplayed() || shouldDisplayFullCourseGrade())) {
-      if (parts.isEmpty()) {
-        parts.add(
-            new StringResourceModel(
-                    "coursegrade.display.percentage-first", null, new Object[] {calculatedGrade})
-                .getString());
-      } else {
-        parts.add(
-            new StringResourceModel(
-                    "coursegrade.display.percentage-second", null, new Object[] {calculatedGrade})
-                .getString());
+    if (filters.size() > 0) {
+      List<String> multiStringList = new ArrayList();
+      boolean allEmpty = true;
+      for (String filter : filters) {
+        final String mappedGrade = buildMappedGrade(courseGrade, filter, showLetter, showPercent);
+        if (StringUtils.isNotEmpty(mappedGrade)) {
+          multiStringList.add(mappedGrade);
+          allEmpty = false;
+        } else {
+          multiStringList.add(MessageHelper.getString("coursegrade.display.none"));
+        }
       }
+      if (!allEmpty) parts.add(StringUtils.join(multiStringList, " / "));
+    } else {
+      parts.add(buildMappedGrade(courseGrade, null, showLetter, showPercent));
     }
 
     // requested points
@@ -199,5 +219,61 @@ public class CourseGradeFormatter {
 
   private boolean shouldDisplayFullCourseGrade() {
     return GbRole.INSTRUCTOR.equals(this.currentUserRole) || GbRole.TA.equals(this.currentUserRole);
+  }
+
+  private String buildMappedGrade(
+      final CourseGrade courseGrade,
+      final String filter,
+      final boolean showLetter,
+      final boolean showPercent) {
+    final List<String> parts = new ArrayList<>();
+
+    // letter grade
+    String letterGrade = null;
+    if (showLetter) {
+      if (this.showOverride && StringUtils.isNotBlank(courseGrade.getEnteredGrade(filter))) {
+        letterGrade = courseGrade.getEnteredGrade(filter);
+      } else {
+        if (courseGrade.getCalculatedGrade() != null
+            && usedGradeMappings != null
+            && StringUtils.isNotBlank(filter)) {
+          // lookup mapped grade value based on calculated grade
+          letterGrade =
+              this.usedGradeMappings
+                  .get(filter)
+                  .getMappedGrade(Double.parseDouble(courseGrade.getCalculatedGrade()));
+        } else {
+          // return default mapped grade
+          letterGrade = courseGrade.getMappedGrade();
+        }
+      }
+    }
+
+    if (StringUtils.isNotBlank(letterGrade)
+        && (this.gradebook.isCourseLetterGradeDisplayed() || shouldDisplayFullCourseGrade())) {
+      parts.add(letterGrade);
+    }
+
+    // percentage
+    // not shown in final grade mode
+    final String calculatedGrade =
+        FormatHelper.formatStringAsPercentage(courseGrade.getCalculatedGrade());
+
+    if (StringUtils.isNotBlank(calculatedGrade)
+        && (this.gradebook.isCourseAverageDisplayed() || shouldDisplayFullCourseGrade())) {
+      if (parts.isEmpty()) {
+        parts.add(
+            new StringResourceModel(
+                    "coursegrade.display.percentage-first", null, new Object[] {calculatedGrade})
+                .getString());
+      } else {
+        parts.add(
+            new StringResourceModel(
+                    "coursegrade.display.percentage-second", null, new Object[] {calculatedGrade})
+                .getString());
+      }
+    }
+
+    return String.join(" ", parts);
   }
 }

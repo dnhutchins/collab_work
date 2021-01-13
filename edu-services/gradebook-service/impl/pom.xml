@@ -123,5 +123,21 @@
             <artifactId>xstream</artifactId>
             <version>1.4.11.1</version>
         </dependency>
+
+        <!-- SIS-relay dependencies -->
+        <dependency>
+          <groupId>javax.mail</groupId>
+          <artifactId>mail</artifactId>
+        </dependency>
+        <dependency>
+          <groupId>org.bouncycastle</groupId>
+          <artifactId>bcprov-jdk15on</artifactId>
+          <version>1.56</version>
+        </dependency>
+        <dependency>
+          <groupId>org.bouncycastle</groupId>
+          <artifactId>bcmail-jdk15on</artifactId>
+          <version>1.56</version>
+      </dependency>
     </dependencies>
 </project>

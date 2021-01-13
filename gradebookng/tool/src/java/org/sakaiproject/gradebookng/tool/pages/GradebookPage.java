@@ -105,6 +105,7 @@ public class GradebookPage extends BasePage {
   GbModalWindow deleteItemWindow;
   GbModalWindow assignmentStatisticsWindow;
   GbModalWindow updateCourseGradeDisplayWindow;
+  GbModalWindow courseGradeOverrideLogWindow;
   GbModalWindow sortGradeItemsWindow;
   GbModalWindow courseGradeStatisticsWindow;
   GbModalWindow bulkEditItemsWindow;
@@ -206,6 +207,9 @@ public class GradebookPage extends BasePage {
 
     this.updateCourseGradeDisplayWindow = new GbModalWindow("updateCourseGradeDisplayWindow");
     this.form.add(this.updateCourseGradeDisplayWindow);
+
+    this.courseGradeOverrideLogWindow = new GbModalWindow("courseGradeOverrideLogWindow");
+    this.form.add(this.courseGradeOverrideLogWindow);
 
     this.courseGradeStatisticsWindow = new GbModalWindow("courseGradeStatisticsWindow");
     this.courseGradeStatisticsWindow.setPositionAtTop(true);
@@ -539,6 +543,10 @@ public class GradebookPage extends BasePage {
 
   public GbModalWindow getUpdateCourseGradeDisplayWindow() {
     return this.updateCourseGradeDisplayWindow;
+  }
+
+  public GbModalWindow getCourseGradeOverrideLogWindow() {
+    return this.courseGradeOverrideLogWindow;
   }
 
   public GbModalWindow getSortGradeItemsWindow() {

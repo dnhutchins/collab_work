@@ -13,6 +13,11 @@
  */
 package org.sakaiproject.component.gradebook;
 
+import java.io.BufferedWriter;
+import java.io.FileWriter;
+import java.io.IOException;
+import java.io.PrintStream;
+import java.io.PrintWriter;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.text.DecimalFormat;
@@ -74,6 +79,7 @@ import org.sakaiproject.service.gradebook.shared.InvalidGradeException;
 import org.sakaiproject.service.gradebook.shared.SortType;
 import org.sakaiproject.service.gradebook.shared.StaleObjectModificationException;
 import org.sakaiproject.service.gradebook.shared.exception.UnmappableCourseGradeOverrideException;
+import org.sakaiproject.service.gradebook.shared.sisExportRecord;
 import org.sakaiproject.site.api.Group;
 import org.sakaiproject.site.api.Site;
 import org.sakaiproject.site.api.SiteService;
@@ -3451,9 +3457,14 @@ public class GradebookServiceHibernateImpl extends BaseHibernateManager
   /** {@inheritDoc} */
   @Override
   public List<GradingEvent> getGradingEvents(final String studentId, final long assignmentId) {
+    return getGradingEvents(studentId, assignmentId, null);
+  }
 
+  @Override
+  public List<GradingEvent> getGradingEvents(
+      final String studentId, final long assignmentId, final String eventFilter) {
     if (log.isDebugEnabled()) {
-      log.debug("getGradingEvents called for studentId:" + studentId);
+      log.debug("getGradingEvents called for studentId:" + studentId + ", " + eventFilter);
     }
 
     List<GradingEvent> rval = new ArrayList<>();
@@ -3465,16 +3476,94 @@ public class GradebookServiceHibernateImpl extends BaseHibernateManager
 
     final HibernateCallback<List<GradingEvent>> hc =
         session -> {
-          final Query q =
-              session.createQuery(
-                  "from GradingEvent as ge where ge.studentId=:studentId and ge.gradableObject.id=:assignmentId order by date_graded desc");
-          q.setParameter("studentId", studentId);
-          q.setParameter("assignmentId", assignmentId);
-          return q.list();
+          if (StringUtils.isBlank(eventFilter)) {
+            final Query q =
+                session.createQuery(
+                    "from GradingEvent as ge where ge.studentId=:studentId and ge.gradableObject.id=:assignmentId and ge.filter is NULL order by ge.dateGraded");
+            q.setParameter("studentId", studentId);
+            q.setParameter("assignmentId", assignmentId);
+            return q.list();
+          } else {
+            final Query q =
+                session.createQuery(
+                    "from GradingEvent as ge where ge.studentId=:studentId and ge.gradableObject.id=:assignmentId and ge.filter=:filter order by ge.dateGraded");
+            q.setParameter("studentId", studentId);
+            q.setParameter("assignmentId", assignmentId);
+            q.setParameter("filter", eventFilter);
+            return q.list();
+          }
         };
 
     rval = getHibernateTemplate().execute(hc);
     return rval;
+  }
+
+  /**
+   * Export a list of export records to the system of record (Student Information System)
+   *
+   * @param filename to write
+   * @param list of sisExportRecord
+   * @return true if successful, false if not
+   */
+  public boolean relayToSis(final String fileName, final List exportRecords) {
+    final boolean localTestMode = serverConfigService.getBoolean("gradebook.localTestMode", false);
+    final String SSP_DLM = "|";
+
+    // empty list? nothing to do...
+    if (exportRecords == null || exportRecords.size() == 0) {
+      return false;
+    }
+
+    try {
+      if (localTestMode) {
+        // write to local, un-encrypted test file
+        final String sspSaveDirectory =
+            serverConfigService.getString(
+                "gradebook.sspSaveDirectory", "/usr/local/sakai/content/ssp-test-export");
+        String dirSeparator = "/";
+        if (sspSaveDirectory.endsWith(dirSeparator)) dirSeparator = "";
+
+        PrintWriter out =
+            new PrintWriter(
+                new BufferedWriter(
+                    new FileWriter(sspSaveDirectory + dirSeparator + fileName + ".txt")));
+        Iterator recordsToWrite = exportRecords.iterator();
+        while (recordsToWrite.hasNext()) {
+          sisExportRecord thisSisExportRecord = (sisExportRecord) recordsToWrite.next();
+          out.write(thisSisExportRecord.getEid(), 0, thisSisExportRecord.getEid().length());
+          out.write(SSP_DLM, 0, 1);
+          out.write(thisSisExportRecord.getGrade(), 0, thisSisExportRecord.getGrade().length());
+          out.println();
+        }
+        out.flush();
+        out.close();
+        return true;
+      } else {
+        // write encrypted relay file
+        sisRelayProcess rp = new sisRelayProcess();
+        PrintStream stdin = null;
+        if (exportRecords.size() > 0) {
+          stdin = new PrintStream(rp.getDataStream(fileName), true);
+          Iterator recordsToWrite = exportRecords.iterator();
+          while (recordsToWrite.hasNext()) {
+            sisExportRecord thisSisExportRecord = (sisExportRecord) recordsToWrite.next();
+            StringBuffer out = new StringBuffer();
+            out.append(thisSisExportRecord.getEid(), 0, thisSisExportRecord.getEid().length());
+            out.append(SSP_DLM);
+            out.append(thisSisExportRecord.getGrade(), 0, thisSisExportRecord.getGrade().length());
+            stdin.println(out.toString());
+          }
+          stdin.close();
+          return rp.process();
+        }
+      }
+    } catch (IOException i) {
+      i.printStackTrace();
+      return false;
+    }
+
+    // should never get here
+    return false;
   }
 
   @Override
@@ -3783,8 +3872,8 @@ public class GradebookServiceHibernateImpl extends BaseHibernateManager
             // ID of the course grade item
             cg.setId(gr.getCourseGrade().getId());
 
-            // set entered grade
-            cg.setEnteredGrade(gr.getEnteredGrade());
+            // set entered grade map
+            cg.setEnteredGrades(gr.getEnteredGrades());
 
             // set date recorded
             cg.setDateRecorded(gr.getDateRecorded());
@@ -4060,7 +4149,10 @@ public class GradebookServiceHibernateImpl extends BaseHibernateManager
 
   @Override
   public void updateCourseGradeForStudent(
-      final String gradebookUid, final String studentUuid, final String grade) {
+      final String gradebookUid,
+      final String studentUuid,
+      final String filter,
+      final String grade) {
 
     // must be instructor type person
     if (!currentUserHasEditPerm(gradebookUid)) {
@@ -4102,13 +4194,13 @@ public class GradebookServiceHibernateImpl extends BaseHibernateManager
 
     } else {
       // if passed in grade override is same as existing grade override, nothing to do
-      if (StringUtils.equals(courseGradeRecord.getEnteredGrade(), grade)) {
+      if (StringUtils.equals(courseGradeRecord.getEnteredGrade(filter), grade)) {
         return;
       }
     }
 
     // set the grade override
-    courseGradeRecord.setEnteredGrade(grade);
+    courseGradeRecord.setEnteredGrade(filter, grade);
     // record the last grade override date
     courseGradeRecord.setDateRecorded(new Date());
 
@@ -4117,7 +4209,8 @@ public class GradebookServiceHibernateImpl extends BaseHibernateManager
     gradingEvent.setGradableObject(courseGradeRecord.getCourseGrade());
     gradingEvent.setGraderId(getUserUid());
     gradingEvent.setStudentId(studentUuid);
-    gradingEvent.setGrade(courseGradeRecord.getEnteredGrade());
+    gradingEvent.setFilter(filter);
+    gradingEvent.setGrade(courseGradeRecord.getEnteredGrade(filter));
 
     // save
     getHibernateTemplate().saveOrUpdate(courseGradeRecord);
@@ -4138,6 +4231,7 @@ public class GradebookServiceHibernateImpl extends BaseHibernateManager
       rval.add(
           new GradeMappingDefinition(
               mapping.getId(),
+              mapping.getUid(),
               mapping.getName(),
               GradeMappingDefinition.sortGradeMapping(mapping.getGradeMap()),
               GradeMappingDefinition.sortGradeMapping(mapping.getDefaultBottomPercents())));

@@ -781,6 +781,19 @@ public interface GradebookService {
   public List getGradingEvents(final String studentId, final long assignmentId);
 
   /**
+   * Gets the grading events for the given student, assignment, and specified filter (for
+   * multi-roster sites)
+   *
+   * @param studentId
+   * @param assignmentId
+   * @param filterString
+   * @return List of GradingEvent objects.
+   */
+  @SuppressWarnings("rawtypes")
+  public List getGradingEvents(
+      final String studentId, final long assignmentId, final String filterString);
+
+  /**
    * Calculate the category score for the given gradebook, student and category, looking up the
    * grades. Safe to call in context of a student.
    *
@@ -884,7 +897,8 @@ public interface GradebookService {
    * @param studentUuid uuid of the student
    * @param grade the new course grade
    */
-  void updateCourseGradeForStudent(String gradebookUid, String studentUuid, String grade);
+  void updateCourseGradeForStudent(
+      String gradebookUid, String studentUuid, String filter, String grade);
 
   /**
    * Updates the categorized order of an assignment
@@ -905,4 +919,6 @@ public interface GradebookService {
    * @return set of changes made
    */
   List getGradingEvents(final List<Long> assignmentIds, final Date since);
+
+  public boolean relayToSis(final String filename, final List exportRecords);
 }
