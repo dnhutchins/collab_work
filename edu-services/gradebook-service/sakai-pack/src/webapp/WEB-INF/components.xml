@@ -143,4 +143,884 @@
 		</property>
 	</bean>
 
+  <!-- Simple configuration handler. -->
+  <bean id="org_sakaiproject_service_gradebook_GradebookConfiguration"
+    class="org.sakaiproject.service.gradebook.shared.GradebookConfiguration"
+    init-method="init">
+
+    <property name="gradebookFrameworkService" ref="org.sakaiproject.service.gradebook.GradebookFrameworkService"/>
+
+		<property name="defaultGradingScale" value="UG-GRD"/>
+
+		<!-- Set up default system-wide grading scales. -->
+    <property name="availableGradingScales">
+        <list>
+            <bean class="org.sakaiproject.service.gradebook.shared.GradingScaleDefinition">
+            <property name="name" value="BUS-AUD"/>
+            <property name="uid" value="BUS-AUD"/>
+                <property name="grades">
+                    <list>
+                    <value>AU BUS-AUD/AU - Audit</value>
+                    <value>W BUS-AUD/W - Withdrew</value>
+                    </list>
+                </property>
+            <property name="defaultBottomPercentsAsList">
+                    <list>
+                    <value>-1</value>
+                    <value>-1</value>
+                    </list>
+                </property>
+            </bean>
+            <bean class="org.sakaiproject.service.gradebook.shared.GradingScaleDefinition">
+            <property name="name" value="BUS-BMT"/>
+            <property name="uid" value="BUS-BMT"/>
+                <property name="grades">
+                    <list>
+                    <value>YR BUS-BMT/YR - Year-Long</value>
+                    </list>
+                </property>
+            <property name="defaultBottomPercentsAsList">
+                    <list>
+                    <value>-1</value>
+                    </list>
+                </property>
+            </bean>
+            <bean class="org.sakaiproject.service.gradebook.shared.GradingScaleDefinition">
+                <property name="name" value="BUS-CN"/>
+                <property name="uid" value="BUS-CN"/>
+                <property name="grades">
+                    <list>
+                        <value>CR</value>
+                        <value>GC</value>
+                        <value>NC</value>
+                        <value>IN</value>
+                    </list>
+                </property>
+                <property name="defaultBottomPercentsAsList">
+                    <list>
+                        <value>73</value>
+                        <value>60</value>
+                        <value>0</value>
+                        <value>-1</value>
+                    </list>
+                </property>
+            </bean>
+            <bean class="org.sakaiproject.service.gradebook.shared.GradingScaleDefinition">
+                <property name="name" value="BUS-CNC"/>
+                <property name="uid" value="BUS-CNC"/>
+					      <property name="grades">
+                    <list>
+                        <value>CR BUS-CNC/CR - Credit</value>
+                        <value>NC BUS-CNC/NC - No Credit</value>
+                        <value>IN BUS-CNC/IN- Incomplete</value>
+                    </list>
+                </property>
+                <property name="defaultBottomPercentsAsList">
+                    <list>
+                        <value>60</value>
+                        <value>0</value>
+                        <value>-1</value>
+                    </list>
+                </property>
+            </bean>
+            <bean class="org.sakaiproject.service.gradebook.shared.GradingScaleDefinition">
+                <property name="name" value="BUS-GRD"/>
+                <property name="uid" value="BUS-GRD"/>
+                <property name="grades">
+                    <list>
+                        <value>DP BUS-GRD/DP - Distinguished Performance</value>
+                        <value>HP BUS-GRD/HP - High Performance</value>
+                        <value>SP BUS-GRD/SP - Standard Performance</value>
+                        <value>LP BUS-GRD/LP - Low Performance</value>
+                        <value>UP BUS-GRD/UP - Unsatisfactory Performance</value>
+                        <value>F BUS-GRD/F</value>
+                        <value>IN BUS-GRD/IN - Incomplete</value>
+                    </list>
+                </property>
+                <property name="defaultBottomPercentsAsList">
+                    <list>
+                        <value>100</value>
+                        <value>90</value>
+                        <value>80</value>
+                        <value>70</value>
+                        <value>60</value>
+                        <value>0</value>
+                        <value>-1</value>
+                    </list>
+                </property>
+            </bean>
+            <bean class="org.sakaiproject.service.gradebook.shared.GradingScaleDefinition">
+                <property name="name" value="BUS-NOG"/>
+                <property name="uid" value="BUS-NOG"/>
+                <property name="grades">
+                    <list>
+                        <value>N BUS-NOG/N - Not Graded</value>
+                    </list>
+                </property>
+                <property name="defaultBottomPercentsAsList">
+                    <list>
+                        <value>-1</value>
+                    </list>
+                </property>
+            </bean>
+            <bean class="org.sakaiproject.service.gradebook.shared.GradingScaleDefinition">
+                <property name="name" value="BUS-SUS"/>
+                <property name="uid" value="BUS-SUS"/>
+                <property name="grades">
+                    <list>
+                        <value>S BUS-SUS/S - Satisfactory</value>
+                        <value>U BUS-SUS/U - Unsatisfactory</value>
+                        <value>IN BUS-SUS/IN - Incomplete</value>
+                    </list>
+                </property>
+                <property name="defaultBottomPercentsAsList">
+                    <list>
+                        <value>60</value>
+                        <value>0</value>
+                        <value>-1</value>
+                    </list>
+                </property>
+            </bean>
+            <bean class="org.sakaiproject.service.gradebook.shared.GradingScaleDefinition">
+                <property name="name" value="BUS-PNP"/>
+                <property name="uid" value="BUS-PNP"/>
+                <property name="grades">
+                    <list>
+                        <value>P BUS-PNP/P - Pass</value>
+                        <value>IN BUS-PNP/IN - Incomplete</value>
+                        <value>NG BUS-PNP/NG - Grade Not Reported</value>
+                        <value>F BUS-PNP/F - Fail</value>
+                    </list>
+                </property>
+                <property name="defaultBottomPercentsAsList">
+                    <list>
+                        <value>60</value>
+                        <value>0</value>
+                        <value>-1</value>
+                        <value>-1</value>
+
+                    </list>
+                </property>
+            </bean>            
+            <bean class="org.sakaiproject.service.gradebook.shared.GradingScaleDefinition">
+                <property name="name" value="CEU-GRD"/>
+                <property name="uid" value="CEU-GRD"/>
+                <property name="grades">
+                    <list>
+                        <value>EU CEU-GRD/EU - Continuing Education Unit</value>
+                        <value>NU CEU-GRD/NU - CEU Not Earned</value>
+                        <value>IN CEU-GRD/IN - Incomplete</value>
+                    </list>
+                </property>
+                <property name="defaultBottomPercentsAsList">
+                    <list>
+                        <value>60</value>
+                        <value>0</value>
+                        <value>-1</value>
+                    </list>
+                </property>
+            </bean>
+            <bean class="org.sakaiproject.service.gradebook.shared.GradingScaleDefinition">
+                <property name="name" value="CEU-NOG"/>
+                <property name="uid" value="CEU-NOG"/>
+                <property name="grades">
+                    <list>
+                        <value>N CEU-NOG/N - Not Graded</value>
+                    </list>
+                </property>
+                <property name="defaultBottomPercentsAsList">
+                    <list>
+                        <value>-1</value>
+                    </list>
+                </property>
+            </bean>
+            <bean class="org.sakaiproject.service.gradebook.shared.GradingScaleDefinition">
+                <property name="name" value="CEU-SUS"/>
+                <property name="uid" value="CEU-SUS"/>
+                <property name="grades">
+                    <list>
+                        <value>S CEU-SUS/S - Satisfactory</value>
+                        <value>U CEU-SUS/U - Unsatisfactory</value>
+                        <value>IN CEU-SUS/IN - Incomplete</value>
+                    </list>
+                </property>
+                <property name="defaultBottomPercentsAsList">
+                    <list>
+                        <value>60</value>
+                        <value>0</value>
+                        <value>-1</value>
+                    </list>
+                </property>
+            </bean>
+            <bean class="org.sakaiproject.service.gradebook.shared.GradingScaleDefinition">
+                <property name="name" value="GRA-PNP"/>
+                <property name="uid" value="GRA-PNP"/>
+                <property name="grades">
+                    <list>
+                        <value>P GRA-PNP/P - Pass</value>
+                        <value>IN GRA-PNP/IN - Incomplete</value>
+                        <value>NG GRA-PNP/NG - Grade Not Reported</value>
+                        <value>F GRA-PNP/F - Fail</value>
+                    </list>
+                </property>
+                <property name="defaultBottomPercentsAsList">
+                    <list>
+                        <value>60</value>
+                        <value>0</value>
+                        <value>-1</value>
+                        <value>-1</value>
+                    </list>
+                </property>
+            </bean>           
+            <bean class="org.sakaiproject.service.gradebook.shared.GradingScaleDefinition">
+                <property name="name" value="GRA-AUD"/>
+                <property name="uid" value="GRA-AUD"/>
+                <property name="grades">
+                    <list>
+                        <value>AU GRA-AUD/AU - Audit</value>
+                        <value>W GRA-AUD/W - Withdrew</value>
+                    </list>
+                </property>
+                <property name="defaultBottomPercentsAsList">
+                    <list>
+                        <value>-1</value>
+                        <value>-1</value>
+                    </list>
+                </property>
+            </bean>
+            <bean class="org.sakaiproject.service.gradebook.shared.GradingScaleDefinition">
+                <property name="name" value="GRA-BMT"/>
+                <property name="uid" value="GRA-BMT"/>
+                <property name="grades">
+                    <list>
+                        <value>YR GRA-BMT/YR - Year-Long</value>
+                    </list>
+                </property>
+                <property name="defaultBottomPercentsAsList">
+                    <list>
+                        <value>-1</value>
+                    </list>
+                </property>
+            </bean>
+            <bean class="org.sakaiproject.service.gradebook.shared.GradingScaleDefinition">
+                <property name="name" value="GRA-CN"/>
+                <property name="uid" value="GRA-CN"/>
+                <property name="grades">
+                    <list>
+                        <value>CR</value>
+                        <value>GC</value>
+                        <value>NC</value>
+                        <value>IN</value>
+                    </list>
+                </property>
+                <property name="defaultBottomPercentsAsList">
+                    <list>
+                        <value>73</value>
+                        <value>60</value>
+                        <value>0</value>
+                        <value>-1</value>
+                    </list>
+                </property>
+            </bean>
+            <bean class="org.sakaiproject.service.gradebook.shared.GradingScaleDefinition">
+                <property name="name" value="GRA-CNC"/>
+                <property name="uid" value="GRA-CNC"/>
+                <property name="grades">
+                    <list>
+                        <value>CR GRA-CNC/CR - Credit</value>
+                        <value>NC GRA-CNC/NC - No Credit</value>
+                        <value>IN GRA-CNC/IN - Incomplete</value>
+                    </list>
+                </property>
+                <property name="defaultBottomPercentsAsList">
+                    <list>
+                        <value>60</value>
+                        <value>0</value>
+                        <value>-1</value>
+                    </list>
+                </property>
+            </bean>
+            <bean class="org.sakaiproject.service.gradebook.shared.GradingScaleDefinition">
+                <property name="name" value="GRA-GRD"/>
+                <property name="uid" value="GRA-GRD"/>
+                <property name="grades">
+                    <list>
+                        <value>A+ GRA-GRD/A+</value>
+                        <value>A GRA-GRD/A</value>
+                        <value>A- GRA-GRD/A-</value>
+                        <value>B+ GRA-GRD/B+</value>
+                        <value>B GRA-GRD/B</value>
+                        <value>B- GRA-GRD/B-</value>
+                        <value>C+ GRA-GRD/C+</value>
+                        <value>C GRA-GRD/C</value>
+                        <value>C- GRA-GRD/C-</value>
+                        <value>D+ GRA-GRD/D+</value>
+                        <value>D GRA-GRD/D</value>
+                        <value>D- GRA-GRD/D-</value>
+                        <value>F GRA-GRD/F</value>
+                        <value>IN GRA-GRD/IN - Incomplete</value>
+                    </list>
+                </property>
+                <property name="defaultBottomPercentsAsList">
+                    <list>
+                        <value>100</value>
+                        <value>95</value>
+                        <value>90</value>
+                        <value>87</value>
+                        <value>83</value>
+                        <value>80</value>
+                        <value>77</value>
+                        <value>73</value>
+                        <value>70</value>
+                        <value>67</value>
+                        <value>63</value>
+                        <value>60</value>
+                        <value>0</value>
+                        <value>-1</value>
+                    </list>
+                </property>
+            </bean>
+            <bean class="org.sakaiproject.service.gradebook.shared.GradingScaleDefinition">
+                <property name="name" value="GRA-NOG"/>
+                <property name="uid" value="GRA-NOG"/>
+                <property name="grades">
+                    <list>
+                        <value>N GRA-NOG/N - Not Graded</value>
+                    </list>
+                </property>
+                <property name="defaultBottomPercentsAsList">
+                    <list>
+                        <value>-1</value>
+                    </list>
+                </property>
+            </bean>
+            <bean class="org.sakaiproject.service.gradebook.shared.GradingScaleDefinition">
+                <property name="name" value="GRA-NON"/>
+                <property name="uid" value="GRA-NON"/>
+                <property name="grades">
+                    <list>
+                        <value>N GRA-NON/N - Not Graded</value>
+                    </list>
+                </property>
+                <property name="defaultBottomPercentsAsList">
+                    <list>
+                        <value>-1</value>
+                    </list>
+                </property>
+            </bean>
+            <bean class="org.sakaiproject.service.gradebook.shared.GradingScaleDefinition">
+                <property name="name" value="GRA-SUS"/>
+                <property name="uid" value="GRA-SUS"/>
+                <property name="grades">
+                    <list>
+                        <value>S GRA-SUS/S - Satisfactory</value>
+                        <value>U GRA-SUS/U - Unsatisfactory</value>
+                        <value>IN GRA-SUS/IN - Incomplete</value>
+                    </list>
+                </property>
+                <property name="defaultBottomPercentsAsList">
+                    <list>
+                        <value>60</value>
+                        <value>0</value>
+                        <value>-1</value>
+                    </list>
+                </property>
+            </bean>
+            <bean class="org.sakaiproject.service.gradebook.shared.GradingScaleDefinition">
+                <property name="name" value="GRD-NON"/>
+                <property name="uid" value="GRD-NON"/>
+                <property name="grades">
+                    <list>
+                        <value>N GRD-NON/N - Not Graded</value>
+                    </list>
+                </property>
+                <property name="defaultBottomPercentsAsList">
+                    <list>
+                        <value>-1</value>
+                    </list>
+                </property>
+            </bean>
+            <bean class="org.sakaiproject.service.gradebook.shared.GradingScaleDefinition">
+                <property name="name" value="GRA-BUS"/>
+                <property name="uid" value="GRA-BUS"/>
+                <property name="grades">
+                    <list>
+                        <value>DP GRA-BUS/DP - Distinguished Performance</value>
+                        <value>HP GRA-BUS/HP - High Performance</value>
+                        <value>SP GRA-BUS/SP - Standard Performance</value>
+                        <value>LP GRA-BUS/LP - Low Performance</value>
+                        <value>UP GRA-BUS/UP - Unsatisfactory Performance</value>
+                        <value>F GRA-BUS/F</value>
+                        <value>IN GRA-BUS/IN - Incomplete</value>
+                    </list>
+                </property>
+                <property name="defaultBottomPercentsAsList">
+                    <list>
+                        <value>100</value>
+                        <value>90</value>
+                        <value>80</value>
+                        <value>70</value>
+                        <value>60</value>
+                        <value>0</value>
+                        <value>-1</value>
+                    </list>
+                </property>
+            </bean>
+            <bean class="org.sakaiproject.service.gradebook.shared.GradingScaleDefinition">
+                <property name="name" value="LAW-AUD"/>
+                <property name="uid" value="LAW-AUD"/>
+                <property name="grades">
+                    <list>
+                        <value>AU LAW-AUD/AU - Audit</value>
+                        <value>W LAW-AUD/W - Withdrew</value>
+                    </list>
+                </property>
+                <property name="defaultBottomPercentsAsList">
+                    <list>
+                        <value>-1</value>
+                        <value>-1</value>
+                    </list>
+                </property>
+            </bean>
+            <bean class="org.sakaiproject.service.gradebook.shared.GradingScaleDefinition">
+                <property name="name" value="LAW-PNP"/>
+                <property name="uid" value="LAW-PNP"/>
+                <property name="grades">
+                    <list>
+                        <value>P LAW-PNP/P - Pass</value>
+                        <value>F LAW-PNP/F - Fail</value>
+                        <value>IN LAW-PNP/IN - Incomplete</value>
+                    </list>
+                </property>
+                <property name="defaultBottomPercentsAsList">
+                    <list>
+                        <value>60</value>
+                        <value>0</value>
+                        <value>-1</value>
+                    </list>
+                </property>
+            </bean>
+            <bean class="org.sakaiproject.service.gradebook.shared.GradingScaleDefinition">
+                <property name="name" value="LAW-BMT"/>
+                <property name="uid" value="LAW-BMT"/>
+                <property name="grades">
+                    <list>
+                        <value>IP LAW-BMT/IP - In Progress</value>
+                        <value>YR LAW-BMT/YR - Year-Long</value>
+                    </list>
+                </property>
+                <property name="defaultBottomPercentsAsList">
+                    <list>
+                        <value>-1</value>
+                        <value>-1</value>
+                    </list>
+                </property>
+            </bean>
+            <bean class="org.sakaiproject.service.gradebook.shared.GradingScaleDefinition">
+                <property name="name" value="LAW-CNC"/>
+                <property name="uid" value="LAW-CNC"/>
+                <property name="grades">
+                    <list>
+                        <value>CR LAW-CNC/CR - Credit</value>
+                        <value>NC LAW-CNC/NC - No Credit</value>
+                    </list>
+                </property>
+                <property name="defaultBottomPercentsAsList">
+                    <list>
+                        <value>60</value>
+                        <value>0</value>
+                    </list>
+                </property>
+            </bean>
+            <bean class="org.sakaiproject.service.gradebook.shared.GradingScaleDefinition">
+                <property name="name" value="LAW-GRD"/>
+                <property name="uid" value="LAW-GRD"/>
+                <property name="grades">
+                    <list>
+                        <value>A+ LAW-GRD/A+</value>
+                        <value>A LAW-GRD/A</value>
+                        <value>A- LAW-GRD/A-</value>
+                        <value>B+ LAW-GRD/B+</value>
+                        <value>B LAW-GRD/B</value>
+                        <value>B- LAW-GRD/B-</value>
+                        <value>C+ LAW-GRD/C+</value>
+                        <value>C LAW-GRD/C</value>
+                        <value>D LAW-GRD/D</value>
+                        <value>F LAW-GRD/F</value>
+                    </list>
+                </property>
+                <property name="defaultBottomPercentsAsList">
+                    <list>
+                        <value>100</value>
+                        <value>95</value>
+                        <value>90</value>
+                        <value>87</value>
+                        <value>83</value>
+                        <value>80</value>
+                        <value>77</value>
+                        <value>70</value>
+                        <value>60</value>
+                        <value>0</value>
+                    </list>
+                </property>
+            </bean>
+            <bean class="org.sakaiproject.service.gradebook.shared.GradingScaleDefinition">
+                <property name="name" value="LAW-NOG"/>
+                <property name="uid" value="LAW-NOG"/>
+                <property name="grades">
+                    <list>
+                        <value>N LAW-NOG/N - Not Graded</value>
+                    </list>
+                </property>
+                <property name="defaultBottomPercentsAsList">
+                    <list>
+                        <value>-1</value>
+                    </list>
+                </property>
+            </bean>
+            <bean class="org.sakaiproject.service.gradebook.shared.GradingScaleDefinition">
+                <property name="name" value="LAW-NON"/>
+                <property name="uid" value="LAW-NON"/>
+                <property name="grades">
+                    <list>
+                        <value>N LAW-NON/N - Not Graded</value>
+                    </list>
+                </property>
+                <property name="defaultBottomPercentsAsList">
+                    <list>
+                        <value>-1</value>
+                    </list>
+                </property>
+            </bean>
+            <bean class="org.sakaiproject.service.gradebook.shared.GradingScaleDefinition">
+                <property name="name" value="LAW-SUS"/>
+                <property name="uid" value="LAW-SUS"/>
+                <property name="grades">
+                    <list>
+                        <value>S LAW-SUS/S - Satisfactory</value>
+                        <value>U LAW-SUS/U - Unsatisfactory</value>
+                    </list>
+                </property>
+                <property name="defaultBottomPercentsAsList">
+                    <list>
+                        <value>60</value>
+                        <value>0</value>
+                    </list>
+                </property>
+            </bean>
+            <bean class="org.sakaiproject.service.gradebook.shared.GradingScaleDefinition">
+                <property name="name" value="MED-AUD"/>
+                <property name="uid" value="MED-AUD"/>
+                <property name="grades">
+                    <list>
+                        <value>AU MED-AUD/AU - Audit</value>
+                        <value>W MED-AUD/W - Withdrew</value>
+                    </list>
+                </property>
+                <property name="defaultBottomPercentsAsList">
+                    <list>
+                        <value>-1</value>
+                        <value>-1</value>
+                    </list>
+                </property>
+            </bean>
+            <bean class="org.sakaiproject.service.gradebook.shared.GradingScaleDefinition">
+                <property name="name" value="MED-BMT"/>
+                <property name="uid" value="MED-BMT"/>
+                <property name="grades">
+                    <list>
+                        <value>YR MED-BMT/YR - Year-Long</value>
+                    </list>
+                </property>
+                <property name="defaultBottomPercentsAsList">
+                    <list>
+                        <value>-1</value>
+                    </list>
+                </property>
+            </bean>
+            <bean class="org.sakaiproject.service.gradebook.shared.GradingScaleDefinition">
+                <property name="name" value="MED-GRD"/>
+                <property name="uid" value="MED-GRD"/>
+                <property name="grades">
+                    <list>
+                        <value>A+ MED-GRD/A+</value>
+                        <value>A MED-GRD/A</value>
+                        <value>A- MED-GRD/A-</value>
+                        <value>B+ MED-GRD/B+</value>
+                        <value>B MED-GRD/B</value>
+                        <value>B- MED-GRD/B-</value>
+                        <value>C+ MED-GRD/C+</value>
+                        <value>C MED-GRD/C</value>
+                        <value>C- MED-GRD/C-</value>
+                        <value>D+ MED-GRD/D+</value>
+                        <value>D MED-GRD/D</value>
+                        <value>D- MED-GRD/D-</value>
+                        <value>F MED-GRD/F</value>
+                        <value>IN MED-GRD/IN - Incomplete</value>
+                    </list>
+                </property>
+                <property name="defaultBottomPercentsAsList">
+                    <list>
+                        <value>100</value>
+                        <value>95</value>
+                        <value>90</value>
+                        <value>87</value>
+                        <value>83</value>
+                        <value>80</value>
+                        <value>77</value>
+                        <value>73</value>
+                        <value>70</value>
+                        <value>67</value>
+                        <value>63</value>
+                        <value>60</value>
+                        <value>0</value>
+                        <value>-1</value>
+                    </list>
+                </property>
+            </bean>
+            <bean class="org.sakaiproject.service.gradebook.shared.GradingScaleDefinition">
+                <property name="name" value="MED-NOG"/>
+                <property name="uid" value="MED-NOG"/>
+                <property name="grades">
+                    <list>
+                        <value>N MED-NOG/N - Not Graded</value>
+                    </list>
+                </property>
+                <property name="defaultBottomPercentsAsList">
+                    <list>
+                        <value>-1</value>
+                    </list>
+                </property>
+            </bean>
+            <bean class="org.sakaiproject.service.gradebook.shared.GradingScaleDefinition">
+                <property name="name" value="MED-PNP"/>
+                <property name="uid" value="MED-PNP"/>
+                <property name="grades">
+                    <list>
+                        <value>P MED-PNP/P - Pass</value>
+                        <value>F MED-PNP/F - Fail</value>
+                        <value>IN MED-PNP/IN - Incomplete</value>
+                    </list>
+                </property>
+                <property name="defaultBottomPercentsAsList">
+                    <list>
+                        <value>60</value>
+                        <value>0</value>
+                        <value>-1</value>
+                    </list>
+                </property>
+            </bean>
+            <bean class="org.sakaiproject.service.gradebook.shared.GradingScaleDefinition">
+                <property name="name" value="MED-SUS"/>
+                <property name="uid" value="MED-SUS"/>
+                <property name="grades">
+                    <list>
+                        <value>S MED-SUS/S - Satisfactory</value>
+                        <value>U MED-SUS/U - Unsatisfactory</value>
+                        <value>IN MED-SUS/IN - Incomplete</value>
+                    </list>
+                </property>
+                <property name="defaultBottomPercentsAsList">
+                    <list>
+                        <value>60</value>
+                        <value>0</value>
+                        <value>-1</value>
+                    </list>
+                </property>
+            </bean>
+            <bean class="org.sakaiproject.service.gradebook.shared.GradingScaleDefinition">
+                <property name="name" value="UG-ANC"/>
+                <property name="uid" value="UG-ANC"/>
+                <property name="grades">
+                    <list>
+                        <value>A+ UG-ANC/A+</value>
+                        <value>A UG-ANC/A</value>
+                        <value>A- UG-ANC/A-</value>
+                        <value>B+ UG-ANC/B+</value>
+                        <value>B UG-ANC/B</value>
+                        <value>B- UG-ANC/B-</value>
+                        <value>C+ UG-ANC/C+</value>
+                        <value>C UG-ANC/C</value>
+                        <value>C- UG-ANC/C-</value>
+                        <value>NC UG-ANC/NC - No Credit</value>
+                        <value>IN UG-ANC/IN - Incomplete</value>
+                    </list>
+                </property>
+                <property name="defaultBottomPercentsAsList">
+                    <list>
+                        <value>100</value>
+                        <value>95</value>
+                        <value>90</value>
+                        <value>87</value>
+                        <value>83</value>
+                        <value>80</value>
+                        <value>77</value>
+                        <value>73</value>
+                        <value>70</value>
+                        <value>0</value>
+                        <value>-1</value>
+                    </list>
+                </property>
+            </bean>
+            <bean class="org.sakaiproject.service.gradebook.shared.GradingScaleDefinition">
+                <property name="name" value="UG-AUD"/>
+                <property name="uid" value="UG-AUD"/>
+                <property name="grades">
+                    <list>
+                        <value>AU UG-AUD/AU - Audit</value>
+                        <value>W UG-AUD/W - Withdrew</value>
+                    </list>
+                </property>
+                <property name="defaultBottomPercentsAsList">
+                    <list>
+                        <value>-1</value>
+                        <value>-1</value>
+                    </list>
+                </property>
+            </bean>
+            <bean class="org.sakaiproject.service.gradebook.shared.GradingScaleDefinition">
+                <property name="name" value="UG-BMT"/>
+                <property name="uid" value="UG-BMT"/>
+                <property name="grades">
+                    <list>
+                        <value>YR UG-BMT/YR - Year-Long</value>
+                    </list>
+                </property>
+                <property name="defaultBottomPercentsAsList">
+                    <list>
+                        <value>-1</value>
+                    </list>
+                </property>
+            </bean>
+            <bean class="org.sakaiproject.service.gradebook.shared.GradingScaleDefinition">
+                <property name="name" value="UG-CN"/>
+                <property name="uid" value="UG-CN"/>
+                <property name="grades">
+                    <list>
+                        <value>CR</value>
+                        <value>GC</value>
+                        <value>NC</value>
+                        <value>IN</value>
+                    </list>
+                </property>
+                <property name="defaultBottomPercentsAsList">
+                    <list>
+                        <value>73</value>
+                        <value>60</value>
+                        <value>0</value>
+                        <value>-1</value>
+                    </list>
+                </property>
+            </bean>
+            <bean class="org.sakaiproject.service.gradebook.shared.GradingScaleDefinition">
+                <property name="name" value="UG-CNC"/>
+                <property name="uid" value="UG-CNC"/>
+                <property name="grades">
+                    <list>
+                        <value>CR UG-CNC/CR - Credit</value>
+                        <value>NC UG-CNC/NC - No Credit</value>
+                        <value>IN UG-CNC/IN - Incomplete</value>
+                    </list>
+                </property>
+                <property name="defaultBottomPercentsAsList">
+                    <list>
+                        <value>60</value>
+                        <value>0</value>
+                        <value>-1</value>
+                    </list>
+                </property>
+            </bean>
+            <bean class="org.sakaiproject.service.gradebook.shared.GradingScaleDefinition">
+                <property name="name" value="UG-GRD"/>
+                <property name="uid" value="UG-GRD"/>
+                <property name="grades">
+                    <list>
+                        <value>A+ UG-GRD/A+</value>
+                        <value>A UG-GRD/A</value>
+                        <value>A- UG-GRD/A-</value>
+                        <value>B+ UG-GRD/B+</value>
+                        <value>B UG-GRD/B</value>
+                        <value>B- UG-GRD/B-</value>
+                        <value>C+ UG-GRD/C+</value>
+                        <value>C UG-GRD/C</value>
+                        <value>C- UG-GRD/C-</value>
+                        <value>D+ UG-GRD/D+</value>
+                        <value>D UG-GRD/D</value>
+                        <value>D- UG-GRD/D-</value>
+                        <value>F UG-GRD/F</value>
+                        <value>IN UG-GRD/IN - Incomplete</value>
+                    </list>
+                </property>
+                <property name="defaultBottomPercentsAsList">
+                    <list>
+                        <value>100</value>
+                        <value>95</value>
+                        <value>90</value>
+                        <value>87</value>
+                        <value>83</value>
+                        <value>80</value>
+                        <value>77</value>
+                        <value>73</value>
+                        <value>70</value>
+                        <value>67</value>
+                        <value>63</value>
+                        <value>60</value>
+                        <value>0</value>
+                        <value>-1</value>
+                    </list>
+                </property>
+            </bean>
+            <bean class="org.sakaiproject.service.gradebook.shared.GradingScaleDefinition">
+                <property name="name" value="UG-NOG"/>
+                <property name="uid" value="UG-NOG"/>
+                <property name="grades">
+                    <list>
+                        <value>N UG-NOG/N - Not Graded</value>
+                    </list>
+                </property>
+                <property name="defaultBottomPercentsAsList">
+                    <list>
+                        <value>-1</value>
+                    </list>
+                </property>
+            </bean>
+            <bean class="org.sakaiproject.service.gradebook.shared.GradingScaleDefinition">
+                <property name="name" value="UG-NON"/>
+                <property name="uid" value="UG-NON"/>
+                <property name="grades">
+                    <list>
+                        <value>N UG-NON/N - Not Graded</value>
+                    </list>
+                </property>
+                <property name="defaultBottomPercentsAsList">
+                    <list>
+                        <value>-1</value>
+                    </list>
+                </property>
+            </bean>
+            <bean class="org.sakaiproject.service.gradebook.shared.GradingScaleDefinition">
+                <property name="name" value="UG-SUS"/>
+                <property name="uid" value="UG-SUS"/>
+                <property name="grades">
+                    <list>
+                        <value>S UG-SUS/S - Satisfactory</value>
+                        <value>U UG-SUS/U - Unsatisfactory</value>
+                        <value>IN UG-SUS/IN - Incomplete</value>
+                    </list>
+                </property>
+                <property name="defaultBottomPercentsAsList">
+                    <list>
+                        <value>60</value>
+                        <value>0</value>
+                        <value>-1</value>
+                    </list>
+                </property>
+            </bean>
+            
+        </list>
+
+		</property>
+		
+	</bean>
+
 </beans>
