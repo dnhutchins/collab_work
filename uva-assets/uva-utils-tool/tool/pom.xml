@@ -39,6 +39,12 @@
             <groupId>javax.servlet</groupId>
             <artifactId>javax.servlet-api</artifactId>
         </dependency>
+        <dependency>
+            <groupId>edu.virginia.sakai</groupId>
+            <artifactId>uva-utils-ldap</artifactId>
+            <version>${sakai.version}</version>
+            <scope>provided</scope>
+        </dependency>
     </dependencies>
     
     <build>

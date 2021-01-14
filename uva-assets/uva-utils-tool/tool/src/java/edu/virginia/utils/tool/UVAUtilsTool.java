@@ -16,8 +16,9 @@
  *
  * <p>********************************************************************************
  */
-package edu.virginia.sakai.utils.tool;
+package edu.virginia.utils.tool;
 
+import edu.virginia.utils.tool.ldap.LdapLookup;
 import java.io.BufferedReader;
 import java.io.File;
 import java.io.InputStreamReader;
@@ -35,10 +36,12 @@ import org.sakaiproject.cheftool.VelocityPortletPaneledAction;
 import org.sakaiproject.cheftool.api.Menu;
 import org.sakaiproject.cheftool.menu.MenuEntry;
 import org.sakaiproject.cheftool.menu.MenuImpl;
+import org.sakaiproject.component.cover.ComponentManager;
 import org.sakaiproject.component.cover.ServerConfigurationService;
 import org.sakaiproject.db.cover.SqlService;
 import org.sakaiproject.event.api.SessionState;
 import org.sakaiproject.util.ResourceLoader;
+import org.springframework.ldap.NamingException;
 
 public class UVAUtilsTool extends VelocityPortletPaneledAction {
   private static final long serialVersionUID = 1L;
@@ -53,6 +56,7 @@ public class UVAUtilsTool extends VelocityPortletPaneledAction {
   protected static final String MODE_FGS = "fgs";
   protected static final String MODE_PROPS = "props";
   protected static final String MODE_STATS = "stats";
+  protected static final String MODE_LDAP = "ldap";
 
   /** Populate the state object, if needed. */
   protected void initState(SessionState state, VelocityPortlet portlet, JetspeedRunData rundata) {
@@ -100,6 +104,7 @@ public class UVAUtilsTool extends VelocityPortletPaneledAction {
     bar.add(new MenuEntry(rb.getString("utils.fgs"), "switchFGS"));
     bar.add(new MenuEntry(rb.getString("utils.props"), "switchProps"));
     bar.add(new MenuEntry(rb.getString("utils.stats"), "switchStats"));
+    bar.add(new MenuEntry(rb.getString("utils.ldap"), "switchLdap"));
     context.put(Menu.CONTEXT_MENU, bar);
 
     // for course data mode
@@ -231,6 +236,10 @@ public class UVAUtilsTool extends VelocityPortletPaneledAction {
         }
       }
     }
+    // for properties display mode
+    else if (MODE_LDAP.equals(state.getAttribute(STATE_DISPLAY_MODE))) {
+      template += "-ldap";
+    }
 
     return template;
   }
@@ -273,6 +282,16 @@ public class UVAUtilsTool extends VelocityPortletPaneledAction {
 
     // go to selected mode
     state.setAttribute(STATE_DISPLAY_MODE, MODE_STATS);
+  }
+
+  /** Switch to ldap display mode */
+  public void switchLdap(RunData data, Context context) {
+    // access the portlet element id to find our state
+    String peid = ((JetspeedRunData) data).getJs_peid();
+    SessionState state = ((JetspeedRunData) data).getPortletSessionState(peid);
+
+    // go to selected mode
+    state.setAttribute(STATE_DISPLAY_MODE, MODE_LDAP);
   }
 
   private String runCmScript(SessionState state, List<String> scriptParams) {
@@ -358,5 +377,38 @@ public class UVAUtilsTool extends VelocityPortletPaneledAction {
     state.setAttribute("cmdata-course", null);
     state.setAttribute("cmdata-user", null);
     state.setAttribute("cmdata-output", null);
+  }
+
+  public void runLdapQuery(RunData data, Context context) {
+    resetLdapData(data, context);
+    // access the portlet element id to find our state
+    String peid = ((JetspeedRunData) data).getJs_peid();
+    SessionState state = ((JetspeedRunData) data).getPortletSessionState(peid);
+    String user = data.getParameters().getString("user");
+    state.setAttribute("ldap-user", user);
+    LdapLookup ldapLookup = ComponentManager.get(LdapLookup.class);
+    try {
+      List<Map<String, String>> users = ldapLookup.performUidSearch(user);
+      if (users != null && users.isEmpty()) {
+        state.setAttribute("ldap-error", "Cannot find user with UID of '" + user + "'");
+      } else {
+        state.setAttribute("ldap-users", users);
+      }
+    } catch (NamingException ex) {
+      state.setAttribute("ldap-users", null);
+      // Use ldap-error as the key for issues since alertMessage gets cleared after
+      // runLdapQuery finishes
+      state.setAttribute("ldap-error", ex.getMessage());
+    }
+  }
+
+  public void resetLdapData(RunData data, Context context) {
+    // access the portlet element id to find our state
+    String peid = ((JetspeedRunData) data).getJs_peid();
+    SessionState state = ((JetspeedRunData) data).getPortletSessionState(peid);
+
+    state.setAttribute("ldap-user", null);
+    state.setAttribute("ldap-users", null);
+    state.setAttribute("ldap-error", null);
   }
 }

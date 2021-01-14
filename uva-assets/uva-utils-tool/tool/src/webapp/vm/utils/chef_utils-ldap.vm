@@ -1,0 +1,58 @@
+<link media="all" rel="stylesheet" type="text/css" href="/uva-utils-tool/css/uvaUtils.css">
+<div class="portletBody">
+  #if($menu)
+    #toolbar($menu)
+  #end
+
+  <h4>$tlang.getString("utils.ldap")</h4>
+
+  #if ($alertMessage)
+    <div class="alertMessage">$tlang.getFormattedMessage('utils.alert.message', $validator.escapeHtml($alertMessage))</div>
+  #end
+
+  #if ($ldap-error)
+    <div class="alertMessage">$tlang.getFormattedMessage('utils.ldap.error', $validator.escapeHtml($ldap-error))</div>
+  #end
+
+  <form name="ldapForm" id="ldapForm" class="inlineForm" method="post" action="#toolForm('$action')">
+    <div>
+      <label for="user">$tlang.getString('utils.ldap.user')</label>
+      <input name="user" type="text" size="8" value="$!ldap-user" />
+    </div>
+    <div>
+      <input type="submit" name="eventSubmit_runLdapQuery" value="$tlang.getString('utils.ldap.submit')"/>
+      <input type="submit" name="eventSubmit_resetLdapData" value="$tlang.getString('utils.ldap.reset')"/>
+      <input type="hidden" name="sakai_csrf_token" value="$sakai_csrf_token" />
+    </div>
+  </form>
+
+  <div>
+    #if ($ldap-users)
+      #foreach( $user in $ldap-users )
+        <table class="tablesorter lines" cellspacing="0" border="0">
+          <thead>
+            <tr>
+              <th>LDAP Key</th>
+              <th>LDAP Value</th>
+            </tr>
+          </thead>
+          <tbody>
+            #foreach( $entry in $user.entrySet() )
+              #if ($entry.getKey() == "uvaUniversityIdPhoto" || $entry.getKey() == "uvaUniversityIdPhotoThumb")
+                <tr>
+                  <td>$entry.getKey()</td>
+                  <td><img src="data:image/jpeg;base64, $entry.getValue()" alt="UVA University ID Photo" /></td>
+                </tr>
+              #else
+                <tr>
+                  <td>$entry.getKey()</td>
+                  <td>$entry.getValue()</td>
+                </tr>
+              #end
+            #end
+          </tbody>
+        </table>
+      #end
+    #end
+  </div>
+</div>

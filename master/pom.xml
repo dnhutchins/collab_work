@@ -63,6 +63,7 @@
     <sakai.spring.data.jpa.version>1.11.23.RELEASE</sakai.spring.data.jpa.version>
     <sakai.spring.data.rest.version>2.6.23.RELEASE</sakai.spring.data.rest.version>
     <sakai.spring.security.version>4.2.13.RELEASE</sakai.spring.security.version>
+    <sakai.spring.ldap.version>2.3.3.RELEASE</sakai.spring.ldap.version>
     <sakai.spring.hateoas.version>0.25.2.RELEASE</sakai.spring.hateoas.version>
     <sakai.spring.plugin.version>1.2.0.RELEASE</sakai.spring.plugin.version>
     <sakai.spring.test.artifactId>spring-test</sakai.spring.test.artifactId>

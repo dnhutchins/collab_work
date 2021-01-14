@@ -13,6 +13,8 @@
   <packaging>pom</packaging>
   <modules>
     <module>root-webapp</module>
+    <module>ldap</module>
+    <module>pack</module>
     <module>uva-utils-tool/tool</module>
     <module>accesslog</module>
     <module>scripts</module>

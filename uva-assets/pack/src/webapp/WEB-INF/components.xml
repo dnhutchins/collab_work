@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<beans xmlns="http://www.springframework.org/schema/beans"
+       xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xmlns:util="http://www.springframework.org/schema/util"
+       xsi:schemaLocation="http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans.xsd
+http://www.springframework.org/schema/util http://www.springframework.org/schema/util/spring-util.xsd">
+
+  <!-- Load external configuration properties -->
+  <bean class="org.springframework.beans.factory.config.PropertyPlaceholderConfigurer">
+    <property name="ignoreUnresolvablePlaceholders" value="true" />
+    <property name="locations">
+      <value>file:${sakai.home}secrets.properties</value>
+    </property>
+  </bean>
+  
+  <util:map id="binaryAttributes" map-class="java.util.HashMap" key-type="java.lang.String" value-type="java.lang.String"> 
+    <entry key="java.naming.ldap.attributes.binary" value="uvaUniversityIdPhoto uvaUniversityIdPhotoThumb"/>
+  </util:map>
+
+  <bean id="ldapContext" class="org.springframework.ldap.core.support.LdapContextSource">
+    <!-- Grap the ldap settings from JLDAPDirectoryProvider config so the settings can be configured in a single place, enforce ldaps -->
+    <property name="url" value="ldaps://${ldapHost@org.sakaiproject.user.api.UserDirectoryProvider.JLDAP}:636"/>
+    <property name="userDn" value="${ldapUser@org.sakaiproject.user.api.UserDirectoryProvider.JLDAP}"/>
+    <property name="password" value="${ldapPassword@org.sakaiproject.user.api.UserDirectoryProvider.JLDAP}"/>
+    <property name="base" value="o=University of Virginia,c=US"/>
+    <property name="baseEnvironmentProperties" ref="binaryAttributes"/>
+  </bean>
+
+  <bean id="ldapTemplate" class="org.springframework.ldap.core.LdapTemplate">
+    <property name="contextSource" ref="ldapContext" />
+  </bean>
+  
+  <bean id="edu.virginia.utils.tool.ldap.LdapLookup" class="edu.virginia.utils.tool.ldap.LdapLookup">
+    <property name="ldapTemplate" ref="ldapTemplate" />
+  </bean>
+</beans>
+

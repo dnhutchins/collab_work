@@ -39,7 +39,7 @@
            sakai.uva.utils
         </servlet-name>
         <servlet-class>
-            edu.virginia.sakai.utils.tool.UVAUtilsTool
+            edu.virginia.utils.tool.UVAUtilsTool
         </servlet-class>
         <init-param>
             <param-name>template</param-name>
