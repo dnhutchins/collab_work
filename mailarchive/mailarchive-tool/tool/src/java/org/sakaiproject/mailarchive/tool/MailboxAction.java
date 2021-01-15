@@ -130,6 +130,10 @@ public class MailboxAction extends PagedResourceActionII {
 
   private static final int SORT_SUBJECT = 2;
 
+  // UVa valid email characters
+  protected static final String UVA_VALID_EMAIL =
+      "abcdefghijklmnopqrstuvwxyz1234567890ABCDEFGHIJKLMNOPQRSTUVWXYZ-_.";
+
   /** paging */
   private static final String STATE_MSG_VIEW_ID = "msg-id";
 
@@ -778,7 +782,7 @@ public class MailboxAction extends PagedResourceActionII {
     }
     // validate the email alias
     if (alias != null) {
-      if (!Validator.checkEmailLocal(alias)) {
+      if (!isValidEmail(alias)) {
         addAlert(state, rb.getString("theemaali"));
       }
     }
@@ -1034,5 +1038,38 @@ public class MailboxAction extends PagedResourceActionII {
     bar.add(permissions);
 
     context.put(Menu.CONTEXT_MENU, bar);
+  }
+
+  /**
+   * UVa: verify email address conforms to UVa rules, more strict than default: Allow only letters,
+   * numbers, dash, period, underscore. Do not allow period as first or last character.
+   *
+   * <p>Used when validating the email address text field contents. Note: the "@abc.com" portion
+   * already stripped from this string, and string already tested for !null.
+   */
+  private boolean isValidEmail(String addr) {
+    String email = addr;
+
+    // First, does it pass the current validator?
+    if (!Validator.checkEmailLocal(email)) {
+      return false;
+    }
+
+    // Now add UVa rules
+    email = email.trim();
+
+    // Only allow alphanumeric, dash, period, underscore characters.
+    for (int i = 0; i < email.length(); i++) {
+      if (UVA_VALID_EMAIL.indexOf(email.charAt(i)) == -1) {
+        return false;
+      }
+    }
+
+    // Do not allow '.' as first or last character
+    if ((email.lastIndexOf(".") == email.length() - 1) || (email.indexOf(".") == 0)) {
+      return false;
+    }
+
+    return true;
   }
 } // MailboxAction

@@ -810,6 +810,10 @@ public class SiteAction extends PagedResourceActionII {
   // the maximum tool title length enforced in UI
   private static final int MAX_TOOL_TITLE_LENGTH = 20;
 
+  // UVa valid email characters
+  protected static final String UVA_VALID_EMAIL =
+      "abcdefghijklmnopqrstuvwxyz1234567890ABCDEFGHIJKLMNOPQRSTUVWXYZ-_.";
+
   private static final String SORT_KEY_SESSION = "worksitesetup.sort.key.session";
   private static final String SORT_ORDER_SESSION = "worksitesetup.sort.order.session";
   private static final String SORT_KEY_COURSE_SET = "worksitesetup.sort.key.courseSet";
@@ -11325,7 +11329,9 @@ public class SiteAction extends PagedResourceActionII {
     siteInfo.site_contact_name = name;
     String email = StringUtils.trimToEmpty(params.getString("siteContactEmail"));
     if (email != null) {
-      if (!email.isEmpty() && !EmailValidator.getInstance().isValid(email)) {
+      if (!email.isEmpty()
+          && !(EmailValidator.getInstance().isValid(email))
+          && isValidEmail(email)) { // UVa email rules
         // invalid email
         addAlert(
             state,
@@ -11605,8 +11611,10 @@ public class SiteAction extends PagedResourceActionII {
         String alias =
             StringUtils.trimToNull((String) state.getAttribute(STATE_TOOL_EMAIL_ADDRESS));
         String channelReference = mailArchiveChannelReference(site.getId());
+
+        // UVa email rules
         if (alias != null) {
-          if (!Validator.checkEmailLocal(alias)) {
+          if (!isValidEmail(alias)) {
             addAlert(state, rb.getString("java.theemail"));
           } else if (!aliasService.allowSetAlias(alias, channelReference)) {
             addAlert(state, rb.getString("java.addalias"));
@@ -13232,7 +13240,8 @@ public class SiteAction extends PagedResourceActionII {
             if (emailId == null) {
               addAlert(state, rb.getString("java.emailarchive") + " ");
             } else {
-              if (!Validator.checkEmailLocal(emailId)) {
+              // UVa email rules: adding Site Email tool to a site
+              if (!isValidEmail(emailId)) {
                 addAlert(state, rb.getString("java.theemail"));
               } else if (!aliasService.allowSetAlias(emailId, channelReference)) {
                 addAlert(state, rb.getString("java.addalias"));
@@ -15447,6 +15456,46 @@ public class SiteAction extends PagedResourceActionII {
     siteAddress = siteAddress.replaceAll("[^A-Za-z0-9-._]", "");
 
     return siteAddress;
+  }
+
+  // UVa: verify email address conforms to UVa rules, more strict than default:
+  //      Allow only letters, numbers, dash, period, underscore.
+  //      Do not allow period as first or last character.
+  //
+  //      Used when validating the email address text field contents.
+  //
+  private boolean isValidEmail(String addr) {
+    String email = addr;
+
+    if (email == null || "".equals(email)) {
+      return false;
+    }
+
+    // First, does it pass the current validator?
+    // if (!Validator.checkEmailLocal(email)) {
+    // 	return false;
+    // }
+
+    // UVa - get only the email id (before the '@')
+    email = email.trim();
+    if (email.indexOf("@") >= 0) {
+      email = email.substring(0, email.indexOf("@"));
+    }
+
+    // Now add UVa rules
+    // Only allow alphanumeric, dash, period, underscore characters.
+    for (int i = 0; i < email.length(); i++) {
+      if (UVA_VALID_EMAIL.indexOf(email.charAt(i)) == -1) {
+        return false;
+      }
+    }
+
+    // Do not allow '.' as first or last character
+    if ((email.lastIndexOf(".") == email.length() - 1) || (email.indexOf(".") == 0)) {
+      return false;
+    }
+
+    return true;
   }
 
   public boolean displaySiteAlias() {

@@ -27,7 +27,6 @@ import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.collections4.Predicate;
 import org.apache.commons.lang3.ArrayUtils;
 import org.apache.commons.lang3.StringUtils;
-import org.apache.commons.validator.routines.EmailValidator;
 import org.sakaiproject.accountvalidator.logic.ValidationLogic;
 import org.sakaiproject.authz.api.AuthzGroup;
 import org.sakaiproject.authz.api.AuthzGroupService;
@@ -68,6 +67,10 @@ import uk.org.ponder.messageutil.TargettedMessageList;
 /** @author */
 @Slf4j
 public class SiteAddParticipantHandler {
+
+  // UVa valid email characters
+  protected static final String UVA_VALID_EMAIL =
+      "abcdefghijklmnopqrstuvwxyz1234567890ABCDEFGHIJKLMNOPQRSTUVWXYZ-_.";
 
   private static final String EMAIL_CHAR = "@";
   public SiteService siteService = null;
@@ -1011,7 +1014,8 @@ public class SiteAddParticipantHandler {
             targettedMessageList.addMessage(
                 new TargettedMessage(
                     "java.notemailid", new Object[] {userEid}, TargettedMessage.SEVERITY_ERROR));
-          } else if (!EmailValidator.getInstance().isValid(userEid)) {
+          } else if (userEid != null && !isValidEmail(userEid)) { // UVa adjusts this to
+            // call isValidEmail method
             targettedMessageList.addMessage(
                 new TargettedMessage(
                     "java.emailaddress", new Object[] {userEid}, TargettedMessage.SEVERITY_ERROR));
@@ -1035,8 +1039,9 @@ public class SiteAddParticipantHandler {
                     "nonOfficialAccount.invalidEmailDomain",
                     new Object[] {offendingDomain},
                     TargettedMessage.SEVERITY_ERROR));
-          } else if (!isValidMail(userEid)) {
-            // must be a valid email address
+
+          } else if (!isValidEmail(userEid)) {
+            // must be a valid email address, and pass UVa email rules
             targettedMessageList.addMessage(
                 new TargettedMessage(
                     "java.emailaddress", new Object[] {userEid}, TargettedMessage.SEVERITY_ERROR));
@@ -1187,13 +1192,39 @@ public class SiteAddParticipantHandler {
         domain, invalidDomains.toArray(new String[invalidDomains.size()]));
   }
 
-  private boolean isValidMail(String email) {
-    if (email == null || "".equals(email)) return false;
+  // UVa: verify email address conforms to UVa rules, more strict than default:
+  //      Allow only letters, numbers, dash, period, underscore.
+  //      Do not allow period as first or last character.
+  //
+  //      Used when validating the email address text field contents.
+  //
+  private boolean isValidEmail(String addr) {
+    String email = addr;
 
+    if (email == null || "".equals(email)) {
+      return false;
+    }
+
+    // UVa - get only the email id (before the '@')
     email = email.trim();
+    if (email.indexOf(EMAIL_CHAR) >= 0) {
+      email = email.substring(0, email.indexOf("@"));
+    }
 
-    EmailValidator ev = EmailValidator.getInstance();
-    return ev.isValid(email);
+    // Now add UVa rules
+    // Only allow alphanumeric, dash, period, underscore characters.
+    for (int i = 0; i < email.length(); i++) {
+      if (UVA_VALID_EMAIL.indexOf(email.charAt(i)) == -1) {
+        return false;
+      }
+    }
+
+    // Do not allow '.' as first or last character
+    if ((email.lastIndexOf(".") == email.length() - 1) || (email.indexOf(".") == 0)) {
+      return false;
+    }
+
+    return true;
   }
 
   private List<Participant> removeDuplicateParticipants(List<Participant> pList) {
