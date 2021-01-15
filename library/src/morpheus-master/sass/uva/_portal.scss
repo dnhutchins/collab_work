@@ -160,6 +160,29 @@ body a[href] {
 //  Profile Picture Upload
 // --------------------------------------------------------------------------------------------------------------------
 body {
+  span.#{$namespace}userNav__submenuitem--officialprofilepicture {
+    overflow: hidden;
+    position: relative;
+    background-repeat: no-repeat;
+
+    &:hover {
+      &:after {
+        content: 'Change';
+        background: $uva-profile-picture-change-background-color;
+        color: $uva-profile-picture-change-color;
+        position: absolute;
+        bottom: 0px;
+        font-size: 10px;
+        width: 100%;
+        text-align: center;
+        padding: 0 0 4px;
+        opacity: $uva-profile-picture-change-opacity;
+        box-shadow: -1px 0 3px #666;
+      }
+    }
+  }
+}
+body {
   span.#{$namespace}userNav__submenuitem--profilepicture {
     overflow: hidden;
     position: relative;

@@ -204,6 +204,12 @@ body.is-logged-out{
 			margin: 0; /* to override, within the dropdown panel */
 		}
 
+		.#{$namespace}userNav__submenuitem--officialprofilepicture{
+			width: 64px;
+			height: 64px;
+			margin: 0; /* to override, within the dropdown panel */
+		}
+
 		.#{$namespace}userNav__submenuitem--profile{
 			display: block;
 			margin-left: 0.5em;

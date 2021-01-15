@@ -260,6 +260,14 @@ public interface ProfileImageLogic {
   public boolean profileImageIsDefault(final String userUuid);
 
   /**
+   * Does this user have an Official or Gravatar profile image?
+   *
+   * @param userUuid uuid for the user
+   * @return
+   */
+  public boolean profileImageIsOfficialOrGrav(final String userUuid);
+
+  /**
    * Generate a profile image for a user with his name/last name initials
    *
    * @param userUuid uuid for the user

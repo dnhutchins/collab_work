@@ -305,6 +305,7 @@ public class ProfileImageLogicImpl implements ProfileImageLogic {
 
       case ProfileConstants.PICTURE_SETTING_OFFICIAL:
         image = getOfficialImage(userUuid, image, defaultImageUrl, isSameUser);
+        image.setOfficialOrGrav(true);
         break;
 
       case ProfileConstants.PICTURE_SETTING_GRAVATAR:
@@ -315,6 +316,7 @@ public class ProfileImageLogicImpl implements ProfileImageLogic {
           image.setDefault(true);
         } else {
           image.setExternalImageUrl(gravatarUrl);
+          image.setOfficialOrGrav(true);
           image.setAltText(getAltText(userUuid, isSameUser, true));
         }
         break;
@@ -724,6 +726,15 @@ public class ProfileImageLogicImpl implements ProfileImageLogic {
   /** {@inheritDoc} */
   @Override
   public boolean resetProfileImage(final String userUuid) {
+    if (profileImageIsOfficialOrGrav(userUuid)) {
+      ProfilePreferences prefs = preferencesLogic.getPreferencesRecordForUser(userUuid);
+      if (prefs != null && (prefs.isUseGravatar() || prefs.isUseOfficialImage())) {
+        prefs.setUseOfficialImage(false);
+        prefs.setUseGravatar(false);
+        preferencesLogic.savePreferencesRecord(prefs);
+        return true;
+      }
+    }
     if (dao.invalidateCurrentProfileImage(userUuid)) {
       log.info("Invalidated profile image for user: " + userUuid);
       return true;
@@ -736,6 +747,13 @@ public class ProfileImageLogicImpl implements ProfileImageLogic {
   public boolean profileImageIsDefault(final String userUuid) {
     ProfileImage image = getProfileImage(userUuid, null, null, ProfileConstants.PROFILE_IMAGE_MAIN);
     return image.isDefault();
+  }
+
+  /** {@inheritDoc} */
+  @Override
+  public boolean profileImageIsOfficialOrGrav(final String userUuid) {
+    ProfileImage image = getProfileImage(userUuid, null, null, ProfileConstants.PROFILE_IMAGE_MAIN);
+    return image.isOfficialOrGrav();
   }
 
   /**
