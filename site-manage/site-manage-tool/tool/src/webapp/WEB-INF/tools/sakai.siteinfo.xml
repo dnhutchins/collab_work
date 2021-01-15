@@ -9,20 +9,19 @@
 			<!-- Note: Tool titles and descriptions are now internationalized and managed in the tools.properties file in the config project and will override the above values -->
 
 		<!-- types are seperated by , don't forget to put corresponding type_categories.xml into the reg folder-->
-		<configuration name="siteTypes" value="course,project" />
-<!--		<configuration name="siteTypes" value="course,project,portfolio" /> -->
-
+		<configuration name="siteTypes" value="collaboration,course" />
 		<!-- default site type -->
-		<configuration name="defaultSiteType" value="project" />
+		<configuration name="defaultSiteType" value="collaboration" />
 		<!-- types of sites that can either be public or private -->
-		<configuration name="publicChangeableSiteTypes" value="project" />
+		<configuration name="publicChangeableSiteTypes" value="collaboration,course" />
 		<!-- types of sites that are always public -->
-		<configuration name="publicSiteTypes" value="course" />
+		<configuration name="publicSiteTypes" value="" />
 		<!-- types of sites that are always private -->
 		<configuration name="privateSiteTypes" value="" />
 
 		<configuration name="site_mode" value="siteinfo" type="final" />
 
+		<category name="collaboration" />
 		<category name="course" />
 		<category name="project" />
 		<category name="portfolio" />

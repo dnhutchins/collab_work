@@ -183,7 +183,8 @@
                             #if (
                                 ($siteType == $projectSiteType && $canAddProject) || 
                                 ($courseSiteTypeStrings.contains($siteType) && $canAddCourse) ||
-                                ($siteType == $portfolioSiteType && $canAddPortfolio)
+                                ($siteType == $portfolioSiteType && $canAddPortfolio) ||
+                                ($siteType == $collaborationSiteType)
                              )
                             #if($siteTypePrev != $siteType)
 
@@ -251,7 +252,8 @@
                                 #if (
                                         ($type == $projectSiteType && $canAddProject) || 
                                         ($courseSiteTypeStrings.contains($type) && $canAddCourse) || 
-                                        ($type == $portfolioSiteType && $canAddPortfolio)
+                                        ($type == $portfolioSiteType && $canAddPortfolio) ||
+                                        ($siteType == $collaborationSiteType)
                                     )
                                     <option value="$!type">$tlang.getFormattedMessage("sitetype.websit", $type)</option>
                                 #end

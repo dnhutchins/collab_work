@@ -451,6 +451,8 @@ public class SiteAction extends PagedResourceActionII {
 
   private static final String STATE_PROJECT_SITE_TYPE = "project";
 
+  private static final String STATE_COLLABORATION_SITE_TYPE = "collaboration";
+
   private static final String STATE_SITE_IMPORT_ARCHIVE = "canImportArchive";
 
   // SAK-23468
@@ -1520,6 +1522,8 @@ public class SiteAction extends PagedResourceActionII {
     // can the user create project sites?
     context.put("projectSiteType", STATE_PROJECT_SITE_TYPE);
     context.put(STATE_SITE_ADD_PROJECT, SiteService.allowAddProjectSite());
+
+    context.put("collaborationSiteType", STATE_COLLABORATION_SITE_TYPE);
 
     // can the user user create sites from archives?
     context.put(STATE_SITE_IMPORT_ARCHIVE, SiteService.allowImportArchiveSite());
