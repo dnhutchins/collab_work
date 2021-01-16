@@ -40,6 +40,8 @@ public class SectionData implements CmEntityData {
 
   @NotNull public String category = "";
 
+  public String status = "";
+
   @NotNull
   @Size(min = 1)
   public String courseOffering;
@@ -62,6 +64,7 @@ public class SectionData implements CmEntityData {
     title = section.getTitle();
     description = section.getDescription();
     category = section.getCategory();
+    status = section.getStatus();
     courseOffering = section.getCourseOfferingEid();
     enrollmentSet = section.getEnrollmentSet().getEid();
     maxSize = section.getMaxSize();

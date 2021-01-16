@@ -58,6 +58,7 @@ public class SectionEntityProvider extends AbstractContainerEntityProvider {
         data.title,
         data.description,
         data.category,
+        data.status,
         data.parent,
         data.courseOffering,
         data.enrollmentSet);
@@ -75,6 +76,7 @@ public class SectionEntityProvider extends AbstractContainerEntityProvider {
     updated.setTitle(data.title);
     updated.setDescription(data.description);
     updated.setCategory(data.category);
+    updated.setStatus(data.status);
     updated.setEnrollmentSet(cmService.getEnrollmentSet(data.enrollmentSet));
     updated.setMaxSize(data.maxSize);
 

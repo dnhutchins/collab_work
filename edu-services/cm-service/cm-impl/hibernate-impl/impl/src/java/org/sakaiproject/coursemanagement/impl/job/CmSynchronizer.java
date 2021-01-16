@@ -530,6 +530,7 @@ public abstract class CmSynchronizer {
     String title = element.getChildText("title");
     String description = element.getChildText("description");
     String category = element.getChildText("category");
+    String status = element.getChildText("status");
     String parentSectionEid = null;
     String parentIdFromXml = element.getChildText("parent-section-eid");
     if (parentIdFromXml != null && !"".equals(parentIdFromXml)) {
@@ -542,7 +543,14 @@ public abstract class CmSynchronizer {
       enrollmentSetEid = enrollmentSetEidFromXml;
     }
     return cmAdmin.createSection(
-        eid, title, description, category, parentSectionEid, courseOfferingEid, enrollmentSetEid);
+        eid,
+        title,
+        description,
+        category,
+        status,
+        parentSectionEid,
+        courseOfferingEid,
+        enrollmentSetEid);
   }
 
   protected void updateSectionMembers(Element membersElement, Section section) {

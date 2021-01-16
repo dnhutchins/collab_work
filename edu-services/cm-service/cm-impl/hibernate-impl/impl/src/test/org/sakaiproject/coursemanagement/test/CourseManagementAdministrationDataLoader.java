@@ -163,6 +163,7 @@ public class CourseManagementAdministrationDataLoader extends TestCase implement
             "Intro to Biology, Fall 06, Lecture",
             lectureCategory.getCategoryCode(),
             null,
+            null,
             "bio101_f2006",
             "bio101_f2006_lec1");
     cmAdmin.createSection(
@@ -171,6 +172,7 @@ public class CourseManagementAdministrationDataLoader extends TestCase implement
         "Intro to Biology, Fall 06, Lab 1",
         labCategory.getCategoryCode(),
         null,
+        null,
         "bio101_f2006",
         "bio101_f2006_lab1");
     cmAdmin.createSection(
@@ -178,6 +180,7 @@ public class CourseManagementAdministrationDataLoader extends TestCase implement
         "Lab 2",
         "Intro to Biology, Fall 06, Lab 2",
         labCategory.getCategoryCode(),
+        null,
         null,
         "bio101_f2006",
         "bio101_f2006_lab2");

@@ -422,6 +422,7 @@ public class CourseManagementAdministrationHibernateImpl extends HibernateDaoSup
       String title,
       String description,
       String category,
+      String status,
       String parentSectionEid,
       String courseOfferingEid,
       String enrollmentSetEid)
@@ -449,7 +450,7 @@ public class CourseManagementAdministrationHibernateImpl extends HibernateDaoSup
     }
 
     SectionCmImpl section =
-        new SectionCmImpl(eid, title, description, category, parent, co, es, maxSize);
+        new SectionCmImpl(eid, title, description, category, status, parent, co, es, maxSize);
     section.setCreatedBy(authn.getUserEid());
     section.setCreatedDate(new Date());
     try {

@@ -377,6 +377,7 @@ public class SampleDataLoader implements BeanFactoryAware {
               lec1Eid + " Lecture",
               lectureCategory.getCategoryCode(),
               null,
+              null,
               co1Eid,
               co1Eid + ENROLLMENT_SET_SUFFIX);
       Set<Meeting> lec1Meetings = new HashSet<Meeting>();
@@ -403,6 +404,7 @@ public class SampleDataLoader implements BeanFactoryAware {
               lec2Eid,
               lec2Eid + " Lecture",
               lectureCategory.getCategoryCode(),
+              null,
               null,
               co2Eid,
               co2Eid + ENROLLMENT_SET_SUFFIX);
@@ -598,7 +600,7 @@ public class SampleDataLoader implements BeanFactoryAware {
       int studentEnd) {
     String secEid = secEidPrefix + " " + asEid;
     Section sec =
-        cmAdmin.createSection(secEid, secEidPrefix, secEid, categoryCode, null, coEid, null);
+        cmAdmin.createSection(secEid, secEidPrefix, secEid, categoryCode, null, null, coEid, null);
     for (int studentCounter = studentStart; studentCounter < studentEnd; studentCounter++) {
       String zeroPaddedId = df.format(studentCounter);
       cmAdmin.addOrUpdateSectionMembership("student" + zeroPaddedId, "S", secEid, "member");

@@ -75,6 +75,15 @@ public interface Section {
   public void setCategory(String category);
 
   /**
+   * A status for this Section. A status might be graded, un-graded, or any other info string
+   *
+   * @return
+   */
+  public String getStatus();
+
+  public void setStatus(String status);
+
+  /**
    * The meeting time for this section.
    *
    * @return

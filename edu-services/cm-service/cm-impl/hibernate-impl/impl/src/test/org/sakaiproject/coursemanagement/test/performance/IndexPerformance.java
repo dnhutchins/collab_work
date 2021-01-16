@@ -92,7 +92,7 @@ public class IndexPerformance {
 
       for (int i = 1; i <= secCount; i++) {
         String secId = secPrefix + i;
-        cmAdmin.createSection(secId, secId, secId, "lecture", null, coId, (esPrefix + i));
+        cmAdmin.createSection(secId, secId, secId, "lecture", null, null, coId, (esPrefix + i));
       }
 
       for (int i = 1; i <= secCount; i++) {

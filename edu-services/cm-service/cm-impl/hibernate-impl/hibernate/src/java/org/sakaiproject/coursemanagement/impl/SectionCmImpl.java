@@ -30,6 +30,7 @@ public class SectionCmImpl extends AbstractMembershipContainerCmImpl
   private static final long serialVersionUID = 1L;
 
   private String category;
+  private String status;
   private Set meetings;
   private CourseOffering courseOffering;
   private String courseOfferingEid; // We keep this here to avoid lazy loading of the courseOffering
@@ -44,6 +45,7 @@ public class SectionCmImpl extends AbstractMembershipContainerCmImpl
       String title,
       String description,
       String category,
+      String status,
       Section parent,
       CourseOffering courseOffering,
       EnrollmentSet enrollmentSet,
@@ -52,6 +54,7 @@ public class SectionCmImpl extends AbstractMembershipContainerCmImpl
     this.title = title;
     this.description = description;
     this.category = category;
+    this.status = status;
     this.parent = parent;
     this.courseOffering = courseOffering;
     if (courseOffering != null) {
@@ -67,6 +70,14 @@ public class SectionCmImpl extends AbstractMembershipContainerCmImpl
 
   public void setCategory(String category) {
     this.category = category;
+  }
+
+  public String getStatus() {
+    return status;
+  }
+
+  public void setStatus(String status) {
+    this.status = status;
   }
 
   public CourseOffering getCourseOffering() {

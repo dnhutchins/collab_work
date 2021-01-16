@@ -849,7 +849,8 @@ public abstract class CmSynchronizerUva {
     }
 
     section.setDescription(element.getChildText("description"));
-    section.setCategory(element.getChildText("category"));
+    section.setCategory(element.getChildText("course-type"));
+    section.setStatus(element.getChildText("category"));
     if (cmService.isSectionDefined(element.getChildText("parent-section-eid"))) {
       section.setParent(cmService.getSection(element.getChildText("parent-section-eid")));
     }
@@ -893,7 +894,8 @@ public abstract class CmSynchronizerUva {
     }
 
     String description = element.getChildText("description");
-    String category = element.getChildText("category");
+    String category = element.getChildText("course-type");
+    String status = element.getChildText("category");
     String parentSectionEid = null;
     String parentIdFromXml = element.getChildText("parent-section-eid");
     if (parentIdFromXml != null && !"".equals(parentIdFromXml)) {
@@ -906,7 +908,14 @@ public abstract class CmSynchronizerUva {
       enrollmentSetEid = enrollmentSetEidFromXml;
     }
     return cmAdmin.createSection(
-        eid, title, description, category, parentSectionEid, courseOfferingEid, enrollmentSetEid);
+        eid,
+        title,
+        description,
+        category,
+        status,
+        parentSectionEid,
+        courseOfferingEid,
+        enrollmentSetEid);
   }
 
   protected void updateSectionMembers(Element membersElement, Section section) {
@@ -1064,7 +1073,7 @@ public abstract class CmSynchronizerUva {
 
   private String WAITLIST_EID_SUFFIX = "_wl";
   private String WAITLIST_TITLE_SUFFIX = " Waitlist";
-  private String WAITLIST_SECTION_CATEGORY = "waitlist";
+  private String WAITLIST_SECTION_STATUS = "waitlist";
 
   // ENROLLMENT SETS
   // given a 'real' enrollment set, check if corresponding waitlist eset exists already
@@ -1086,7 +1095,7 @@ public abstract class CmSynchronizerUva {
         (enrollmentSet.getEid() + WAITLIST_EID_SUFFIX),
         enrollmentSet.getTitle() + WAITLIST_TITLE_SUFFIX,
         enrollmentSet.getDescription(),
-        WAITLIST_SECTION_CATEGORY,
+        WAITLIST_SECTION_STATUS,
         enrollmentSet.getDefaultEnrollmentCredits(),
         enrollmentSet.getCourseOffering().getEid(),
         null);
@@ -1101,7 +1110,7 @@ public abstract class CmSynchronizerUva {
 
     wlEset.setTitle(enrollmentSet.getTitle() + WAITLIST_TITLE_SUFFIX);
     wlEset.setDescription(enrollmentSet.getDescription());
-    wlEset.setCategory(WAITLIST_SECTION_CATEGORY);
+    wlEset.setCategory(WAITLIST_SECTION_STATUS);
     wlEset.setCourseOffering(enrollmentSet.getCourseOffering());
 
     cmAdmin.updateEnrollmentSet(wlEset);
@@ -1128,7 +1137,8 @@ public abstract class CmSynchronizerUva {
         (section.getEid() + WAITLIST_EID_SUFFIX),
         section.getTitle() + WAITLIST_TITLE_SUFFIX,
         section.getDescription(),
-        WAITLIST_SECTION_CATEGORY,
+        section.getCategory(),
+        WAITLIST_SECTION_STATUS,
         null,
         section.getCourseOfferingEid(),
         section.getEnrollmentSet().getEid() + WAITLIST_EID_SUFFIX);
@@ -1145,7 +1155,8 @@ public abstract class CmSynchronizerUva {
     wlSection.setCourseOffering(cmService.getCourseOffering(section.getCourseOfferingEid()));
     wlSection.setEnrollmentSet(
         cmService.getEnrollmentSet(section.getEnrollmentSet().getEid() + WAITLIST_EID_SUFFIX));
-    wlSection.setCategory(WAITLIST_SECTION_CATEGORY);
+    wlSection.setCategory(section.getCategory());
+    wlSection.setStatus(WAITLIST_SECTION_STATUS);
 
     cmAdmin.updateSection(wlSection);
 

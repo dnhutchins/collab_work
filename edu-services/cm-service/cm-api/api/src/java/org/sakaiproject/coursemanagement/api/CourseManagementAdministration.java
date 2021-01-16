@@ -326,6 +326,7 @@ public interface CourseManagementAdministration {
       String title,
       String description,
       String category,
+      String status,
       String parentSectionEid,
       String courseOfferingEid,
       String enrollmentSetEid)
