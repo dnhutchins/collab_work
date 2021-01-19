@@ -39,15 +39,8 @@ public class CourseGrade extends GradableObject {
 
   private Double averageScore;
 
-  private boolean gradeExcludedFromAverage = false;
-
   public CourseGrade() {
     setName(COURSE_GRADE_NAME);
-  }
-
-  /** Grades excluded from Course Average due to Course Grade Overide. */
-  public boolean isGradeExcluded() {
-    return gradeExcludedFromAverage;
   }
 
   /** @see org.sakaiproject.tool.gradebook.GradableObject#isCourseGrade() */
@@ -86,9 +79,6 @@ public class CourseGrade extends GradableObject {
       Double score = getGradeAsPercentage(thisStrippedGradeMap, record);
       // Skip manual-only course grades or cases where there is no auto-calculated grade
       if ((record.getEnteredGrade() != null) | (score == null)) {
-        if (record.getEnteredGrade() != null) {
-          gradeExcludedFromAverage = true;
-        }
         continue;
       }
 
