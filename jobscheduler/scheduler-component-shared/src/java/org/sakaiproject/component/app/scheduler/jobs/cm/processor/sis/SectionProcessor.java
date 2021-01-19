@@ -53,11 +53,15 @@ public class SectionProcessor extends AbstractCMProcessor {
 
   public Section addSection(String[] data) {
     log.debug("Adding Section {}", data[0]);
+    // UVa COL-7587
+    //   putting 'null' for new 'section.status' field as we're still using the old CmSync (for now)
+    //   will need to revert/change if we ever move to this new job setup
     return cmAdmin.createSection(
         data[0],
         data[1],
         data[2],
         data[3],
+        null,
         StringUtils.defaultIfBlank(data[4], null),
         data[6],
         data[5]);
