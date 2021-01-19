@@ -40,7 +40,6 @@ import lombok.Setter;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
-import org.sakaiproject.authz.api.AuthzGroupService;
 import org.sakaiproject.authz.api.GroupProvider;
 import org.sakaiproject.authz.api.Member;
 import org.sakaiproject.authz.api.SecurityAdvisor;
@@ -64,7 +63,6 @@ import org.sakaiproject.gradebookng.business.exception.GbAccessDeniedException;
 import org.sakaiproject.gradebookng.business.exception.GbException;
 import org.sakaiproject.gradebookng.business.importExport.CommentValidator;
 import org.sakaiproject.gradebookng.business.model.GbCourseGrade;
-import org.sakaiproject.gradebookng.business.model.GbCourseGradeOverride;
 import org.sakaiproject.gradebookng.business.model.GbGradeCell;
 import org.sakaiproject.gradebookng.business.model.GbGradeInfo;
 import org.sakaiproject.gradebookng.business.model.GbGradeLog;
@@ -100,12 +98,10 @@ import org.sakaiproject.service.gradebook.shared.GradingType;
 import org.sakaiproject.service.gradebook.shared.InvalidGradeException;
 import org.sakaiproject.service.gradebook.shared.PermissionDefinition;
 import org.sakaiproject.service.gradebook.shared.SortType;
-import org.sakaiproject.service.gradebook.shared.sisExportRecord;
 import org.sakaiproject.site.api.Group;
 import org.sakaiproject.site.api.Site;
 import org.sakaiproject.site.api.SiteService;
 import org.sakaiproject.tool.api.ToolManager;
-import org.sakaiproject.tool.gradebook.GradeMapping;
 import org.sakaiproject.tool.gradebook.Gradebook;
 import org.sakaiproject.tool.gradebook.GradingEvent;
 import org.sakaiproject.user.api.CandidateDetailProvider;
@@ -160,8 +156,6 @@ public class GradebookNgBusinessService {
   @Setter private GroupProvider groupProvider;
 
   @Setter private SecurityService securityService;
-
-  @Setter private AuthzGroupService authzGroupService;
 
   @Setter private RubricsService rubricsService;
 
@@ -1315,12 +1309,7 @@ public class GradebookNgBusinessService {
     // TODO we want the override except in certain cases. Can we hard code this?
     final CourseGradeFormatter courseGradeFormatter =
         new CourseGradeFormatter(
-            gradebook,
-            role,
-            getUsedGradeMappings(),
-            isCourseGradeVisible,
-            settings.getShowPoints(),
-            true);
+            gradebook, role, isCourseGradeVisible, settings.getShowPoints(), true);
 
     for (final GbUser student : gbStudents) {
       // Create and add the user info
@@ -1330,10 +1319,7 @@ public class GradebookNgBusinessService {
       String uid = student.getUserUuid();
       final CourseGrade courseGrade = courseGrades.get(uid);
       final GbCourseGrade gbCourseGrade = new GbCourseGrade(courseGrades.get(uid));
-      final List<String> overrideSchemes = new ArrayList();
-      overrideSchemes.addAll(this.getSchemeRosterMap(uid).keySet());
-      gbCourseGrade.setDisplayString(
-          courseGradeFormatter.format(courseGrade, overrideSchemes, true, false));
+      gbCourseGrade.setDisplayString(courseGradeFormatter.format(courseGrade));
       sg.setCourseGrade(gbCourseGrade);
 
       // Add to map so we can build on it later
@@ -2454,29 +2440,15 @@ public class GradebookNgBusinessService {
   }
 
   /**
-   * Get the grade log for the given student and assignment (this version used by regular assignment
-   * log lookups, which have no scheme-based filter)
+   * Get the grade log for the given student and assignment
    *
    * @param studentUuid
    * @param assignmentId
    * @return
    */
   public List<GbGradeLog> getGradeLog(final String studentUuid, final long assignmentId) {
-    return getGradeLog(studentUuid, assignmentId, null);
-  }
-
-  /**
-   * Get the grade log for the given student, assignment, and grading scheme
-   *
-   * @param studentUuid
-   * @param assignmentId
-   * @param gradingScheme
-   * @return
-   */
-  public List<GbGradeLog> getGradeLog(
-      final String studentUuid, final long assignmentId, final String gradingScheme) {
     final List<GradingEvent> gradingEvents =
-        this.gradebookService.getGradingEvents(studentUuid, assignmentId, gradingScheme);
+        this.gradebookService.getGradingEvents(studentUuid, assignmentId);
 
     final List<GbGradeLog> rval = new ArrayList<>();
     for (final GradingEvent ge : gradingEvents) {
@@ -2495,21 +2467,6 @@ public class GradebookNgBusinessService {
   public GbUser getUser(final String userUuid) {
     try {
       final User u = this.userDirectoryService.getUser(userUuid);
-      return new GbUser(u);
-    } catch (final UserNotDefinedException e) {
-      return null;
-    }
-  }
-
-  /**
-   * Get the user given an eid
-   *
-   * @param userUuid
-   * @return GbUser or null if cannot be found
-   */
-  public GbUser getUserByEid(final String userEid) {
-    try {
-      final User u = this.userDirectoryService.getUserByEid(userEid);
       return new GbUser(u);
     } catch (final UserNotDefinedException e) {
       return null;
@@ -3100,18 +3057,12 @@ public class GradebookNgBusinessService {
    * @return
    */
   public boolean updateCourseGrade(final String studentUuid, final String grade) {
-    return updateCourseGrade(studentUuid, null, grade);
-  }
-
-  public boolean updateCourseGrade(
-      final String studentUuid, final String scheme, final String grade) {
 
     final String siteId = getCurrentSiteId();
     final Gradebook gradebook = getGradebook(siteId);
 
     try {
-      this.gradebookService.updateCourseGradeForStudent(
-          gradebook.getUid(), studentUuid, scheme, grade);
+      this.gradebookService.updateCourseGradeForStudent(gradebook.getUid(), studentUuid, grade);
       EventHelper.postOverrideCourseGradeEvent(gradebook, studentUuid, grade, grade != null);
       return true;
     } catch (final Exception e) {
@@ -3318,318 +3269,5 @@ public class GradebookNgBusinessService {
    */
   public void removeSecurityAdvisor(final SecurityAdvisor advisor) {
     this.securityService.popAdvisor(advisor);
-  }
-
-  /*
-   *  UVa multi-roster support
-   */
-
-  // get a list of all grading schemes being used by this gradebook
-  public List<String> getUsedGradingSchemesForGradebook() {
-    List<String> usedSchemes = new ArrayList<String>();
-    List<String> nonRosterUsers = this.getGradeableUsers();
-
-    // check each enrollment's grading scheme, add it if it's not in
-    // it's gross to do all this looping, but it's the only way to be complete
-    for (String esetEid : this.getEnrollmentSetEids()) {
-      Set<Enrollment> thisEnrollments = this.courseManagementService.getEnrollments(esetEid);
-
-      for (Enrollment thisEnrollment : thisEnrollments) {
-        // remove student from non-roster user list
-        GbUser studentUser = this.getUserByEid(thisEnrollment.getUserId());
-        String studentUid = studentUser.getUserUuid();
-        nonRosterUsers.remove(studentUid);
-
-        // add enrollment grading scheme if not already there
-        String thisEnrollmentScheme = thisEnrollment.getGradingScheme();
-        if (!usedSchemes.contains(thisEnrollmentScheme)) {
-          usedSchemes.add(thisEnrollmentScheme);
-        }
-      }
-    }
-
-    // add default scheme to list?
-    String defaultGradingScheme = this.getGradebook().getSelectedGradeMapping().getName();
-    if (!usedSchemes.contains(defaultGradingScheme) && nonRosterUsers.size() > 0) {
-      usedSchemes.add(defaultGradingScheme);
-    }
-
-    Collections.sort(usedSchemes);
-    return usedSchemes;
-  }
-
-  // get a map of <mapping name> -> <mapping> for the grade mappings in use by this gradebook
-  // as determined by rosters and default mapping
-  public HashMap<String, GradeMapping> getUsedGradeMappings() {
-    List<String> schemes = getUsedGradingSchemesForGradebook();
-    HashMap<String, GradeMapping> usedGradeMappings = new HashMap();
-    Set<GradeMapping> gradebookGradeMappings =
-        this.gradebookService.getGradebookGradeMappings(this.getGradebook().getId());
-    for (GradeMapping gbGradeMapping : gradebookGradeMappings) {
-      if (schemes.contains(gbGradeMapping.getUid())) {
-        usedGradeMappings.put(gbGradeMapping.getUid(), gbGradeMapping);
-        schemes.remove(gbGradeMapping.getUid());
-      }
-    }
-
-    // check for error?
-    for (String scheme : schemes) {
-      log.warn("grade mapping for " + scheme + " not included in gradebook's mappings");
-    }
-
-    return usedGradeMappings;
-  }
-
-  // reformat eset eid to be more 'readable' and succinct
-  public String formatRosterDisplay(final String enrollmentSetEid) {
-    String[] parts = enrollmentSetEid.split("_");
-    if (parts.length < 5) {
-      // wrong input format?
-      return enrollmentSetEid;
-    }
-    String formattedEid = parts[0] + "_" + parts[4];
-    if (isWaitlistRoster(enrollmentSetEid)) { // waitlist section
-      formattedEid += "_WL";
-    }
-    return formattedEid;
-  }
-
-  // check if a given roster is a waitlist (no final grades for them)
-  public boolean isWaitlistRoster(final String enrollmentSetEid) {
-    return enrollmentSetEid.contains("_wl");
-  }
-
-  // get list of enrollmentSetEids for the current site
-  // returns empty list if no rosters
-  public List<String> getEnrollmentSetEids() {
-    List<String> esetEids = new ArrayList();
-
-    Set<String> providerIds = this.authzGroupService.getProviderIds("/site/" + getCurrentSiteId());
-    for (String providerId : providerIds) {
-      try {
-        String esetEid =
-            this.courseManagementService.getSection(providerId).getEnrollmentSet().getEid();
-        if (!esetEids.contains(esetEid)) {
-          esetEids.add(esetEid);
-        }
-      } catch (NullPointerException npe) {
-        log.debug(
-            "caught exception looking up enrollment set for '"
-                + providerId
-                + "': "
-                + npe.getMessage());
-        npe.printStackTrace();
-      }
-    }
-    return esetEids;
-  }
-
-  // fetch a map of <grading scheme>-to-<roster EID list>
-  public TreeMap<String, List<String>> getSchemeRosterMap(final String studentId) {
-    TreeMap<String, List<String>> schemeRosterMap = new TreeMap();
-
-    final GbUser studentUser = this.getUser(studentId);
-    String studentEid = studentUser.getDisplayId();
-
-    // get list of rosters for student
-    List<String> esetEidList = getEnrollmentSetEids();
-
-    // for each roster, look up enrollment, get scheme, and build a map (for later roster string
-    // display)
-    for (String esetEid : esetEidList) {
-      if (this.courseManagementService.isEnrolled(studentEid, esetEid)) {
-        String scheme =
-            this.courseManagementService.findEnrollment(studentEid, esetEid).getGradingScheme();
-
-        List mappedRosters = new ArrayList();
-        if (schemeRosterMap.get(scheme) != null) {
-          mappedRosters = (ArrayList) schemeRosterMap.get(scheme);
-        }
-
-        if (!mappedRosters.contains(esetEid)) {
-          mappedRosters.add(esetEid);
-          schemeRosterMap.put(scheme, mappedRosters);
-        }
-      }
-    }
-
-    if (schemeRosterMap.size() == 0) {
-      // no rosters, return gradebook default scheme and empty list
-      schemeRosterMap.put(this.getGradebook().getSelectedGradeMapping().getUid(), new ArrayList());
-    }
-
-    return schemeRosterMap;
-  }
-
-  // fetch the list of course grade override(s) for the current gradebook
-  // if student's on 1 or more rosters:
-  //   returns a GbCourseGradeOverride for every possible scheme the student's enrolled for,
-  //   even if no grade (yet) set
-  // if student's on 0 rosters:
-  //   returns single default GbCourseGradeOverride if no rosters
-  public List<GbCourseGradeOverride> getGbCourseGradeOverridesForStudent(final String studentId) {
-    List<GbCourseGradeOverride> cgOverrideList = new ArrayList<GbCourseGradeOverride>();
-
-    // student's course grade
-    CourseGrade courseGrade = getCourseGrade(studentId);
-
-    TreeMap<String, List<String>> schemeRosterMap = getSchemeRosterMap(studentId);
-
-    if (schemeRosterMap.size() == 0) {
-      // if user's not enrolled in any rosters, return list of 1 (default) course grade
-      String defaultScheme = this.getGradebook().getSelectedGradeMapping().getUid();
-      String enteredGrade = courseGrade.getEnteredGrade(defaultScheme);
-
-      List rosterList = new ArrayList();
-
-      cgOverrideList.add(new GbCourseGradeOverride(defaultScheme, rosterList, enteredGrade));
-    } else {
-      // populate list of CGOs
-      for (String rowScheme : schemeRosterMap.keySet()) {
-        cgOverrideList.add(
-            new GbCourseGradeOverride(
-                rowScheme, schemeRosterMap.get(rowScheme), courseGrade.getEnteredGrade(rowScheme)));
-      }
-    }
-
-    return cgOverrideList;
-  }
-
-  // UVa export final grades to SIS
-  private String formatSisExportFilename(final String enrollmentSetEid) {
-    String[] parts = enrollmentSetEid.split("_");
-    return parts[0] + "_" + parts[4];
-  }
-
-  // check that current user has permission to export grades for site/gradebook
-  public boolean currentUserFinalExportPermission() {
-    return this.currentUserFinalExportPermission(getEnrollmentSetEids());
-  }
-
-  // check that current user has permission to export grades for the given roster
-  public boolean currentUserFinalExportPermission(final String enrollmentSetEid) {
-    List<String> oneEset = new ArrayList();
-    oneEset.add(enrollmentSetEid);
-    return this.currentUserFinalExportPermission(oneEset);
-  }
-
-  // check that current user has permission to export grades on at least one of a list of rosters
-  private boolean currentUserFinalExportPermission(List<String> enrollmentSetEids) {
-    // to-do: move to properties?
-    final List allowedStatuses = new ArrayList();
-    allowedStatuses.add("grade");
-    allowedStatuses.add("approve");
-    allowedStatuses.add("post");
-
-    // cm lookup uses EID not system ID
-    final String currentUser = this.getCurrentUser().getDisplayId();
-
-    Set<String> providerIds = this.authzGroupService.getProviderIds("/site/" + getCurrentSiteId());
-    for (String providerId : providerIds) {
-      try {
-        Section cmSection = this.courseManagementService.getSection(providerId);
-        String esetEid = cmSection.getEnrollmentSet().getEid();
-        //    this.courseManagementService.getSection(providerId).getEnrollmentSet().getEid();
-
-        if (enrollmentSetEids.contains(esetEid)) {
-          // found this eset's section, check permission
-          Set<Membership> cmSectionMembers =
-              this.courseManagementService.getSectionMemberships(cmSection.getEid());
-
-          for (Membership cmSectionMember : cmSectionMembers) {
-            // find current user
-            if (cmSectionMember.getUserId().equalsIgnoreCase(currentUser)) {
-
-              String memberStatus = cmSectionMember.getStatus();
-
-              if (allowedStatuses.contains(memberStatus.toLowerCase())) {
-                // found permission!
-                return true;
-              }
-            }
-          } // for each member
-        } // if section matches eset
-
-      } catch (Exception e) {
-        // lookup error, could be NPE or LazyLoad
-        log.debug("cm lookup error " + e.getMessage());
-        continue;
-      }
-    }
-
-    // if we get here, no permission found
-    return false;
-
-    /*
-    // POSSIBLE ALTERNATE APPROACH:
-    //  loop thru rosters, getting course offering then sections
-    //  means one extra loop, but since our esets/sections are 1-to-1, this 'loop' would only have one iteration, and wouldn't have to loop through site provided sections, which can be large or small
-    //  tried this first, but ran into lazy loading exceptions with cm objects
-    */
-  }
-
-  public boolean exportToSis(final String enrollmentSetEid, final List<String> studentUids) {
-    // don't export waitlists
-    if (isWaitlistRoster(enrollmentSetEid)) {
-      return false;
-    }
-
-    // don't export w/out permission
-    if (!currentUserFinalExportPermission(enrollmentSetEid)) {
-      return false;
-    }
-
-    final String exportFilename = formatSisExportFilename(enrollmentSetEid);
-    final List<sisExportRecord> exportRecords = new ArrayList<sisExportRecord>();
-
-    for (String studentUid : studentUids) {
-      // look up student's grade info
-      GbUser studentUser = this.getUser(studentUid);
-      String studentEid = studentUser.getDisplayId();
-      String studentName = studentUser.getDisplayName();
-
-      CourseGrade courseGrade = getCourseGrade(studentUid);
-      if (courseGrade == null) {
-        continue;
-      }
-
-      // get the entered grade
-      String enteredGrade = "";
-      if (this.courseManagementService.isEnrolled(studentEid, enrollmentSetEid)) {
-        String scheme =
-            this.courseManagementService
-                .findEnrollment(studentEid, enrollmentSetEid)
-                .getGradingScheme();
-        if (StringUtils.isNotBlank(scheme)) {
-          enteredGrade = courseGrade.getEnteredGrade(scheme);
-        }
-
-        // check if override exists, else get calculated grade
-        String submitGrade;
-        if (StringUtils.isNotBlank(enteredGrade)) {
-          submitGrade = enteredGrade;
-        } else {
-          if (courseGrade.getCalculatedGrade() != null) {
-            final HashMap<String, GradeMapping> availableGradeMappings =
-                this.getUsedGradeMappings();
-            submitGrade =
-                availableGradeMappings
-                    .get(scheme)
-                    .getMappedGrade(Double.parseDouble(courseGrade.getCalculatedGrade()));
-          } else {
-            submitGrade = null;
-          }
-        }
-
-        if (submitGrade != null)
-          exportRecords.add(new sisExportRecord(studentName, submitGrade, studentUid));
-      }
-    }
-
-    if (exportRecords.size() > 0) {
-      return this.gradebookService.relayToSis(exportFilename, exportRecords);
-    }
-
-    return false;
   }
 }

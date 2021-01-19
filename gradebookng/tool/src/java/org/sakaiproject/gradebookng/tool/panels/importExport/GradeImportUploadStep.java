@@ -32,8 +32,6 @@ import org.sakaiproject.component.cover.ComponentManager;
 import org.sakaiproject.gradebookng.business.exception.GbImportExportInvalidFileTypeException;
 import org.sakaiproject.gradebookng.business.model.ImportedSpreadsheetWrapper;
 import org.sakaiproject.gradebookng.business.util.ImportGradesHelper;
-import org.sakaiproject.gradebookng.tool.component.GbAjaxLink;
-import org.sakaiproject.gradebookng.tool.model.GbModalWindow;
 import org.sakaiproject.gradebookng.tool.model.ImportWizardModel;
 import org.sakaiproject.gradebookng.tool.pages.GradebookPage;
 import org.sakaiproject.gradebookng.tool.pages.ImportExportPage;
@@ -57,23 +55,8 @@ public class GradeImportUploadStep extends BasePanel {
   public void onInitialize() {
     super.onInitialize();
 
-    ImportExportPage importExportPage = (ImportExportPage) getPage();
-
     add(new ExportPanel("export"));
     add(new UploadForm("form"));
-
-    add(
-        new GbAjaxLink("exportfinalgrades") {
-          private static final long serialVersionUID = 1L;
-
-          @Override
-          public void onClick(final AjaxRequestTarget target) {
-            final GbModalWindow window = importExportPage.getExportFinalGradesWindow();
-            window.setContent(new ExportFinalGradesPanel(window.getContentId(), window));
-            window.showUnloadConfirmation(false);
-            window.show(target);
-          }
-        });
   }
 
   /*

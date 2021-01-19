@@ -30,19 +30,16 @@ public class GradeMappingDefinition implements Serializable {
   private static final long serialVersionUID = 1L;
 
   private String id; // note that this is a Long in GradeMapping but we convert for simplicity
-  private String uid;
   private String name;
   private Map<String, Double> gradeMap;
   private Map<String, Double> defaultBottomPercents;
 
   public GradeMappingDefinition(
       final Long id,
-      final String uid,
       final String name,
       final Map<String, Double> gradeMap,
       final Map<String, Double> defaultBottomPercents) {
     this.id = Long.toString(id);
-    this.uid = uid;
     this.name = name;
     this.gradeMap = gradeMap;
     this.defaultBottomPercents = defaultBottomPercents;
@@ -54,14 +51,6 @@ public class GradeMappingDefinition implements Serializable {
 
   public void setId(final String id) {
     this.id = id;
-  }
-
-  public String getUid() {
-    return uid;
-  }
-
-  public void setUid(String uid) {
-    this.uid = uid;
   }
 
   public String getName() {

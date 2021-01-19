@@ -507,7 +507,7 @@ public abstract class BaseHibernateManager extends HibernateDaoSupport {
                     .createAlias("gradableObject", "go")
                     .createAlias("go.gradebook", "gb")
                     .add(Restrictions.eq("gb.id", gradebookId))
-                    .add(Restrictions.sizeGt("enteredGrades", 0))
+                    .add(Restrictions.isNotNull("enteredGrade"))
                     .add(
                         HibernateCriterionUtils.CriterionInRestrictionSplitter(
                             "studentId", studentUids))
@@ -1774,7 +1774,7 @@ public abstract class BaseHibernateManager extends HibernateDaoSupport {
             session ->
                 session
                     .createQuery(
-                        "from CourseGradeRecord as cgr where cgr.gradableObject.gradebook = :gradebook and size(cgr.enteredGrades) > 0")
+                        "from CourseGradeRecord as cgr where cgr.gradableObject.gradebook = :gradebook and cgr.enteredGrade is not null")
                     .setEntity("gradebook", gradebook)
                     .list());
   }

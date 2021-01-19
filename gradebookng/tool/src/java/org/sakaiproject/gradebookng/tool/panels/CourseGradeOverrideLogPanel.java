@@ -15,8 +15,6 @@ package org.sakaiproject.gradebookng.tool.panels;
 
 import java.util.Collections;
 import java.util.List;
-import java.util.Map;
-import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.wicket.ajax.AjaxRequestTarget;
 import org.apache.wicket.extensions.ajax.markup.html.modal.ModalWindow;
@@ -37,7 +35,6 @@ import org.sakaiproject.service.gradebook.shared.CourseGrade;
  *
  * @author Steve Swinsburg (steve.swinsburg@gmail.com)
  */
-@Slf4j
 public class CourseGradeOverrideLogPanel extends BasePanel {
 
   private static final long serialVersionUID = 1L;
@@ -45,7 +42,7 @@ public class CourseGradeOverrideLogPanel extends BasePanel {
   private final ModalWindow window;
 
   public CourseGradeOverrideLogPanel(
-      final String id, final IModel<Map<String, String>> model, final ModalWindow window) {
+      final String id, final IModel<String> model, final ModalWindow window) {
     super(id, model);
     this.window = window;
   }
@@ -55,14 +52,7 @@ public class CourseGradeOverrideLogPanel extends BasePanel {
     super.onInitialize();
 
     // unpack model
-    final Map<String, String> modelData = (Map<String, String>) this.getDefaultModelObject();
-    final String studentUuid = modelData.get("studentUuid");
-    final String gradingScheme = modelData.get("gradingScheme");
-
-    String schemeDisplay = "";
-    if (StringUtils.isNotEmpty(gradingScheme)) {
-      schemeDisplay = ", " + gradingScheme;
-    }
+    final String studentUuid = (String) getDefaultModelObject();
 
     // heading
     // TODO if user has been deleted since rendering the GradebookPage, handle a null here
@@ -72,7 +62,7 @@ public class CourseGradeOverrideLogPanel extends BasePanel {
         (new StringResourceModel(
                 "heading.coursegradelog",
                 null,
-                new Object[] {user.getDisplayName(), user.getDisplayId(), schemeDisplay}))
+                new Object[] {user.getDisplayName(), user.getDisplayId()}))
             .getString());
 
     // get the course grade
@@ -85,7 +75,7 @@ public class CourseGradeOverrideLogPanel extends BasePanel {
     if (courseGrade.getId() == null) {
       gradeLog = Collections.emptyList();
     } else {
-      gradeLog = this.businessService.getGradeLog(studentUuid, courseGrade.getId(), gradingScheme);
+      gradeLog = this.businessService.getGradeLog(studentUuid, courseGrade.getId());
     }
 
     // render list

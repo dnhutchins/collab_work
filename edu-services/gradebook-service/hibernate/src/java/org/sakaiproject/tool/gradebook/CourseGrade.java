@@ -37,9 +37,6 @@ public class CourseGrade extends GradableObject {
   public static String SORT_BY_CALCULATED_GRADE = "autoCalc";
   public static String SORT_BY_POINTS_EARNED = "pointsEarned";
 
-  // 'default' enterd grade key to avoid null map keys that hibernate objects to
-  private String defaultEnteredGradesKey = "";
-
   private Double averageScore;
 
   private boolean gradeExcludedFromAverage = false;
@@ -143,9 +140,5 @@ public class CourseGrade extends GradableObject {
     } else {
       return cgRecord.getAutoCalculatedGrade();
     }
-  }
-
-  public String getDefaultEnteredGradesFilter() {
-    return defaultEnteredGradesKey;
   }
 }

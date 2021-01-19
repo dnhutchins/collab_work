@@ -53,10 +53,6 @@ public class GradeMapping implements Serializable, Comparable<Object> {
     return (getGradingScale() != null) ? getGradingScale().getName() : null;
   }
 
-  public String getUid() {
-    return (getGradingScale() != null) ? getGradingScale().getUid() : null;
-  }
-
   /** Sets the percentage values for this GradeMapping to their default values. */
   public void setDefaultValues() {
     this.gradeMap = new HashMap<>(getDefaultBottomPercents());
