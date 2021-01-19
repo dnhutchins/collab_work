@@ -22,8 +22,7 @@ import org.sakaiproject.service.gradebook.shared.GradebookService;
  *
  * @author <a href="mailto:jholtzman@berkeley.edu">Josh Holtzman</a>
  */
-public class AssignmentGradeRecord extends AbstractGradeRecord
-    implements Cloneable, Comparable<AssignmentGradeRecord> {
+public class AssignmentGradeRecord extends AbstractGradeRecord implements Cloneable {
   /** */
   private static final long serialVersionUID = 8259092798479256962L;
 
@@ -127,21 +126,6 @@ public class AssignmentGradeRecord extends AbstractGradeRecord
             return agr1Points.compareTo(agr2Points);
           }
         };
-  }
-
-  /**
-   * Use of Collection.sort(List<AssignmentGradeRecord>) by other classes requires that
-   * AssignmentGradeRecord implement interface Comparable which has this single method..
-   */
-  public int compareTo(AssignmentGradeRecord o) {
-    if (null == o || id > o.id) {
-      return 1;
-    }
-    if (id < o.id) {
-      return -1;
-    }
-    // id == o.id
-    return 0;
   }
 
   /** @return Returns the pointsEarned */
