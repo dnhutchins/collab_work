@@ -70,7 +70,7 @@
 										$tlang.getString("sitetype.acater")
 									</label>	
 									<div class="col-sm-6">
-									<select name="selectTerm" id="selectTerm">
+									<select name="selectTerm" id="selectTerm" size="$termList.size()" style="vertical-align: text-top;">
 										#foreach($term in $termList)
 											<option value ="$term.eid"
 												#if ($!currentTermId)

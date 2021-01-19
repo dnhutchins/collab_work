@@ -429,6 +429,7 @@ sakai.siteTypeSetup = function(){
                 $('#submitFromTemplate').hide(); // hide the non-course submit button 
                 $('#submitFromTemplateCourse').show(); // show the submit button for course
                 $('#siteTerms').show(); // show the term selector
+                  utils.resizeFrame('grow');
                 $('#siteTitle').hide(); // hide the title input (Note: can an installation specify that a course can have a user generated title)?
                 $('#siteTerms select').focus(); // focus the term select control
                 $('#siteTitleField').attr('value', ''); // void the value of the title input
@@ -490,6 +491,7 @@ sakai.siteTypeSetup = function(){
             }
         	
             $('#termList').show();
+            utils.resizeFrame('grow');
         }
         else {
             $('#termList').hide();
@@ -628,7 +630,7 @@ utils.resizeFrame = function(updown){
             clientH = document.body.clientHeight;
         }
         else {
-            clientH = document.body.clientHeight + 50;
+            clientH = document.body.clientHeight + 10;
         }
         $(frame).height(clientH);
     }

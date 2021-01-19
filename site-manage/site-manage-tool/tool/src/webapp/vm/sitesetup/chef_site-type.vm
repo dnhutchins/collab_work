@@ -77,7 +77,7 @@
                                 <label for="selectTerm">
                                     $tlang.getString("sitetype.acater")
                                 </label>    
-                                <select name="selectTerm" id="selectTerm">  ## onclick="selectSiteType('$type')"
+								<select name="selectTerm" id="selectTerm" size="$termList.size()" style="vertical-align: text-top;">  ## onclick="selectSiteType('$type')"
                                     #foreach($term in $termList)
                                         <option value ="$term.eid"
                                             #if ($!selectedTerm)
@@ -117,8 +117,7 @@
                         <span class="templateTitleTerm" id="siteTitle"  style="display:none;float:left;"><strong class="reqStarInline"> * </strong><label style="float:none;padding-right:1em;" for="siteTitleField">$tlang.getString("sitetype.sitetitle")</label><input type="text" value="" size="20" maxlength="$!titleMaxLength"  id="siteTitleField" name="siteTitleField"/></span>
                         <span class="templateTitleTerm" id="siteTerms" style="display:none;float:left;"><strong class="reqStarInline"> * </strong>
                             <label for="selectTermTemplate">Select term</label>
-                            <select name="selectTermTemplate" id="selectTermTemplate">
-                                <option value ="0">$tlang.getString("sitetype.selectTerm")</option>
+						<select name="selectTermTemplate" id="selectTermTemplate"  size="$termList.size()" style="vertical-align: text-top;">
                                 #foreach($term in $termList)
                                     <option value ="$term.eid"
                                         #if ($!selectedTerm)
