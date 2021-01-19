@@ -903,6 +903,8 @@ public class SiteAction extends PagedResourceActionII {
 
   private static final String VM_ADD_ROSTER_AUTH_REQUIRED = "authorizationRequired";
 
+  private String excludeTools = null;
+
   private SiteManageService siteManageService;
 
   public SiteAction() {
@@ -3009,6 +3011,7 @@ public class SiteAction extends PagedResourceActionII {
            * This is also called in the new site workflow if re-using content from an existing site
            *
            */
+          excludeTools = ServerConfigurationService.getString("site-manage.migration.exclude");
           boolean existingSite = site != null;
 
           // define the tools available for import. defaults to those tools in the 'destination'
@@ -3114,7 +3117,7 @@ public class SiteAction extends PagedResourceActionII {
           List<String> selectedTools = new ArrayList<>();
           List<String> filteredTools = new ArrayList<>();
           for (String toolId : toolsToInclude) {
-            if (!filteredTools.contains(toolId)) {
+            if (!excludeTools.contains(toolId) && !filteredTools.contains(toolId)) {
               filteredTools.add(toolId);
             }
 
@@ -3183,6 +3186,8 @@ public class SiteAction extends PagedResourceActionII {
            * This is called before the list of tools to choose the content to import from (when replacing) is presented.
            *
            */
+          excludeTools = ServerConfigurationService.getString("site-manage.migration.exclude");
+          log.debug("excluding: " + excludeTools);
 
           // Add the menus to vm
           MenuBuilder.buildMenuForSiteInfo(
