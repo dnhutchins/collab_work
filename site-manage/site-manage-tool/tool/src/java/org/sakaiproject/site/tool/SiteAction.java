@@ -701,6 +701,9 @@ public class SiteAction extends PagedResourceActionII {
 
   private boolean warnedNoSubjectCategory = false;
 
+  // the string for course site type
+  private static final String STATE_COURSE_SITE_TYPE = "state_course_site_type";
+
   /**
    * {@link org.sakaiproject.component.api.ServerConfigurationService} property. If <code>false
    * </code>, ensures that a site's joinability settings are not affected should that site be
@@ -2946,17 +2949,34 @@ public class SiteAction extends PagedResourceActionII {
         AcademicSession thisAcademicSession =
             (AcademicSession) state.getAttribute(STATE_TERM_SELECTED);
         String emailId = null;
-
-        boolean prePopulateEmail =
-            ServerConfigurationService.getBoolean("wsetup.mailarchive.prepopulate.email", true);
-        if (prePopulateEmail == true && state.getAttribute(STATE_TOOL_EMAIL_ADDRESS) == null) {
+        if (state.getAttribute(STATE_TOOL_EMAIL_ADDRESS) == null) {
           if (thisAcademicSession != null) {
-            String siteTitle1 = siteInfo.title.replaceAll("[(].*[)]", "");
-            siteTitle1 = siteTitle1.trim();
-            siteTitle1 = siteTitle1.replaceAll(" ", "-");
-            emailId = siteTitle1;
+            emailId = convertSiteTitleToEmailAddr(siteInfo.title, true);
+
           } else {
-            emailId = StringUtils.deleteWhitespace(siteInfo.title);
+            // UVa: normally this handles a non-course site.
+            // If siteInfo.title is null or empty (as it is if this is an
+            // existing site), populate it with the site title.
+            // Use-case is adding the Site Email tool to existing site.
+            if (siteInfo.title == null || siteInfo.title.isEmpty()) {
+              if ((site.getTitle() != null) && (!site.getTitle().isEmpty())) {
+                siteInfo.title = site.getTitle();
+              }
+            }
+
+            // UVa: when editing an existing site, the above 'AcademicSession' value will
+            // be null, so we need to determine if this is a course site or collaboration
+            // site here because we process course site titles differently.
+            String whatType = (String) state.getAttribute(STATE_SITE_TYPE);
+            if (whatType != null
+                && whatType.equalsIgnoreCase((String) state.getAttribute(STATE_COURSE_SITE_TYPE))) {
+              // this is a course site
+              emailId = convertSiteTitleToEmailAddr(siteInfo.title, true);
+
+            } else {
+              // not a course site
+              emailId = convertSiteTitleToEmailAddr(siteInfo.title, false);
+            }
           }
         } else {
           emailId = (String) state.getAttribute(STATE_TOOL_EMAIL_ADDRESS);
@@ -15405,6 +15425,28 @@ public class SiteAction extends PagedResourceActionII {
   private boolean isHomePage(SitePage page) {
     // removed "check by title" : that creates unexpected results with normal pages titled as "HOME"
     return page.isHomePage();
+  }
+
+  // UVa added this method to address Collaboration site names conversion to site email address.
+  private String removeBlanks(String b) {
+    return b.replaceAll("[^A-Za-z0-9-._]", "");
+  }
+
+  // UVa: convert a site name to a site email address.
+  //      Replace spaces with dashes for all site types.
+  //      Course sites historically also remove parens and what is inside them.
+  //
+  private String convertSiteTitleToEmailAddr(String siteTitle, boolean isCourse) {
+    String siteAddress = siteTitle;
+
+    if (isCourse) {
+      siteAddress = siteAddress.replaceAll("[(].*[)]", "");
+    }
+    siteAddress = siteAddress.trim();
+    siteAddress = siteAddress.replaceAll(" ", "-");
+    siteAddress = siteAddress.replaceAll("[^A-Za-z0-9-._]", "");
+
+    return siteAddress;
   }
 
   public boolean displaySiteAlias() {
