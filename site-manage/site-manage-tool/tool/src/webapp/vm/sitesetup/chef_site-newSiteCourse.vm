@@ -21,6 +21,7 @@
 		#end
 	</p>
 	<form name = "addCourseForm" method="post" action="#toolForm($action)">
+	#if (!$siteInfoHideAddRostersTermChooser)
 		#if ($site)
 			<div class="form-group row ">				
 				<label for="selectTerm" class="col-sm-3 form-control-label">
@@ -42,7 +43,7 @@
 				</div>
 			</div>
 		#end
-		
+	#end	
 		
 		
 	#if ($enableCourseCreationForUser )

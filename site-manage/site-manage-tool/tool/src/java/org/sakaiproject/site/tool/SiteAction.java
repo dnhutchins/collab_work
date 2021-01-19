@@ -3438,6 +3438,12 @@ public class SiteAction extends PagedResourceActionII {
             ServerConfigurationService.getBoolean("site.enableCreateAnyUser", Boolean.FALSE);
         context.put("enableCourseCreationForUser", enableCourseCreationForUser);
 
+        // Control the display of the Add Rosters Academic Term drop-down chooser
+        Boolean hideAddRostersTermChooser =
+            ServerConfigurationService.getBoolean(
+                "site.info.hideAddRostersTermChooser", Boolean.FALSE);
+        context.put("siteInfoHideAddRostersTermChooser", hideAddRostersTermChooser);
+
         if (site != null) {
           context.put("site", site);
           context.put("siteTitle", site.getTitle());
