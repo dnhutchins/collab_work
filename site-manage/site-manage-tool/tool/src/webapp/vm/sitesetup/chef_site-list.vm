@@ -57,7 +57,7 @@
 						<span class="skip">$tlang.getString("gen.listnavselect")</span>
 						<select id="termview-top" name="termview">
 							#foreach($view in $termViewKeys)
-								<option value="$view" #if($view == $viewTermSelected) selected="selected" #end>$termViews.get($view)</option>
+								<option value="$view" #if(($view == $viewTermSelected) || (!$viewTermSelected && ($view == "-1"))) selected="selected" #end>$termViews.get($view)</option>
 							#end
 						</select>
 						<input type="hidden" name="sakai_csrf_token" value="$sakai_csrf_token" />
