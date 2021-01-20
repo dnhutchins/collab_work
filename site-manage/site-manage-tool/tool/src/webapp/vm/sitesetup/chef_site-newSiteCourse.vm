@@ -80,19 +80,27 @@
 				##and finally - the labels work, but having commas in the id does not validate. Can we concatenate or replace with underscore? Here is reqs on ids and labels: an id attribute value must begin with a letter (A-Z or a-z) and consist of the following characters: (A-Z), (a-z), (0-9), hyphens (-), underscores (_), colons (:), and periods (.).
 				#set($courseNumber=0)
 				#set($hasRosters=false)
+				<table class="listHier lines nolines specialLink" cellpadding="0" cellspacing="0"  summary="$tlang.getString("nscourse.courselist.summary")" border="0" style="width:auto">
 				#foreach($courseObject in $termCourseList)
-					<table class="listHier lines nolines specialLink" cellpadding="0" cellspacing="0"  summary="$tlang.getString("nscourse.courselist.summary")" border="0" style="width:auto">
+					## UVa remove header line
+					#if (!$siteInfoHideRosterListHeaderLines)
 					<tr>	
 					<th colspan="2" title="$!courseObject.eid">
 						$!courseObject.title #if($!courseObject.description) - $!courseObject.description#end #if($!showRosterEIDs) ($!courseObject.eid)#end
 					</th>
+					## UVa removes the 'Use Official Description' header label in the roster list
+					#if (!$siteInfoHideUseOfficialDescription)
 					<th>
 						$tlang.getString("useOfficialDescription")
 					</th>
+					#end
 					</tr>
+					#end
 					#foreach($courseOfferingObject in $courseObject.courseOfferingObjects)
 						#set($hasRosters=true)
+						#if (!$siteInfoHideRosterListHeaderLines)
 						<tr class="exclude"><td colspan="3" style="white-space:nowrap">
+						#end
 						#if ($providerCourseList) 
 							#set($endKey = $courseNumber + $!courseOfferingObject.sections.size() - $!providerCourseList.size())
 						#else
@@ -106,7 +114,7 @@
 									#set($hasAttachedSectionObject=true)
 								#end
 							#end
-							#if(!$hasAttachedSectionObject)
+							#if(!$hasAttachedSectionObject && !$siteInfoHideRosterListHeaderLines)
 								<div id="selectAll$courseNumber">
 								 ## this should probably be toggled to "unselect" if the group is all selected
 								 ##	(user continued then came back to this view)
@@ -120,7 +128,9 @@
 								</div>
 							#end
 						#end
+						#if (!$siteInfoHideRosterListHeaderLines)
 						</td></tr>
+						#end
 						#foreach($sectionObject in $courseOfferingObject.sections)
 							#if (!$!providerCourseList.contains("$!sectionObject.eid")) 
 								<tr 
@@ -145,14 +155,27 @@
 								/>
 								</td>
 								<td style="white-space:nowrap">
+								## UVa remove header line
+								#if (!$siteInfoHideRosterListHeaderLines)
 									<h5>
+									#end
+									## UVa remove header line, add course description to checkbox line
+									#if ($siteInfoHideRosterListHeaderLines)
+										<label for="course$courseNumber">$formattedText.escapeHtml($sectionObject.title) $!courseObject.description ($sectionObject.eid) $!sectionObject.getCategoryDescription()</label>
+									#else
 									<label for="course$courseNumber" title="$sectionObject.eid">$formattedText.escapeHtml($sectionObject.title) $!sectionObject.getCategoryDescription()</label>
+									#end
 									#if ($!sectionObject.attached)
 										<span class="instruction">($tlang.getString("nscourse.site_exists") <a href="#" onclick="javascript:enableCheckBox($!courseNumber)">$tlang.getString("nscourse.select_anyways")</a>)</span>
 									#end
 									#set ($courseNumber = $courseNumber +1)
+									## UVa remove header line
+									#if (!$siteInfoHideRosterListHeaderLines)
 									</h5>
+									#end
 								</td>
+								## UVa removes the 'Use Official Description' checkbox in the roster list
+								#if (!$siteInfoHideUseOfficialDescription)
 								<td>
 									#set($sectionDescription=false)
 									#set($sectionDescription=$!sectionObject.description)
@@ -165,13 +188,13 @@
                                         <label for="courseDesc$courseNumber" class="skip">$tlang.getString("useOfficialDescription"): $formattedText.escapeHtml($sectionObject.title) ($sectionObject.eid) $!sectionObject.getCategoryDescription()</label>
 									#end
 								</td>
+								#end ## !$siteInfoHideUseOfficialDescription
 								</tr>
 							#end
 						#end
 					#end
-					</table>
-					<p></p>
 				 #end
+				 </table>
 			#else
 				## no registered course
 				<p class="instruction">$tlang.getString("noterm_class")</p>

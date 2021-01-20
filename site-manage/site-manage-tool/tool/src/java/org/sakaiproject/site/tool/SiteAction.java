@@ -3473,6 +3473,18 @@ public class SiteAction extends PagedResourceActionII {
                 "site.info.hideAddRostersTermChooser", Boolean.FALSE);
         context.put("siteInfoHideAddRostersTermChooser", hideAddRostersTermChooser);
 
+        // Control the display of the Use Official Description in roster list
+        Boolean hideUseOfficialDescription =
+            ServerConfigurationService.getBoolean(
+                "site.info.hideUseOfficialDescription", Boolean.FALSE);
+        context.put("siteInfoHideUseOfficialDescription", hideUseOfficialDescription);
+
+        // Control the display of the roster list by combining header and detail into one line
+        Boolean hideRosterListHeaderLines =
+            ServerConfigurationService.getBoolean(
+                "site.info.hideRosterListHeaderLines", Boolean.FALSE);
+        context.put("siteInfoHideRosterListHeaderLines", hideRosterListHeaderLines);
+
         if (site != null) {
           context.put("site", site);
           context.put("siteTitle", site.getTitle());
