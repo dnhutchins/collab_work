@@ -92,6 +92,13 @@ public interface EnrollmentSet {
 
   public void setOfficialInstructors(Set<String> officialInstructors);
 
+  /**
+   * Gets the EnrollmentSet's containing CourseOffering.
+   *
+   * @return
+   */
+  public CourseOffering getCourseOffering();
+
   /** Sets the CourseOffering associated with this EnrollmentSet */
   public void setCourseOffering(CourseOffering courseOffering);
 }

@@ -1087,10 +1087,9 @@ public abstract class CmSynchronizerUva {
   }
 
   // given a 'real' enrollment set, clone/update it for waitlist
-  protected EnrollmentSet addWaitlistEnrollmentSet(EnrollmentSet enrollmentSetI) {
+  protected EnrollmentSet addWaitlistEnrollmentSet(EnrollmentSet enrollmentSet) {
     if (log.isDebugEnabled())
-      log.debug("+++++ adding waitlist eset " + enrollmentSetI.getEid() + WAITLIST_EID_SUFFIX);
-    EnrollmentSetCmImpl enrollmentSet = (EnrollmentSetCmImpl) enrollmentSetI;
+      log.debug("+++++ adding waitlist eset " + enrollmentSet.getEid() + WAITLIST_EID_SUFFIX);
     return cmAdmin.createEnrollmentSet(
         (enrollmentSet.getEid() + WAITLIST_EID_SUFFIX),
         enrollmentSet.getTitle() + WAITLIST_TITLE_SUFFIX,
@@ -1101,11 +1100,8 @@ public abstract class CmSynchronizerUva {
         null);
   }
 
-  protected EnrollmentSet updateWaitlistEnrollmentSet(EnrollmentSet enrollmentSetI) {
-    EnrollmentSetCmImpl wlEset =
-        (EnrollmentSetCmImpl)
-            cmService.getEnrollmentSet(enrollmentSetI.getEid() + WAITLIST_EID_SUFFIX);
-    EnrollmentSetCmImpl enrollmentSet = (EnrollmentSetCmImpl) enrollmentSetI;
+  protected EnrollmentSet updateWaitlistEnrollmentSet(EnrollmentSet enrollmentSet) {
+    EnrollmentSet wlEset = cmService.getEnrollmentSet(enrollmentSet.getEid() + WAITLIST_EID_SUFFIX);
     if (log.isDebugEnabled()) log.debug("+++++ updating waitlist eset " + wlEset.getEid());
 
     wlEset.setTitle(enrollmentSet.getTitle() + WAITLIST_TITLE_SUFFIX);
@@ -1144,10 +1140,9 @@ public abstract class CmSynchronizerUva {
         section.getEnrollmentSet().getEid() + WAITLIST_EID_SUFFIX);
   }
 
-  protected Section updateWaitlistSection(Section sectionI) {
-    SectionCmImpl wlSection =
-        (SectionCmImpl) cmService.getSection(sectionI.getEid() + WAITLIST_EID_SUFFIX);
-    SectionCmImpl section = (SectionCmImpl) sectionI;
+  protected Section updateWaitlistSection(Section section) {
+    Section wlSection = cmService.getSection(section.getEid() + WAITLIST_EID_SUFFIX);
+
     if (log.isDebugEnabled()) log.debug("+++++ updating waitlist section " + wlSection.getEid());
 
     wlSection.setTitle(section.getTitle() + WAITLIST_TITLE_SUFFIX);

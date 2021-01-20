@@ -1078,11 +1078,20 @@ function unselectAll(begin, end) {
   for (i = begin; i < end; i++) {
     document.getElementById("row-course" + i).className="";
     checkboxes[i].checked = false;
-    checkboxes[i].disabled = false;
+    if (checkboxes[i].value.indexOf('_wl') > 0) {
+      checkboxes[i].disabled = true;
+    } else {
+      checkboxes[i].disabled = false;
+    }
   }
   document.getElementById("unselectAll" + begin).style.display = "none";
   document.getElementById("selectAll" + begin).style.display = "block";
   setContinueButton();
+}
+
+function enableDisableWaitlist(mainVal, mainChecked) {
+  $("input[type='checkbox'][value='" + mainVal + "_wl']").prop('disabled', !mainChecked);
+  if (!mainChecked) $("input[type='checkbox'][value='" + mainVal + "_wl']").prop('checked', false);
 }
 
 function enableCheckBox(index) {
