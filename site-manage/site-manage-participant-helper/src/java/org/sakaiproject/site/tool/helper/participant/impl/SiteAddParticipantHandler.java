@@ -70,7 +70,7 @@ public class SiteAddParticipantHandler {
 
   // UVa valid email characters
   protected static final String UVA_VALID_EMAIL =
-      "abcdefghijklmnopqrstuvwxyz1234567890ABCDEFGHIJKLMNOPQRSTUVWXYZ-_.";
+      "abcdefghijklmnopqrstuvwxyz1234567890ABCDEFGHIJKLMNOPQRSTUVWXYZ-_.!#$%&'*+/=?^`{|}~";
 
   private static final String EMAIL_CHAR = "@";
   public SiteService siteService = null;
@@ -1193,10 +1193,11 @@ public class SiteAddParticipantHandler {
   }
 
   // UVa: verify email address conforms to UVa rules, more strict than default:
-  //      Allow only letters, numbers, dash, period, underscore.
+  //      Allow only letters, numbers, dash, period, underscore; enhanced per
+  //      SAK-3275 to include additional characters per RFC 3696.
   //      Do not allow period as first or last character.
   //
-  //      Used when validating the email address text field contents.
+  //      Used when validating the email address for nonOfficialAccounts.
   //
   private boolean isValidEmail(String addr) {
     String email = addr;
