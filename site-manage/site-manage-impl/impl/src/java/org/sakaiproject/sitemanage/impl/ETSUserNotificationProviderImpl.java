@@ -57,6 +57,9 @@ public class ETSUserNotificationProviderImpl implements UserNotificationProvider
 
   private static final String NOTIFY_SITE_CREATION = "sitemanage.notifySiteCreation";
 
+  // UVa adds specific course site creation template
+  private static String NOTIFY_SITE_CREATION_COURSE = "sitemanage.notifySiteCreationCourse";
+
   private static final String NOTIFY_SITE_CREATION_CONFIRMATION =
       "sitemanage.notifySiteCreation.confirmation";
 
@@ -122,6 +125,8 @@ public class ETSUserNotificationProviderImpl implements UserNotificationProvider
     emailTemplateService.importTemplateFromXmlFile(
         loader.getResourceAsStream("notifySiteCreationConfirmation.xml"),
         NOTIFY_SITE_CREATION_CONFIRMATION);
+    emailTemplateService.importTemplateFromXmlFile(
+        loader.getResourceAsStream("notifySiteCreationCourse.xml"), NOTIFY_SITE_CREATION_COURSE);
     emailTemplateService.importTemplateFromXmlFile(
         loader.getResourceAsStream(SITE_IMPORT_EMAIL_TEMPLATE_FILE_NAME),
         SITE_IMPORT_EMAIL_TEMPLATE_KEY);
@@ -419,6 +424,7 @@ public class ETSUserNotificationProviderImpl implements UserNotificationProvider
     replacementValues.put("siteTitle", site != null ? site.getTitle() : "");
     replacementValues.put("siteId", site != null ? site.getId() : "");
     replacementValues.put("courseSite", String.valueOf(courseSite));
+    replacementValues.put("serverName", serverConfigurationService.getServerName());
 
     StringBuilder buf = new StringBuilder();
     if (notifySites != null) {
@@ -434,15 +440,28 @@ public class ETSUserNotificationProviderImpl implements UserNotificationProvider
     replacementValues.put("sections", buf.toString());
 
     if (sendToRequestEmail) {
-      emailTemplateServiceSend(
-          NOTIFY_SITE_CREATION,
-          (new ResourceLoader()).getLocale(),
-          currentUser,
-          from,
-          to,
-          headerTo,
-          replyTo,
-          replacementValues);
+      // UVa: use appropriate template for course site or collaboration site
+      if (courseSite) {
+        emailTemplateServiceSend(
+            NOTIFY_SITE_CREATION_COURSE,
+            (new ResourceLoader()).getLocale(),
+            currentUser,
+            from,
+            to,
+            headerTo,
+            replyTo,
+            replacementValues);
+      } else {
+        emailTemplateServiceSend(
+            NOTIFY_SITE_CREATION,
+            (new ResourceLoader()).getLocale(),
+            currentUser,
+            from,
+            to,
+            headerTo,
+            replyTo,
+            replacementValues);
+      }
     }
 
     if (sendToUser) {
