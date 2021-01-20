@@ -8933,6 +8933,13 @@ public class SiteAction extends PagedResourceActionII {
       int siteTitleMaxLength = ServerConfigurationService.getInt("site.title.maxlength", 25);
       state.setAttribute(STATE_SITE_TITLE_MAX, siteTitleMaxLength);
     }
+
+    // UVa: Set the default number of items per page to 200 (Worksite setup);
+    //      else, Sakai default is 20.
+    String wsetupItemsPerPage =
+        ServerConfigurationService.getString("wsetup.itemsPerPage.default", "20");
+    state.setAttribute(STATE_PAGESIZE, Integer.valueOf(wsetupItemsPerPage));
+    state.setAttribute(STATE_PAGESIZE_SITESETUP, state.getAttribute(STATE_PAGESIZE));
   } // init
 
   public void doNavigate_to_site(RunData data) {
