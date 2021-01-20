@@ -271,10 +271,6 @@ public class GradebookExternalAssessmentServiceImpl extends BaseHibernateManager
     // name cannot contain these chars as they are reserved for special columns in import/export
     GradebookHelper.validateGradeItemName(title);
 
-    // Ensure that the assessment name is unique within this gradebook if the name has changed
-    final boolean assignmentNameExists = isAssignmentDefined(gradebookUid, title);
-    final boolean assignmentNameChanged = !StringUtils.equals(title, asn.getName());
-
     final HibernateCallback<?> hc =
         new HibernateCallback<Object>() {
           @Override
@@ -282,7 +278,7 @@ public class GradebookExternalAssessmentServiceImpl extends BaseHibernateManager
             asn.setExternalInstructorLink(externalUrl);
             asn.setExternalStudentLink(externalUrl);
             asn.setExternalData(externalData);
-            if (assignmentNameChanged && !assignmentNameExists) asn.setName(title);
+            asn.setName(title);
             asn.setDueDate(dueDate);
             // support selective release
             asn.setReleased(BooleanUtils.isTrue(asn.getReleased()));
@@ -297,11 +293,6 @@ public class GradebookExternalAssessmentServiceImpl extends BaseHibernateManager
           }
         };
     getHibernateTemplate().execute(hc);
-
-    if (assignmentNameChanged && assignmentNameExists) {
-      throw new ConflictingAssignmentNameException(
-          "An assignment with that name already exists in gradebook uid=" + gradebookUid);
-    }
   }
 
   /**
@@ -1009,12 +1000,16 @@ public class GradebookExternalAssessmentServiceImpl extends BaseHibernateManager
     // name cannot contain these chars as they are reserved for special columns in import/export
     GradebookHelper.validateGradeItemName(title);
 
+    // Ensure that the assessment name is unique within this gradebook if the name has changed
+    final boolean assignmentNameExists = isAssignmentDefined(gradebookUid, title);
+    final boolean assignmentNameChanged = !StringUtils.equals(title, asn.getName());
+
     final HibernateCallback<?> hc =
         session -> {
           asn.setExternalInstructorLink(externalUrl);
           asn.setExternalStudentLink(externalUrl);
           asn.setExternalData(externalData);
-          asn.setName(title);
+          if (assignmentNameChanged && !assignmentNameExists) asn.setName(title);
           asn.setDueDate(dueDate);
           // support selective release
           asn.setReleased(BooleanUtils.isTrue(asn.getReleased()));
@@ -1033,6 +1028,11 @@ public class GradebookExternalAssessmentServiceImpl extends BaseHibernateManager
           return null;
         };
     getHibernateTemplate().execute(hc);
+
+    if (assignmentNameChanged && assignmentNameExists) {
+      throw new ConflictingAssignmentNameException(
+          "An assignment with that name already exists in gradebook uid=" + gradebookUid);
+    }
   }
 
   @Override
