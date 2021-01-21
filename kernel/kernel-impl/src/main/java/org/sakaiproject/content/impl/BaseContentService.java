@@ -33,6 +33,7 @@ import java.io.StringWriter;
 import java.io.UnsupportedEncodingException;
 import java.net.SocketException;
 import java.net.URI;
+import java.net.URISyntaxException;
 import java.net.URLDecoder;
 import java.text.SimpleDateFormat;
 import java.time.Instant;
@@ -7355,11 +7356,26 @@ public abstract class BaseContentService
                   | PermissionException
                   | InconsistentException e) {
               }
+
+              String oResourceUrl = oResource.getUrl();
+              String oResourceEncUrl = getEncodedUrl(oResourceUrl, encodedUrlKey, false);
+              String oResourceEncUrlEsc = getEncodedUrl(oResourceUrl, encodedUrlKey, true);
+              String nResourceUrl = nUrl;
+              String nResourceEncUrl = getEncodedUrl(nUrl, encodedUrlKey, false);
+              try {
+                oResourceUrl = (new URI(oResourceUrl)).getRawPath();
+                oResourceEncUrl = (new URI(oResourceEncUrl)).getRawPath();
+                oResourceEncUrlEsc = (new URI(oResourceEncUrlEsc)).getRawPath();
+                nResourceUrl = (new URI(nResourceUrl)).getRawPath();
+                nResourceEncUrl = (new URI(nResourceEncUrl)).getRawPath();
+              } catch (URISyntaxException e) {
+                log.warn("Failed to extract path from URL. " + e.getMessage());
+              }
+
               transversalMap.put(oResource.getId(), nId);
-              transversalMap.put(oResource.getUrl(), nUrl);
-              transversalMap.put(
-                  getEncodedUrl(oResource.getUrl(), encodedUrlKey),
-                  getEncodedUrl(nUrl, encodedUrlKey));
+              transversalMap.put(oResourceUrl, nResourceUrl);
+              transversalMap.put(oResourceEncUrl, nResourceEncUrl);
+              transversalMap.put(oResourceEncUrlEsc, nResourceEncUrl);
               transversalMap.putAll(
                   transferCopyEntities(oResource.getId(), nId, resourceIds, null));
             } else {
@@ -7402,11 +7418,26 @@ public abstract class BaseContentService
                 m_storage.commitResource(edit);
                 ((BaseResourceEdit) edit).closeEdit();
                 nUrl = edit.getUrl();
+
+                String oResourceUrl = oResource.getUrl();
+                String oResourceEncUrl = getEncodedUrl(oResourceUrl, encodedUrlKey, false);
+                String oResourceEncUrlEsc = getEncodedUrl(oResourceUrl, encodedUrlKey, true);
+                String nResourceUrl = nUrl;
+                String nResourceEncUrl = getEncodedUrl(nUrl, encodedUrlKey, false);
+                try {
+                  oResourceUrl = (new URI(oResourceUrl)).getRawPath();
+                  oResourceEncUrl = (new URI(oResourceEncUrl)).getRawPath();
+                  oResourceEncUrlEsc = (new URI(oResourceEncUrlEsc)).getRawPath();
+                  nResourceUrl = (new URI(nResourceUrl)).getRawPath();
+                  nResourceEncUrl = (new URI(nResourceEncUrl)).getRawPath();
+                } catch (URISyntaxException e) {
+                  log.warn("Failed to extract path from URL. " + e.getMessage());
+                }
+
                 transversalMap.put(oResource.getId(), nId);
-                transversalMap.put(oResource.getUrl(), nUrl);
-                transversalMap.put(
-                    getEncodedUrl(oResource.getUrl(), encodedUrlKey),
-                    getEncodedUrl(nUrl, encodedUrlKey));
+                transversalMap.put(oResourceUrl, nResourceUrl);
+                transversalMap.put(oResourceEncUrl, nResourceEncUrl);
+                transversalMap.put(oResourceEncUrlEsc, nResourceEncUrl);
 
                 ContentChangeHandler cch =
                     m_resourceTypeRegistry.getContentChangeHandler(
@@ -7451,7 +7482,7 @@ public abstract class BaseContentService
     return s;
   }
 
-  public String getEncodedUrl(String currentUrl, String key) {
+  public String getEncodedUrl(String currentUrl, String key, Boolean escapePath) {
     try {
       URI contentUri = new URI(currentUrl);
       String encPath = contentUri.getPath().replaceFirst("/access/content/", "");
@@ -7472,7 +7503,7 @@ public abstract class BaseContentService
               + "://"
               + contentUri.getAuthority()
               + "/access/xcontent/"
-              + Validator.escapeUrl(encPath)
+              + (escapePath ? Validator.escapeUrl(encPath) : encPath)
               + "/"
               + Validator.escapeUrl(fileName);
     } catch (Exception e) {

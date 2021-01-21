@@ -602,21 +602,19 @@ public class SiteManageServiceImpl implements SiteManageService {
       for (ToolConfiguration fromTool : fromTools) {
         if (toToolIt.hasNext()) {
           ToolConfiguration toTool = toToolIt.next();
-          String fromUrl =
-              serverConfigurationService.getPortalUrl()
-                  + "/directtool/"
-                  + Web.escapeUrl(fromTool.getId())
-                  + "/";
-          String toUrl =
-              serverConfigurationService.getPortalUrl()
-                  + "/directtool/"
-                  + Web.escapeUrl(toTool.getId())
-                  + "/";
+          String fromUrl = "/directtool/" + Web.escapeUrl(fromTool.getId()) + "/";
+          String toUrl = "/directtool/" + Web.escapeUrl(toTool.getId()) + "/";
           transversalMap.putIfAbsent(fromUrl, toUrl);
-          if (shortenedUrlService.shouldCopy(fromUrl)) {
-            fromUrl = shortenedUrlService.shorten(fromUrl, false);
-            toUrl = shortenedUrlService.shorten(toUrl, false);
-            if (fromUrl != null && toUrl != null) transversalMap.put(fromUrl, toUrl);
+          String portalUrl = serverConfigurationService.getPortalUrl();
+          if (shortenedUrlService.shouldCopy(portalUrl + fromUrl)) {
+            try {
+              fromUrl = shortenedUrlService.shorten(portalUrl + fromUrl, false);
+              toUrl = shortenedUrlService.shorten(portalUrl + toUrl, false);
+              if (fromUrl != null && toUrl != null)
+                transversalMap.put((new URI(fromUrl)).getRawPath(), (new URI(toUrl)).getRawPath());
+            } catch (URISyntaxException e) {
+              log.warn("Failed to extract path from URL. " + e.getMessage());
+            }
           }
         } else {
           break;
