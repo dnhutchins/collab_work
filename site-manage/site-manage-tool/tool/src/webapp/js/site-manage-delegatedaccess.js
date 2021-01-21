@@ -17,10 +17,7 @@ $(document).ready(function(){
 					anyAccess = true;
 					$('#viewDAAccessUsersTable tr:last').after('<tr>' +
 												'<td>' + response.delegated_access_collection[i].data.userDisplayName + '</td>' +
-												'<td>' + response.delegated_access_collection[i].data.userEid + '</td>' +
-												'<td>' + response.delegated_access_collection[i].data.realm + '</td>' +
-												'<td>' + response.delegated_access_collection[i].data.role + '</td>' +
-												'<td>' + response.delegated_access_collection[i].data.deniedToolsNames + '</td></tr>');
+												'<td>' + response.delegated_access_collection[i].data.userEid + '</td></tr>');
 				}
 				if(anyAccess){
 					$('#viewDelegatedAccessUsersDiv').show();

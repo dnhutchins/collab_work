@@ -386,9 +386,6 @@
 					<tr>
 						<th>$tlang.getString("daAccess.tableheader.name")</th>
 						<th>$tlang.getString("daAccess.tableheader.eid")</th>
-						<th>$tlang.getString("daAccess.tableheader.realm")</th>
-						<th>$tlang.getString("daAccess.tableheader.role")</th>
-						<th>$tlang.getString("daAccess.tableheader.restrictedTools")</th>
 					</tr>
 				</table>
 				<br/>
