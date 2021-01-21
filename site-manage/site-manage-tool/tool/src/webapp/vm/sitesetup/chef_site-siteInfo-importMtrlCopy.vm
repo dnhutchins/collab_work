@@ -56,6 +56,7 @@
 		
 		<p class="act">
 			<input type="submit" class="active" name="eventSubmit_doCopyMtrlSite" value="$tlang.getString("sitedicla.copybtn")" accesskey="s" onclick="SPNR.disableControlsAndSpin( this, null );" />
+			<input type="submit" accesskey="b" name="eventSubmit_doBack" value="$tlang.getString("gen.back")" onclick="SPNR.disableControlsAndSpin( this, null );" />
 			<input type="submit" class="active" name="eventSubmit_doCancel" value="$tlang.getString("sitedicla.cancel")" accesskey="x" onclick="SPNR.disableControlsAndSpin( this, null );" />
 		</p>
 		
