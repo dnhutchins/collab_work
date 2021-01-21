@@ -33,14 +33,14 @@
 		<div class="sak-banner-error">$tlang.getString("gen.alert") $alertMessage</div>
 	#end
 	#if($importQueued)
-		<div class="sak-banner-info">
-			#if($importQueuedNoEmail)
-				$tlang.getString("importQueuedNoEmail")
-			#else
+		#if($importQueuedNoEmail)
+			## UVa will not display this message
+		#else
+			<div class="sak-banner-info">
 				$tlang.getString("importQueued")
-			#end
-		</div>
-		<div class="clear"></div>
+			</div>
+			<div class="clear"></div>
+		#end
 	#end
 	#if ($fromWSetup)
 		<form name="siteForm" id="siteForm" class="inlineForm" action="#toolForm("SiteAction")" method="post">
