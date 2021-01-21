@@ -130,8 +130,10 @@ public class GradeSummaryTablePanel extends BasePanel {
             target.add(GradeSummaryTablePanel.this);
             target.appendJavaScript(
                 String.format(
-                    "new GradebookGradeSummary($(\"#%s\"), %s);",
-                    GradeSummaryTablePanel.this.getParent().getMarkupId(), showingStudentView));
+                    "new GradebookGradeSummary($(\"#%s\"), %s, %s);",
+                    GradeSummaryTablePanel.this.getParent().getMarkupId(),
+                    showingStudentView,
+                    showingStudentView));
           }
         };
     toggleActions.add(toggleCategoriesLink);

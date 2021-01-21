@@ -80,7 +80,7 @@ public class ViewGradeSummaryAction extends InjectableAction implements Serializ
 
     target.appendJavaScript(
         String.format(
-            "new GradebookGradeSummary($(\"#%s\"), false, \"%s\");",
+            "new GradebookGradeSummary($(\"#%s\"), false, false, \"%s\");",
             content.getMarkupId(), modalTitle));
 
     return new EmptyOkResponse();

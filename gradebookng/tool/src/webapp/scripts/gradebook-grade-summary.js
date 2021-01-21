@@ -5,11 +5,13 @@
 /**************************************************************************************
  * A GradebookGradeSummary to encapsulate all the grade summary content behaviours 
  */
-function GradebookGradeSummary($content, blockout, modalTitle) {
+function GradebookGradeSummary($content, blockout, confirmClose, modalTitle) {
   var self = this;
   this.$content = $content;
 
   this.blockout = blockout || false;
+
+  this.confirmClose = confirmClose || false;
 
   this.modalTitle = modalTitle || false;
 
@@ -60,7 +62,7 @@ GradebookGradeSummary.prototype.updateTitle = function() {
 
 GradebookGradeSummary.prototype.setupTabs = function() {
   // if blockout, then confirmation required when changing tabs
-  if (this.blockout) {
+	if (this.confirmClose) {
     var $otherTab = this.$content.find(".nav.nav-tabs li:not(.active) a");
     var $cloneOfTab = $otherTab.clone();
 
@@ -177,7 +179,7 @@ GradebookGradeSummary.prototype.setupMask = function() {
 GradebookGradeSummary.prototype.bindModalClose = function() {
   var self = this;
 
-  if (self.blockout) {
+  if (self.confirmClose) {
     self.$content.find(".gb-summary-fake-close").show();
     self.$content.find(".gb-summary-close").hide();
   } else {
@@ -186,7 +188,7 @@ GradebookGradeSummary.prototype.bindModalClose = function() {
   }
 
   function showConfirmation(event) {
-    if (self.blockout) {
+    if (self.confirmClose) {
       event.preventDefault();
       event.stopPropagation();
 

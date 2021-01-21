@@ -106,14 +106,15 @@ public class StudentGradeSummaryPanel extends BasePanel {
 
             final boolean showingInstructorView = (getSelectedTab() == 0);
             final boolean showingStudentView = (getSelectedTab() == 1);
+            final boolean confirmLeaveStudentView = false;
 
             studentNavigation.setVisible(showingInstructorView);
             target.add(studentNavigation);
 
             target.appendJavaScript(
                 String.format(
-                    "new GradebookGradeSummary($(\"#%s\"), %s);",
-                    getParent().getMarkupId(), showingStudentView));
+                    "new GradebookGradeSummary($(\"#%s\"), %s, %s);",
+                    getParent().getMarkupId(), showingStudentView, confirmLeaveStudentView));
           }
         });
   }
