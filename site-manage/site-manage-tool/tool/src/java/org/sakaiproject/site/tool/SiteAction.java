@@ -7673,11 +7673,12 @@ public class SiteAction extends PagedResourceActionII {
         addAlert(state, rb.getString("java.notaccess"));
       }
 
-      sendSiteNotification(state, getStateSite(state), providerCourseList);
       // Track add changes
       trackRosterChanges(
           org.sakaiproject.site.api.SiteService.EVENT_SITE_ROSTER_ADD, providerCourseList);
     }
+
+    sendSiteNotification(state, getStateSite(state), providerCourseList);
 
     if (manualAddNumber != 0) {
       // set the manual sections to the site property
