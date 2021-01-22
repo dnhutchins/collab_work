@@ -45,6 +45,31 @@ body.is-logged-out{
 		}
 	}
 
+	.#{$namespace}headerCenterLogo{
+		@include display-flex;
+		@include justify-content( center );
+		overflow: hidden;
+		padding: 0 1em;
+		text-align: center;
+		@include flex-shrink( 0 );
+		@include transition( width 0.5s linear 0s );
+		position: absolute;
+		left: 50%;
+		top: 0;
+		margin-left: -($logo-center-width / 2);
+		.#{$namespace}headerCenterLogo--image{
+			background: url($logo-center) no-repeat center center;
+			background-size: 100%;
+			width: 		$logo-center-width;
+			height: 	$logo-center-height;
+			display:	inline-block;
+		}
+		@media #{$tablet} {
+			display: none;
+	  }
+	}
+
+
 	.#{$namespace}loginUser{
 		display: inline-flex;
 		li{
@@ -243,6 +268,7 @@ body.is-logged-out{
 	}
 	.#{$namespace}loginNav{
 		height: $banner-height;
+		padding-right: $uva-login-padding;
 		@include flex-shrink( 0 );
 		@include display-flex;
 		@include align-items( center );

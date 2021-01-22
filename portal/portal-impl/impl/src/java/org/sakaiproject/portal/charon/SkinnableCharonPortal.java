@@ -1856,6 +1856,13 @@ public class SkinnableCharonPortal extends HttpServlet implements Portal {
         session.setAttribute(Tool.HELPER_DONE_URL, ServerConfigurationService.getPortalUrl());
       }
 
+      rcontext.put(
+          "headerCenterLogoLink",
+          ServerConfigurationService.getString("portal.headerCenterLogo.link"));
+      rcontext.put(
+          "headerCenterLogoTitle",
+          ServerConfigurationService.getString("portal.headerCenterLogo.title"));
+
       if (displayUserloginInfo) {
         rcontext.put("loginUserDispName", loginUserDispName);
         rcontext.put("loginUserFirstName", loginUserFirstName);

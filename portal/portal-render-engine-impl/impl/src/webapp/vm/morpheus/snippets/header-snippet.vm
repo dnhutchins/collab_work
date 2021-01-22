@@ -2,7 +2,16 @@
 
 <header role="banner" class="Mrphs-headerLogo">
     <span class="Mrphs-headerLogo--institution"></span>
-    <span class="Mrphs-headerLogo--banner"></span>
 
     #parse("/vm/morpheus/includeLoginNav.vm")
 </header>
+
+#if (!$userIsLoggedIn)
+    <div class="Mrphs-headerCenterLogo">
+        <a 
+	  #if ($headerCenterLogoLink)
+	    href="$!{headerCenterLogoLink}" title="$!{headerCenterLogoTitle}" target="_blank"
+	  #end
+	    class="Mrphs-headerCenterLogo--image"></a>
+    </div>
+#end
