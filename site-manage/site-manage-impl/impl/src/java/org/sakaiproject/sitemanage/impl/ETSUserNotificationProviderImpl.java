@@ -215,6 +215,8 @@ public class ETSUserNotificationProviderImpl implements UserNotificationProvider
   }
 
   public void notifyTemplateUse(Site templateSite, User currentUser, Site site) {
+    if (!serverConfigurationService.getBoolean("wsetup.notify.template.use", true)) return;
+
     // send an email to track who are using the template
     String from = getSetupRequestEmailAddress();
     // send it to the email archive of the template site
