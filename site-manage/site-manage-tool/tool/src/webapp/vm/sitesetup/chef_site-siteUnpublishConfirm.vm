@@ -1,0 +1,35 @@
+<div class="portletBody">
+	<h3>
+		$tlang.getString("sitegen.siteunpub.unpub")
+	</h3>
+	#if ($alertMessage)<div class="alertMessage">$tlang.getString("sitegen.siteunpub.alert") $alertMessage</div>#end
+	<form action="#toolForm("$action")" method="post">
+	#if($unpublish && $unpublish.size() != 0)
+		<p class="highlight">
+			#if($unpublish.size() == 1)
+				$tlang.getString("sitegen.siteunpub.you")
+			#else	
+				$tlang.getString("sitegen.siteunpub.you2")
+			#end
+		</p>
+			<ul class="attachList indnt2">
+				#foreach($site in $unpublish)
+					<li>	<input type="hidden" name="selectedMembers" value="$site.getId()" />
+							$validator.escapeHtml($site.getTitle())
+					</li>
+				#end
+			</ul>
+	#end
+		<input type="hidden" name="continue" value="0" />
+		<input type="hidden" name="back" value="$!backIndex" />
+		<input type="hidden" name="templateIndex" value="$!templateIndex" />
+		<div class="act">
+		#if($unpublish && $unpublish.size() != 0)
+			<input type="submit" class="active" accesskey="s" name="eventSubmit_doSite_unpublish_confirmed" value="$tlang.getString("sitegen.siteunpub.unpublish")" onclick="SPNR.disableControlsAndSpin( this, null );" />
+		#end
+			<input type="submit" accesskey="x" name="eventSubmit_doCancel" value="$tlang.getString("sitegen.siteunpub.cancel")" onclick="SPNR.disableControlsAndSpin( this, null );" />
+		</div>
+		<input type="hidden" name="sakai_csrf_token" value="$sakai_csrf_token" />
+	</form>
+</div>
+

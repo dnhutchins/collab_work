@@ -281,7 +281,7 @@ public class SiteAction extends PagedResourceActionII {
     "-editToolGroupFeatures",
     "", // moved to participant helper
     "",
-    "",
+    "-siteUnpublishConfirm",
     "-siteDeleteConfirm",
     "",
     "-newSiteConfirm", // 10
@@ -371,6 +371,9 @@ public class SiteAction extends PagedResourceActionII {
 
   /** Name of the state attribute holding the site list column to sort by */
   private static final String SORTED_ASC = "site.sort.asc";
+
+  /** State attribute for list of sites to be unpublished. */
+  private static final String STATE_SITE_UNPUBLISH = "site.unpublish";
 
   /** State attribute for list of sites to be deleted. */
   private static final String STATE_SITE_REMOVALS = "site.removals";
@@ -1907,6 +1910,43 @@ public class SiteAction extends PagedResourceActionII {
         context.put("expandedGroups", expandedGroups_lst);
 
         return (String) getContext(data).get("template") + TEMPLATE[4];
+
+      case 7:
+        /*
+         * buildContextForTemplate chef_site-siteUnpublishConfirm.vm
+         *
+         */
+        String siteTitle = NULL_STRING;
+        String[] unpublishList = (String[]) state.getAttribute(STATE_SITE_UNPUBLISH);
+        List<Site> unpublish = new Vector<>();
+        String homeSite = SiteService.getUserSiteId(SessionManager.getCurrentSessionUserId());
+        if (unpublishList != null) {
+          for (String id : unpublishList) {
+            if (!(id.equals(homeSite))) {
+              if (SiteService.allowUpdateSite(id)) {
+                try {
+                  // check whether site exists
+                  Site unpublishSite = SiteService.getSite(id);
+                  unpublish.add(unpublishSite);
+                } catch (IdUnusedException e) {
+                  addAlert(state, rb.getFormattedMessage("java.couldntlocate", new Object[] {id}));
+                }
+              } else {
+                addAlert(
+                    state,
+                    rb.getFormattedMessage("java.couldntunpublish", new Object[] {siteTitle}));
+              }
+            } else {
+              addAlert(state, rb.getString("java.yourhomeunpublish"));
+            }
+          }
+          if (unpublish.size() == 0) {
+            addAlert(state, rb.getString("java.click"));
+          }
+        }
+        context.put("unpublish", unpublish);
+
+        return (String) getContext(data).get("template") + TEMPLATE[7];
 
       case 8:
         /*
@@ -5807,6 +5847,23 @@ public class SiteAction extends PagedResourceActionII {
     }
   } // doNew_site
 
+  /** doMenu_site_unpublish is called when the Site list tool bar Unpublish button is clicked */
+  public void doMenu_site_unpublish(RunData data) {
+    SessionState state =
+        ((JetspeedRunData) data).getPortletSessionState(((JetspeedRunData) data).getJs_peid());
+    ParameterParser params = data.getParameters();
+    if (params.getStrings("selectedMembers") == null) {
+      addAlert(state, rb.getString("java.nosites"));
+      state.setAttribute(STATE_TEMPLATE_INDEX, "0");
+      return;
+    }
+    String[] unpublish = (String[]) params.getStrings("selectedMembers");
+    state.setAttribute(STATE_SITE_UNPUBLISH, unpublish);
+
+    // present confirm unpublish template
+    state.setAttribute(STATE_TEMPLATE_INDEX, "7");
+  } // doMenu_site_unpublish
+
   /** doMenu_site_delete is called when the Site list tool bar Delete button is clicked */
   public void doMenu_site_delete(RunData data) {
     SessionState state =
@@ -5871,6 +5928,46 @@ public class SiteAction extends PagedResourceActionII {
       }
     }
   } // doSite_restore
+
+  public void doSite_unpublish_confirmed(RunData data) {
+    if (!"POST".equals(data.getRequest().getMethod())) {
+      return;
+    }
+    SessionState state =
+        ((JetspeedRunData) data).getPortletSessionState(((JetspeedRunData) data).getJs_peid());
+    ParameterParser params = data.getParameters();
+    if (params.getStrings("selectedMembers") == null) {
+      log.warn("SiteAction.doSite_unpublish_confirmed selectedMembers null");
+      state.setAttribute(STATE_TEMPLATE_INDEX, "0"); // return to the site list
+      return;
+    }
+    List<String> chosenList = new ArrayList<>(Arrays.asList(params.getStrings("selectedMembers")));
+
+    for (String id : chosenList) {
+      String site_title = NULL_STRING;
+      if (SiteService.allowUpdateSite(id)) {
+        try {
+          Site site = SiteService.getSite(id);
+          site_title = site.getTitle();
+          site.setPublished(false);
+          SiteService.save(site);
+          log.debug("Unpublished site: " + site.getId());
+        } catch (IdUnusedException e) {
+          log.error(this + ".doSite_unpublish_confirmed - IdUnusedException " + id, e);
+          addAlert(state, rb.getFormattedMessage("java.couldnt", new Object[] {site_title, id}));
+        } catch (PermissionException e) {
+          addAlert(state, rb.getFormattedMessage("java.dontperm", new Object[] {site_title}));
+        }
+      } else {
+        log.warn(this + ".doSite_unpublish_confirmed -  allowUpdateSite failed for site " + id);
+        addAlert(state, rb.getFormattedMessage("java.dontperm", new Object[] {site_title}));
+      }
+    }
+    state.setAttribute(STATE_TEMPLATE_INDEX, "0"); // return to the site
+    // list
+
+    scheduleTopRefresh();
+  } // doSite_unpublish_confirmed
 
   public void doSite_delete_confirmed(RunData data) {
     if (!"POST".equals(data.getRequest().getMethod())) {
