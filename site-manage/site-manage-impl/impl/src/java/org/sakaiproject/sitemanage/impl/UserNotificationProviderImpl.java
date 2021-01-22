@@ -253,8 +253,10 @@ public class UserNotificationProviderImpl implements UserNotificationProvider {
             : rb.getString("java.site.createdBy") + " " + currentUserName;
 
     String from = currentUser.getEmail();
-    String to = requestEmail;
-    String headerTo = requestEmail;
+    String notifyAddr =
+        serverConfigurationService.getString("wsetup.creation.notification.email", requestEmail);
+    String to = notifyAddr;
+    String headerTo = notifyAddr;
     String replyTo = currentUserEmail;
     StringBuilder buf = new StringBuilder();
     buf.append(
@@ -434,8 +436,10 @@ public class UserNotificationProviderImpl implements UserNotificationProvider {
 
     // To Support
     String from = currentUserEmail;
-    String to = requestEmail;
-    String headerTo = requestEmail;
+    String notifyAddr =
+        serverConfigurationService.getString("wsetup.creation.notification.email", requestEmail);
+    String to = notifyAddr;
+    String headerTo = notifyAddr;
     String replyTo = currentUserEmail;
 
     StringBuffer buf = new StringBuffer();

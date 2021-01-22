@@ -319,8 +319,10 @@ public class ETSUserNotificationProviderImpl implements UserNotificationProvider
 
     // To Support
     String from = currentUserEmail;
-    String to = requestEmail;
-    String headerTo = requestEmail;
+    String notifyAddr =
+        serverConfigurationService.getString("wsetup.creation.notification.email", requestEmail);
+    String to = notifyAddr;
+    String headerTo = notifyAddr;
     String replyTo = currentUserEmail;
 
     Map<String, String> replacementValues = new HashMap<>();
@@ -408,8 +410,10 @@ public class ETSUserNotificationProviderImpl implements UserNotificationProvider
     String dateDisplay = dform.format(new Date());
 
     String from = currentUserEmail;
-    String to = requestEmail;
-    String headerTo = requestEmail;
+    String notifyAddr =
+        serverConfigurationService.getString("wsetup.creation.notification.email", requestEmail);
+    String to = notifyAddr;
+    String headerTo = notifyAddr;
     String replyTo = currentUserEmail;
     Map<String, String> replacementValues = new HashMap<>();
     replacementValues.put("currentUserDisplayName", currentUserDisplayName);
