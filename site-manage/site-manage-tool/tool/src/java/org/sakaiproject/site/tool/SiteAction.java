@@ -20,6 +20,7 @@ import java.io.FileNotFoundException;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.io.StringReader;
 import java.io.UnsupportedEncodingException;
 import java.net.URLDecoder;
 import java.nio.charset.StandardCharsets;
@@ -878,6 +879,8 @@ public class SiteAction extends PagedResourceActionII {
   private String STATE_LTITOOL_SELECTED_LIST = "state_ltitool_selected_list";
   // special prefix String for basiclti tool ids
   private String LTITOOL_ID_PREFIX = "lti_";
+  // custom LTI property specifying associated tool group
+  private String LTITOOL_GROUP_PROP = "sakai.tool.group";
 
   private String m_filePath;
   private String moreInfoPath;
@@ -6701,7 +6704,10 @@ public class SiteAction extends PagedResourceActionII {
     // if this is legacy format toolOrder.xml file, get all tools by siteType
     if (!isNewToolOrderType) {
       String defaultGroupName = rb.getString("tool.group.default");
-      toolGroup.put(defaultGroupName, getOrderedToolList(state, defaultGroupName, type, checkHome));
+      List orderedToolList = getOrderedToolList(state, defaultGroupName, type, checkHome);
+      List externalDefaultTools = getLtiToolGroup("default", defaultGroupName, moreInfoDir, site);
+      orderedToolList.addAll(externalDefaultTools);
+      toolGroup.put(defaultGroupName, orderedToolList);
     } else {
       // get all the groups that are available for this site type
       List<String> groups =
@@ -6710,6 +6716,8 @@ public class SiteAction extends PagedResourceActionII {
         String groupName = getGroupName(groupId);
         List<MyTool> toolList =
             getGroupedToolList(groupId, groupName, type, checkHome, moreInfoDir);
+        List externalGroupedTools = getLtiToolGroup(groupId, groupName, moreInfoDir, site);
+        toolList.addAll(externalGroupedTools);
         if (!toolList.isEmpty()) toolGroup.put(groupName, toolList);
       }
 
@@ -6717,12 +6725,16 @@ public class SiteAction extends PagedResourceActionII {
       String ungroupedName = getGroupName(UNGROUPED_TOOL_TITLE);
       List<MyTool> ungroupedList =
           getUngroupedTools(ungroupedName, toolGroup, state, moreInfoDir, site);
+      List externalUngroupedTools =
+          getLtiToolGroup(UNGROUPED_TOOL_TITLE, ungroupedName, moreInfoDir, site);
+      ungroupedList.addAll(externalUngroupedTools);
       if (!ungroupedList.isEmpty()) toolGroup.put(ungroupedName, ungroupedList);
     }
 
     // add external tools to end of toolGroup list
     String externaltoolgroupname = getGroupName(LTI_TOOL_TITLE);
-    List<MyTool> externalTools = getLtiToolGroup(externaltoolgroupname, moreInfoDir, site);
+    List<MyTool> externalTools =
+        getLtiToolGroup(LTI_TOOL_TITLE, externaltoolgroupname, moreInfoDir, site);
     if (!externalTools.isEmpty()) toolGroup.put(externaltoolgroupname, externalTools);
 
     if (checkHome) {
@@ -7008,7 +7020,8 @@ public class SiteAction extends PagedResourceActionII {
    * @param	site				current site
    * @return	list of MyTool items
    */
-  private List<MyTool> getLtiToolGroup(String groupName, File moreInfoDir, Site site) {
+  private List<MyTool> getLtiToolGroup(
+      String groupId, String groupName, File moreInfoDir, Site site) {
     List ltiSelectedTools = selectedLTITools(site);
     List<MyTool> ltiTools = new ArrayList<>();
     List<Map<String, Object>> allTools;
@@ -7031,6 +7044,13 @@ public class SiteAction extends PagedResourceActionII {
         boolean ltiToolSelected = ltiSelectedTools.contains(toolIdString);
         String siteRestriction = Objects.toString(tool.get(LTIService.LTI_SITE_ID), "");
         boolean allowedForSite = siteRestriction.isEmpty() || siteRestriction.equals(siteId);
+        Properties customProps = new Properties();
+        try {
+          String ltiProps = ObjectUtils.toString(tool.get(m_ltiService.LTI_CUSTOM));
+          if (ltiProps.length() > 0) customProps.load(new StringReader(ltiProps));
+        } catch (Exception e) {
+          log.warn("Failed to load custom LTI props", e);
+        }
         try {
           // in Oracle, both the lti tool id and the toolorder are returned as BigDecimal, which
           // cannot be cast into Integer directly
