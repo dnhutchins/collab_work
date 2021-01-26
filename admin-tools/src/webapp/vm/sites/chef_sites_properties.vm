@@ -30,7 +30,7 @@
 						</label>
 					</th>
 					<td>
-						<input type="text" name="param_$paramName" id="param_$paramName" value="$formattedText.escapeHtml($paramValue)" />
+						<textarea name="param_$paramName" id="param_$paramName" rows="1" cols="22">$paramValue</textarea>
 					</td>
 				</tr>
 			#end
@@ -56,7 +56,7 @@
 					</label>	
 				</td>
 				<td>
-					<input type="text" name="new_value" id="new_value" value="" />
+					<textarea name="new_value" id="new_value" rows="1" cols="22"></textarea>
 				</td>
 			</tr>
 		</table>

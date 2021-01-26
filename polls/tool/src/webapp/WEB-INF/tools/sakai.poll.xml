@@ -6,6 +6,34 @@
 		description="For anonymous polls or voting">
 		<!-- Note: Tool titles and descriptions are now internationalized and managed in the tools.properties file in the config project and will override the above values -->
 
+		<configuration name="icon" value="fa-bar-chart" />
+
+		<configuration name="longDescription">
+			If you have questions, Polls can get you answers. Draft your poll question and add as many answer options as you like; enable opening and closing dates to encourage timely responses. Selections are recorded securely and anonymously, and results can be displayed to respondents or restricted to site administrators only. You can allow participants to post their own poll questions, too.
+		</configuration>
+
+		<configuration name="gallery">
+			[
+			  {
+			    "asset": {
+			      "type": "image",
+			      "src": "/access/content/public/sitebuilder/sakai.poll/poll-results.png",
+			      "height": 480,
+			      "width": 640
+			    },
+			    "caption": ""
+			  },{
+			    "asset": {
+			      "type": "image",
+			      "src": "/access/content/public/sitebuilder/sakai.poll/polls-mainpage.png",
+			      "height": 480,
+			      "width": 640
+			    },
+			    "caption": ""
+			  }
+			]
+		</configuration>
+
 		<category name="course" />
 		<category name="project" />
 	</tool>	

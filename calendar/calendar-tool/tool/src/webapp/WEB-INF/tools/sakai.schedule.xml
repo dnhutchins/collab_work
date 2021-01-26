@@ -8,6 +8,34 @@
 			description="For posting and viewing deadlines, events, etc.">
 			<!-- Note: Tool titles and descriptions are now internationalized and managed in the tools.properties file in the config project and will override the above values -->
 
+		<configuration name="icon" value="fa-calendar" />
+
+		<configuration name="longDescription">
+			Calendar aggregates the important activities associated with your site into a single master schedule that appears on the Overview page and as a separate tool. Display due dates for assignments, quizzes, and exams automatically as they are created in their respective tools, or enter events manually on an individual or recurring basis. Import and manage items exported from other calendar software, or subscribe to any public calendar available on the web. You can even publish your calendar to share it with collaborators outside of your site.
+		</configuration>
+
+		<configuration name="gallery">
+			[
+			  {
+			    "asset": {
+			      "type": "image",
+			      "src": "/access/content/public/sitebuilder/sakai.schedule/calendar-bymonth.png",
+			      "height": 480,
+			      "width": 640
+			    },
+			    "caption": ""
+			  },{
+			    "asset": {
+			      "type": "image",
+			      "src": "/access/content/public/sitebuilder/sakai.schedule/calendar-event.png",
+			      "height": 480,
+			      "width": 640
+			    },
+			    "caption": ""
+			  }
+			]
+		</configuration>
+
 		<configuration name="calendar" value="" />
 
 		<category name="course" />

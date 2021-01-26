@@ -4,6 +4,34 @@
 	<tool id="sakai.sitestats"
     	title="Site Stats"
         description="For showing site statistics by user, event, or resource.">
+
+		<configuration name="icon" value="fa-pie-chart" />
+
+		<configuration name="longDescription">
+			Statistics provides informative snapshots of the usage of your site. Generate detailed, illustrated reports from a wide variety of available options, including participants, tools, activity types, date ranges, and more. Results can be displayed as lists, charts, or a combination of both, and can be exported in multiple formats for further review and analysis.
+		</configuration>
+
+		<configuration name="gallery">
+			[
+			  {
+			    "asset": {
+			      "type": "image",
+			      "src": "/access/content/public/sitebuilder/sakai.sitestats/sitestats-mainpage.png",
+			      "height": 480,
+			      "width": 640
+			    },
+			    "caption": ""
+			  },{
+			    "asset": {
+			      "type": "image",
+			      "src": "/access/content/public/sitebuilder/sakai.sitestats/statstool-reportwithpiechart.png",
+			      "height": 480,
+			      "width": 640
+			    },
+			    "caption": ""
+			  }
+			]
+		</configuration>
     	
     	<category name="course" />
 		<category name="project" />

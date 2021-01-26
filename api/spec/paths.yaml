@@ -1,0 +1,684 @@
+paths:
+  /academic-terms:
+    get:
+      tags:
+      - Academic Terms
+      summary: Get a list of academic terms
+      description: Retrieves a list of academic terms, sorted chronologically with later terms at the top of the list.
+      parameters:
+      - name: active
+        in: query
+        description: Filter to only show active terms
+        schema:
+          type: boolean
+          default: false
+      responses:
+        200:
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  terms:
+                    type: array
+                    items:
+                      $ref: 'components.yaml#/components/schemas/academic-term'
+                    example:
+                    - id: "1188"
+                      name: Fall 2018
+                      active: true
+                    - id: "1186"
+                      name: Summer 2018
+                      active: true
+                    - id: "1182"
+                      name: Spring 2018
+                      active: false
+  /tool-families:
+    get:
+      tags:
+      - Tool Families
+      summary: Get a list of families
+      description: Retrieves a list of tool families
+      parameters:
+      - name: grouping
+        in: query
+        description: Filter for families with a matching grouping
+        schema:
+          type: string
+          example: function
+      responses:
+        200:
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  tool-families:
+                    type: array
+                    items:
+                      $ref: 'components.yaml#/components/schemas/tool-family'
+                    example:
+                    - id: "1"
+                      name: Assessment
+                      icon: fa-bar-chart
+                      grouping: function
+                      tools:
+                      - sakai.assignments
+                      - sakai.iclicker
+                      - sakai.gradebookng
+                    - id: "2"
+                      name: Communication
+                      icon: fa-commenting
+                      grouping: function
+                      tools:
+                      - sakai.announcements
+                      - sakai.chat
+                      - sakai.messages
+                    - id: "10"
+                      name: Instructor's Choice
+                      icon: fa-star
+                      grouping: custom
+                      tools:
+                      - sakai.assignments
+                      - sakai.content
+                      - sakai.lessons
+  /tool-families/{id}:
+    get:
+      tags:
+      - Tool Families
+      summary: Get a single family
+      description: Retrieves a single tool family
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        200:
+          content:
+            application/json:
+              schema:
+                $ref: 'components.yaml#/components/schemas/tool-family'
+  /guide-questions:
+    get:
+      tags:
+      - Guide Questions
+      summary: Get a list of guide questions
+      description: Retrieves a list of questions to be used in the site builder guide
+      responses:
+        200:
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  questions:
+                    type: array
+                    items:
+                      $ref: 'components.yaml#/components/schemas/guide-question'
+                    example:
+                    - id: "1"
+                      prompt: How many students are participating in your course?
+                      type: radio
+                      required: false
+                      responses:
+                      - id: "1"
+                        value: <25
+                        text: Fewer than 25
+                      - id: "2"
+                        value: 25-50
+                        text: 25-50
+                      - id: "3"
+                        value: 50+
+                        text: 50+
+                    - id: "2"
+                      prompt: What are the primary functions you want your course site to perform?
+                      type: checkbox
+                      required: false
+                      responses:
+                      - id: "4"
+                        value: Share lessons and assignments with students
+                        text: Share lessons and assignments with students
+                      - id: "5"
+                        value: Conduct online tests and quizzes
+                        text: Conduct online tests and quizzes
+                      - id: "6"
+                        value: Provide forums for discussion and communicate with students
+                        text: Provide forums for discussion and communicate with students
+                      - id: "7"
+                        value: Exchange resources and files with students
+                        text: Exchange resources and files with students
+  /recommended-toolset:
+    post:
+      tags:
+      - Recommended Toolset
+      summary: Retrieve recommended toolset
+      description: Submit site details and retrieve tool recommendations
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: 'components.yaml#/components/schemas/recommended-toolset-request'
+      responses:
+        200:
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: 'components.yaml#/components/schemas/recommended-toolset-request'
+                - type: object
+                  properties:
+                    recommended-toolset:
+                      type: array
+                      items:
+                        $ref: 'components.yaml#/components/schemas/recommended-tool'
+                      example:
+                        - id: sakai.announcements
+                          recommendation-score: 90
+                          recommended: true
+                          add-by-default: true
+                        - id: sakai.assignments
+                          recommendation-score: 6
+                          recommended: true
+                          add-by-default: false
+                        - id: sakai.calendar
+                          recommendation-score: 12
+                          recommended: false
+                          add-by-default: false
+  /rosters:
+    get:
+      tags:
+      - Rosters
+      summary: Get a list of rosters
+      description: Retrieves a list of course rosters
+      parameters:
+      - name: term
+        in: query
+        description: Filter for rosters in the given term
+        schema:
+          type: string
+          example: "1188"
+          default: null
+      - name: instructor
+        in: query
+        description: Filter for rosters taught by the given user identifier
+        schema:
+          type: string
+          example: mst3k
+          default: null
+      - name: orderby
+        in: query
+        description: Sort order among permitted values `mnemonic`, `course`, and `section`
+        schema:
+          type: string
+          default: mnemonic,course,section
+      - name: sort
+        in: query
+        description: Direction to sort rosters
+        schema:
+          type: string
+          enum: [asc, desc]
+          default: asc
+      - name: per-page
+        in: query
+        description: Maximum number of rosters on a page
+        schema:
+          type: number
+          default: 50
+      - name: page
+        in: query
+        description: Zero-based page index
+        schema:
+          type: number
+          default: 0
+      responses:
+        200:
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  rosters:
+                    type: array
+                    items:
+                      $ref: 'components.yaml#/components/schemas/roster'
+                    example:
+                    - id: FREN 1010-001
+                      term: "1188"
+                      term-abbreviation: "18F"
+                      mnemonic: FREN
+                      course: "1010"
+                      section: "001"
+                      name: Elementary French I
+                      topic: Basic Conversational French
+                      instructors:
+                      - abc8yz
+                      enrollment: 20
+                      waitlist: false
+                    - id: FREN 1010-001 WL
+                      term: "1188"
+                      term-abbreviation: "18F"
+                      mnemonic: FREN
+                      course: "1010"
+                      section: "001"
+                      name: Elementary French I
+                      topic: Basic Conversational French
+                      instructors:
+                      - abc8yz
+                      enrollment: 7
+                      waitlist: true
+                    - id: FREN 3030-001
+                      term: "1188"
+                      term-abbreviation: "18F"
+                      mnemonic: FREN
+                      course: "3030"
+                      section: "001"
+                      name: Intermediate French
+                      topic: null
+                      instructors:
+                      - mst3k
+                      enrollment: 9
+                      waitlist: false
+  /rosters/{id}:
+    get:
+      tags:
+      - Rosters
+      summary: Get a single roster
+      description: Retrevies a single course roster
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        200:
+          content:
+            application/json:
+              schema:
+                $ref: 'components.yaml#/components/schemas/roster'
+  /site-types:
+    get:
+      tags:
+      - Site Types
+      summary: Get a list of site types
+      description: Retrieves a list of site types
+      responses:
+        200:
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  site-types:
+                    type: array
+                    items:
+                      $ref: 'components.yaml#/components/schemas/site-type'
+                    example:
+                    - id: course
+                      name: Course
+                      description: A site for an academic course, with a robust set of tools for instructors to communicate with students and integrate rosters and grades with the Student Information System (SIS).
+                      course: true
+                    - id: collaboration
+                      name: Collaboration
+                      description: A site for teams or committees to make announcements, discuss online, and share resources, complemented by the same robust tools used in course sites.
+                      course: false
+  /sites:
+    get:
+      tags:
+      - Sites
+      summary: Get a list of sites
+      description: Retrieves a list of existing sites
+      parameters:
+      - name: term
+        in: query
+        description: Filter to only show sites for the given academic term
+        schema:
+          type: string
+          example: "1188"
+      - name: user
+        in: query
+        description: Filter to only show sites for which the given user identifier is a maintainer
+        schema:
+          type: string
+          example: mst3k
+      - name: per-page
+        in: query
+        description: Maximum number of sites on a page
+        schema:
+          type: number
+          default: 30
+      - name: page
+        in: query
+        description: Zero-based page index
+        schema:
+          type: number
+          default: 0
+      responses:
+        200:
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  sites:
+                    type: array
+                    items:
+                      $ref: 'components.yaml#/components/schemas/site'
+    post:
+      tags:
+      - Sites
+      summary: Create a site
+      description: Accepts a site object and creates a new site with that data
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: 'components.yaml#/components/schemas/site-creatable'
+      responses:
+        201:
+          content:
+            application/json:
+              schema:
+                $ref: 'components.yaml#/components/schemas/site'
+  /sites/{id}:
+    patch:
+      tags:
+      - Sites
+      summary: Update a site
+      description: Accepts a site object and updates an existing site with that data
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          example: af6a87c9-7a7b-4675-ad42-da133a3983af
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: 'components.yaml#/components/schemas/site-editable'
+      responses:
+        200:
+          content:
+            application/json:
+              schema:
+                $ref: 'components.yaml#/components/schemas/site'
+    get:
+      tags:
+      - Sites
+      summary: Get a single site
+      description: Retrieves a single existing site
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          example: af6a87c9-7a7b-4675-ad42-da133a3983af
+      responses:
+        200:
+          content:
+            application/json:
+              schema:
+                $ref: 'components.yaml#/components/schemas/site'
+  /tools:
+    get:
+      tags:
+      - Tools
+      summary: Get a list of tools
+      description: Retrieves a list of site tools
+      parameters:
+      - name: site-type
+        in: query
+        description: Tool list will be limited to tools registered for this site type
+        schema:
+          type: string
+          example: project
+          default: course
+      - name: orderby
+        in: query
+        description: Sort order for tools
+        schema:
+          type: string
+          enum: [name, popularity]
+          default: name
+      - name: sort
+        in: query
+        description: Direction to sort tools
+        schema:
+          type: string
+          enum: [asc, desc]
+          default: asc
+      - name: tools
+        in: query
+        description: Filter to only specified comma-separated tool identifiers
+        schema:
+          type: string
+          default: null
+      responses:
+        200:
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  tools:
+                    type: array
+                    items:
+                      $ref: 'components.yaml#/components/schemas/tool'
+                    example:
+                    - id: sakai.announcements
+                      name: Announcements
+                      subname: null
+                      description: Post announcements to all site participants or groups
+                      description-long: Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.
+                      popularity: 34
+                      icon: fa-bullhorn
+                      core: true
+                      required: false
+                      families: ["4", "6"]
+                    - id: sakai.assignments
+                      name: Assignments
+                      subname: null
+                      description: Collect, grade, and return assignments
+                      description-long: Consectetur adipisicing elit, sed do eiusmod tempor <a href=\"#\">incididunt ut labore</a> et dolore magna aliqua.
+                      popularity: 55
+                      icon: fa-list-ul
+                      core: false
+                      required: false
+                      families: ["8"]
+                    - id: sakai.calendar.new
+                      name: Calendar
+                      subname: Powered by another calendar tool
+                      description: Post assignment deadlines, events, and any other important dates
+                      description-long: Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla.
+                      popularity: 24
+                      icon: fa-calendar
+                      core: false
+                      required: false
+                      families: []
+  /tools/{id}:
+    get:
+      tags:
+      - Tools
+      summary: Get a single tool
+      description: Retrevies a single tool, including optional media gallery and testimonial info
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        200:
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: 'components.yaml#/components/schemas/tool'
+                - type: object
+                  properties:
+                    gallery:
+                      type: array
+                      items:
+                        $ref: 'components.yaml#/components/schemas/media'
+                      example:
+                        - asset:
+                            type: image
+                            src: //cdn.example.com/worksite/tools/sakai.announcements/gallery/screenshot-001.jpg
+                            alt: Lorem ipsum dolor sit amet, consectetur adipisicing elit
+                            width: 640
+                            height: 480
+                          caption: Sed do eiusmod tempor incididunt ut labore et
+                        - asset:
+                            type: video
+                            poster: //cdn.example.com/worksite/tools/sakai.announcements/gallery/video-poster.jpg
+                            width: 640
+                            height: 480
+                            sources:
+                            - src: //cdn.example.com/worksite/tools/sakai.announcements/gallery/video.mp4
+                              type: video/mp4
+                            track:
+                              src: //cdn.example.com/worksite/tools/sakai.announcements/gallery/captions.vtt
+                              srclang: en
+                          caption: Dolor sit amet, consectetur adipisicing elit
+                        - asset:
+                            type: embed
+                            src: https://www.youtube.com/embed/xxXxxxXXxXX
+                            width: 560
+                            height: 315
+                            attributes:
+                              frameborder: 0
+                              allow: accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture
+                              allowfullscreen: true
+                          caption: Sed do eiusmod tempor incididunt ut labore et
+                - type: object
+                  properties:
+                    testimonials:
+                      type: array
+                      items:
+                        $ref: 'components.yaml#/components/schemas/testimonial'
+  /templates:
+    get:
+      tags:
+      - Templates
+      summary: Get a list of templates
+      description: Retrieves a list of site templates
+      parameters:
+      - name: site-type
+        in: query
+        description: Template list will be limited to templates for this site type
+        schema:
+          type: string
+          example: project
+          default: course
+      - name: orderby
+        in: query
+        description: Sort order for templates
+        schema:
+          type: string
+          enum: [name, popularity]
+          default: name
+      - name: sort
+        in: query
+        description: Direction to sort templates
+        schema:
+          type: string
+          enum: [asc, desc]
+          default: asc
+      responses:
+        200:
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  templates:
+                    type: array
+                    items:
+                      $ref: 'components.yaml#/components/schemas/template'
+                    example:
+                      - id: 9f5e3808-fe1f-4a3f-ba03-7f0dca5b7321
+                        name: Activities Grid
+                        description: A simple template with essential tools to get you started
+                        description-long: Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.
+                        popularity: 80
+                        icon: fa-map-signs
+                      - id: ba8e4ec9-1e31-4dcb-9710-e11478344cea
+                        name: SCPS Site Template
+                        description: A template for courses in the School of Continuing and Professional Studies
+                        description-long: Consectetur adipisicing elit, sed do eiusmod tempor <a href=\"#\">incididunt ut labore</a> et dolore magna aliqua. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla.
+                        popularity: 15
+                        icon: fa-globe
+  /templates/{id}:
+      get:
+        tags:
+        - Templates
+        summary: Get a single template
+        description: Retrieves a single site template, including optional media gallery and testimonial info
+        parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+        responses:
+          200:
+            content:
+              application/json:
+                schema:
+                  allOf:
+                  - $ref: 'components.yaml#/components/schemas/template'
+                  - type: object
+                    properties:
+                      gallery:
+                        type: array
+                        items:
+                          $ref: 'components.yaml#/components/schemas/media'
+                        example:
+                          - asset:
+                              type: image
+                              src: //cdn.example.com/worksite/templates/9f5e3808-fe1f-4a3f-ba03-7f0dca5b7321/gallery/screenshot-001.jpg
+                              alt: Lorem ipsum dolor sit amet, consectetur adipisicing elit
+                              width: 640
+                              height: 480
+                            caption: Sed do eiusmod tempor incididunt ut labore et
+                          - asset:
+                              type: video
+                              poster: //cdn.example.com/worksite/templates/9f5e3808-fe1f-4a3f-ba03-7f0dca5b7321/gallery/video-poster.jpg
+                              width: 640
+                              height: 480
+                              sources:
+                              - src: //cdn.example.com/worksite/templates/9f5e3808-fe1f-4a3f-ba03-7f0dca5b7321/gallery/video.mp4
+                                type: video/mp4
+                              track:
+                                src: //cdn.example.com/worksite/templates/9f5e3808-fe1f-4a3f-ba03-7f0dca5b7321/gallery/captions.vtt
+                                srclang: en
+                            caption: Dolor sit amet, consectetur adipisicing elit
+                          - asset:
+                              type: embed
+                              src: https://www.youtube.com/embed/xxXxxxXXxXX
+                              width: 560
+                              height: 315
+                              attributes:
+                                frameborder: 0
+                                allow: accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture
+                                allowfullscreen: true
+                            caption: Sed do eiusmod tempor incididunt ut labore et
+                  - type: object
+                    properties:
+                      testimonials:
+                        type: array
+                        items:
+                          $ref: 'components.yaml#/components/schemas/testimonial'
+                        example:
+                        - headshot: //cdn.example.com/worksite/templates/9f5e3808-fe1f-4a3f-ba03-7f0dca5b7321/testimonial/headshot.png
+                          quote: Praesent blandit pulvinar lobortis. Donec feugiat metus ac faucibus fermentum. Aenean faucibus elit ac elit auctor auctor.
+                          name: Jane Smith
+                          department: School of Nursing

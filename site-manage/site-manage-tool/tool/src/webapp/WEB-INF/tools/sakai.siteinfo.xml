@@ -8,6 +8,44 @@
 			description="For showing worksite information and site participants.">
 			<!-- Note: Tool titles and descriptions are now internationalized and managed in the tools.properties file in the config project and will override the above values -->
 
+		<configuration name="icon" value="fa-gear" />
+
+		<configuration name="required" value="true" />
+
+		<configuration name="longDescription">
+			As the nerve center of your site, Site Settings gives you the freedom to control and customize almost all of its basic features. Add participants manually with their computing IDs or email addresses, or add your course roster for automatic updates as your enrollment changes. Organize participants into groups for more effective collaboration. Extend your capabilities by selecting additional tools, and personalize your space by reordering and renaming them. And if you want to incorporate content from your previous sites, you can import it instantly.
+		</configuration>
+
+		<configuration name="gallery">
+			[
+			  {
+			    "asset": {
+			      "type": "image",
+			      "src": "/access/content/public/sitebuilder/sakai.siteinfo/siteinfo-addparticipants.png",
+			      "height": 480,
+			      "width": 640
+			    },
+			    "caption": ""
+			  },{
+			    "asset": {
+			      "type": "image",
+			      "src": "/access/content/public/sitebuilder/sakai.siteinfo/siteinfo-mainpage-coursesite.png",
+			      "height": 480,
+			      "width": 640
+			    },
+			    "caption": ""
+			  },{
+			    "asset": {
+			      "type": "image",
+			      "src": "/access/content/public/sitebuilder/sakai.siteinfo/siteinfo-toolrename-reorder.png",
+			      "height": 480,
+			      "width": 640
+			    },
+			    "caption": ""
+			  }
+			]
+		</configuration>
+
 		<!-- types are seperated by , don't forget to put corresponding type_categories.xml into the reg folder-->
 		<configuration name="siteTypes" value="collaboration,course" />
 		<!-- default site type -->

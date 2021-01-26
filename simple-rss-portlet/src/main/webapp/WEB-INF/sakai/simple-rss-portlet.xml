@@ -4,6 +4,34 @@
 	<tool id="sakai.simple.rss" title="News" description="For viewing content from RSS News Feeds">
 	<!-- Note: Tool titles and descriptions are now internationalized and managed in the tools.properties file in the config project and will override the above values -->
 
+		<configuration name="icon" value="fa-newspaper-o" />
+
+		<configuration name="longDescription">
+			Newsfeed uses RSS technology to bring real-time updates from news outlets, publishers, and other organizations to your site. Find an RSS feed, add the address and the number of items to be displayed, and the content will appear in your site. Refresh the tool to see updates as they are released.
+		</configuration>
+
+		<configuration name="gallery">
+			[
+			  {
+			    "asset": {
+			      "type": "image",
+			      "src": "/access/content/public/sitebuilder/sakai.simple.rss/newsfeed-uvatogo.png",
+			      "height": 480,
+			      "width": 640
+			    },
+			    "caption": ""
+			  },{
+			    "asset": {
+			      "type": "image",
+			      "src": "/access/content/public/sitebuilder/sakai.simple.rss/newsfeed-washingtonpost.png",
+			      "height": 480,
+			      "width": 640
+			    },
+			    "caption": ""
+			  }
+			]
+		</configuration>
+
 		<category name="course" />
 		<category name="project" />
 		<category name="myworkspace" />

@@ -4,6 +4,34 @@
 		title="Sign-up"
 		description="For enabling online registration for meetings and other events.">
 		<!-- Note: Tool titles and descriptions are now internationalized and managed in the tools.properties file in the config project and will override the above values -->
+
+		<configuration name="icon" value="fa-calendar-check-o" />
+
+		<configuration name="longDescription">
+			Sign Up schedules and manages office hours, review sessions, equipment availability, and any other meetings divided into timeslots. Create individual or recurring meetings, specify the number of desired participants and timeslots, then assign attendees or allow them to select their own choices. Enable the Wait List option to fill popular timeslots automatically following cancellations. Email notifications remind participants of their upcoming meetings 24 hours before they begin, and notify administrators of any updates.
+		</configuration>
+
+		<configuration name="gallery">
+			[
+			  {
+			    "asset": {
+			      "type": "image",
+			      "src": "/access/content/public/sitebuilder/sakai.signup/signupmainpage-expandedrecurringmeetings.png",
+			      "height": 480,
+			      "width": 640
+			    },
+			    "caption": ""
+			  },{
+			    "asset": {
+			      "type": "image",
+			      "src": "/access/content/public/sitebuilder/sakai.signup/signup-studentsignuppage.png",
+			      "height": 480,
+			      "width": 640
+			    },
+			    "caption": ""
+			  }
+			]
+		</configuration>
 		
 		<!-- <configuration name="functions.require" value="signup.view|signup.view.all" /> -->
 		<configuration name="signup.other.sites.availability" value="default" />

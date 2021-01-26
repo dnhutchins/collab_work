@@ -1,0 +1,487 @@
+components:
+  schemas:
+    academic-term:
+      type: object
+      properties:
+        id:
+          type: string
+          description: Unique term identifier
+          example: "1188"
+        name:
+          type: string
+          description: Term name
+          example: Fall 2018
+        active:
+          type: boolean
+          description: Value is `true` if a term is current or upcoming
+          example: true
+    guide-question:
+      type: object
+      properties:
+        id:
+          type: string
+          description: Question identifier
+          example: "1"
+        prompt:
+          type: string
+          description: Question text
+          example: How many students are participating in your course?
+        type:
+          enum:
+          - radio
+          - checkbox
+          type: string
+          description: Question type
+          example: radio
+        required:
+          type: boolean
+          description: Require question to be answered
+          example: false
+        responses:
+          type: array
+          items:
+            type: object
+            properties:
+              id:
+                type: string
+                description: Answer identifier
+                example: "1"
+              value:
+                type: string
+                description: Answer value
+                example: <25
+              text:
+                type: string
+                description: Answer text
+                example: Fewer than 25
+          description: Answer choices for the question
+    tool-family:
+      type: object
+      properties:
+        id:
+          type: string
+          description: Tool family identifier
+          example: "1"
+        name:
+          type: string
+          description: Tool family name
+          example: Assessment
+        icon:
+          type: string
+          description: Font Awesome icon class name
+          example: fa-bar-chart
+        grouping:
+          type: string
+          description: Relates this tool family to similar families
+          example: function
+        tools:
+          type: array
+          items:
+            type: string
+          description: Tools in the family (list of tool identifiers)
+      example:
+        id: "1"
+        name: Assessment
+        icon: fa-bar-chart
+        grouping: function
+        tools:
+        - sakai.assignments
+        - sakai.iclicker
+        - sakai.gradebookng
+    recommended-tool:
+      type: object
+      properties:
+        id:
+          type: string
+          description: Sakai tool identifier
+          example: sakai.announcements
+        recommended:
+          type: boolean
+          description: Whether a tool is flagged as recommended
+          default: true
+        recommendation-score:
+          type: number
+          description: Recommendation score for a tool (out of 100)
+          example: 90
+        add-by-default:
+          type: boolean
+          description: Whether a tool should be selected by default
+          default: true
+    recommended-toolset-request:
+      type: object
+      properties:
+        site-details:
+          $ref: '#/components/schemas/site-details'
+        orderby:
+          enum:
+          - name
+          - popularity
+          - recommendation-score
+          type: string
+          nullable: true
+          example: recommendation-score
+        sort:
+          enum:
+          - asc
+          - desc
+          type: string
+          description: How ordered tool list should be sorted
+          nullable: true
+          example: null
+    site-details:
+      type: object
+      description: Information about the site being created
+      required:
+        - type
+      properties:
+        type:
+          type: string
+          description: Type of site
+          example: course
+        name:
+          type: string
+          description: Title of site
+          nullable: true
+          default: null
+          example: Elementary French I
+        term:
+          type: string
+          description: Site term identifier
+          nullable: true
+          default: null
+          example: "1188"
+        published:
+          type: boolean
+          description: Whether the site will be published upon creation
+          default: false
+        rosters:
+          type: array
+          items:
+            type: string
+          description: Selected roster identifiers
+          example:
+          - FREN 1010-003
+        tools:
+          type: array
+          items:
+            type: string
+          description: Currently selected site tools
+          example:
+          - sakai.messages
+          - sakai.announcements
+          - sakai.gradebookng
+        guide-selections:
+          type: object
+          nullable: true
+          description: Object mapping GuideQuestion identifiers to response identifiers
+          example:
+            1: "1"
+            2:
+            - "5"
+            - "6"
+        creation-info:
+          $ref: '#/components/schemas/creation-info'
+    creation-info:
+      type: object
+      description: Details on how the site is being created
+      properties:
+        method:
+          type: string
+          enum:
+          - guide
+          - copy
+          - template
+          - scratch
+          description: Site creation method
+        id:
+          type: string
+          description: If site is being created from a template or copy, identifier of template or site respectively
+          nullable: true
+          example: null
+    roster:
+      type: object
+      properties:
+        id:
+          type: string
+          description: Roster identifier
+          example: FREN 1010-001
+        term:
+          type: string
+          description: Academic term identifier
+          example: "1188"
+        term-abbreviation:
+          type: string
+          description: Academic term abbreviation
+          example: "18F"
+        mnemonic:
+          type: string
+          description: Mnemonic representation for the course
+          example: FREN
+        course:
+          type: string
+          description: Course identifier
+          example: "1010"
+        section:
+          type: string
+          description: Course section identifier
+          example: "001"
+        name:
+          type: string
+          description: Course name
+          example: Elementary French I
+        topic:
+          type: string
+          description: Course topic (if one exists)
+          example: Basic Conversational French
+        instructors:
+          type: array
+          description: List of instructor user identifiers
+          example:
+          - abc8yz
+          - mst3k
+        enrollment:
+          type: number
+          description: Number of students enrolled on the roster
+          example: 23
+        waitlist:
+          type: boolean
+          description: Value is `true` if this roster is a waitlist for another section
+          default: false
+    site-type:
+      type: object
+      properties:
+        id:
+          type: string
+          description: Unique site type identifier
+          example: course
+        name:
+          type: string
+          description: Friendly name for the site type
+          example: Course
+        description:
+          type: string
+          description: Description of the site type
+        course:
+          type: boolean
+          description: Value is `true` if the site type represents a course, with associated academic term and similar info.
+          example: true
+    site:
+      allOf:
+      - type: object
+        properties:
+          id:
+            type: string
+            description: Site identifier
+            example: 9f5e3808-fe1f-4a3f-ba03-7f0dca5b7321
+          creator:
+            type: string
+            description: User identifier of the site creator
+            example: abc8yz
+      - $ref: '#/components/schemas/site-creatable'
+    site-creatable:
+      allOf:
+      - type: object
+        properties:
+          type:
+            type: string
+            description: Type of site
+            enum: [course, collaboration]
+          creation-info:
+            $ref: '#/components/schemas/creation-info'
+      - $ref: '#/components/schemas/site-editable'
+    site-editable:
+      type: object
+      properties:
+        name:
+          type: string
+          description: Site title
+          example: 18Sp FREN 1010
+        term:
+          type: string
+          description: Academic term identifier
+          example: "1188"
+        rosters:
+          type: array
+          description: List of associated roster identifiers
+          items:
+            type: string
+          example:
+          - FREN 1010-001
+          - FREN 1010-001 WL
+          - FREN 1010-003
+        tools:
+          type: array
+          description: List of tool identifiers in the site, in tool menu order
+          items:
+            type: string
+          example:
+          - sakai.overview
+          - sakai.announcements
+          - sakai.gradebookng
+        published:
+          type: boolean
+          description: Value is `true` if the site has been published
+          example: true
+    tool:
+      type: object
+      properties:
+        id:
+          type: string
+          description: Tool identifier
+          example: sakai.announcements
+        name:
+          type: string
+          description: Tool title
+          example: Announcements
+        subname:
+          type: string
+          description: Tool subtitle, specifying alternate names or underlying tools
+          nullable: true
+          default: null
+        description:
+          type: string
+          description: Tool description
+          example: Post announcements to all site participants or groups
+        description-long:
+          type: string
+          description: Longer description of a tool (may include HTML)
+          example: Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Consectetur adipisicing elit, sed do eiusmod tempor <a href=\"#\">incididunt ut labore</a> et dolore magna aliqua. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla.
+        popularity:
+          type: number
+          description: Popularity score for the tool, out of 100
+          example: 74
+        icon:
+          type: string
+          description: Font Awesome icon class name
+          example: fa-bullhorn
+        core:
+          type: boolean
+          description: Value is `true` if tool should be included in a site by default
+        required:
+          type: boolean
+          description: Value is `true` if tool must be included in a site
+        families:
+          type: array
+          description: List of tool family identifiers which contain the tool
+          items:
+            type: number
+          example: ["4", "6"]
+    media:
+      type: object
+      description: A media gallery containing images, videos, or iframe embeds with more information about the tool
+      properties:
+        asset:
+          type: object
+          description: Describes a media asset in a gallery
+          properties:
+            type:
+              type: string
+              enum:
+              - image
+              - video
+              - embed
+              description: Type of asset
+            src:
+              type: string
+              description: A URL for the image, video or iframe embed
+              example: //cdn.example.com/worksite/tools/sakai.announcements/gallery/screenshot-001.jpg
+            width:
+              type: number
+              description: The width of the asset
+              example: 640
+            height:
+              type: number
+              description: The height of the asset
+              example: 480
+            alt:
+              type: string
+              description: _Image only._ Alternate text for the image
+              example: Screenshot of Assignments main screen
+            poster:
+              type: string
+              description: _Video only._ A URL for an image to be displayed while the video loads
+              example: //cdn.example.com/worksite/tools/sakai.announcements/gallery/video-poster.jpg
+            sources:
+              type: array
+              items:
+                type: object
+                properties:
+                  src:
+                    type: string
+                    description: Corresponds to the `src` attribute of an HTML `source` tag
+                    example: //cdn.example.com/worksite/tools/sakai.announcements/gallery/video.mp4
+                  type:
+                    type: string
+                    description: Corresponds to the `type` attribute of an HTML `source` tag
+                    example: video/mp4
+              description: _Video only._ If no `src` property is included, the video will use this list of sources
+            track:
+              type: object
+              properties:
+                src:
+                  type: string
+                  description: Corresponds to the `src` attribute of an HTML `track` tag
+                  example: //cdn.example.com/worksite/tools/sakai.announcements/gallery/captions.vtt
+                srclang:
+                  type: string
+                  description: Corresponds to the `srclang` attribute of an HTML `track` tag
+                  example: en
+              description: _Video only._ Corresponds to the attributes of an HTML `track` tag
+            attributes:
+              type: object
+              description: _Embed only._ These properties will be converted to iframe attributes. `src`, `height`, and `width` properties will be overridden by the asset parameters.
+              example:
+                frameborder: 0
+                allow: accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture
+                allowfullscreen: true
+        caption:
+          type: string
+          description: A caption describing the media asset
+          example: Watch this video to see the tool in action.
+    testimonial:
+      type: object
+      description: A list of testimonials about the tool
+      properties:
+        headshot:
+          type: string
+          description: A URL for a headshot image of the person giving the testimonial
+          example: //cdn.example.com/worksite/tools/sakai.announcements/testimonial/headshot.png
+        quote:
+          type: string
+          description: The testimonial quote, describing benefits and/or potential usage
+          example: With Announcements, I’m able to make sure all my students are up-to-date on the latest. Any changes to our schedule and assignments will be sure to reach them.
+        name:
+          type: string
+          description: The name of the person giving the testimonial
+          example: Charles Doe
+        department:
+          type: string
+          description: The academic department or similar information about the person giving the testimonial
+          example: Economics
+    template:
+      type: object
+      properties:
+        id:
+          type: string
+          description: Unique template identifier
+          example: 9f5e3808-fe1f-4a3f-ba03-7f0dca5b7321
+        name:
+          type: string
+          description: Template name
+          example: Activities Grid
+        description:
+          type: string
+          description: Template description
+          example: A simple template with essential tools to get you started
+        description-long:
+          type: string
+          description: Longer description of a template (may include HTML)
+          example: Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Consectetur adipisicing elit, sed do eiusmod tempor <a href=\"#\">incididunt ut labore</a> et dolore magna aliqua. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla.
+        popularity:
+          type: number
+          description: Popularity score for the template, out of 100
+          example: 80
+        icon:
+          type: string
+          description: Font Awesome icon class name
+          example: fa-map-signs

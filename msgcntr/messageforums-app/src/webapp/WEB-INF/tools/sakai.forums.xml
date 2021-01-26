@@ -11,6 +11,42 @@
 		<category name="course" />
 		<category name="project" />	
 
+		<configuration name="icon" value="fa-comments" />
+
+		<configuration name="longDescription">
+			Discussion Forums takes your conversations to the next level, fostering rich, informative interaction unbounded by meeting rooms or time limits. Use the customizable structure to organize conversations by dates, subjects, or any other themes—and with options to add images, videos, or attachments, each post possesses endless potential. As the dialogue continues, you can review statistics for your participants at a glance and enter grades and comments that display in your gradebook. 
+		</configuration>
+
+		<configuration name="gallery">
+			[
+			  {
+			    "asset": {
+			      "type": "image",
+			      "src": "/access/content/public/sitebuilder/sakai.forums/forums-mainpagewithrichtextdesc.png",
+			      "height": 480,
+			      "width": 640
+			    },
+			    "caption": ""
+			  },{
+			    "asset": {
+			      "type": "image",
+			      "src": "/access/content/public/sitebuilder/sakai.forums/forums-postbeforereading.png",
+			      "height": 480,
+			      "width": 640
+			    },
+			    "caption": ""
+			  },{
+			    "asset": {
+			      "type": "image",
+			      "src": "/access/content/public/sitebuilder/sakai.forums/forums-topicwithallpostsshown.png",
+			      "height": 480,
+			      "width": 640
+			    },
+			    "caption": ""
+			  }
+			]
+		</configuration>
+
 	</tool>
 
 </registration>

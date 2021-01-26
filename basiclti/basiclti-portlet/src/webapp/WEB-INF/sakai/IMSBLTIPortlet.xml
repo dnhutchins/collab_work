@@ -207,6 +207,36 @@
                         title="Piazza"
                         description="Piazza">
 
+		<configuration name="icon" value="fa-question" />
+
+                <configuration name="subName" value="Powered by Piazza Technologies" />
+
+		<configuration name="longDescription">
+			Piazza connects your site with the popular Piazza discussion platform, allowing you to create custom message boards that encourage open, productive interactions. Anonymous postings permit participants to ask questions freely and honestly, and answer endorsements ensure that the best peer responses are recognized and recommended by instructors. HTML, LaTeX, and code blocking provide proper formatting for more complex issues, and changes are updated in real time as the conversation evolves.
+		</configuration>
+
+		<configuration name="gallery">
+			[
+			  {
+			    "asset": {
+			      "type": "image",
+			      "src": "/access/content/public/sitebuilder/sakai.imslti.piazza/piazza-fromdemosite.png",
+			      "height": 480,
+			      "width": 640
+			    },
+			    "caption": ""
+			  },{
+			    "asset": {
+			      "type": "image",
+			      "src": "/access/content/public/sitebuilder/sakai.imslti.piazza/piazza-postquestion.png",
+			      "height": 480,
+			      "width": 640
+			    },
+			    "caption": ""
+			  }
+			]
+		</configuration>
+
                 <configuration name="sakai:portlet-pre-render" value="true" />
 
                 <category name="course" />
@@ -214,7 +244,7 @@
 
 
                 <configuration name="functions.require" />
-                <configuration name="sakai:menuClass" value="icon-sakai-lessonbuildertool"/>
+                <configuration name="sakai:menuClass" value="icon-sakai-piazza"/>
 
                 <configuration name="imsti.launch"
                    value="https://piazza.com/connect" />
@@ -262,6 +292,36 @@
                         id="sakai.imslti.panopto"
                         title="Panopto"
                         description="Panopto Lecture Capture">
+
+		<configuration name="icon" value="fa-play" />
+
+                <configuration name="subName" value="Powered by Panopto" />
+
+		<configuration name="longDescription">
+			Lecture Capture creates a folder associated with your site in Panopto, a popular choice for lecture capture and video management. Items uploaded to the associated folder are readily accessible to your participants through the tool, making it an ideal location for interactive lectures recorded in technology-enabled classrooms or on your own computer with the Panopto desktop software. Recordings are fully searchable, allowing participants to navigate directly to the occurrence of a search term within a video.
+		</configuration>
+
+		<configuration name="gallery">
+			[
+			  {
+			    "asset": {
+			      "type": "image",
+			      "src": "/access/content/public/sitebuilder/sakai.imslti.panopto/panopto-videosavailabletoalluva.png",
+			      "height": 480,
+			      "width": 640
+			    },
+			    "caption": ""
+		          },{
+			    "asset": {
+			      "type": "image",
+			      "src": "/access/content/public/sitebuilder/sakai.imslti.panopto/panopto-viewingvideo-publictalk.png",
+			      "height": 480,
+			      "width": 640
+			    },
+			    "caption": ""
+			  }
+			]
+		</configuration>
        
                 <configuration name="sakai:portlet-pre-render" value="true" />
 
@@ -270,7 +330,7 @@
 
 
                 <configuration name="functions.require" />
-                <configuration name="sakai:menuClass" value="icon-sakai-lessonbuildertool"/>
+                <configuration name="sakai:menuClass" value="icon-sakai-panopto"/>
 
                 <configuration name="imsti.launch"
                    value="https://uva.hosted.panopto.com/Panopto/BasicLTI/BasicLTILanding.aspx" />

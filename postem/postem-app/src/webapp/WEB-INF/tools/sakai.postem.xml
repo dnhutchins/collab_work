@@ -5,6 +5,34 @@
 			id="sakai.postem"
 			title="Post'Em"
 			description="For uploading .csv formatted file to display feedback (e.g., comments, grades) to site participants.">
+
+		<configuration name="icon" value="fa-sticky-note-o" />
+
+		<configuration name="longDescription">
+			Remarkably simple yet highly adjustable, Posted Feedback stores and displays .csv spreadsheet files containing grades, comments, or other important information. Open a spreadsheet, place participant IDs in the first column and item titles in the first row, then enter the desired content and upload the completed file—it's that simple. Participant access is limited to the content associated with their ID, allowing you to share sensitive data securely.
+		</configuration>
+
+		<configuration name="gallery">
+			[
+			  {
+			    "asset": {
+			      "type": "image",
+			      "src": "/access/content/public/sitebuilder/sakai.postem/postem-instructorview.png",
+			      "height": 480,
+			      "width": 640
+			    },
+			    "caption": ""
+			  },{
+			    "asset": {
+			      "type": "image",
+			      "src": "/access/content/public/sitebuilder/sakai.postem/postem-studentview.png",
+			      "height": 480,
+			      "width": 640
+			    },
+			    "caption": ""
+			  }
+			]
+		</configuration>
 			
 		<category name="course" />
 		<category name="project" />

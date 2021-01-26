@@ -3,6 +3,43 @@
     <tool id="sakai.site.roster2" title="Roster" description="For viewing the site participants list">
     <!-- Note: Tool titles and descriptions are now internationalized and managed in the tools.properties file in the config project and will override the above values -->
 
+
+		<configuration name="icon" value="fa-users" />
+
+		<configuration name="longDescription">
+			Roster presents your participants in a wide range of helpful formats. From the Spreadsheet View’s compact presentation of essential information to the Photo Grid View’s enlarged participant photos displayed to every instructor assigned to the roster in SIS, there are options for every situation. All formats are printable, or you can export names, email addresses, and group memberships to Excel.  
+		</configuration>
+
+		<configuration name="gallery">
+			[
+			  {
+			    "asset": {
+			      "type": "image",
+			      "src": "/access/content/public/sitebuilder/sakai.site.roster2/roster-pets.png",
+			      "height": 480,
+			      "width": 640
+			    },
+			    "caption": ""
+			  },{
+			    "asset": {
+			      "type": "image",
+			      "src": "/access/content/public/sitebuilder/sakai.site.roster2/roster-photogrid-nameshidden.png",
+			      "height": 480,
+			      "width": 640
+			    },
+			    "caption": ""
+			  },{
+			    "asset": {
+			      "type": "image",
+			      "src": "/access/content/public/sitebuilder/sakai.site.roster2/roster-spreadsheetview.png",
+			      "height": 480,
+			      "width": 640
+			    },
+			    "caption": ""
+			  }
+			]
+		</configuration>
+
         <category name="course" />
 		<category name="project" />
        <category name="portfolio" />

@@ -1,0 +1,9 @@
+openapi: 3.0.0
+info:
+  title: Sakai API
+servers:
+- url: /api
+paths:
+  $ref: 'paths.yaml#/paths'
+components:
+  $ref: 'components.yaml#/components'

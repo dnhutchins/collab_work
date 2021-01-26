@@ -4,8 +4,36 @@
 		title="Gradebook" 
 		description="For storing, calculating, distributing, and submitting grades">
 
-		<!--  This tool will be made available to the following site types via Site Info > Edit Tools -->
-		<category name="course" />
+		<configuration name="icon" value="fa-book" />
+
+		<configuration name="longDescription">
+			With its intuitive design, Gradebook allows you to evaluate your students and review their performance in a single interactive spreadsheet. Add items and enter grades quickly and easily, or sync them from Assignments, Tests &amp; Quizzes, iClicker, and more. Enable custom categories and weighting to organize grades and evaluate them as a percentage of the course grade automatically—no separate calculations required. And once your grading is complete, you can export course grades to SIS with the push of a button.
+		</configuration>
+
+		<configuration name="gallery">
+			[
+			  {
+			    "asset": {
+			      "type": "image",
+			      "src": "/access/content/public/sitebuilder/sakai.gradebookng/gb-studentview.png",
+			      "height": 480,
+			      "width": 640
+			    },
+			    "caption": ""
+			  },{
+			    "asset": {
+			      "type": "image",
+			      "src": "/access/content/public/sitebuilder/sakai.gradebookng/gb-zoomedout.png",
+			      "height": 480,
+			      "width": 640
+			    },
+			    "caption": ""
+			  }
+			]
+		</configuration>
+
+	<!--  This tool will be made available to the following site types via Site Info > Edit Tools -->
+	<category name="course" />
       	<category name="project" />
       	<!--
       	<category name="myworkspace" />

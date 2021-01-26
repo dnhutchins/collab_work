@@ -8,6 +8,42 @@
 			description="For posting documents, URLs to other websites, etc.">
 			<!-- Note: Tool titles and descriptions are now internationalized and managed in the tools.properties file in the config project and will override the above values -->
 
+		<configuration name="icon" value="fa-folder-open" />
+
+		<configuration name="longDescription">
+			Resources delivers flexible, secure storage for your files, references, and other important content. Drag and drop items from your computer into the uploader, then arrange them in a custom order or organize them in folders. Insert links to relevant websites, or build and host basic HTML pages. Edit the versatile access settings to share items with anyone or restrict them to particular groups. With support for virtually any file type, and multiple gigabytes of space available by default, it's the perfect repository for every course and project.
+		</configuration>
+
+		<configuration name="gallery">
+			[
+			  {
+			    "asset": {
+			      "type": "image",
+			      "src": "/access/content/public/sitebuilder/sakai.resources/resources-mainpage.png",
+			      "height": 480,
+			      "width": 640
+			    },
+			    "caption": ""
+			  },{
+			    "asset": {
+			      "type": "image",
+			      "src": "/access/content/public/sitebuilder/sakai.resources/resources-navsearchexpanded.png",
+			      "height": 480,
+			      "width": 640
+			    },
+			    "caption": ""
+			  },{
+			    "asset": {
+			      "type": "image",
+			      "src": "/access/content/public/sitebuilder/sakai.resources/resources-uploadingpdf.png",
+			      "height": 480,
+			      "width": 640
+			    },
+			    "caption": ""
+			  }
+			]
+		</configuration>
+
 		<configuration name="home" value="" />
 		<configuration name="optional_properties" value="true" />
 		<configuration name="user_sees_all_their_sites" value="true" />

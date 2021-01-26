@@ -342,6 +342,8 @@ public interface LTIService extends LTISubstitutionsFilter {
   // -- Tool Content
   Object insertToolContent(String id, String toolId, Properties reqProps, String siteId);
 
+  Object insertToolContentDao(String id, String toolId, Properties reqProps, String siteId);
+
   Object insertToolSiteLink(String id, String title, String siteId);
 
   String getToolLaunch(Map<String, Object> tool, String siteId);

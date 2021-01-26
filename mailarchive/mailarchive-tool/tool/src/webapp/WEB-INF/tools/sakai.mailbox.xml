@@ -8,6 +8,34 @@
 			description="For viewing email sent to the site.">
 			<!-- Note: Tool titles and descriptions are now internationalized and managed in the tools.properties file in the config project and will override the above values -->
 
+		<configuration name="icon" value="fa-envelope-o" />
+
+		<configuration name="longDescription">
+			With Site Email, you can use a single email address to contact everyone in your site. Messages sent to this handy, customizable email address are delivered to your participants automatically, making it an ideal option for summarizing meetings, exchanging ideas, discussing questions, sharing attachments or other resources, and much more. Messages are also archived within the tool for easy reference.
+		</configuration>
+
+		<configuration name="gallery">
+			[
+			  {
+			    "asset": {
+			      "type": "image",
+			      "src": "/access/content/public/sitebuilder/sakai.mailbox/siteemail-archiveshown.png",
+			      "height": 480,
+			      "width": 640
+			    },
+			    "caption": ""
+			  },{
+			    "asset": {
+			      "type": "image",
+			      "src": "/access/content/public/sitebuilder/sakai.mailbox/siteemail-customizeaddress.png",
+			      "height": 480,
+			      "width": 640
+			    },
+			    "caption": ""
+			  }
+			]
+		</configuration>
+
 		<configuration name="channel" value="" />
 		<configuration name="pagesize" value="20" />
 		<configuration name="showNonAlias" value="false" />

@@ -51,6 +51,10 @@ public interface Site extends Edit, Comparable, Serializable, AuthzGroup {
 
   /** property name for custom overview */
   public static final String PROP_CUSTOM_OVERVIEW = "custom_overview";
+
+  /** property name for sub-id of LTI tool */
+  public static final String LTI_PLUGIN_TOOL_ID = "ltiPluginToolId";
+
   /** @return the user who created this. */
   User getCreatedBy();
 

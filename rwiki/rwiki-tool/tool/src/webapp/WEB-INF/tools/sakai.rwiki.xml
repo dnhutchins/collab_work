@@ -16,6 +16,34 @@
 			description="For collaborative editing of pages and content">
 			<!-- Note: Tool titles and descriptions are now internationalized and managed in the tools.properties file in the config project and will override the above values -->		
 
+		<configuration name="icon" value="fa-edit" />
+
+		<configuration name="longDescription">
+			Wiki offers a straightforward solution for collaborative editing. Enter text and use the basic toolbar to quickly apply standard formatting, or enable LaTeX to compose and display mathematical formulas and other specialized symbols. Enhance your content with images, links, and tables, and post comments to encourage dialogue. Updates are automatically shared with participants by default, keeping everyone informed and increasing participation.
+		</configuration>
+
+		<configuration name="gallery">
+			[
+			  {
+			    "asset": {
+			      "type": "image",
+			      "src": "/access/content/public/sitebuilder/sakai.rwiki/wikitool-biblio.png",
+			      "height": 480,
+			      "width": 640
+			    },
+			    "caption": ""
+			  },{
+			    "asset": {
+			      "type": "image",
+			      "src": "/access/content/public/sitebuilder/sakai.rwiki/wikitool-editing.png",
+			      "height": 480,
+			      "width": 640
+			    },
+			    "caption": ""
+			  }
+			]
+		</configuration>
+
 <!--
            <configuration name="experimintal" value="false" />
            <configuration name="skinning" value="true" />

@@ -8,6 +8,34 @@
 			description="For real-time conversations in written form.">
 			<!-- Note: Tool titles and descriptions are now internationalized and managed in the tools.properties file in the config project and will override the above values -->
 
+		<configuration name="icon" value="fa-comments-o" />
+
+		<configuration name="longDescription">
+			With its easy-to-use, intuitive interface, Chat allows all site participants to engage in real-time, text-based discussions. Create multiple chat rooms to organize conversations by topic or dates. Anyone in the site can refer to saved messages to join or continue the conversation later, or to review previous exchanges.
+		</configuration>
+
+		<configuration name="gallery">
+			[
+			  {
+			    "asset": {
+			      "type": "image",
+			      "src": "/access/content/public/sitebuilder/sakai.chat/chat-addroom.png",
+			      "height": 480,
+			      "width": 640
+			    },
+			    "caption": ""
+			  },{
+			    "asset": {
+			      "type": "image",
+			      "src": "/access/content/public/sitebuilder/sakai.chat/chatroom-discussion.png",
+			      "height": 480,
+			      "width": 640
+			    },
+			    "caption": ""
+			  }
+			]
+		</configuration>
+
 		<configuration name="display-date" value="false" />
 		<configuration name="display-time" value="true" />
 		<configuration name="display-user" value="true" />

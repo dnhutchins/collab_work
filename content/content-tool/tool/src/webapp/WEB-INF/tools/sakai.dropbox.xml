@@ -8,6 +8,34 @@
 			description="For private file sharing between instructor and student.">
 			<!-- Note: Tool titles and descriptions are now internationalized and managed in the tools.properties file in the config project and will override the above values -->
 
+		<configuration name="icon" value="fa-exchange" />
+
+		<configuration name="longDescription">
+			File Drop provides a simple, reliable solution for exchanging files with your participants. Access to each participant folder is limited to the participant and the site administrators, allowing you to share drafts, collaborative projects, graded work, and other private content without complicated permission settings. Enable the email notification option to add alerts about new uploads and encourage more immediate reviews and responses.
+		</configuration>
+
+		<configuration name="gallery">
+			[
+			  {
+			    "asset": {
+			      "type": "image",
+			      "src": "/access/content/public/sitebuilder/sakai.dropbox/filedrop-instructorpage.png",
+			      "height": 480,
+			      "width": 640
+			    },
+			    "caption": ""
+			  },{
+			    "asset": {
+			      "type": "image",
+			      "src": "/access/content/public/sitebuilder/sakai.dropbox/filedrop-studentview.png",
+			      "height": 480,
+			      "width": 640
+			    },
+			    "caption": ""
+			  }
+			]
+		</configuration>
+
 		<configuration name="resources_mode" value="dropbox" type="final" />
 
 		<category name="course" />

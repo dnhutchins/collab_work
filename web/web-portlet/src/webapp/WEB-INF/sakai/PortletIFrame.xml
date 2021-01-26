@@ -7,6 +7,34 @@
 			description="For accessing internal resources or an external website within the site.">
 			<!-- Note: Tool titles and descriptions are now internationalized and managed in the tools.properties file in the config project and will override the above values -->
 
+		<configuration name="icon" value="fa-globe" />
+
+		<configuration name="longDescription">
+			Web Link ensures easy access to an important document, resource, or website by adding a direct link to the Tool Menu in your site. Most links can be configured to open within your site, transforming it into an efficient hub with the ability to connect to content from electronic archives and journals, cloud storage services such as Google Drive, and almost any other corner of the web. Customize your selections with meaningful titles and icons from the popular and extensive Font Awesome library.
+		</configuration>
+
+		<configuration name="gallery">
+			[
+			  {
+			    "asset": {
+			      "type": "image",
+			      "src": "/access/content/public/sitebuilder/sakai.iframe/weblink-asklibrarian.png",
+			      "height": 480,
+			      "width": 640
+			    },
+			    "caption": ""
+			  },{
+			    "asset": {
+			      "type": "image",
+			      "src": "/access/content/public/sitebuilder/sakai.iframe/weblink-googledoc.png",
+			      "height": 480,
+			      "width": 640
+			    },
+			    "caption": ""
+			  }
+			]
+		</configuration>		
+
 		<configuration name="source" value="" />
 		<configuration name="height" value="600px" />
 

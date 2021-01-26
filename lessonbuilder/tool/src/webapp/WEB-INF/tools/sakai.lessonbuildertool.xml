@@ -5,6 +5,34 @@
 		description="[Lessons] For creating content modules and sequences; can be organized by week or unit" >
 		<!-- Note: Tool titles and descriptions are now internationalized and managed in the tools.properties file in the config project and will override the above values -->
 
+		<configuration name="icon" value="fa-leanpub" />
+
+		<configuration name="longDescription">
+			The perfect hub for your resources and activities, Lessons combines powerful features with flexible organization to build pages that present your content your way. Add text, embed images and videos, and insert links to readings, assignments, quizzes, and more—even items outside of Collab. Enable the Student Content option and empower individuals or groups to showcase their own work and evaluate their peers. It’s an ideal choice for an electronic syllabus, outlines of weekly labs or discussions, and everything in between. 
+		</configuration>
+
+		<configuration name="gallery">
+			[
+			  {
+			    "asset": {
+			      "type": "image",
+			      "src": "/access/content/public/sitebuilder/sakai.lessonbuildertool/lessonpage-webaccessibility.png",
+			      "height": 480,
+			      "width": 640
+			    },
+			    "caption": ""
+			  },{
+			    "asset": {
+			      "type": "image",
+			      "src": "/access/content/public/sitebuilder/sakai.lessonbuildertool/studentpage-peerevaluation.png",
+			      "height": 480,
+			      "width": 640
+			    },
+			    "caption": ""
+			  }
+			]
+		</configuration>
+
 		<category name="course" />
 		<category name="project" />
 		<!-- <category name="myworkspace" /> -->

@@ -6,6 +6,43 @@
 		id="sakai.messages"
 		title="Messages"
 		description="Send messages to individuals, groups and/or roles within a site. ">
+
+i		<configuration name="icon" value="fa-inbox" />
+
+		<configuration name="longDescription">
+			Messages is designed to accommodate almost every type of essential communication between your participants. Compose and send messages to individual participants, the entire site, and everyone in between—including the members of a particular group or even a particular role. With the email notification option, recipients see messages in the tool and in their inboxes, fostering more effective collaboration. Students also have the option to send messages by default, allowing them to connect with their instructors, classmates, or group members.
+		</configuration>
+
+		<configuration name="gallery">
+			[
+			  {
+			    "asset": {
+			      "type": "image",
+			      "src": "/access/content/public/sitebuilder/sakai.messages/messages-compose-instructorview.png",
+			      "height": 480,
+			      "width": 640
+			    },
+			    "caption": ""
+			  },{
+			    "asset": {
+			      "type": "image",
+			      "src": "/access/content/public/sitebuilder/sakai.messages/messages-home-student.png",
+			      "height": 480,
+			      "width": 640
+			    },
+			    "caption": ""
+			  },{
+			    "asset": {
+			      "type": "image",
+			      "src": "/access/content/public/sitebuilder/sakai.messages/message-view-student.png",
+			      "height": 480,
+			      "width": 640
+			    },
+			    "caption": ""
+			  }
+			]
+		</configuration>
+
 		<category name="course" />
 		<category name="project" />	
     <configuration name="groupAware" value="true" />

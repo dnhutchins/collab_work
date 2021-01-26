@@ -23,6 +23,34 @@
 		<configuration name="functions.require" value="annc.read" /> 
 
 		<configuration name="groupAware" value="true" />
+
+		<configuration name="icon" value="fa-bullhorn" />
+
+		<configuration name="longDescription">
+			Announcements keeps everyone up to date. Easy and effective, it's the ideal way to share schedule changes, study guides, timely readings, and any other important notifications. Post targeted messages visible to specific groups, or global messages available to the entire site, and your selected recipients will see them in the tool and on the Overview page. Add the handy email notification option, and the content is delivered to their inboxes, too.
+		</configuration>
+
+		<configuration name="gallery">
+			[
+			  {
+			    "asset": {
+			      "type": "image",
+			      "src": "/access/content/public/sitebuilder/sakai.announcements/announcements-individualannouncementview.png",
+			      "height": 480,
+			      "width": 640
+			    },
+			    "caption": ""
+			  },{
+			    "asset": {
+			      "type": "image",
+			      "src": "/access/content/public/sitebuilder/sakai.announcements/announcements-instructorview.png",
+			      "height": 480,
+			      "width": 640
+			    },
+			    "caption": ""
+			  }
+			]
+		</configuration>
 	</tool>
 
 </registration>

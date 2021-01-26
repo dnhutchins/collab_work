@@ -46,6 +46,8 @@ public interface SitePage extends Edit, Serializable {
   /** Special page tool id for home page * */
   public static final String HOME_TOOL_ID = "sakai.home";
 
+  public static final String CREATED_FROM = "created_from";
+
   /** @return The human readable Title of this SitePage. */
   public String getTitle();
 

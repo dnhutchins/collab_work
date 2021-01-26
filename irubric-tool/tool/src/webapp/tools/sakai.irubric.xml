@@ -1,6 +1,34 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <registration>
     <tool title="iRubric" description="Rubric assessments and outcomes" id="sakai.irubric">
+
+		<configuration name="icon" value="fa-th" />
+
+		<configuration name="longDescription">
+			Whether you build a new rubric tailored to your assignment or choose from an extensive selection of existing examples, iRubric clarifies standards and simplifies grading. Attach rubrics to gradebook items, then enter your selections for each rubric category with a single click on your computer, or a tap on your mobile device. Scores are calculated automatically based on your selections and transmitted directly to the gradebook, and students can review the rubric to see the breakdown of their score and any additional comments.
+		</configuration>
+
+		<configuration name="gallery">
+			[
+			  {
+			    "asset": {
+			      "type": "image",
+			      "src": "/access/content/public/sitebuilder/sakai.irubric/irubric-gbitems.png",
+			      "height": 480,
+			      "width": 640
+			    },
+			    "caption": ""
+			  },{
+			    "asset": {
+			      "type": "image",
+			      "src": "/access/content/public/sitebuilder/sakai.irubric/rubric-gradingstudent.png",
+			      "height": 480,
+			      "width": 640
+			    },
+			    "caption": ""
+			  }
+			]
+		</configuration>
     
 	<category name="course"/>
 	<category name="project"/>

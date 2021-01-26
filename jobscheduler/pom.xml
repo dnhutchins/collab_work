@@ -24,4 +24,11 @@
     <module>scheduler-utils</module>
   </modules>
 
+  <dependencies>
+    <!-- Miscellaneous Dependencies -->
+    <dependency>
+      <groupId>commons-lang</groupId>
+      <artifactId>commons-lang</artifactId>
+    </dependency>
+  </dependencies>
 </project>

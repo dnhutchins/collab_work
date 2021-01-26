@@ -237,7 +237,7 @@
 							</label>
 						</th>
 						<td>
-							<input type="text" disabled="disabled" name="param_$paramName" id="param_$paramName" value="$formattedText.escapeHtml($paramValue)" />
+							<input type="text" disabled="disabled" name="param_$paramName" id="param_$paramName" value="$paramValue" />
 						</td>
 					</tr>
 				#end

@@ -640,6 +640,12 @@ public abstract class BaseLTIService implements LTIService {
     return insertToolContentDao(id, toolId, reqProps, siteId, isAdmin(siteId), isMaintain(siteId));
   }
 
+  @Override
+  public Object insertToolContentDao(String id, String toolId, Properties reqProps, String siteId) {
+
+    return insertToolContentDao(id, toolId, reqProps, siteId, isAdmin(siteId), isMaintain(siteId));
+  }
+
   protected Object insertToolContentDao(
       String id,
       String toolId,

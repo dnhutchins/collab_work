@@ -11,6 +11,42 @@
 		<category name="course" />
 		<category name="project" />
 		<category name="portfolio" />
+
+		<configuration name="icon" value="fa-file-text" />
+
+		<configuration name="longDescription">
+			Assignments offers an impressive array of options for submitting and evaluating work, without the tedious piles of papers. Whether your students are working individually or in groups, custom settings for dates and formats ensure you receive the types of submissions you want when you want them. Enter grades and comments on the grading screen, sync with a rubric, or grade offline and upload feedback whenever you're ready. And with the versatile peer assessment feature, your students can join in the evaluation process too.
+		</configuration>
+
+		<configuration name="gallery">
+			[
+			  {
+			    "asset": {
+			      "type": "image",
+			      "src": "/access/content/public/sitebuilder/sakai.assignment.grades/assignmentsubmissions.png",
+			      "height": 480,
+			      "width": 640
+			    },
+			    "caption": ""
+			  },{
+			    "asset": {
+			      "type": "image",
+			      "src": "/access/content/public/sitebuilder/sakai.assignment.grades/groupgrading.png",
+			      "height": 480,
+			      "width": 640
+			    },
+			    "caption": ""
+			  },{
+			    "asset": {
+			      "type": "image",
+			      "src": "/access/content/public/sitebuilder/sakai.assignment.grades/studentviewpeerreview.png",
+			      "height": 480,
+			      "width": 640
+			    },
+			    "caption": ""
+			  }
+			]
+		</configuration>
 		
 		<configuration name="pagesize" value="200" />
 		<configuration name="withGrades" value="TRUE" type="final" />

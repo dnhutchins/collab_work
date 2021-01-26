@@ -6,6 +6,34 @@
 			title="Syllabus"
 			description="For posting a summary outline and/or requirements for a site.">
 			<!-- Note: Tool titles and descriptions are now internationalized and managed in the tools.properties file in the config project and will override the above values -->
+
+		<configuration name="icon" value="fa-map-o" />
+
+		<configuration name="longDescription">
+			Syllabus connects your students with the essential information they need to succeed. Upload your syllabus as an attachment, or use the editor and its features to create a dynamic, interactive schedule. Edit the visibility settings to display a link to the syllabus within your course listing in SIS, helping prospective students learn more about your course during the enrollment period.
+		</configuration>
+
+		<configuration name="gallery">
+			[
+			  {
+			    "asset": {
+			      "type": "image",
+			      "src": "/access/content/public/sitebuilder/sakai.syllabus/syllabus-course-description-sis.png",
+			      "height": 480,
+			      "width": 640
+			    },
+			    "caption": ""
+			  },{
+			    "asset": {
+			      "type": "image",
+			      "src": "/access/content/public/sitebuilder/sakai.syllabus/syllabus-full-syllabus.png",
+			      "height": 480,
+			      "width": 640
+			    },
+			    "caption": ""
+			  }
+			]
+		</configuration>
 			
 		<category name="course" />
 		<category name="project" />

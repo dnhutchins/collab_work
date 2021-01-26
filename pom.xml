@@ -45,6 +45,7 @@
                 <module>admin-su</module>
                 <module>access</module>
                 <module>announcement</module>
+                <module>api</module>
                 <module>archive</module>
                 <module>assignment</module>
                 <module>basiclti</module>
