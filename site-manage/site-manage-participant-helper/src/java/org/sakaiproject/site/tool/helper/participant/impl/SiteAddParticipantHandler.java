@@ -27,6 +27,7 @@ import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.collections4.Predicate;
 import org.apache.commons.lang3.ArrayUtils;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.validator.EmailValidator;
 import org.sakaiproject.accountvalidator.logic.ValidationLogic;
 import org.sakaiproject.authz.api.AuthzGroup;
 import org.sakaiproject.authz.api.AuthzGroupService;
@@ -1205,6 +1206,10 @@ public class SiteAddParticipantHandler {
     if (email == null || "".equals(email)) {
       return false;
     }
+
+    // COL-6839 restore basic formatting check
+    EmailValidator ev = EmailValidator.getInstance();
+    if (!ev.isValid(email)) return false;
 
     // UVa - get only the email id (before the '@')
     email = email.trim();
