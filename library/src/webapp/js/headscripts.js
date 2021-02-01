@@ -26,6 +26,111 @@ var focus_path;
 var ignoreCourier = false;
 var doubleDeep = false;
 
+var uuidv4 = function () {
+	return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function (c) {
+		var r = Math.random() * 16 | 0, v = c == 'x' ? r : (r & 0x3 | 0x8);
+		return v.toString(16);
+	});
+};
+
+var trackTabs = function (tabId) {
+
+	if (!('indexedDB' in window)) {
+		console.log('This browser doesn\'t support IndexedDB');
+		return;
+	}
+
+	var cookie = document.cookie;
+       if (!(cookie.indexOf("tabtrackingstarted") !== -1)) {
+		indexedDB.deleteDatabase('tabUsage');
+		document.cookie = "tabtrackingstarted=true";
+	}
+
+	var IDB = indexedDB.open('tabUsage', 1);
+
+	IDB.onerror = function (e) {
+		console.log(e);
+	};
+
+	IDB.onupgradeneeded = function (e) {
+		var db = e.target.result;
+		var tabsObj = db.createObjectStore("tabs", { keyPath: "tab" });
+		var infoObj = db.createObjectStore("tabs-info", { keyPath: "property" });
+
+		tabsObj.onerror = function (e) {
+			console.log(e);
+		};
+		infoObj.onerror = function (e) {
+			console.log(e);
+		};
+
+		tabsObj.transaction.oncomplete = function (e) {
+			db.transaction("tabs", "readwrite").objectStore("tabs").add({ tab: tabId, date: new Date().getTime() });
+		};
+
+		infoObj.transaction.oncomplete = function (e) {
+			db.transaction("tabs-info", "readwrite").objectStore("tabs-info").add({ property: "lastCount", value: 0 });
+		};
+	};
+
+	IDB.onsuccess = function (e) {
+               setInterval(function() {
+			var db = e.target.result;
+			var timeStamp = new Date().getTime();
+			var thisTab = {
+				tab: tabId,
+				date: timeStamp
+			};
+			var dbTab = db.transaction("tabs", "readwrite").objectStore("tabs").get(tabId);
+			dbTab.onsuccess = function (e) {
+				db.transaction("tabs", "readwrite").objectStore("tabs").put(thisTab);
+			};
+			dbTab.onerror = function (e) {
+				db.transaction("tabs", "readwrite").objectStore("tabs").add(thisTab);
+			};
+		}, 5000);
+	};
+};
+
+if (window.top == window.self) {
+	var tabId = uuidv4();
+	trackTabs(tabId);
+}
+
+document.addEventListener("DOMContentLoaded", function () {
+	if (window.top == window.self && ('indexedDB' in window)) {
+		var idb = indexedDB.open('tabUsage', 1);
+
+		idb.onerror = function (e) {
+			console.log(e);
+		};
+
+		idb.onsuccess = function (e) {
+			var db = e.target.result;
+			var clearRequest = db.transaction("tabs", "readwrite").objectStore("tabs").clear();
+			clearRequest.onsuccess = function (e) {
+                               setTimeout(function() {
+					var count = db.transaction("tabs", "readwrite").objectStore("tabs").count();
+					count.onsuccess = function (e) {
+						var thisCount = e.target.result;
+						var lastCountRequest = db.transaction("tabs-info", "readwrite").objectStore("tabs-info").get("lastCount");
+						lastCountRequest.onsuccess = function (e) {
+							var lastObject = e.target.result;
+							var lastCount = lastObject.value;
+							if (thisCount != lastCount) {
+								var xhr = new XMLHttpRequest();
+								xhr.open('GET', '/api/tabinfo/' + (thisCount > lastCount ? 'increase' : 'decrease') + '/' + thisCount);
+								xhr.send();
+							}
+							db.transaction("tabs-info", "readwrite").objectStore("tabs-info").put({ property: "lastCount", value: count.result });
+						};
+					};
+				}, 10000);
+			};
+		};
+	}
+});
+
 function inIframe () {
 	try {
 		return window.self !== window.top;
