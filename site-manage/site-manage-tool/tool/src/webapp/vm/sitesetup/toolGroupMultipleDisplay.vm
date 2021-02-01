@@ -131,6 +131,7 @@
                                                 #set($prevTitle=$tlang.getString("tool.oldtitle.${toolId}", ""))
                                                 #if (!$prevTitle.isEmpty())
                                                     <span>(formerly $prevTitle)</span>
+                                                #end
                                             </div>
                                             <div class="toolListDesc textPanelFooter specialLink" id="sakai.home.desc">
                                                 $tlang.getString("feat.forv")
