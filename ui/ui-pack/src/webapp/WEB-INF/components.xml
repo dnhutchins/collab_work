@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+Copyright ©2016 Kaltura, Inc.
+
+-->
+<beans xmlns="http://www.springframework.org/schema/beans"
+       xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xsi:schemaLocation="http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans.xsd">
+
+    <bean id="searchAddSearchJobParent" class="org.sakaiproject.uijob.AddSearchJob" abstract="true">
+        <property name="sessionManager" ref="org.sakaiproject.tool.api.SessionManager" />
+        <property name="siteService" ref="org.sakaiproject.site.api.SiteService" />
+        <property name="toolManager" ref="org.sakaiproject.tool.api.ToolManager" />
+        <property name="emailService" ref="org.sakaiproject.email.api.EmailService" />
+        <property name="userDirectoryService" ref="org.sakaiproject.user.api.UserDirectoryService" />
+        <property name="adminEmail" value="${jobs.admin.email}" />
+    </bean>
+
+    <bean id="searchAddSearchJob" parent="searchAddSearchJobParent"/>
+
+    <bean id="searchAddToolJobWrapper" class="org.sakaiproject.component.app.scheduler.jobs.SpringJobBeanWrapper" init-method="init">
+        <property name="beanId" value="searchAddSearchJob" />
+        <property name="jobName" value="Search Add Search to Home Sites Job" />
+        <property name="schedulerManager">
+            <ref bean="org.sakaiproject.api.app.scheduler.SchedulerManager" />
+        </property>
+    </bean>
+
+</beans>
