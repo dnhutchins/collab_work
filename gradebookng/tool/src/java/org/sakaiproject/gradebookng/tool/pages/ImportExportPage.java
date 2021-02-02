@@ -22,6 +22,7 @@ import org.apache.wicket.markup.head.IHeaderResponse;
 import org.apache.wicket.markup.head.JavaScriptHeaderItem;
 import org.apache.wicket.markup.html.WebMarkupContainer;
 import org.sakaiproject.gradebookng.tool.component.GbFeedbackPanel;
+import org.sakaiproject.gradebookng.tool.model.GbModalWindow;
 import org.sakaiproject.gradebookng.tool.panels.importExport.GradeImportUploadStep;
 import org.sakaiproject.portal.util.PortalUtils;
 
@@ -57,6 +58,8 @@ public class ImportExportPage extends BasePage {
           new GbFeedbackPanel("errorFeedbackPanel")
               .setFilter(new ExactLevelFeedbackMessageFilter(FeedbackMessage.ERROR));
 
+  GbModalWindow exportFinalGradesWindow;
+
   public ImportExportPage() {
 
     defaultRoleChecksForInstructorOnlyPage();
@@ -66,7 +69,11 @@ public class ImportExportPage extends BasePage {
     container = new WebMarkupContainer("gradebookImportExportContainer");
     container.setOutputMarkupId(true);
     container.add(new GradeImportUploadStep("wizard"));
+
     add(container);
+
+    this.exportFinalGradesWindow = new GbModalWindow("exportFinalGradesWindow");
+    add(this.exportFinalGradesWindow);
 
     // hide BasePage's feedback panel and use the error/nonError filtered feedback panels
     feedbackPanel.setVisibilityAllowed(false);
@@ -104,5 +111,14 @@ public class ImportExportPage extends BasePage {
   public void updateFeedback(AjaxRequestTarget target) {
     target.add(nonErrorFeedbackPanel);
     target.add(errorFeedbackPanel);
+  }
+
+  /**
+   * Getters for panels to get at modal windows
+   *
+   * @return
+   */
+  public GbModalWindow getExportFinalGradesWindow() {
+    return this.exportFinalGradesWindow;
   }
 }

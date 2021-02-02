@@ -63,6 +63,7 @@ import org.sakaiproject.exception.PermissionException;
 import org.sakaiproject.gradebookng.business.exception.GbAccessDeniedException;
 import org.sakaiproject.gradebookng.business.exception.GbException;
 import org.sakaiproject.gradebookng.business.importExport.CommentValidator;
+import org.sakaiproject.gradebookng.business.model.FinalGradeExportStatus;
 import org.sakaiproject.gradebookng.business.model.GbCourseGrade;
 import org.sakaiproject.gradebookng.business.model.GbCourseGradeOverride;
 import org.sakaiproject.gradebookng.business.model.GbGradeCell;
@@ -100,6 +101,7 @@ import org.sakaiproject.service.gradebook.shared.GradingType;
 import org.sakaiproject.service.gradebook.shared.InvalidGradeException;
 import org.sakaiproject.service.gradebook.shared.PermissionDefinition;
 import org.sakaiproject.service.gradebook.shared.SortType;
+import org.sakaiproject.service.gradebook.shared.sisExportRecord;
 import org.sakaiproject.site.api.Group;
 import org.sakaiproject.site.api.Site;
 import org.sakaiproject.site.api.SiteService;
@@ -3362,7 +3364,7 @@ public class GradebookNgBusinessService {
         return rosterEid;
       }
       String formattedEid = parts[0] + "_" + parts[4];
-      if (isWaitlistRoster(rosterEid)) { // waitlist section
+      if (rosterEid.contains("_wl")) { // waitlist section
         formattedEid += "_WL";
       }
       return formattedEid;
@@ -3370,12 +3372,29 @@ public class GradebookNgBusinessService {
   }
 
   /**
-   * check if a given roster is a waitlist (no final grades for them)
+   * check if a given roster is graded (only graded rosters are exported to SIS)
    *
    * @return boolean
    */
-  private boolean isWaitlistRoster(final String rosterEid) {
-    return rosterEid.contains("_wl");
+  // check if a given roster is graded (only graded rosters are exported to SIS)
+  public boolean isGradedRoster(final String rosterEid) {
+    try {
+      // graded/non-graded/waitlist status is stored in the section "status" field (UVa specific)
+      if (this.courseManagementService
+          .getSection(rosterEid)
+          .getStatus()
+          .equalsIgnoreCase("graded")) {
+        return true;
+      }
+    } catch (Exception e) {
+      log.error(
+          "caught exception while looking up graded/non-graded section status for "
+              + rosterEid
+              + ": "
+              + e.getMessage());
+    }
+
+    return false;
   }
 
   /**
@@ -3389,9 +3408,12 @@ public class GradebookNgBusinessService {
     Set<String> providerIds = this.authzGroupService.getProviderIds("/site/" + getCurrentSiteId());
     for (String providerId : providerIds) {
       try {
-        String rosterEid = this.courseManagementService.getSection(providerId).getEid();
-        if (!rosterEids.contains(rosterEid)) {
-          rosterEids.add(rosterEid);
+        final Section section = this.courseManagementService.getSection(providerId);
+        if (section != null) {
+          final String rosterEid = section.getEid();
+          if (!rosterEids.contains(rosterEid) && section.getEnrollmentSet() != null) {
+            rosterEids.add(rosterEid);
+          }
         }
       } catch (NullPointerException npe) {
         log.warn(
@@ -3581,6 +3603,150 @@ public class GradebookNgBusinessService {
     }
 
     return cgOverrideList;
+  }
+
+  // UVa export final grades to SIS
+  private String formatSisExportFilename(final String rosterEid) {
+    String[] parts = rosterEid.split("_");
+    return parts[0] + "_" + parts[4];
+  }
+
+  // check that current user has permission to export grades for site/gradebook
+  public boolean currentUserFinalExportPermission() {
+    return this.currentUserFinalExportPermission(getRosterEids());
+  }
+
+  // check that current user has permission to export grades for the given roster
+  public boolean currentUserFinalExportPermission(final String rosterEid) {
+    List<String> oneRoster = new ArrayList();
+    oneRoster.add(rosterEid);
+    return this.currentUserFinalExportPermission(oneRoster);
+  }
+
+  // check that current user has permission to export grades on at least one of a list of rosters
+  private boolean currentUserFinalExportPermission(List<String> rosterEids) {
+    // to-do: move to properties?
+    final List allowedStatuses = new ArrayList();
+    allowedStatuses.add("grade");
+    allowedStatuses.add("approve");
+    allowedStatuses.add("post");
+
+    // cm lookup uses EID not system ID
+    final String currentUser = this.getCurrentUser().getDisplayId();
+
+    for (String rosterEid : rosterEids) {
+      try {
+        Section cmSection = this.courseManagementService.getSection(rosterEid);
+        String esetEid = cmSection.getEnrollmentSet().getEid();
+        //    this.courseManagementService.getSection(providerId).getEnrollmentSet().getEid();
+
+        if (rosterEids.contains(rosterEid)) {
+          // found this eset's section, check permission
+          Set<Membership> cmSectionMembers =
+              this.courseManagementService.getSectionMemberships(cmSection.getEid());
+
+          for (Membership cmSectionMember : cmSectionMembers) {
+            // find current user
+            if (cmSectionMember.getUserId().equalsIgnoreCase(currentUser)) {
+
+              String memberStatus = cmSectionMember.getStatus();
+
+              if (allowedStatuses.contains(memberStatus.toLowerCase())) {
+                // found permission!
+                return true;
+              }
+            }
+          } // for each member
+        } // if section matches eset
+
+      } catch (Exception e) {
+        // lookup error, could be NPE or LazyLoad
+        log.warn("cm lookup error " + e.getMessage());
+        continue;
+      }
+    }
+
+    // if we get here, no permission found
+    return false;
+
+    /*
+    // POSSIBLE ALTERNATE APPROACH:
+    //  loop thru rosters, getting course offering then sections
+    //  means one extra loop, but since our esets/sections are 1-to-1, this 'loop' would only have one iteration, and wouldn't have to loop through site provided sections, which can be large or small
+    //  tried this first, but ran into lazy loading exceptions with cm objects
+    */
+  }
+
+  public FinalGradeExportStatus exportToSis(
+      final String rosterEid, final Map<String, CourseGrade> courseGradeMap) {
+    final FinalGradeExportStatus exportStatus = new FinalGradeExportStatus(false, false);
+
+    // don't export non-graded
+    if (!isGradedRoster(rosterEid)) {
+      return exportStatus;
+    }
+
+    // don't export w/out permission
+    if (!currentUserFinalExportPermission(rosterEid)) {
+      return exportStatus;
+    }
+
+    final String exportFilename = formatSisExportFilename(rosterEid);
+    final List<sisExportRecord> exportRecords = new ArrayList<sisExportRecord>();
+
+    try {
+      final Set<Enrollment> enrollments =
+          this.courseManagementService.getEnrollments(
+              this.courseManagementService.getSection(rosterEid).getEnrollmentSet().getEid());
+
+      for (Enrollment enrollment : enrollments) {
+        if (!enrollment.isDropped()) {
+          final String studentEid = enrollment.getUserId();
+          final GbUser studentUser = this.getUserByEid(studentEid);
+          final String studentUid = studentUser.getUserUuid();
+          final String scheme = enrollment.getGradingScheme();
+
+          CourseGrade courseGrade = courseGradeMap.get(studentUid);
+          if (courseGrade == null || StringUtils.isEmpty(scheme)) {
+            continue;
+          }
+
+          // get the entered grade
+          String enteredGrade = "";
+          if (StringUtils.isNotBlank(scheme)) {
+            enteredGrade = courseGrade.getEnteredGrade(scheme);
+          }
+
+          // check if override exists, else get calculated grade
+          String submitGrade;
+          if (StringUtils.isNotBlank(enteredGrade)) {
+            submitGrade = enteredGrade;
+          } else {
+            if (courseGrade.getCalculatedGrade() != null) {
+              submitGrade = courseGrade.getMappedGrade(scheme);
+            } else {
+              submitGrade = null;
+            }
+          }
+
+          if (submitGrade != null)
+            exportRecords.add(
+                new sisExportRecord(studentUser.getDisplayName(), submitGrade, studentEid));
+        }
+      }
+    } catch (Exception e) {
+      log.warn(
+          "caught cm lookup error while exporting roster " + rosterEid + ": " + e.getMessage());
+      exportStatus.setError(true);
+    }
+
+    if (exportRecords.size() > 0) {
+      final boolean success = this.gradebookService.relayToSis(exportFilename, exportRecords);
+      exportStatus.setSuccess(success);
+      if (!success) exportStatus.setError(true); // returns false if exception caught
+    }
+
+    return exportStatus;
   }
 
   /**

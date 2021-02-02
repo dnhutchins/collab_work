@@ -925,4 +925,6 @@ public interface GradebookService {
    * @return set of changes made
    */
   List getGradingEvents(final List<Long> assignmentIds, final Date since);
+
+  public boolean relayToSis(final String filename, final List exportRecords);
 }

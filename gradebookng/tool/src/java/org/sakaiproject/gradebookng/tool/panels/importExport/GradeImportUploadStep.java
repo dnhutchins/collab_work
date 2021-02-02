@@ -20,8 +20,11 @@ import org.apache.commons.lang3.StringUtils;
 import org.apache.poi.openxml4j.exceptions.InvalidFormatException;
 import org.apache.wicket.Component;
 import org.apache.wicket.ajax.AjaxRequestTarget;
+import org.apache.wicket.ajax.attributes.AjaxCallListener;
+import org.apache.wicket.ajax.attributes.AjaxRequestAttributes;
 import org.apache.wicket.ajax.form.AjaxFormSubmitBehavior;
 import org.apache.wicket.ajax.markup.html.form.AjaxButton;
+import org.apache.wicket.extensions.ajax.markup.html.IndicatingAjaxButton;
 import org.apache.wicket.markup.html.WebMarkupContainer;
 import org.apache.wicket.markup.html.form.Form;
 import org.apache.wicket.markup.html.form.upload.FileUpload;
@@ -32,6 +35,7 @@ import org.sakaiproject.component.cover.ComponentManager;
 import org.sakaiproject.gradebookng.business.exception.GbImportExportInvalidFileTypeException;
 import org.sakaiproject.gradebookng.business.model.ImportedSpreadsheetWrapper;
 import org.sakaiproject.gradebookng.business.util.ImportGradesHelper;
+import org.sakaiproject.gradebookng.tool.model.GbModalWindow;
 import org.sakaiproject.gradebookng.tool.model.ImportWizardModel;
 import org.sakaiproject.gradebookng.tool.pages.GradebookPage;
 import org.sakaiproject.gradebookng.tool.pages.ImportExportPage;
@@ -55,8 +59,52 @@ public class GradeImportUploadStep extends BasePanel {
   public void onInitialize() {
     super.onInitialize();
 
+    ImportExportPage importExportPage = (ImportExportPage) getPage();
+
     add(new ExportPanel("export"));
     add(new UploadForm("form"));
+
+    // optionally show legend
+    final WebMarkupContainer finalExportSection =
+        new WebMarkupContainer("final-export-section") {
+          @Override
+          public boolean isVisible() {
+            return (businessService.currentUserFinalExportPermission());
+          }
+        };
+
+    // final grade export form
+    final Form finalExportForm = new Form("final-export-form");
+    finalExportForm.setOutputMarkupId(true).setOutputMarkupPlaceholderTag(true);
+    IndicatingAjaxButton finalExportButton =
+        new IndicatingAjaxButton("exportfinalgrades") {
+          private static final long serialVersionUID = 1L;
+
+          @Override
+          public void onSubmit(final AjaxRequestTarget target, final Form<?> form) {
+            final GbModalWindow window = importExportPage.getExportFinalGradesWindow();
+            window.setContent(new ExportFinalGradesPanel(window.getContentId(), window));
+            window.showUnloadConfirmation(false);
+            window.show(target);
+          }
+
+          @Override
+          protected void updateAjaxAttributes(AjaxRequestAttributes attributes) {
+            super.updateAjaxAttributes(attributes);
+            attributes
+                .getAjaxCallListeners()
+                .add(
+                    new AjaxCallListener()
+                        .onBefore("$('#" + getMarkupId() + "').prop('disabled',true);")
+                        .onComplete("$('#" + getMarkupId() + "').prop('disabled',false);"));
+          }
+        };
+    finalExportButton.setDefaultFormProcessing(false);
+    finalExportForm.add(finalExportButton);
+
+    finalExportSection.add(finalExportForm);
+
+    add(finalExportSection);
   }
 
   /*
