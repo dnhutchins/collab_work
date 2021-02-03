@@ -352,6 +352,16 @@ public class AssessmentBean implements Serializable {
     return result;
   }
 
+  public boolean getAllExportable2MarkupText() {
+    AssessmentService assessmentService = new AssessmentService();
+    boolean result = false;
+    if (assessmentId != null) {
+      AssessmentFacade assessment = assessmentService.getAssessment(assessmentId);
+      result = assessmentService.isAllExportable(assessment);
+    }
+    return result;
+  }
+
   public boolean isShowAllowStudentUpdateCb() {
     return showAllowStudentUpdateCb;
   }

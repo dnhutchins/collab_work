@@ -96,7 +96,7 @@ function getSelectedType(qtiUrl, cpUrl, emtUrl, e2mt){
      <t:selectOneRadio id="exportType" layout="spread" value="1">
        <f:selectItem itemLabel="#{authorImportExport.qti12}" itemValue="1"/>
        <f:selectItem itemLabel="#{authorImportExport.content_packaging}" itemValue="2"/>
-       <f:selectItem itemLabel="#{authorImportExport.markup_text}" itemValue="3"/>
+       <f:selectItem itemLabel="#{authorImportExport.markup_text}" itemValue="3" itemDisabled="#{!assessmentBean.exportable2MarkupText}"/>
      </t:selectOneRadio>
      <h:panelGrid>
      	<t:radio renderLogicalId="true" for="exportType" index="0" />
@@ -116,7 +116,7 @@ function getSelectedType(qtiUrl, cpUrl, emtUrl, e2mt){
      <h:commandButton value="#{authorImportExport.export}" type="submit"
        style="act" onclick="getSelectedType( '/portal/tool/#{requestScope['sakai.tool.placement.id']}/jsf/qti/exportAssessment.faces?exportAssessmentId=#{assessmentBean.assessmentId}',
        '/samigo-app/servlet/DownloadCP?&assessmentId=#{assessmentBean.assessmentId}', 
-       '/samigo-app/servlet/ExportMarkupText?&assessmentId=#{assessmentBean.assessmentId}', '#{!assessmentBean.exportable2MarkupText}'); return false;" />
+       '/samigo-app/servlet/ExportMarkupText?&assessmentId=#{assessmentBean.assessmentId}', '#{!assessmentBean.allExportable2MarkupText}'); return false;" />
      <%-- immediate=true bypasses the valueChangeListener --%>
      <h:commandButton value="#{commonMessages.cancel_action}" type="submit"
        style="act" action="author" immediate="true"/>
