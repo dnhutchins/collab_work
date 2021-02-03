@@ -123,7 +123,8 @@
                 <module>web</module>
                 <module>webcomponents</module>
                 <module>webjars</module>
-                <module>webservices</module>
+		<module>webservices</module>
+		<module>ui</module>
             </modules>
         </profile>
         <profile>
