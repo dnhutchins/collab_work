@@ -164,9 +164,9 @@
 									#end
 									## UVa remove header line, add course description to checkbox line
 									#if ($siteInfoHideRosterListHeaderLines)
-										<label for="course$courseNumber">$formattedText.escapeHtml($sectionObject.title) $!courseObject.description ($sectionObject.eid) $!sectionObject.getCategoryDescription()</label>
+										<label for="course$courseNumber">$formattedText.escapeHtml($sectionObject.title) $!courseObject.description ($sectionObject.eid) $!sectionObject.getStatusDescription()</label>
 									#else
-										<label for="course$courseNumber" title="$sectionObject.eid"><span class="hidden-accessible">$formattedText.escapeHtml($sectionObject.title) ($sectionObject.eid)</span> $!sectionObject.getCategoryDescription()</label>
+										<label for="course$courseNumber" title="$sectionObject.eid"><span class="hidden-accessible">$formattedText.escapeHtml($sectionObject.title) ($sectionObject.eid)</span> $!sectionObject.getStatusDescription()</label>
 									#end
 									#if ($!sectionObject.attached)
 										<span class="instruction">($tlang.getString("nscourse.site_exists") <a href="#" onclick="javascript:enableCheckBox($!courseNumber)">$tlang.getString("nscourse.select_anyways")</a>)</span>
@@ -188,7 +188,7 @@
 												checked="checked"
 											#end 
 										/>
-                                        <label for="courseDesc$courseNumber" class="skip">$tlang.getString("useOfficialDescription"): $formattedText.escapeHtml($sectionObject.title) ($sectionObject.eid) $!sectionObject.getCategoryDescription()</label>
+                                        <label for="courseDesc$courseNumber" class="skip">$tlang.getString("useOfficialDescription"): $formattedText.escapeHtml($sectionObject.title) ($sectionObject.eid) $!sectionObject.getStatusDescription()</label>
 									#end
 								</td>
 								#end ## !$siteInfoHideUseOfficialDescription

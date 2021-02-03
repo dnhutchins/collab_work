@@ -8064,7 +8064,7 @@ public class SiteAction extends PagedResourceActionII {
     for (int i = 0; i < cmRequestedSections.size(); i++) {
       SectionObject so = (SectionObject) cmRequestedSections.get(i);
 
-      buf.append(so.getTitle() + "(" + so.getEid() + ")" + so.getCategory() + "\n");
+      buf.append(so.getTitle() + "(" + so.getEid() + ")" + so.getStatus() + "\n");
     }
     return buf.toString();
   }
@@ -14679,7 +14679,11 @@ public class SiteAction extends PagedResourceActionII {
 
     public String category;
 
+    public String status;
+
     public String categoryDescription;
+
+    public String statusDescription;
 
     public boolean isLecture;
 
@@ -14694,6 +14698,7 @@ public class SiteAction extends PagedResourceActionII {
       this.eid = section.getEid();
       this.title = section.getTitle();
       this.category = section.getCategory();
+      this.status = section.getStatus();
       List<String> authorizers = new ArrayList<String>();
       if (section.getEnrollmentSet() != null) {
         Set<String> instructorset = section.getEnrollmentSet().getOfficialInstructors();
@@ -14705,6 +14710,7 @@ public class SiteAction extends PagedResourceActionII {
       }
       this.authorizer = authorizers;
       this.categoryDescription = cms.getSectionCategoryDescription(section.getCategory());
+      this.statusDescription = cms.getSectionCategoryDescription(section.getStatus());
       if ("01.lct".equals(section.getCategory())) {
         this.isLecture = true;
       } else {
@@ -14735,8 +14741,16 @@ public class SiteAction extends PagedResourceActionII {
       return category;
     }
 
+    public String getStatus() {
+      return status;
+    }
+
     public String getCategoryDescription() {
       return categoryDescription;
+    }
+
+    public String getStatusDescription() {
+      return statusDescription;
     }
 
     public boolean getIsLecture() {
