@@ -481,7 +481,14 @@ public class DeliveryActionListener implements ActionListener {
                 ((HttpServletRequest)
                         FacesContext.getCurrentInstance().getExternalContext().getRequest())
                     .getRemoteAddr();
-            eventLogData.setIpAddress(thisIp);
+            if (eventLogData.getIpAddress() == null || eventLogData.getIpAddress().equals("")) {
+              eventLogData.setIpAddress(thisIp);
+            } else {
+              List<String> result = Arrays.asList(eventLogData.getIpAddress().split("\\s*,\\s*"));
+              if (!result.contains(thisIp)) {
+                eventLogData.setIpAddress(eventLogData.getIpAddress() + ", " + thisIp);
+              }
+            }
 
             eventLogFacade.setData(eventLogData);
             eventService.saveOrUpdateEventLog(eventLogFacade);
@@ -577,6 +584,30 @@ public class DeliveryActionListener implements ActionListener {
                     true,
                     NotificationService.NOTI_REQUIRED);
             eventTrackingService.post(event);
+
+            // Update event log IP if log already exists (it should)
+            EventLogService eventService = new EventLogService();
+            EventLogFacade eventLogFacade = new EventLogFacade();
+            EventLogData eventLogData = null;
+            List<EventLogData> eventLogDataList =
+                eventService.getEventLogData(delivery.getAssessmentGradingId());
+            if (eventLogDataList != null && eventLogDataList.size() > 0) {
+              eventLogData = (EventLogData) eventLogDataList.get(0);
+              String thisIp =
+                  ((javax.servlet.http.HttpServletRequest)
+                          FacesContext.getCurrentInstance().getExternalContext().getRequest())
+                      .getRemoteAddr();
+              if (eventLogData.getIpAddress() == null || eventLogData.getIpAddress().equals("")) {
+                eventLogData.setIpAddress(thisIp);
+              } else {
+                List<String> result = Arrays.asList(eventLogData.getIpAddress().split("\\s*,\\s*"));
+                if (!result.contains(thisIp)) {
+                  eventLogData.setIpAddress(eventLogData.getIpAddress() + ", " + thisIp);
+                }
+              }
+              eventLogFacade.setData(eventLogData);
+              eventService.saveOrUpdateEventLog(eventLogFacade);
+            }
           }
 
           // extend session time out
@@ -662,7 +693,14 @@ public class DeliveryActionListener implements ActionListener {
       String thisIp =
           ((HttpServletRequest) FacesContext.getCurrentInstance().getExternalContext().getRequest())
               .getRemoteAddr();
-      eventLogData.setIpAddress(thisIp);
+      if (eventLogData.getIpAddress() == null || eventLogData.getIpAddress().equals("")) {
+        eventLogData.setIpAddress(thisIp);
+      } else {
+        List<String> result = Arrays.asList(eventLogData.getIpAddress().split("\\s*,\\s*"));
+        if (!result.contains(thisIp)) {
+          eventLogData.setIpAddress(eventLogData.getIpAddress() + ", " + thisIp);
+        }
+      }
 
       eventLogFacade.setData(eventLogData);
       eventService.saveOrUpdateEventLog(eventLogFacade);

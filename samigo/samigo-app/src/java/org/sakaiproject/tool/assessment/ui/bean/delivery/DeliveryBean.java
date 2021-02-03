@@ -738,7 +738,14 @@ public class DeliveryBean implements Serializable {
             ((HttpServletRequest)
                     FacesContext.getCurrentInstance().getExternalContext().getRequest())
                 .getRemoteAddr();
-        eventLogData.setIpAddress(thisIp);
+        if (eventLogData.getIpAddress() == null || eventLogData.getIpAddress().equals("")) {
+          eventLogData.setIpAddress(thisIp);
+        } else {
+          List<String> result = Arrays.asList(eventLogData.getIpAddress().split("\\s*,\\s*"));
+          if (!result.contains(thisIp)) {
+            eventLogData.setIpAddress(eventLogData.getIpAddress() + ", " + thisIp);
+          }
+        }
 
         eventLogFacade.setData(eventLogData);
         eventService.saveOrUpdateEventLog(eventLogFacade);
@@ -779,7 +786,14 @@ public class DeliveryBean implements Serializable {
             ((HttpServletRequest)
                     FacesContext.getCurrentInstance().getExternalContext().getRequest())
                 .getRemoteAddr();
-        eventLogData.setIpAddress(thisIp);
+        if (eventLogData.getIpAddress() == null || eventLogData.getIpAddress().equals("")) {
+          eventLogData.setIpAddress(thisIp);
+        } else {
+          List<String> result = Arrays.asList(eventLogData.getIpAddress().split("\\s*,\\s*"));
+          if (!result.contains(thisIp)) {
+            eventLogData.setIpAddress(eventLogData.getIpAddress() + ", " + thisIp);
+          }
+        }
 
         eventLogFacade.setData(eventLogData);
         eventService.saveOrUpdateEventLog(eventLogFacade);
@@ -1341,7 +1355,14 @@ public class DeliveryBean implements Serializable {
       String thisIp =
           ((HttpServletRequest) FacesContext.getCurrentInstance().getExternalContext().getRequest())
               .getRemoteAddr();
-      eventLogData.setIpAddress(thisIp);
+      if (eventLogData.getIpAddress() == null || eventLogData.getIpAddress().equals("")) {
+        eventLogData.setIpAddress(thisIp);
+      } else {
+        List<String> result = Arrays.asList(eventLogData.getIpAddress().split("\\s*,\\s*"));
+        if (!result.contains(thisIp)) {
+          eventLogData.setIpAddress(eventLogData.getIpAddress() + ", " + thisIp);
+        }
+      }
 
       eventLogFacade.setData(eventLogData);
       eventService.saveOrUpdateEventLog(eventLogFacade);
@@ -1415,7 +1436,14 @@ public class DeliveryBean implements Serializable {
     String thisIp =
         ((HttpServletRequest) FacesContext.getCurrentInstance().getExternalContext().getRequest())
             .getRemoteAddr();
-    eventLogData.setIpAddress(thisIp);
+    if (eventLogData.getIpAddress() == null || eventLogData.getIpAddress().equals("")) {
+      eventLogData.setIpAddress(thisIp);
+    } else {
+      List<String> result = Arrays.asList(eventLogData.getIpAddress().split("\\s*,\\s*"));
+      if (!result.contains(thisIp)) {
+        eventLogData.setIpAddress(eventLogData.getIpAddress() + ", " + thisIp);
+      }
+    }
 
     eventLogFacade.setData(eventLogData);
     eventService.saveOrUpdateEventLog(eventLogFacade);

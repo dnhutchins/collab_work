@@ -18,6 +18,7 @@
  */
 package org.sakaiproject.tool.assessment.ui.listener.delivery;
 
+import java.util.Arrays;
 import java.util.Date;
 import java.util.List;
 import java.util.Map;
@@ -199,7 +200,14 @@ public class LinearAccessDeliveryActionListener extends DeliveryActionListener
           ((javax.servlet.http.HttpServletRequest)
                   FacesContext.getCurrentInstance().getExternalContext().getRequest())
               .getRemoteAddr();
-      eventLogData.setIpAddress(thisIp);
+      if (eventLogData.getIpAddress() == null || eventLogData.getIpAddress().equals("")) {
+        eventLogData.setIpAddress(thisIp);
+      } else {
+        List<String> result = Arrays.asList(eventLogData.getIpAddress().split("\\s*,\\s*"));
+        if (!result.contains(thisIp)) {
+          eventLogData.setIpAddress(eventLogData.getIpAddress() + ", " + thisIp);
+        }
+      }
 
       eventLogFacade.setData(eventLogData);
       eventService.saveOrUpdateEventLog(eventLogFacade);
