@@ -83,7 +83,6 @@ public class ImportGradesHelper {
 
   // column positions we care about. 0 is first column.
   public static final int USER_ID_POS = 0;
-  public static final int USER_NAME_POS = 1;
 
   // patterns for detecting column headers and their types
   static final Pattern ASSIGNMENT_PATTERN =
@@ -338,12 +337,10 @@ public class ImportGradesHelper {
           if (user != null) {
             row.setStudentUuid(user.getUserUuid());
             row.setStudentEid(user.getDisplayId());
+            row.setStudentName(user.getDisplayName());
           } else {
             row.setStudentEid(lineVal);
           }
-          break;
-        case USER_NAME:
-          row.setStudentName(StringUtils.trimToEmpty(lineVal));
           break;
         case GB_ITEM_WITH_POINTS:
           // fall into next case (same impl)
@@ -1000,9 +997,6 @@ public class ImportGradesHelper {
       if (i == USER_ID_POS) {
         column = new ImportedColumn();
         column.setType(ImportedColumn.Type.USER_ID);
-      } else if (i == USER_NAME_POS) {
-        column = new ImportedColumn();
-        column.setType(ImportedColumn.Type.USER_NAME);
       } else {
         column = parseHeaderToColumn(StringUtils.trimToNull(line[i]), headingReport);
       }

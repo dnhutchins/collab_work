@@ -232,9 +232,9 @@ public class GradeItemImportOmissionsPanel extends Panel {
           protected void populateItem(final ListItem<GbUser> item) {
             final GbUser user = item.getModelObject();
             String userDisplay = user.getDisplayId();
-            String displayName = user.getDisplayName().trim();
+            String displayName = user.getDisplayName();
             if (StringUtils.isNotBlank(displayName)) {
-              userDisplay += " (" + displayName + ")";
+              userDisplay += " (" + displayName.trim() + ")";
             }
             item.add(new Label("unknownUser", userDisplay));
           }

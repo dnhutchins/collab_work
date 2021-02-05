@@ -349,7 +349,10 @@ public class ExportPanel extends BasePanel {
           header.add(getString("importExport.export.csv.headers.studentId"));
         }
         if (!isCustomExport || this.includeStudentName) {
-          header.add(getString("importExport.export.csv.headers.studentName"));
+          header.add(
+              String.format(
+                  "%s%s",
+                  IGNORE_COLUMN_PREFIX, getString("importExport.export.csv.headers.studentName")));
         }
         if (isCustomExport && this.includeStudentDisplayId) {
           header.add(
