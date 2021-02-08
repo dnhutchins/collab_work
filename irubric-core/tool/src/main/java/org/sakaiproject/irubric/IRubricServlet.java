@@ -98,9 +98,6 @@ public class IRubricServlet extends HttpServlet {
     iRubricService = (IRubricService) ComponentManager.get(IRUBRIC_SERVICE);
     authzService = (Authz) ComponentManager.get("org_sakaiproject_tool_gradebook_facades_Authz");
     authnService = (Authn) ComponentManager.get("org_sakaiproject_tool_gradebook_facades_Authn");
-    // contextMgm =
-    //    (ContextManagement)
-    //        ComponentManager.get("org_sakaiproject_tool_gradebook_facades_ContextManagement");
     sessionManager =
         (SessionManager) ComponentManager.get("org.sakaiproject.tool.api.SessionManager");
     toolManager = (ToolManager) ComponentManager.get("org.sakaiproject.tool.api.ToolManage");
@@ -170,7 +167,7 @@ public class IRubricServlet extends HttpServlet {
     if (!cmd.equals(CMD_GET_ATTACHED_RUBRIC)) {
       if (gradebookUid == null) {
         authnService.setAuthnContext(request);
-        // gradebookUid = contextMgm.getGradebookUid(request);
+        gradebookUid = getCurrentSiteId();
       }
 
       String rosterStudentId = request.getParameter("rosterStudentId");

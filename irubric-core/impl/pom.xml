@@ -42,14 +42,14 @@
         </dependency>
 
         <dependency>
-          <groupId>org.hibernate</groupId>
-          <artifactId>hibernate</artifactId>
-          <version>3.2.6.ga</version>
+          <groupId>${sakai.hibernate.groupId}</groupId>
+          <artifactId>${sakai.hibernate.artifactId}</artifactId>
+          <version>${sakai.hibernate.version}</version>
         </dependency>
         <dependency>
-          <groupId>org.springframework</groupId>
-          <artifactId>spring</artifactId>
-          <version>2.5.6.SEC03</version>
+          <groupId>${sakai.spring.groupId}</groupId>
+          <artifactId>spring-orm</artifactId>
+          <version>${sakai.spring.version}</version>
         </dependency>
 
         <dependency>

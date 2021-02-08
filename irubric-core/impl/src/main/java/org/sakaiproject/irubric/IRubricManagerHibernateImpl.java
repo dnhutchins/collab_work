@@ -1,18 +1,16 @@
 package org.sakaiproject.irubric;
 
-import java.sql.SQLException;
 import java.util.*;
 import java.util.Map.Entry;
-import org.hibernate.Hibernate;
-import org.hibernate.HibernateException;
 import org.hibernate.Query;
 import org.hibernate.Session;
+import org.hibernate.type.StringType;
 import org.sakaiproject.irubric.model.GradableObjectRubric;
 import org.sakaiproject.irubric.model.IRubricManager;
 import org.sakaiproject.service.gradebook.shared.Assignment;
 import org.sakaiproject.service.gradebook.shared.GradebookService;
-import org.springframework.orm.hibernate3.HibernateCallback;
-import org.springframework.orm.hibernate3.support.HibernateDaoSupport;
+import org.springframework.orm.hibernate4.HibernateCallback;
+import org.springframework.orm.hibernate4.support.HibernateDaoSupport;
 
 /** Manages Rubric persistence via hibernate. */
 public class IRubricManagerHibernateImpl extends HibernateDaoSupport implements IRubricManager {
@@ -33,17 +31,16 @@ public class IRubricManagerHibernateImpl extends HibernateDaoSupport implements 
    */
   public void updateGradableObjectRubric(final GradableObjectRubric gradableObjectRubric) {
     HibernateCallback hc =
-        new HibernateCallback() {
-          public Object doInHibernate(Session session) throws HibernateException {
-            session.evict(gradableObjectRubric);
-            if (gradableObjectRubric.getiRubricId() == null) {
-              session.delete(gradableObjectRubric);
-            } else {
-              session.saveOrUpdate(gradableObjectRubric);
-            }
-            return null;
-          }
-        };
+        (HibernateCallback)
+            (Session session) -> {
+              session.evict(gradableObjectRubric);
+              if (gradableObjectRubric.getiRubricId() == null) {
+                session.delete(gradableObjectRubric);
+              } else {
+                session.saveOrUpdate(gradableObjectRubric);
+              }
+              return null;
+            };
     getHibernateTemplate().execute(hc);
   }
 
@@ -69,22 +66,21 @@ public class IRubricManagerHibernateImpl extends HibernateDaoSupport implements 
    */
   public List getGradableObjectRubrics(final List<Long> gradableObjectIds) {
     HibernateCallback hc =
-        new HibernateCallback() {
-          public Object doInHibernate(Session session) throws HibernateException, SQLException {
-            List gradableObjectRubrics = new ArrayList();
+        (HibernateCallback)
+            (Session session) -> {
+              List gradableObjectRubrics = new ArrayList();
 
-            if (gradableObjectIds != null && !gradableObjectIds.isEmpty()) {
-              String hql =
-                  "from GradableObjectRubric as gr where (gr.gradableObjectId in (:gradableObjectIdList) and (gr.iRubricId <> null))";
-              Query query = session.createQuery(hql);
+              if (gradableObjectIds != null && !gradableObjectIds.isEmpty()) {
+                String hql =
+                    "from GradableObjectRubric as gr where (gr.gradableObjectId in (:gradableObjectIdList) and (gr.iRubricId <> null))";
+                Query query = session.createQuery(hql);
 
-              gradableObjectRubrics =
-                  queryWithParameterList(query, "gradableObjectIdList", gradableObjectIds);
-            }
+                gradableObjectRubrics =
+                    queryWithParameterList(query, "gradableObjectIdList", gradableObjectIds);
+              }
 
-            return gradableObjectRubrics;
-          }
-        };
+              return gradableObjectRubrics;
+            };
     return (List) getHibernateTemplate().execute(hc);
   }
 
@@ -159,16 +155,15 @@ public class IRubricManagerHibernateImpl extends HibernateDaoSupport implements 
   public Long getGradableObjectId(final String name, final String gradebookUid) {
 
     HibernateCallback hcbObj =
-        new HibernateCallback() {
-          public Object doInHibernate(Session session) throws HibernateException {
-            Query q =
-                session.createQuery(
-                    "select g.id from GradableObject as g where g.gradebook.uid=? and g.name = ? and g.removed=false");
-            q.setParameter(0, gradebookUid, Hibernate.STRING);
-            q.setParameter(1, name, Hibernate.STRING);
-            return q.uniqueResult();
-          }
-        };
+        (HibernateCallback)
+            (Session session) -> {
+              Query q =
+                  session.createQuery(
+                      "select g.id from GradableObject as g where g.gradebook.uid=? and g.name = ? and g.removed=false");
+              q.setParameter(0, gradebookUid, new StringType());
+              q.setParameter(1, name, new StringType());
+              return q.uniqueResult();
+            };
     Long gradeObjectId = (Long) getHibernateTemplate().execute(hcbObj);
 
     return gradeObjectId;
@@ -178,17 +173,16 @@ public class IRubricManagerHibernateImpl extends HibernateDaoSupport implements 
   public Long getGradableObjectIdByExternalId(final String name, final String gradebookUid) {
 
     HibernateCallback hcbObj =
-        new HibernateCallback() {
-          public Object doInHibernate(Session session) throws HibernateException {
-            Query q =
-                session.createQuery(
-                    "select g.id from GradableObject as g where g.gradebook.uid=? and g.externalId = ? and g.removed=false and g.externallyMaintained=true and g.externalAppName= ?");
-            q.setParameter(0, gradebookUid, Hibernate.STRING);
-            q.setParameter(1, name, Hibernate.STRING);
-            q.setParameter(2, "Assignments", Hibernate.STRING);
-            return q.uniqueResult();
-          }
-        };
+        (HibernateCallback)
+            (Session session) -> {
+              Query q =
+                  session.createQuery(
+                      "select g.id from GradableObject as g where g.gradebook.uid=? and g.externalId = ? and g.removed=false and g.externallyMaintained=true and g.externalAppName= ?");
+              q.setParameter(0, gradebookUid, new StringType());
+              q.setParameter(1, name, new StringType());
+              q.setParameter(2, "Assignments", new StringType());
+              return q.uniqueResult();
+            };
     Long gradeObjectId = (Long) getHibernateTemplate().execute(hcbObj);
 
     return gradeObjectId;
