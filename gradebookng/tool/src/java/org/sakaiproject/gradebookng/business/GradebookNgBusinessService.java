@@ -1179,8 +1179,9 @@ public class GradebookNgBusinessService {
         "buildGradeMatrixForImportExport", "putCourseGradesInMatrix", stopwatch.getTime());
 
     // ------------- Assignments -------------
-    putAssignmentsInMatrixForExport(
-        matrix, gbStudents, studentUUIDs, assignments, gradebook, currentUserUuid, role);
+    // putAssignmentsInMatrixForExport(
+    putAssignmentsAndCategoryItemsInMatrix(
+        matrix, gbStudents, studentUUIDs, assignments, gradebook, currentUserUuid, role, settings);
     stopwatch.timeWithContext(
         "buildGradeMatrixForImportExport", "putAssignmentsInMatrix", stopwatch.getTime());
 

@@ -520,9 +520,14 @@ public class ExportPanel extends BasePanel {
                         if (gradeInfo != null) {
                           if (!isCustomExport || this.includeGradeItemScores) {
                             String grade = FormatHelper.formatGradeForDisplay(gradeInfo.getGrade());
-                            line.add(
+                            grade =
                                 StringUtils.removeEnd(
-                                    grade, formattedText.getDecimalSeparator() + "0"));
+                                    grade, formattedText.getDecimalSeparator() + "0");
+                            if (gradeInfo.isDroppedFromCategoryScore())
+                              grade += " " + getString("importExport.export.csv.grade.dropped");
+                            if (gradeInfo.isExcused())
+                              grade += " " + getString("importExport.export.csv.grade.excluded");
+                            line.add(grade);
                           }
                           if (!isCustomExport || this.includeGradeItemComments) {
                             line.add(gradeInfo.getGradeComment());

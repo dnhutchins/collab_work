@@ -103,6 +103,9 @@ public class ImportGradesHelper {
 
   private static final char CSV_SEMICOLON_SEPARATOR = ';';
 
+  // filter export drop/excluded flags from score values
+  static final String[] EXPORT_SCORE_FLAGS = {"(excl)", "(drop)"};
+
   /**
    * Helper to parse the imported file into an {@link ImportedSpreadsheetWrapper} depending on its
    * type
@@ -345,6 +348,16 @@ public class ImportGradesHelper {
         case GB_ITEM_WITH_POINTS:
           // fall into next case (same impl)
         case GB_ITEM_WITHOUT_POINTS:
+          // filter out potential export flags
+          // do it once here, rather than twice later in processImportedGrades() and
+          // determineStatus()
+          if (lineVal != null) {
+            for (String flag : EXPORT_SCORE_FLAGS) {
+              if (lineVal.contains(flag)) {
+                lineVal = StringUtils.trimToNull(lineVal.replace(flag, ""));
+              }
+            }
+          }
           // fix the separator for the comparison with the current values
           if (StringUtils.isNotBlank(lineVal)) {
             if (lineVal.contains(".")) {
