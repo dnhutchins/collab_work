@@ -266,6 +266,7 @@ public class GradeImportConfirmationStep extends BasePanel {
                     gradeDef.setGrade(
                         FormatHelper.formatGradeForDisplay(processedGradeItemDetail.getGrade()));
                     gradeDef.setGradeComment(processedGradeItemDetail.getComment());
+                    gradeDef.setExcused(processedGradeItemDetail.isExcused());
                     gradeDefList.add(gradeDef);
                   }
 

@@ -675,6 +675,19 @@ public class ImportGradesHelper {
             processedGradeItemDetail.setUser(row.getUser());
             processedGradeItemDetail.setGrade(cell.getScore());
             processedGradeItemDetail.setComment(cell.getComment());
+
+            // preserve excused/excluded status for existing assignments
+            if (assignment != null) {
+              final AssignmentStudentGradeInfo assignmentStudentGradeInfo =
+                  transformedGradeMap.get(assignment.getId());
+              if (assignmentStudentGradeInfo != null) {
+                final GbGradeInfo existingGradeInfo =
+                    assignmentStudentGradeInfo.getStudentGrades().get(row.getStudentEid());
+                if (existingGradeInfo != null)
+                  processedGradeItemDetail.setExcused(existingGradeInfo.isExcused());
+              }
+            }
+
             processedGradeItemDetails.add(processedGradeItemDetail);
           }
         }

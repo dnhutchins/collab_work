@@ -33,4 +33,6 @@ public class ProcessedGradeItemDetail implements Serializable {
   @Getter @Setter private String grade;
 
   @Getter @Setter private String comment;
+
+  @Getter @Setter private boolean excused;
 }
