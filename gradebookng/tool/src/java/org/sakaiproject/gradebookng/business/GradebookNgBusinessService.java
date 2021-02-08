@@ -2044,6 +2044,14 @@ public class GradebookNgBusinessService {
     return rval;
   }
 
+  public String getSiteTitle() {
+    try {
+      return this.siteService.getSite(getCurrentSiteId()).getTitle();
+    } catch (IdUnusedException e) {
+      return null;
+    }
+  }
+
   /**
    * Helper to get siteid. This will ONLY work in a portal site context, it will return null
    * otherwise (ie via an entityprovider).

@@ -611,7 +611,7 @@ public class ExportPanel extends BasePanel {
   private String buildFileName(final boolean customDownload) {
     final String prefix = getString("importExport.download.filenameprefix");
     final String extension = this.exportFormat.toString().toLowerCase();
-    final String gradebookName = this.businessService.getGradebook().getName();
+    final String gradebookName = this.businessService.getSiteTitle();
 
     // File name contains the prefix
     final List<String> fileNameComponents = new ArrayList<>();
@@ -623,18 +623,21 @@ public class ExportPanel extends BasePanel {
     }
 
     // If custom download for all sections, append 'ALL' to filename
-    if (customDownload && (this.group == null || this.group.getId() == null)) {
+    if (!customDownload || (customDownload && (this.group == null || this.group.getId() == null))) {
       fileNameComponents.add(getString("importExport.download.filenameallsuffix"));
 
       // If group/section filter is selected, add group title to filename
     } else if (this.group != null
         && this.group.getId() != null
         && StringUtils.isNotBlank(this.group.getTitle())) {
+      fileNameComponents.add("group");
       fileNameComponents.add(this.group.getTitle());
     }
 
+    // COL-6249 remove all non-alphanumeric other than -/_
     final String cleanFilename =
-        Validator.cleanFilename(fileNameComponents.stream().collect(Collectors.joining("-")));
+        Validator.cleanFilename(fileNameComponents.stream().collect(Collectors.joining("-")))
+            .replaceAll("[^a-zA-Z0-9_-]", "");
 
     return String.format("%s.%s", cleanFilename, extension);
   }
