@@ -1274,10 +1274,12 @@ public class GradebookNgBusinessService {
     List<User> users = getUsers(userUuids);
     List<GbUser> gbUsers = new ArrayList<>(users.size());
     if (settings.getStudentSortOrder() != null) {
-      Comparator<User> comp =
-          GbStudentNameSortOrder.FIRST_NAME == settings.getNameSortOrder()
-              ? new FirstNameComparator()
-              : new LastNameComparator();
+      Comparator<User> comp = new LastNameComparator();
+      if (GbStudentNameSortOrder.FIRST_NAME == settings.getNameSortOrder()) {
+        comp = new FirstNameComparator();
+      } else if (GbStudentNameSortOrder.EID == settings.getNameSortOrder()) {
+        comp = new DisplayIdComparator();
+      }
       if (SortDirection.DESCENDING == settings.getStudentSortOrder()) {
         comp = Collections.reverseOrder(comp);
       }

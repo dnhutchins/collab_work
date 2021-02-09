@@ -32,6 +32,7 @@ public class LastNameComparator implements Comparator<User> {
     return new CompareToBuilder()
         .append(u1.getLastName(), u2.getLastName(), this.collator)
         .append(u1.getFirstName(), u2.getFirstName(), this.collator)
+        .append(u1.getDisplayId(), u2.getDisplayId(), this.collator)
         .toComparison();
   }
 }

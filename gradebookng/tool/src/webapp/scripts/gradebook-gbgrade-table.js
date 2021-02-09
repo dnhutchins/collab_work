@@ -2260,6 +2260,8 @@ GbGradeTable.studentSorter = function(a, b) {
   function generateSortStrings(student) {
     if (GbGradeTable.settings.isStudentOrderedByLastName) {
       return [student.lastName.toLowerCase(), student.firstName.toLowerCase(), student.eid];
+		} else if (GbGradeTable.settings.isStudentOrderedByEid) {
+      return [student.eid, student.lastName.toLowerCase(), student.firstName.toLowerCase()];
     } else {
       return [student.firstName.toLowerCase(), student.lastName.toLowerCase(), student.eid];
     }

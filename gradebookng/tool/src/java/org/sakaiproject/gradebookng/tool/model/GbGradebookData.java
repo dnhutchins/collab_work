@@ -412,6 +412,8 @@ public class GbGradebookData {
     result.put(
         "isStudentOrderedByFirstName",
         this.uiSettings.getNameSortOrder() == GbStudentNameSortOrder.FIRST_NAME);
+    result.put(
+        "isStudentOrderedByEid", this.uiSettings.getNameSortOrder() == GbStudentNameSortOrder.EID);
     result.put("isGroupedByCategory", this.uiSettings.isGroupedByCategory());
     result.put("isCourseGradeReleased", this.settings.isCourseGradeDisplayed());
     result.put("showPoints", this.uiSettings.getShowPoints());

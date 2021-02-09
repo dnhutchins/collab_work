@@ -1,0 +1,36 @@
+/**
+ * Copyright (c) 2003-2017 The Apereo Foundation
+ *
+ * <p>Licensed under the Educational Community License, Version 2.0 (the "License"); you may not use
+ * this file except in compliance with the License. You may obtain a copy of the License at
+ *
+ * <p>http://opensource.org/licenses/ecl2
+ *
+ * <p>Unless required by applicable law or agreed to in writing, software distributed under the
+ * License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either
+ * express or implied. See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package org.sakaiproject.gradebookng.business;
+
+import java.text.Collator;
+import java.util.Comparator;
+import org.apache.commons.lang3.builder.CompareToBuilder;
+import org.sakaiproject.user.api.User;
+
+/**
+ * Comparator class for sorting a list of users by display id (enterprise id). No secondary sort as
+ * EIDs are unique on the system
+ */
+public class DisplayIdComparator implements Comparator<User> {
+
+  private final Collator collator = Collator.getInstance();
+
+  @Override
+  public int compare(final User u1, final User u2) {
+    this.collator.setStrength(Collator.PRIMARY);
+    return new CompareToBuilder()
+        .append(u1.getDisplayId(), u2.getDisplayId(), this.collator)
+        .toComparison();
+  }
+}
