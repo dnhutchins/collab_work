@@ -33,9 +33,8 @@
             <!-- This profile contains addons where the licensing is incompatible and they can't be distributed -->
             <id>ckeditor-extras</id>
             <activation>
-                <activeByDefault>false</activeByDefault>
                 <property>
-                    <name>ckeditor-extras</name>
+                    <name>!skipCkeditorExtras</name>
                 </property>
             </activation>
             <modules>

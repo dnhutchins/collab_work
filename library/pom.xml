@@ -336,7 +336,7 @@
 		<profile>
 			<id>compile-skin</id>
 			<activation>
-				<activeByDefault>true</activeByDefault>
+				<property><name>!skipSkinCompile</name></property>
 			</activation>
 			<properties>
 				<sakai.skin.source>morpheus-master</sakai.skin.source>
@@ -552,9 +552,8 @@
 			<!-- These plugins can't be part of the standard build -->
 			<id>ckeditor-extras</id>
 			<activation>
-				<activeByDefault>false</activeByDefault>
 				<property>
-					<name>ckeditor-extras</name>
+					<name>!skipCkeditorExtras</name>
 				</property>
 			</activation>
 			<properties>
