@@ -211,8 +211,9 @@ sakai.editor.editors.ckeditor.launch = function(targetId, config, w, h) {
         },
 
         //SAK-29598 - Add more templates to CK Editor
-        templates_files: [basePath+"templates/default.js"],
-        templates: 'customtemplates',
+        // also add uva custom templates
+        templates_files: [basePath+"templates/default.js",basePath+"templates/uva.js"],
+        templates: 'uva,customtemplates',
         templates_replaceContent: false
     };
 
