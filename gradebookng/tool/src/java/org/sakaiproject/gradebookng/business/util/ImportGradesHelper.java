@@ -336,7 +336,7 @@ public class ImportGradesHelper {
           }
 
           // check user is in the map (ie in the site)
-          GbUser user = userMap.get(lineVal);
+          GbUser user = userMap.get(StringUtils.lowerCase(lineVal));
           if (user != null) {
             row.setStudentUuid(user.getUserUuid());
             row.setStudentEid(user.getDisplayId());
