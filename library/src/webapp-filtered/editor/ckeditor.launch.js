@@ -157,12 +157,9 @@ sakai.editor.editors.ckeditor.launch = function(targetId, config, w, h) {
         [
             ['About'],
             ['Source','-','Templates'],
-            // Uncomment the next line and comment the following to enable the default spell checker.
-            // Note that it uses spellchecker.net, displays ads and sends content to remote servers without additional setup.
-            //['Cut','Copy','Paste','PasteText','-','Print', 'SpellChecker', 'Scayt'],
-            ['Cut','Copy','Paste','PasteText','-','Print', 'SakaiPreview'],
+            ['Cut','Copy','Paste','PasteText','-', 'Print', 'SakaiPreview'],
             ['Undo','Redo','-','Find','Replace','-','SelectAll','RemoveFormat'],
-            ['NumberedList','BulletedList','-','Outdent','Indent','Blockquote','CreateDiv'],
+            ['NumberedList','BulletedList','-','Outdent','Indent','Blockquote'],
             '/',
             ['Bold','Italic','Underline','Strike','-','Subscript','Superscript'],
 						['atd-ckeditor'],
