@@ -130,6 +130,7 @@ sakai.editor.editors.ckeditor.launch = function(targetId, config, w, h) {
         contentsCss: [(webJars+'bootstrap/3.3.7/css/bootstrap.min.css')],
 
         language: language + (country ? '-' + country.toLowerCase() : ''),
+        language_list: [ 'ar:Arabic', 'zh:Chinese', 'en:English', 'fa:Farsi (Persian)', 'fr:French', 'de:German', 'el:Greek', 'ht:Haitian Creole', 'he:Hebrew:rtl', 'hi:Hindi', 'it:Italian', 'ja:Japanese', 'ko:Korean', 'la:Latin', 'pt:Portuguese', 'ru:Russian', 'sa:Sanskrit', 'es:Spanish', 'sw:Swahili', 'bo:Tibetan', 'ur:Urdu' ],
         // This is used for uploading by the autorecorder plugin.
         // TODO Get this to work with elfinder.
         fileConnectorUrl : '/sakai-fck-connector/web/editor/filemanager/browser/default/connectors/jsp/connector' + collectionId + '?' + folder,
@@ -181,7 +182,7 @@ sakai.editor.editors.ckeditor.launch = function(targetId, config, w, h) {
             ),
             '/',
             ['Styles','Format','Font','FontSize'],
-            ['TextColor','BGColor'],
+            ['Language', 'TextColor','BGColor'],
             ['Maximize', 'ShowBlocks']
             ,['A11ychecker']
         ],
@@ -266,6 +267,7 @@ sakai.editor.editors.ckeditor.launch = function(targetId, config, w, h) {
         // Accessibility checker has a dependency on balloonpanel
         CKEDITOR.plugins.addExternal('balloonpanel',webJars+'balloonpanel/${ckeditor.balloonpanel.version}/', 'plugin.js');
         CKEDITOR.plugins.addExternal('a11ychecker',webJars+'a11ychecker/${ckeditor.a11ychecker.version}/', 'plugin.js');
+        CKEDITOR.plugins.addExternal('language',basePath+'language/', 'plugin.js');
         /*
            To enable after the deadline uncomment these two lines and add atd-ckeditor to toolbar
            and to extraPlugins. This also needs extra stylesheets.
