@@ -101,6 +101,8 @@ sakai.editor.editors.ckeditor.launch = function(targetId, config, w, h) {
         };
     }
 
+    var ckAutoSaveId = (typeof portal != 'undefined' && portal != null && portal.user != null) ? (window.location.hostname + "_" + portal.user.id + "_" + portal.siteId) : window.location;
+
     var ckconfig = {
 	//Some defaults for audio recorder
         audiorecorder : {
@@ -188,9 +190,10 @@ sakai.editor.editors.ckeditor.launch = function(targetId, config, w, h) {
         pasteFromWordRemoveFontStyles : false,
         pasteFromWordRemoveStyles : false,
         autosave : {
+            SaveKey : "autosave_" + ckAutoSaveId + "_" + targetId,
             saveDetectionSelectors : "form input[type='button'],form input[type='submit']",
             //Delay for autosave
-            delay: 120,
+            delay: 60,
             //autosave_messageType can be "no" or "notification"
             messageType : "statusbar"
         },
