@@ -294,6 +294,49 @@ sakai.editor.editors.ckeditor.launch = function(targetId, config, w, h) {
         //Add greek special characters to set
         ckconfig.specialChars = CKEDITOR.config.specialChars.concat([ ["&alpha;","alpha"],["&beta;","beta"],["&gamma;","gamma"],["&delta;","delta"],["&epsilon;","epsilon"],["&zeta;","zeta"],["&eta;","eta"],["&theta;","theta"], ["&iota;","iota"],["&kappa;","kappa"],["&lambda;","lambda"],["&mu;","mu"],["&nu;","nu"],["&xi;","xi"],["&omicron;","omnicron"],["&pi;","pi"],["&rho;","rho"],["&sigma;","sigma"],["&tau;","tau"],["&upsilon;","upsilon"], ["&phi;","phi"],["&chi;","chi"],["&psi;","psi"],["&omega;","omega"],["&Alpha;","Alpha"],["&Beta;","Beta"],["&Gamma;","Gamma"],["&Delta;","Delta"],["&Epsilon;","Epsilon"],["&Zeta;","Zeta"],["&Eta;","Eta"],["&Theta;","Theta"], ["&Iota;","Iota"],["&Kappa;","Kappa"],["&Lambda;","Lambda"],["&Mu;","Mu"],["&Nu;","Nu"],["&Xi;","Xi"],["&Omicron;","Omnicron"],["&Pi;","Pi"],["&Rho;","Rho"],["&Sigma;","Sigma"],["&Tau;","Tau"],["&Upsilon;","Upsilon"], ["&Phi;","Phi"],["&Chi;","Chi"],["&Psi;","Psi"],["&Omega;","Omega"] ]);
 
+        CKEDITOR.stylesSet.add( 'uva-default', [
+            { name: 'Italic Title',        element: 'h2', styles: { 'font-style': 'italic' } },
+            { name: 'Subtitle',            element: 'h3', styles: { 'color': '#aaa', 'font-style': 'italic' } },
+            {
+                name: 'Container',
+                element: 'div',
+                styles: { padding: '5px 10px', background: '#eee', border: '1px solid #ccc' }
+            },
+            { name: 'Block Quote',       element: 'blockquote' },
+            { name: 'Marker',            element: 'span', attributes: { 'style': 'background-color: yellow;' } },
+            { name: 'Big',               element: 'span', attributes: { 'style': 'font-size: 1.2em' } },
+            { name: 'Small',             element: 'small' },
+            { name: 'Typewriter',        element: 'p', attributes: { 'style': 'font-family: \"Lucida Console\", monospace' } },
+            { name: 'Computer Code',     element: 'code' },
+            { name: 'Keyboard Phrase',   element: 'kbd' },
+            { name: 'Sample Text',       element: 'samp' },
+            { name: 'Variable',          element: 'var' },
+            { name: 'Deleted Text',      element: 'del' },
+            { name: 'Inserted Text',     element: 'ins' },
+            { name: 'Cited Work',        element: 'cite' },
+            { name: 'Inline Quotation',  element: 'q' },
+            { name: 'Language: RTL',     element: 'span', attributes: { 'dir': 'rtl' } },
+            { name: 'Language: LTR',     element: 'span', attributes: { 'dir': 'ltr' } },
+            {
+                name: 'Styled image (left)',
+                element: 'img',
+                attributes: { 'class': 'left' }
+            },
+            {
+                name: 'Styled image (right)',
+                element: 'img',
+                attributes: { 'class': 'right' }
+            },
+            {
+                name: 'Compact table',
+                element: 'table',
+                attributes: { cellpadding: '5', cellspacing: '0', border: '1', bordercolor: '#ccc' },
+                styles: { 'border-collapse': 'collapse' }
+            },
+            { name: 'Borderless Table',        element: 'table',    styles: { 'border-style': 'hidden', 'background-color': '#E6E6FA' } },
+            { name: 'Square Bulleted List',    element: 'ul',       styles: { 'list-style-type': 'square' } }
+        ] );
+        ckconfig.stylesSet = 'uva-default';
     })();
 
       //SAK-22505
