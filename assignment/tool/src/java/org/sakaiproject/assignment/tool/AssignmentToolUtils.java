@@ -729,8 +729,20 @@ public class AssignmentToolUtils {
                         if (grade != null
                             && gradebookService.isUserAbleToGradeItemForStudent(
                                 gradebookUid, associateGradebookAssignmentId, submitterId)) {
+                          final String convertedGrade =
+                              convertScoreForGradebook(
+                                  grade,
+                                  gradebookService
+                                      .getAssignment(gradebookUid, associateGradebookAssignment)
+                                      .getPoints(),
+                                  a.getMaxGradePoint(),
+                                  a.getScaleFactor());
                           gradebookService.setAssignmentScoreString(
-                              gradebookUid, associateGradebookAssignmentId, submitterId, grade, "");
+                              gradebookUid,
+                              associateGradebookAssignmentId,
+                              submitterId,
+                              convertedGrade,
+                              "");
                           String comment =
                               StringUtils.isNotEmpty(cm.get(submitterId))
                                   ? cm.get(submitterId)
@@ -792,6 +804,14 @@ public class AssignmentToolUtils {
                         final String submitterId = submitter.getSubmitter();
                         if (gradebookService.isUserAbleToGradeItemForStudent(
                             gradebookUid, associateGradebookAssignmentId, submitterId)) {
+                          gradeStringToUse =
+                              convertScoreForGradebook(
+                                  gradeStringToUse,
+                                  gradebookService
+                                      .getAssignment(gradebookUid, associateGradebookAssignment)
+                                      .getPoints(),
+                                  a.getMaxGradePoint(),
+                                  a.getScaleFactor());
                           gradebookService.setAssignmentScoreString(
                               gradebookUid,
                               associateGradebookAssignmentId,
@@ -1037,6 +1057,25 @@ public class AssignmentToolUtils {
         gradebookExternalAssessmentService.removeExternalAssessment(
             gradebookUid, associateGradebookAssignment);
       }
+    }
+  }
+
+  private String convertScoreForGradebook(
+      String grade, Double gMaxPoints, int aMaxPoints, int aFactor) {
+    if (Double.valueOf(aMaxPoints).equals(gMaxPoints * Double.valueOf(aFactor))) {
+      // totals equal, no need for conversion
+      return grade;
+    }
+
+    try {
+      // convert grade to points relative to gradebook's max score/weight
+      final Double convertedGrade =
+          (Double.parseDouble(grade) * Double.valueOf(aFactor) * gMaxPoints)
+              / Double.valueOf(aMaxPoints);
+      return String.valueOf(convertedGrade);
+    } catch (Exception e) {
+      log.error("error converting assignment score for gradebook: {}", e.getMessage(), e);
+      return grade;
     }
   }
 }

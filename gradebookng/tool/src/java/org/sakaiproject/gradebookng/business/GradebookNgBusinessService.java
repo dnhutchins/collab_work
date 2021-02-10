@@ -783,7 +783,10 @@ public class GradebookNgBusinessService {
     // if percentage entry type, reformat the grades, otherwise use points as is
     String newGradeAdjusted = newGrade;
     String oldGradeAdjusted = oldGrade;
-    String storedGradeAdjusted = storedGrade;
+    String storedGradeAdjusted =
+        (StringUtils.isNotBlank(storedGrade))
+            ? FormatHelper.formatDoubleToMatch(Double.valueOf(storedGrade), oldGrade)
+            : storedGrade;
 
     // Fix a problem when the grades comes from the old Gradebook API with locale separator, always
     // compare the values using the same
@@ -943,13 +946,29 @@ public class GradebookNgBusinessService {
       return GradeSaveResponse.ERROR;
     }
 
+    GradeSaveResponse rval = null;
+
     try {
       gradebookService.saveGradesAndComments(gradebook.getUid(), assignment.getId(), gradeDefList);
-      return GradeSaveResponse.OK;
+      rval = GradeSaveResponse.OK;
+
+      // post relevant events
+      for (GradeDefinition gradeDef : gradeDefList) {
+        EventHelper.postUpdateGradeEvent(
+            gradebook,
+            assignment.getId(),
+            gradeDef.getStudentUid(),
+            gradeDef.getGrade(),
+            rval,
+            getUserRoleOrNone());
+      }
+
     } catch (InvalidGradeException | GradebookNotFoundException | AssessmentNotFoundException e) {
       log.error("An error occurred saving the grade. {}: {}", e.getClass(), e.getMessage());
-      return GradeSaveResponse.ERROR;
+      rval = GradeSaveResponse.ERROR;
     }
+
+    return rval;
   }
 
   /**

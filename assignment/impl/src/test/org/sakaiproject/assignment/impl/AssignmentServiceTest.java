@@ -1142,6 +1142,7 @@ public class AssignmentServiceTest extends AbstractTransactionalJUnit4SpringCont
               itemId.toString());
       assignment.setTypeOfGrade(Assignment.GradeType.SCORE_GRADE_TYPE);
       assignment.setScaleFactor(assignmentService.getScaleFactor());
+      assignment.setMaxGradePoint(10000);
 
       String assignmentRef =
           AssignmentReferenceReckoner.reckoner().submission(newSubmission).reckon().getReference();
@@ -1156,6 +1157,8 @@ public class AssignmentServiceTest extends AbstractTransactionalJUnit4SpringCont
       when(gradebookAssignment.getName()).thenReturn(itemId.toString());
       when(gradebookService.getAssignmentByNameOrId(context, itemId.toString()))
           .thenReturn(gradebookAssignment);
+      when(gradebookAssignment.getPoints()).thenReturn(new Double(100));
+      when(gradebookService.getGradeEntryType(context)).thenReturn(1);
       User mockUser = mock(User.class);
       when(mockUser.getId()).thenReturn(submitterId);
       when(userDirectoryService.getUser(submitterId)).thenReturn(mockUser);

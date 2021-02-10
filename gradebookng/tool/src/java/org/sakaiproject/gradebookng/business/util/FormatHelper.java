@@ -104,6 +104,9 @@ public class FormatHelper {
   public static String formatDoubleToMatch(final Double score, final String toMatch) {
     int numberOfDecimalPlaces = 0;
 
+    // if no match string provided, do nothing
+    if (StringUtils.isEmpty(toMatch)) return String.valueOf(score);
+
     if (toMatch.contains(".")) {
       numberOfDecimalPlaces = toMatch.split("\\.")[1].length();
     }
