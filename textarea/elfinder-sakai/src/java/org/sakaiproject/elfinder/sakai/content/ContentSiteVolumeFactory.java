@@ -17,13 +17,10 @@ import cn.bluejoe.elfinder.controller.ErrorException;
 import cn.bluejoe.elfinder.service.FsItem;
 import java.io.IOException;
 import java.io.InputStream;
-import java.net.URI;
 import java.util.*;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.commons.codec.binary.Base64;
 import org.sakaiproject.authz.api.SecurityAdvisor;
 import org.sakaiproject.authz.api.SecurityService;
-import org.sakaiproject.component.api.ServerConfigurationService;
 import org.sakaiproject.content.api.*;
 import org.sakaiproject.elfinder.sakai.SakaiFsService;
 import org.sakaiproject.elfinder.sakai.SiteVolume;
@@ -36,10 +33,8 @@ import org.sakaiproject.exception.IdUnusedException;
 import org.sakaiproject.exception.PermissionException;
 import org.sakaiproject.exception.SakaiException;
 import org.sakaiproject.exception.TypeException;
-import org.sakaiproject.site.api.Site;
 import org.sakaiproject.site.api.SiteService;
 import org.sakaiproject.thread_local.api.ThreadLocalManager;
-import org.sakaiproject.tool.api.ToolManager;
 import org.sakaiproject.user.api.UserDirectoryService;
 
 /** This is the creator of ContentHosting FsVolumes. */
@@ -47,9 +42,7 @@ import org.sakaiproject.user.api.UserDirectoryService;
 public class ContentSiteVolumeFactory implements SiteVolumeFactory {
 
   protected ContentHostingService contentHostingService;
-  protected ServerConfigurationService serverConfigurationService;
   protected SiteService siteService;
-  protected ToolManager toolManager;
   protected SecurityService securityService;
   protected UserDirectoryService userDirectoryService;
   protected ThreadLocalManager threadLocalManager;
@@ -58,16 +51,8 @@ public class ContentSiteVolumeFactory implements SiteVolumeFactory {
     this.contentHostingService = contentHostingService;
   }
 
-  public void setServerConfigurationService(ServerConfigurationService serverConfigurationService) {
-    this.serverConfigurationService = serverConfigurationService;
-  }
-
   public void setSiteService(SiteService siteService) {
     this.siteService = siteService;
-  }
-
-  public void setToolManager(ToolManager toolManager) {
-    this.toolManager = toolManager;
   }
 
   public SecurityService getSecurityService() {
@@ -99,27 +84,6 @@ public class ContentSiteVolumeFactory implements SiteVolumeFactory {
   @Override
   public String getToolId() {
     return "sakai.resources";
-  }
-
-  private static byte[] xorBA(byte[] s1x, byte[] s2x) {
-    if (s1x == null || s2x == null) return null;
-
-    int s1l = s1x.length;
-    int s2l = s2x.length;
-    byte[] ret = new byte[s2l];
-
-    for (int i = 0; i < s2l; i++) {
-      ret[i] = (byte) (s2x[i] ^ s1x[i % s1l]);
-    }
-
-    return ret;
-  }
-
-  private static String base64ToUrlSafe(String s) {
-    s = s.replace("+", "-");
-    s = s.replace("/", "_");
-    s = s.replace("=", "~");
-    return s;
   }
 
   /**
@@ -527,57 +491,7 @@ public class ContentSiteVolumeFactory implements SiteVolumeFactory {
     @Override
     public String getURL(FsItem fsItem) {
       String id = asId(fsItem);
-      String currentUrl = contentHostingService.getUrl(id);
-      Boolean encodedUrls = false;
-      Boolean resourcesNotVisible = true;
-      try {
-        if (!contentHostingService.isInDropbox(id)) {
-          String[] refParts = id.split("/");
-          String refId =
-              refParts[1].equalsIgnoreCase("user")
-                  ? siteService.getUserSiteId(refParts[2])
-                  : refParts[2];
-          Site currentSite = siteService.getSite(refId);
-          Properties resourcesConfig =
-              currentSite.getToolForCommonId("sakai.resources").getConfig();
-          resourcesNotVisible =
-              "false".equalsIgnoreCase(resourcesConfig.getProperty("sakai-portal:visible"));
-          Boolean encodedUrlsEnabled =
-              serverConfigurationService.getBoolean("content.encodedurls.enabled", false);
-          String siteEncodedUrlsEnabled =
-              currentSite.getProperties().getProperty("content.encodedurls.enabled");
-          encodedUrlsEnabled =
-              encodedUrlsEnabled || "true".equalsIgnoreCase(siteEncodedUrlsEnabled);
-          encodedUrls = encodedUrlsEnabled && resourcesNotVisible;
-          if (encodedUrls) {
-            URI contentUri = new URI(currentUrl);
-            String encPath = contentUri.getPath().replaceFirst("/access/content/", "");
-            int filePos = encPath.lastIndexOf("/");
-            if (filePos == -1) {
-              encPath = encPath + "/";
-              filePos = encPath.lastIndexOf("/");
-            }
-            String fileName = encPath.substring(filePos + 1);
-            encPath = encPath.substring(0, filePos);
-            byte[] encPathBA = encPath.getBytes();
-            String key = serverConfigurationService.getString("content.encodedurls.key", null);
-            if (key != null) encPathBA = xorBA(key.getBytes(), encPathBA);
-            encPathBA = Base64.encodeBase64(encPathBA);
-            encPath = new String(encPathBA);
-            encPath = base64ToUrlSafe(encPath);
-            currentUrl =
-                new URI(
-                        contentUri.getScheme(),
-                        contentUri.getAuthority(),
-                        "/access/xcontent/" + encPath + "/" + fileName,
-                        null)
-                    .toString();
-          }
-        }
-      } catch (Exception e) {
-        log.warn("Failed to process encoded URL for: " + id, e);
-      }
-      return currentUrl;
+      return contentHostingService.getUrl(id);
     }
 
     @Override

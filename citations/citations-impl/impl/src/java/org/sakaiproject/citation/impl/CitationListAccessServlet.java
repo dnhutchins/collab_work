@@ -103,8 +103,7 @@ public class CitationListAccessServlet implements HttpAccess {
       HttpServletRequest req,
       HttpServletResponse res,
       Reference ref,
-      Collection copyrightAcceptedRefs,
-      Boolean encodedUrls)
+      Collection copyrightAcceptedRefs)
       throws EntityPermissionException, EntityNotDefinedException, EntityAccessOverloadException,
           EntityCopyrightException {
     String subtype = ref.getSubType();

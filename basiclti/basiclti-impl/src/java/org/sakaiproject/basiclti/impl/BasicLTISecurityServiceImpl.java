@@ -343,8 +343,7 @@ public class BasicLTISecurityServiceImpl implements EntityProducer {
           HttpServletRequest req,
           HttpServletResponse res,
           Reference ref,
-          Collection copyrightAcceptedRefs,
-          Boolean encodedUrls)
+          Collection copyrightAcceptedRefs)
           throws EntityPermissionException, EntityNotDefinedException,
               EntityAccessOverloadException, EntityCopyrightException {
         // decide on security

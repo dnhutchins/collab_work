@@ -28,12 +28,10 @@ import javax.servlet.ServletException;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.commons.codec.binary.Base64;
 import org.sakaiproject.authz.api.SecurityAdvisor;
 import org.sakaiproject.authz.api.SecurityService;
 import org.sakaiproject.cheftool.VmServlet;
 import org.sakaiproject.component.cover.ComponentManager;
-import org.sakaiproject.component.cover.ServerConfigurationService;
 import org.sakaiproject.entity.api.Entity;
 import org.sakaiproject.entity.api.EntityAccessOverloadException;
 import org.sakaiproject.entity.api.EntityCopyrightException;
@@ -197,27 +195,6 @@ public class AccessServlet extends VmServlet {
     }
   }
 
-  public static byte[] xorBA(byte[] s1x, byte[] s2x) {
-    if (s1x == null || s2x == null) return null;
-
-    int s1l = s1x.length;
-    int s2l = s2x.length;
-    byte[] ret = new byte[s2l];
-
-    for (int i = 0; i < s2l; i++) {
-      ret[i] = (byte) (s2x[i] ^ s1x[i % s1l]);
-    }
-
-    return ret;
-  }
-
-  public static String base64FromUrlSafe(String s) {
-    s = s.replace("-", "+");
-    s = s.replace("_", "/");
-    s = s.replace("~", "=");
-    return s;
-  }
-
   /**
    * handle get and post communication from the user
    *
@@ -242,30 +219,6 @@ public class AccessServlet extends VmServlet {
     log.debug(
         "***** SAK-3544: SAK-3418: dispatch() ssoDetectedFromUrl=set="
             + ThreadLocalManager.get("ssoDetectedFromUrl"));
-
-    String origPath = null;
-
-    // special access for xcontent encoded resource urls beginning /access/xcontent/
-    Boolean encodedUrls = false;
-    if (path.startsWith("/xcontent/")) {
-      origPath = path;
-      String encPath = path.replaceFirst("/xcontent/", "");
-      int filePos = encPath.lastIndexOf("/");
-      if (filePos == -1) {
-        encPath = encPath + "/";
-        filePos = encPath.lastIndexOf("/");
-      }
-      String fileName = encPath.substring(filePos + 1);
-      encPath = encPath.substring(0, filePos);
-      encPath = base64FromUrlSafe(encPath);
-      byte[] encPathBA = Base64.decodeBase64(encPath);
-      String key = ServerConfigurationService.getString("content.encodedurls.key", null);
-      if (key != null) encPathBA = xorBA(key.getBytes(), encPathBA);
-      String unencPath = new String(encPathBA);
-      path = "/content/" + unencPath + "/" + fileName;
-      encodedUrls = true;
-    }
-
     if (!m_ready) {
       sendError(res, HttpServletResponse.SC_SERVICE_UNAVAILABLE);
       return;
@@ -352,7 +305,7 @@ public class AccessServlet extends VmServlet {
     }
 
     // pre-process the path
-    if (origPath == null) origPath = path;
+    String origPath = path;
     path = preProcessPath(path, req);
 
     // what is being requested?
@@ -372,7 +325,7 @@ public class AccessServlet extends VmServlet {
       if (access == null) throw new EntityNotDefinedException(ref.getReference());
 
       // let the helper do the work
-      access.handleAccess(req, res, ref, accepted, encodedUrls);
+      access.handleAccess(req, res, ref, accepted);
     } catch (EntityNotDefinedException e) {
       // the request was not valid in some way
       log.debug("dispatch(): ref: " + ref.getReference(), e);

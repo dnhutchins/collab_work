@@ -26,7 +26,6 @@ import java.util.List;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.commons.codec.binary.Base64;
 import org.apache.commons.lang3.StringUtils;
 import org.sakaiproject.component.api.ServerConfigurationService;
 import org.sakaiproject.content.api.ContentCollection;
@@ -35,7 +34,6 @@ import org.sakaiproject.content.api.ContentHostingService;
 import org.sakaiproject.entity.api.Entity;
 import org.sakaiproject.entity.api.Reference;
 import org.sakaiproject.entity.api.ResourceProperties;
-import org.sakaiproject.site.api.Site;
 import org.sakaiproject.site.api.SiteService;
 import org.sakaiproject.util.ResourceLoader;
 import org.sakaiproject.util.api.FormattedText;
@@ -59,27 +57,6 @@ public class CollectionAccessFormatter {
     this.siteService = siteService;
   }
 
-  public static byte[] xorBA(byte[] s1x, byte[] s2x) {
-    if (s1x == null || s2x == null) return null;
-
-    int s1l = s1x.length;
-    int s2l = s2x.length;
-    byte[] ret = new byte[s2l];
-
-    for (int i = 0; i < s2l; i++) {
-      ret[i] = (byte) (s2x[i] ^ s1x[i % s1l]);
-    }
-
-    return ret;
-  }
-
-  public static String base64ToUrlSafe(String s) {
-    s = s.replace("+", "-");
-    s = s.replace("/", "_");
-    s = s.replace("=", "~");
-    return s;
-  }
-
   /**
    * Format the collection as an HTML display. Ths ContentHostingService is passed in here to handle
    * the cyclic dependency between the BaseContentService and this class.
@@ -90,8 +67,7 @@ public class CollectionAccessFormatter {
       HttpServletRequest req,
       HttpServletResponse res,
       ResourceLoader rb,
-      ContentHostingService contentHostingService,
-      Boolean encodedUrls) {
+      ContentHostingService contentHostingService) {
     // do not allow directory listings for /attachments and its subfolders
     if (contentHostingService.isAttachmentResource(x.getId())) {
       try {
@@ -177,20 +153,7 @@ public class CollectionAccessFormatter {
       printedHeader = true;
       printedDiv = true;
 
-      Boolean listingDisabled = !encodedUrls && (parts.length <= 2);
-      if (siteId != null) {
-        try {
-          Site currentSite = siteService.getSite(siteId);
-          String visibility =
-              currentSite
-                  .getToolForCommonId("sakai.resources")
-                  .getConfig()
-                  .getProperty("sakai-portal:visible");
-          listingDisabled = listingDisabled && "false".equalsIgnoreCase(visibility);
-        } catch (Exception e) {
-        }
-      }
-      if (!encodedUrls && (parts.length > 2)) {
+      if (parts.length > 2) {
         // go up a level
         out.println(
             "<li class=\"upfolder\"><a href=\"../\"><span class=\"faicon\"></span>"
@@ -223,116 +186,101 @@ public class CollectionAccessFormatter {
 
       String hiddenClassParent = x.isAvailable() ? "" : " inactive";
       String hiddenClass;
-      if (!listingDisabled) {
-        for (ContentEntity content : members) {
-          hiddenClass = hiddenClassParent;
-          ResourceProperties properties = content.getProperties();
-          boolean isCollection = content.isCollection();
-          String xs = content.getId();
-          String contentUrl = content.getUrl();
-          // These both perform the same check in the implementation but we should observe the API.
-          // This also checks to see if a resource is hidden or time limited.
-          if (isCollection) {
-            if (!contentHostingService.allowGetCollection(xs)) {
-              continue;
-            }
-            xs = xs.substring(0, xs.length() - 1);
-            xs = xs.substring(xs.lastIndexOf('/') + 1) + '/';
-          } else {
-            if (!contentHostingService.allowGetResource(xs)) {
-              continue;
-            }
-            xs = xs.substring(xs.lastIndexOf('/') + 1);
+      for (ContentEntity content : members) {
+
+        hiddenClass = hiddenClassParent;
+        ResourceProperties properties = content.getProperties();
+        boolean isCollection = content.isCollection();
+        String xs = content.getId();
+        String contentUrl = content.getUrl();
+
+        // These both perform the same check in the implementation but we should observe the API.
+        // This also checks to see if a resource is hidden or time limited.
+        if (isCollection) {
+          if (!contentHostingService.allowGetCollection(xs)) {
+            continue;
           }
-
-          try {
-            // Relativize the URL (canonical item URL relative to canonical collection URL).
-            // Inter alias this will preserve alternate access paths via aliases, e.g. /web/
-
-            URI contentUri = new URI(contentUrl);
-            if (encodedUrls) {
-              String encPath = contentUri.getPath().replaceFirst("/access/content/", "");
-              int filePos = encPath.lastIndexOf("/");
-              if (filePos == -1) {
-                encPath = encPath + "/";
-                filePos = encPath.lastIndexOf("/");
-              }
-              String fileName = encPath.substring(filePos + 1);
-              encPath = encPath.substring(0, filePos);
-              byte[] encPathBA = encPath.getBytes();
-              String key = serverConfigurationService.getString("content.encodedurls.key", null);
-              if (key != null) encPathBA = xorBA(key.getBytes(), encPathBA);
-              encPathBA = Base64.encodeBase64(encPathBA);
-              encPath = new String(encPathBA);
-              encPath = base64ToUrlSafe(encPath);
-              contentUrl =
-                  new URI(null, null, "/access/xcontent/" + encPath + "/" + fileName, null)
-                      .getRawPath();
-            } else {
-              URI relativeUri = baseUri.relativize(contentUri);
-              contentUrl = relativeUri.toString();
-            }
-            if (!content.isAvailable()) {
-              hiddenClass = " inactive";
-            }
-            String displayName = properties.getProperty(ResourceProperties.PROP_DISPLAY_NAME);
-
-            if (isCollection) {
-              // Folder
-              String desc = properties.getProperty(ResourceProperties.PROP_DESCRIPTION);
-              if (desc == null) {
-                desc = "";
-              } else {
-                desc = "<div class=\"textPanel\">" + desc + "</div>";
-              }
-              StringBuilder li =
-                  new StringBuilder("<li class=\"folder\"><a href=\"")
-                      .append(contentUrl)
-                      .append("\"");
-              li.append(" class=\"" + hiddenClass + "\"");
-              li.append(">")
-                  .append(formattedText.escapeHtml(displayName))
-                  .append("</a>")
-                  .append(desc)
-                  .append("</li>");
-
-              out.println(li.toString());
-            } else {
-              // File
-              String desc = properties.getProperty(ResourceProperties.PROP_DESCRIPTION);
-              if (desc == null) {
-                desc = "";
-              } else {
-                desc = "<div class=\"textPanel\">" + formattedText.escapeHtml(desc) + "</div>";
-              }
-              String resourceType = content.getResourceType().replace('.', '_');
-              StringBuilder li =
-                  new StringBuilder("<li class=\"file" + hiddenClass + "\"><a href=\"")
-                      .append(contentUrl)
-                      .append("\" target=_blank class=\"");
-              li.append(resourceType);
-              li.append(hiddenClass);
-              li.append("\">");
-              li.append(formattedText.escapeHtml(displayName));
-              li.append("</a>").append(desc).append("</li>");
-
-              out.println(li.toString());
-            }
-          } catch (Exception e) {
-            log.info(
-                "Problem rendering item falling back to default rendering: "
-                    + x.getId()
-                    + ", "
-                    + e.getMessage());
-            out.println(
-                "<li class=\"file\"><a href=\""
-                    + contentUrl
-                    + "\" target=_blank>"
-                    + formattedText.escapeHtml(xs)
-                    + "</a></li>");
+        } else {
+          if (!contentHostingService.allowGetResource(xs)) {
+            continue;
           }
         }
-      } else out.println("<li>" + rb.getString("colformat.listingdisabled") + "</li>");
+
+        if (isCollection) {
+          xs = xs.substring(0, xs.length() - 1);
+          xs = xs.substring(xs.lastIndexOf('/') + 1) + '/';
+        } else {
+          xs = xs.substring(xs.lastIndexOf('/') + 1);
+        }
+
+        try {
+          // Relativize the URL (canonical item URL relative to canonical collection URL).
+          // Inter alias this will preserve alternate access paths via aliases, e.g. /web/
+
+          URI contentUri = new URI(contentUrl);
+          URI relativeUri = baseUri.relativize(contentUri);
+          contentUrl = relativeUri.toString();
+          if (!content.isAvailable()) {
+            hiddenClass = " inactive";
+          }
+          String displayName = properties.getProperty(ResourceProperties.PROP_DISPLAY_NAME);
+
+          if (isCollection) {
+            // Folder
+            String desc = properties.getProperty(ResourceProperties.PROP_DESCRIPTION);
+            if (desc == null) {
+              desc = "";
+            } else {
+              desc = "<div class=\"textPanel\">" + desc + "</div>";
+            }
+            StringBuilder li =
+                new StringBuilder("<li class=\"folder\"><a href=\"")
+                    .append(contentUrl)
+                    .append("\"");
+            li.append(" class=\"" + hiddenClass + "\"");
+            li.append("><span class=\"faicon\"></span>")
+                .append(formattedText.escapeHtml(displayName))
+                .append("</a>")
+                .append(desc)
+                .append("</li>");
+
+            out.println(li.toString());
+          } else {
+            // File
+            String desc = properties.getProperty(ResourceProperties.PROP_DESCRIPTION);
+            if (desc == null) {
+              desc = "";
+            } else {
+              desc = "<div class=\"textPanel\">" + formattedText.escapeHtml(desc) + "</div>";
+            }
+            String resourceType = content.getResourceType().replace('.', '_');
+            StringBuilder li =
+                new StringBuilder("<li class=\"file" + hiddenClass + "\"><a href=\"")
+                    .append(contentUrl)
+                    .append("\" target=_blank class=\"");
+            li.append(resourceType);
+            li.append(hiddenClass);
+            li.append("\"><span class=\"faicon\"></span>");
+            li.append(formattedText.escapeHtml(displayName));
+            li.append("</a>").append(desc).append("</li>");
+
+            out.println(li.toString());
+          }
+        } catch (Exception e) {
+          log.info(
+              "Problem rendering item falling back to default rendering: "
+                  + x.getId()
+                  + ", "
+                  + e.getMessage());
+          out.println(
+              "<li class=\"file\"><a href=\""
+                  + contentUrl
+                  + "\" target=_blank>"
+                  + formattedText.escapeHtml(xs)
+                  + "</a></li>");
+        }
+      }
+
     } catch (Exception e) {
       log.warn("Problem formatting HTML for collection: " + x.getId(), e);
     }
