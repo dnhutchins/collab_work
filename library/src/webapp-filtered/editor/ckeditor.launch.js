@@ -172,12 +172,12 @@ sakai.editor.editors.ckeditor.launch = function(targetId, config, w, h) {
             ['Link','Unlink','Anchor'],
             (sakai.editor.enableResourceSearch
                 ? ( sakai.editor.contentItemUrl
-                    ? ['ContentItem', 'AudioRecorder','ResourceSearch', 'Image','Html5video','Table','HorizontalRule','Smiley','SpecialChar']
-                    : ['AudioRecorder','ResourceSearch', 'Image','Html5video','Table','HorizontalRule','Smiley','SpecialChar']
+                    ? ['ContentItem','ResourceSearch', 'Image','Table','HorizontalRule','Smiley','SpecialChar']
+                    : ['ResourceSearch', 'Image','Table','HorizontalRule','Smiley','SpecialChar']
                   )
 		: ( sakai.editor.contentItemUrl
-                    ? ['ContentItem', 'AudioRecorder', 'Image','Html5video','Table','HorizontalRule','Smiley','SpecialChar']
-                    : ['AudioRecorder', 'Image','Html5video','Table','HorizontalRule','Smiley','SpecialChar']
+                    ? ['ContentItem', 'Image','Table','HorizontalRule','Smiley','SpecialChar']
+                    : ['Image','Table','HorizontalRule','Smiley','SpecialChar']
                   )
             ),
             '/',
