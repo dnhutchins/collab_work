@@ -43,6 +43,8 @@
     sakai-home : ( extend : fa-list-ul ),
     sakai-iframe : ( extend : fa-globe ),
     sakai-iframe-site : ( extend : fa-list-ul ),
+    sakai-iframe-service : ( extend : fa-list-ul ),
+    sakai-iframe-myworkspace : ( extend : fa-list-ul ),
     sakai-summary-calendar: ( extend : fa-list-ul),
     sakai-synoptic-announcement: ( extend : fa-list-ul),
     sakai-synoptic-chat: ( extend : fa-list-ul),
@@ -55,6 +57,7 @@
     sakai-message-bundle-manager : ( extend : fa-gear ),
     sakai-messages : ( extend : fa-inbox ),
     sakai-motd : ( extend : fa-list-ul ),
+    sakai-mycourses : ( extend : fa-list-ul ),
     sakai-news : ( extend : fa-rss ),
     sakai-oauth : ( extend : fa-key ),
     sakai-oauth-admin : ( extend : fa-key ),
@@ -99,9 +102,15 @@
     kaltura-my-media : ( extend : fa-file-video-o ),
     sakai-bbb : ( extend : fa-video-camera ),
     sakai-rsf-evaluation : ( extend : fa-commenting ),
+    sakai-jforum-tool : ( extend : fa-comments ),
+    sakai-kaltura : ( extend : fa-film ),
+    sakai-rutgers-linktool : ( extend : fa-external-link ),
+    sakai-iclicker : ( extend : fa-chevron-right ),
+    sakai-irubric : ( extend : fa-th ),
+    sakai-courseevaluations : ( extend : fa-check-circle-o ),
+    sakai-joinable-groups : ( extend : fa-users ),
     academic-bullhorn : ( extend : fa-bullhorn, padding-right: 5px ),
     social-bullhorn : ( extend : fa-users ),
-    sakai-irubric : (extend: fa-table),
     sakai-attendance : ( extend : fa-hand-paper-o ),
     sakai-blogwow : ( extend : fa-pencil-square-o ),
     sakai-clog : ( extend : fa-pencil-square-o ),
@@ -109,6 +118,7 @@
     sakai-scorm-singlepackage-tool : ( extend : fa-file-archive-o ),
     sakai-piazza : ( extend : fa-question ),
     sakai-panopto : ( extend : fa-play ),
+    sakai-uva-utils : ( extend : fa-university ),
 
     // other icons
     check : ( extend : fa-check ),
@@ -148,6 +158,14 @@
   $sakai-custom-icons: () !default;
   // call the mixin to actually create css for icons
   @include sakai-icons($sakai-custom-icons);
+
+  // Manually add icons that have multiple extends
+  .icon-sakai--yale-feedback{@extend .fa-commenting; @extend .fa; @extend .fa-lg;}
+  .icon-sakai--shanti-nowcomment-linktool{@extend .fa-comments; @extend .fa; @extend .fa-lg;}
+  .icon-sakai--shanti-confluenceprod-linktool{@extend .fa-edit; @extend .fa; @extend .fa-lg;}
+  .icon-sakai--shanti-confluencetest-linktool{@extend .fa-edit; @extend .fa; @extend .fa-lg;}
+  .icon-sakai--shanti-wordpressprod-linktool{@extend .fa-wordpress; @extend .fa; @extend .fa-lg;}
+  .icon-sakai--shanti-wordpresstest-linktool{@extend .fa-wordpress; @extend .fa; @extend .fa-lg;}
 
   // when we're showing the motd tool as "Welcome" on the gateway page, use a different icon.
   a.Mrphs-hierarchy-item.Mrphs-hierarchy--toolName[href*="!gateway"] .icon-sakai--sakai-motd,

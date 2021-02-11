@@ -158,7 +158,7 @@
 
 
                 <configuration name="functions.require" />
-                <configuration name="sakai:menuClass" value="icon-sakai-lessonbuildertool"/>
+                <configuration name="sakai:menuClass" value="icon-sakai--sakai-lessonbuildertool"/>
 
                 <configuration name="imsti.launch"
                    value="https://pebblepad.com/alt/OAuth" />
@@ -244,7 +244,7 @@
 
 
                 <configuration name="functions.require" />
-                <configuration name="sakai:menuClass" value="icon-sakai-piazza"/>
+                <configuration name="sakai:menuClass" value="icon-sakai--sakai-piazza"/>
 
                 <configuration name="imsti.launch"
                    value="https://piazza.com/connect" />
@@ -330,7 +330,7 @@
 
 
                 <configuration name="functions.require" />
-                <configuration name="sakai:menuClass" value="icon-sakai-panopto"/>
+                <configuration name="sakai:menuClass" value="icon-sakai--sakai-panopto"/>
 
                 <configuration name="imsti.launch"
                    value="https://uva.hosted.panopto.com/Panopto/BasicLTI/BasicLTILanding.aspx" />
@@ -386,7 +386,7 @@
 
 
                 <configuration name="functions.require" />
-                <configuration name="sakai:menuClass" value="icon-sakai-lessonbuildertool"/>
+                <configuration name="sakai:menuClass" value="icon-sakai--sakai-lessonbuildertool"/>
 
                 <configuration name="imsti.launch"
                    value="https://epcs.chalkandwire.com/epcs/lti/tool" />
@@ -442,7 +442,7 @@
 
 
                 <configuration name="functions.require" />
-                <configuration name="sakai:menuClass" value="icon-sakai-lessonbuildertool"/>
+                <configuration name="sakai:menuClass" value="icon-sakai--sakai-lessonbuildertool"/>
 
                 <configuration name="imsti.launch"
                    value="https://integrations.digication.com/sakai/lti" />
@@ -498,7 +498,7 @@
 
 
                 <configuration name="functions.require" />
-                <configuration name="sakai:menuClass" value="icon-sakai-lessonbuildertool"/>
+                <configuration name="sakai:menuClass" value="icon-sakai--sakai-lessonbuildertool"/>
 
                 <configuration name="imsti.launch"
                    value="https://integrations.digication.com/sakai/lti" />
@@ -550,7 +550,7 @@
                 <configuration name="sakai:portlet-pre-render" value="true" />
 
                 <configuration name="functions.require" />
-                <configuration name="sakai:menuClass" value="icon-sakai-courseevaluations"/>
+                <configuration name="sakai:menuClass" value="icon-sakai--sakai-courseevaluations"/>
 
                 <configuration name="imsti.launch" value="https://virginia.bluera.com/virginiabpi/launcher.aspx" />
                 <configuration name="imsti.xml" />
