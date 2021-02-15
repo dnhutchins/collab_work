@@ -512,8 +512,7 @@ public class GradebookServiceHibernateImpl extends BaseHibernateManager
 
     // add in the course grade display settings
     rval.setCourseGradeDisplayed(gradebook.isCourseGradeDisplayed());
-    // uva disable course letter grade display
-    rval.setCourseLetterGradeDisplayed(false);
+    rval.setCourseLetterGradeDisplayed(gradebook.isCourseLetterGradeDisplayed());
     rval.setCoursePointsDisplayed(gradebook.isCoursePointsDisplayed());
     rval.setCourseAverageDisplayed(gradebook.isCourseAverageDisplayed());
 
