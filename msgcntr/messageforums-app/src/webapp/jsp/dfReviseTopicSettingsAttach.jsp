@@ -69,13 +69,8 @@
 		}
 
 		function togglePostAnonymousOption(checked) {
-
-			var revealIDsToRoles = $("#revise\\:revealIDsToRolesContainer");
-			if (checked) {
-				revealIDsToRoles.css("display", "");
-			} else {
-				revealIDsToRoles.css("display", "none");
-			}
+			var revealIDsToRoles = $("#revise\\:topic_revealIDsToRoles");
+			revealIDsToRoles.prop("checked", true);
 		}
 
 		function toggleIncludeContentsInEmailsOption(checked) {
@@ -243,11 +238,11 @@
 				</h:selectBooleanCheckbox>
 				<h:outputLabel for="topic_postAnonymous">
 					<h:outputText value="#{msgs.cdfm_postAnonymous}"/>
-					<h:outputText value="#{msgs.cdfm_noReviseAfter}" styleClass="sak-banner-info" rendered="#{!ForumTool.postAnonymousRevisable && !ForumTool.existingTopic}"/>
-					<h:outputText value="#{msgs.cdfm_noRevise}" styleClass="sak-banner-info" rendered="#{!ForumTool.postAnonymousRevisable && ForumTool.existingTopic}"/>
 				</h:outputLabel>
+				<h:outputText value="#{msgs.cdfm_noReviseAfter}" styleClass="sak-banner-info" rendered="#{!ForumTool.postAnonymousRevisable && !ForumTool.existingTopic}"/>
+				<h:outputText value="#{msgs.cdfm_noRevise}" styleClass="sak-banner-info" rendered="#{!ForumTool.postAnonymousRevisable && ForumTool.existingTopic}"/>
 			</t:htmlTag>
-			<t:htmlTag value="p" id="revealIDsToRolesContainer" style="display: #{ForumTool.selectedTopic.topicPostAnonymous ? '' : 'none'}" styleClass="checkbox indnt1 anonTopic" rendered="#{ForumTool.anonymousEnabled}">
+			<t:htmlTag value="p" id="revealIDsToRolesContainer" style="display:none;}" styleClass="checkbox indnt1 anonTopic" rendered="#{ForumTool.anonymousEnabled}">
 				<h:selectBooleanCheckbox
 					title="revealIDsToRoles" value="#{ForumTool.selectedTopic.topicRevealIDsToRoles}"
 					id="topic_revealIDsToRoles"
@@ -255,9 +250,9 @@
 				</h:selectBooleanCheckbox>
 				<h:outputLabel for="topic_revealIDsToRoles">
 					<h:outputText value="#{msgs.cdfm_revealIDsToRoles}"/>
-					<h:outputText value="#{msgs.cdfm_noReviseAfter}" styleClass="sak-banner-info" rendered="#{!ForumTool.revealIDsToRolesRevisable && !ForumTool.existingTopic}"/>
-					<h:outputText value="#{msgs.cdfm_noRevise}" styleClass="sak-banner-info" rendered="#{!ForumTool.revealIDsToRolesRevisable && ForumTool.existingTopic}"/>
 				</h:outputLabel>
+				<h:outputText value="#{msgs.cdfm_noReviseAfter}" styleClass="sak-banner-info" rendered="#{!ForumTool.revealIDsToRolesRevisable && !ForumTool.existingTopic}"/>
+				<h:outputText value="#{msgs.cdfm_noRevise}" styleClass="sak-banner-info" rendered="#{!ForumTool.revealIDsToRolesRevisable && ForumTool.existingTopic}"/>
 			</t:htmlTag>
 		</div>
 		<h4><h:outputText  value="#{msgs.cdfm_forum_availability}" /></h4>
