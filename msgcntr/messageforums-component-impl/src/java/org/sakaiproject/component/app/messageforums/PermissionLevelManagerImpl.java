@@ -840,9 +840,9 @@ public class PermissionLevelManagerImpl extends HibernateDaoSupport
     mask.put(PermissionLevel.MARK_AS_READ, Boolean.valueOf(true));
     mask.put(PermissionLevel.MODERATE_POSTINGS, Boolean.valueOf(false));
     mask.put(PermissionLevel.IDENTIFY_ANON_AUTHORS, Boolean.valueOf(false));
-    mask.put(PermissionLevel.DELETE_OWN, Boolean.valueOf(false));
+    mask.put(PermissionLevel.DELETE_OWN, Boolean.valueOf(true));
     mask.put(PermissionLevel.DELETE_ANY, Boolean.valueOf(false));
-    mask.put(PermissionLevel.REVISE_OWN, Boolean.valueOf(false));
+    mask.put(PermissionLevel.REVISE_OWN, Boolean.valueOf(true));
     mask.put(PermissionLevel.REVISE_ANY, Boolean.valueOf(false));
 
     return mask;
