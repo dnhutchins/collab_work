@@ -41,7 +41,7 @@
 		</configuration>
 
         <category name="course" />
-		<category name="project" />
+		<category name="collaboration" />
        <category name="portfolio" />
     </tool>
 </registration>

@@ -34,7 +34,7 @@
 		</configuration>
 
 		<category name="course" />
-		<category name="project" />
+		<category name="collaboration" />
 		<!-- <category name="myworkspace" /> -->
 		<!-- <category name="sakai.admin" /> -->
 

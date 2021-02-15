@@ -41,7 +41,7 @@
 		<configuration name="reset.button" value="true"/>
 
 		<category name="course" />
-		<category name="project" />
+		<category name="collaboration" />
         <category name="portfolio" />
 		<category name="myworkspace" />
 

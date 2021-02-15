@@ -44,7 +44,7 @@ i		<configuration name="icon" value="fa-inbox" />
 		</configuration>
 
 		<category name="course" />
-		<category name="project" />	
+		<category name="collaboration" />	
     <configuration name="groupAware" value="true" />
 
 	</tool>

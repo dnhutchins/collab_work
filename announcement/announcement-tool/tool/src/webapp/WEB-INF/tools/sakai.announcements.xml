@@ -13,7 +13,7 @@
 		<configuration name="enableReorder" value="true" />
 
 		<category name="course" />
-		<category name="project" />
+		<category name="collaboration" />
 		<category name="portfolio" />
 		<category name="myworkspace" />
 		<category name="GradToolsStudent" />
