@@ -169,7 +169,7 @@ public class SettingsGradeReleasePanel extends BasePanel {
           }
         };
     this.courseGradeType.setOutputMarkupPlaceholderTag(true);
-    settingsGradeReleasePanel.add(this.courseGradeType);
+    displayCourseGradeContainer.add(this.courseGradeType);
 
     // letter grade
     this.letterGrade =
@@ -307,7 +307,7 @@ public class SettingsGradeReleasePanel extends BasePanel {
     final WebMarkupContainer courseGradePreview = new WebMarkupContainer("courseGradePreview");
     courseGradePreview.setVisible(displayCourseGrade.getModelObject());
     courseGradePreview.setOutputMarkupPlaceholderTag(true);
-    settingsGradeReleasePanel.add(courseGradePreview);
+    displayCourseGradeContainer.add(courseGradePreview);
 
     // preview
     this.preview = new Label("preview", previewModel);
