@@ -447,6 +447,13 @@ public class RequestFilter implements Filter {
           "ssoDetectedFromUrl",
           null); // ensure that AccessServlet itself sets this on each http(s) get
 
+      // Allow AFFINITYID change upon user request
+      // this allows QA to select feature branch containers using a special URL
+      String requestURI = req.getRequestURI();
+      if (requestURI.startsWith("/portal/switchto")) {
+        redirectTo(req.getQueryString(), req, resp);
+      }
+
       // knl-640
       // The AppDomain should reject:
       // 1) all GET URL's starting with contentPaths
@@ -457,7 +464,6 @@ public class RequestFilter implements Filter {
       // 2) any GET URL's from contentPaths (POST's any other methods not
       //    allowed.
       if (useContentHostingDomain) {
-        String requestURI = req.getRequestURI();
         if (req.getQueryString() != null) requestURI += "?" + req.getQueryString();
         if (startsWithAny(requestURI, contentPaths) && "GET".equalsIgnoreCase(req.getMethod())) {
           if (!req.getServerName().equals(chsDomain)
@@ -660,6 +666,28 @@ public class RequestFilter implements Filter {
         log.debug("request timing (ms): " + elapsedTime + " for " + sb);
       }
     }
+  }
+
+  protected void redirectTo(String target, HttpServletRequest req, HttpServletResponse res)
+      throws IOException {
+    Cookie[] cookies = req.getCookies();
+    Cookie c = new Cookie(cookieName, DOT + target);
+    Cookie affinity = new Cookie(affinityName, target);
+    c.setPath("/");
+    affinity.setPath("/");
+    c.setMaxAge(0);
+    affinity.setMaxAge(-1);
+    if (cookieDomain != null) {
+      c.setDomain(cookieDomain);
+      affinity.setDomain(cookieDomain);
+    }
+    if (req.isSecure() == true) {
+      c.setSecure(true);
+      affinity.setSecure(true);
+    }
+    addCookie(res, c);
+    addCookie(res, affinity);
+    res.sendRedirect("/portal");
   }
 
   /**

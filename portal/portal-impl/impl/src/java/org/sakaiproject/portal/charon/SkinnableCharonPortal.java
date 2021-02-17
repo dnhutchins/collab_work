@@ -1692,6 +1692,11 @@ public class SkinnableCharonPortal extends HttpServlet implements Portal {
       rcontext.put("bottomNavSakaiVersion", sakaiVersion);
       rcontext.put("bottomNavServer", server);
 
+      boolean allowContainerRedirect =
+          ServerConfigurationService.getBoolean("content.container.redirect", false)
+              || securityService.isSuperUser();
+      rcontext.put("allowContainerRedirect", allowContainerRedirect);
+
       boolean useBullhornAlerts =
           ServerConfigurationService.getBoolean("portal.bullhorns.enabled", true);
       rcontext.put("useBullhornAlerts", useBullhornAlerts);

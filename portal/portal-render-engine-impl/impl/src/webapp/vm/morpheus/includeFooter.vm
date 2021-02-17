@@ -31,8 +31,14 @@
 
                                 #end ## END of IF ($showServerTime == "true")
 
-                                <dt>${rloader.site_server_label}</dt>
-                                <dd>${bottomNavServer}</dd>
+
+				#if ($allowContainerRedirect)
+				  <dt>${rloader.site_server_label}</dt>
+                                  <dd><select id="switchto"></select></dd>
+				#else
+                                  <dt>${rloader.site_server_label}</dt>
+                                  <dd>${bottomNavServer}</dd>
+				#end
 
                                 <dt>${rloader.site_buildinfo_label}</dt>
                                 <dd>${bottomNavServiceVersion}</dd>
@@ -59,6 +65,45 @@
         </footer>
         
         <div class="Mrphs-container Mrphs-container--extras">
+      #if ($allowContainerRedirect)
+      <script>
+        if (!String.prototype.startsWith)
+         String.prototype.startsWith = function(sch, pos) { return this.substr(!pos || pos < 0 ? 0 : +pos, sch.length) === sch; };
+        document.addEventListener("DOMContentLoaded", function() {
+          currentFull = "${bottomNavServer}";
+          current=currentFull.split(".")[0]+"."+currentFull.split(".")[1];
+          switchList=jQuery("#switchto");
+          jQuery.ajaxSetup({ cache: false });
+          jQuery.getJSON("/direct/server-config/servers.json",function(data) {
+            switchList.find('option').remove();
+            var hostIds = [];
+            jQuery.each( data, function( key, val ) {
+              valp = val.replace(/\.[^.]*$/i,"");
+              swarmName = valp.replace(/^([\w-]+)-(\w+)\.(\d+)/i, "$1");
+              if (!current.startsWith(swarmName)) return true;
+              slotName = valp.replace(/^([\w-]+)-(\w+)\.(\d+)/i, "$2").replace(/([A-Z]{2,})([0-9]+)/i, "$1-$2");
+              taskName = valp.replace(/^([\w-]+)-(\w+)\.(\d+)/i, "$3");
+              selected = val.startsWith(current) ? " selected" : "";
+              hostIds.push({'slot' : slotName,
+                            'option' : '<option value="' + val + '"' + selected + '>' + swarmName + ': ' + slotName + ': ' + taskName + '</option>'
+                           });
+            });
+            hostIds.sort(function(a, b) {
+              if (a.slot == 'master') return -1;
+              if (b.slot == 'master') return 1;
+              return a.slot > b.slot;
+            });
+            switchList.append(hostIds.map(function(h) { return h.option; }));
+          })
+
+          switchList.change(function () {
+            if (confirm("${rloader.site_server_switch_confirm}")) {
+               window.location.href = "/portal/switchto?" + jQuery("select option:selected").val();
+            }
+          });
+        });
+      </script>
+      #end
 
         #parse("/vm/morpheus/includeFooterExtras.vm")
 
