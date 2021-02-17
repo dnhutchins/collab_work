@@ -149,9 +149,9 @@ public class EditorServlet extends HttpServlet {
         out.print(
             "sakai.editor.collectionId = '" + portalService.getBrowserCollectionId(tool) + "';\n");
         out.print(
-            "sakai.editor.enableResourceSearch = '"
+            "sakai.editor.enableResourceSearch = "
                 + EditorConfiguration.enableResourceSearch()
-                + "';\n");
+                + ";\n");
         out.print(
             "sakai.editor.editors.ckeditor.browser = '"
                 + EditorConfiguration.getCKEditorFileBrowser()
