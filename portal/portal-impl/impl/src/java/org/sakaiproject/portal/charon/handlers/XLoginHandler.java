@@ -47,7 +47,7 @@ public class XLoginHandler extends BasePortalHandler {
       throws PortalHandlerException {
     if ((parts.length == 2) && ((parts[1].equals(XLoginHandler.URL_FRAGMENT)))) {
       try {
-        portal.doLogin(req, res, session, null, true);
+        portal.doLogin(req, res, session, "", true);
         return END;
       } catch (Exception ex) {
         throw new PortalHandlerException(ex);

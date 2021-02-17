@@ -230,15 +230,6 @@
                 <module>pack/pack-bin</module>
             </modules>
         </profile>
-        <!--
-        <profile>
-            <id>pack-demo</id>
-            <modules>
-                <module>master</module>
-                <module>pack/pack-demo</module>
-            </modules>
-        </profile>
-        -->
         <profile>
             <id>pack-src</id>
             <modules>
