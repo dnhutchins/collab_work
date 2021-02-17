@@ -1748,6 +1748,7 @@ public class SkinnableCharonPortal extends HttpServlet implements Portal {
         // we don't need any of this if we are doing top login
         if (!topLogin) {
           logInOutUrl += ServerConfigurationService.getString("portalPath") + "/login";
+          if (containerLogin) logInOutUrl += "?containerLogin=true";
 
           // let the login url be overridden by configuration
           String overrideLoginUrl =
