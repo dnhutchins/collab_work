@@ -23,6 +23,7 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import org.sakaiproject.component.cover.ComponentManager;
 import org.sakaiproject.component.cover.ServerConfigurationService;
@@ -182,7 +183,8 @@ public class PortalUtils {
    *
    * Returns a sorted term List
    */
-  public static List<String> getPortalTermOrder(Set<String> tabsMoreTerms) {
+  public static List<String> getPortalTermOrder(
+      Set<String> tabsMoreTerms, Map<String, String> sortedTermMap) {
     String[] termOrder = ServerConfigurationService.getStrings("portal.term.order");
     List<String> tabsMoreSortedTermList = new ArrayList<String>();
 
@@ -214,6 +216,15 @@ public class PortalUtils {
             tabsMoreSortedTermList.add(title);
           }
         }
+      }
+    }
+
+    // sort terms based on course term EID after properties-based sorting is done
+    Iterator j = sortedTermMap.keySet().iterator();
+    while (j.hasNext()) {
+      String term = (String) sortedTermMap.get(j.next());
+      if (tabsMoreTerms.contains(term) && !tabsMoreSortedTermList.contains(term)) {
+        tabsMoreSortedTermList.add(term);
       }
     }
 

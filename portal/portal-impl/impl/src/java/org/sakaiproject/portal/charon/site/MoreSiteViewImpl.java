@@ -321,6 +321,15 @@ public class MoreSiteViewImpl extends AbstractSiteViewImpl {
     Map<String, List> termsToSites = new HashMap<String, List>();
     Map<String, List> tabsMoreTerms = new TreeMap<String, List>();
 
+    // reverse-sorted list of course site term eids
+    Map<String, String> sortedTermMap = new TreeMap<String, String>(Collections.reverseOrder());
+
+    // map of TK term codes to SIS term codes for old UVa sites
+    Map<String, String> tkTermMap = new HashMap<String, String>();
+    tkTermMap.put("1", "2");
+    tkTermMap.put("2", "6");
+    tkTermMap.put("3", "8");
+
     // SAK-30712
     String[] moresitesExternalSites =
         serverConfigurationService.getStrings("moresites.externalConfig.siteTypes");
@@ -343,6 +352,7 @@ public class MoreSiteViewImpl extends AbstractSiteViewImpl {
 
       String type = site.getType();
       String term = null;
+      String termEid = null;
 
       if (moresitesExternalConfig && moresitesExternalSiteTypes.containsKey(type)) {
         term = rb.getString(moresitesExternalSiteTypes.get(type));
@@ -350,6 +360,17 @@ public class MoreSiteViewImpl extends AbstractSiteViewImpl {
         term = siteProperties.getProperty("term");
         if (null == term) {
           term = rb.getString("moresite_unknown_term");
+        }
+
+        termEid = siteProperties.getProperty("term_eid");
+        if (termEid == null) {
+          term = rb.getString("moresite_unknown_term");
+        } else {
+          // special case for UVa toolkit style eids (ex: 2008_1)
+          // convert into SIS style eids (ex: 1083)
+          if (termEid.matches("200[6-9]_[1-3]")) {
+            termEid = "1" + termEid.substring(2, 4) + tkTermMap.get(termEid.substring(5));
+          }
         }
 
       } else if (isProjectType(type)) {
@@ -369,6 +390,10 @@ public class MoreSiteViewImpl extends AbstractSiteViewImpl {
       }
       currentList.add(site);
       termsToSites.put(term, currentList);
+
+      if (termEid != null && !sortedTermMap.containsKey(termEid)) {
+        sortedTermMap.put(termEid, term);
+      }
     }
 
     class TitleSorter implements Comparator<Map> {
@@ -414,7 +439,8 @@ public class MoreSiteViewImpl extends AbstractSiteViewImpl {
     }
 
     // Get a list of sorted terms
-    List<String> tabsMoreSortedTermList = PortalUtils.getPortalTermOrder(tabsMoreTerms.keySet());
+    List<String> tabsMoreSortedTermList =
+        PortalUtils.getPortalTermOrder(tabsMoreTerms.keySet(), sortedTermMap);
 
     SitePanesArrangement sitesByPane = arrangeSitesIntoPanes(tabsMoreTerms);
     renderContextMap.put("tabsMoreTermsLeftPane", sitesByPane.sitesInLeftPane);
