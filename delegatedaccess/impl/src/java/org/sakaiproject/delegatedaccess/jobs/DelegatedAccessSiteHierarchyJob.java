@@ -19,8 +19,10 @@ package org.sakaiproject.delegatedaccess.jobs;
 import java.io.StringWriter;
 import java.util.Date;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.atomic.AtomicBoolean;
 import lombok.Getter;
 import lombok.Setter;
@@ -120,7 +122,7 @@ public class DelegatedAccessSiteHierarchyJob implements Job {
         // speed up not matter as much
         propsMap = new HashMap<String, String>();
         for (String prop : hierarchy) {
-          propsMap.put(prop, "");
+          propsMap.put(prop.replace("#", "0"), "");
         }
       }
       while (hasMoreSites) {
@@ -153,38 +155,53 @@ public class DelegatedAccessSiteHierarchyJob implements Job {
             HierarchyNode siteParentNode = rootNode;
             ResourceProperties props = site.getProperties();
 
-            // find lowest hierarchy node:
-            for (String hiearchyProperty : hierarchy) {
-              String siteProperty = props.getProperty(hiearchyProperty);
-              if (siteProperty != null && !"".equals(siteProperty)) {
-                siteParentNode = checkAndAddNode(siteParentNode, siteProperty, siteProperty, null);
-              } else {
-                // nothing, so break
-                break;
-              }
-            }
+            int hierarchyPropertyIdx = 0;
+            boolean siteHasProperties = true;
+            Set<String> okNodeIds = new HashSet<String>();
 
-            if (!rootNode.id.equals(siteParentNode.id)) {
-              // save the site under the parent hierarchy if any data was found
-              // Site
-              checkAndAddNode(
-                  siteParentNode,
-                  site.getReference(),
-                  site.getTitle(),
-                  props.getProperty(sakaiProxy.getTermField()));
-            } else {
-              if (orderByModifiedDate) {
-                // the job grabs all sites when orderBy is set, so this site was recently updated
-                // we need to make sure it wasn't removed from the hierarchy:
-                Map<String, List<String>> nodeIds =
-                    dao.getNodesBySiteRef(
-                        new String[] {site.getReference()}, DelegatedAccessConstants.HIERARCHY_ID);
-                if (nodeIds != null && nodeIds.containsKey(site.getReference())) {
-                  for (String nodeId : nodeIds.get(site.getReference())) {
-                    projectLogic.removeNode(hierarchyService.getNodeById(nodeId));
+            while (siteHasProperties) {
+
+              // find lowest hierarchy node:
+              for (String hierarchyProperty : hierarchy) {
+                hierarchyProperty = hierarchyProperty.replace("#", "" + hierarchyPropertyIdx);
+                String siteProperty = props.getProperty(hierarchyProperty);
+                if (siteProperty != null && !"".equals(siteProperty)) {
+                  siteParentNode =
+                      checkAndAddNode(siteParentNode, siteProperty, siteProperty, null);
+                } else {
+                  // nothing, so break
+                  siteHasProperties = false;
+                  break;
+                }
+              }
+
+              if (!rootNode.id.equals(siteParentNode.id)) {
+                // save the site under the parent hierarchy if any data was found
+                okNodeIds.add(
+                    checkAndAddNode(
+                            siteParentNode,
+                            site.getReference(),
+                            site.getTitle(),
+                            props.getProperty(sakaiProxy.getTermField()))
+                        .id);
+              } else {
+                if (orderByModifiedDate) {
+                  // the job grabs all sites when orderBy is set, so this site was recently updated
+                  // we need to make sure it wasn't removed from the hierarchy:
+                  Map<String, List<String>> nodeIds =
+                      dao.getNodesBySiteRef(
+                          new String[] {site.getReference()},
+                          DelegatedAccessConstants.HIERARCHY_ID);
+                  if (nodeIds != null && nodeIds.containsKey(site.getReference())) {
+                    for (String nodeId : nodeIds.get(site.getReference())) {
+                      if (!okNodeIds.contains(nodeId))
+                        projectLogic.removeNode(hierarchyService.getNodeById(nodeId));
+                    }
                   }
                 }
               }
+              hierarchyPropertyIdx++;
+              siteParentNode = rootNode;
             }
             processedSites++;
           } catch (Exception e) {
@@ -205,7 +222,7 @@ public class DelegatedAccessSiteHierarchyJob implements Job {
         }
       }
 
-      // Deletet empty sites:
+      // Delete empty sites:
       projectLogic.deleteEmptyNonSiteNodes(DelegatedAccessConstants.HIERARCHY_ID);
 
       // report the errors
@@ -255,10 +272,6 @@ public class DelegatedAccessSiteHierarchyJob implements Job {
           if (parentNode.directChildNodeIds.contains(id)) {
             hasChild = true;
             childNodeId = id;
-          } else if (title.startsWith("/site/")) {
-            // If this is a site, there should (and can only be) 1 parent, delete
-            // delete the other nodes since they are old
-            projectLogic.removeNode(hierarchyService.getNodeById(id));
           }
         }
       }

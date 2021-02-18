@@ -425,6 +425,49 @@ public class ProjectLogicImpl implements ProjectLogic {
     return returnDate;
   }
 
+  public void savePropertiesJobLastRunDate(Date runDate, String nodeId) {
+    if (runDate != null) {
+      clearPropertiesJobLastRunDate(nodeId);
+      hierarchyService.assignUserNodePerm(
+          DelegatedAccessConstants.SITE_HIERARCHY_USER,
+          nodeId,
+          DelegatedAccessConstants.NODE_PERM_SITE_PROPERTIES_JOB_LAST_RUN_DATE + runDate.getTime(),
+          false);
+    }
+  }
+
+  private void clearPropertiesJobLastRunDate(String nodeId) {
+    for (String perm :
+        hierarchyService.getPermsForUserNodes(
+            DelegatedAccessConstants.SITE_HIERARCHY_USER, new String[] {nodeId})) {
+      if (perm.startsWith(DelegatedAccessConstants.NODE_PERM_SITE_PROPERTIES_JOB_LAST_RUN_DATE)) {
+        hierarchyService.removeUserNodePerm(
+            DelegatedAccessConstants.SITE_HIERARCHY_USER, nodeId, perm, false);
+      }
+    }
+  }
+
+  public Date getPropertiesJobLastRunDate(String nodeId) {
+    Date returnDate = null;
+    for (String perm :
+        hierarchyService.getPermsForUserNodes(
+            DelegatedAccessConstants.SITE_HIERARCHY_USER, new String[] {nodeId})) {
+      if (perm.startsWith(DelegatedAccessConstants.NODE_PERM_SITE_PROPERTIES_JOB_LAST_RUN_DATE)) {
+        try {
+          returnDate =
+              new Date(
+                  Long.parseLong(
+                      perm.substring(
+                          DelegatedAccessConstants.NODE_PERM_SITE_PROPERTIES_JOB_LAST_RUN_DATE
+                              .length())));
+        } catch (Exception e) {
+          // wrong format, ignore
+        }
+      }
+    }
+    return returnDate;
+  }
+
   private void removeAllUserPermissions(String nodeId, String userId) {
     for (String perm : getPermsForUserNodes(userId, nodeId)) {
       // Only delete DA permissions
@@ -2244,91 +2287,95 @@ public class ProjectLogicImpl implements ProjectLogic {
                 && siteRefToNodeMap.get(siteRef).size() > 0) {
               // find the first access node for this user, if none found, then that means they don't
               // have access
-              String nodeId = siteRefToNodeMap.get(siteRef).get(0);
-              while (nodeId != null && !"".equals(nodeId)) {
-                Set<String> perms = userNodesAndPerms.get(nodeId);
-                if (perms != null && getIsDirectAccess(perms)) {
-                  // check first that the user's isn't a member of the site, if so, return null:
-                  // don't waste time checking until we get to this level (for bulk searching speed)
-                  if (!shoppingPeriod && memberRoles.get(siteRef) != null) {
-                    returnNodes.put(siteRef, null);
-                  } else {
-                    if (shoppingPeriod && activeShoppingData) {
-                      // do substring(6) b/c we need site ID and what is stored is a ref:
-                      // /site/1231231
-                      String siteId = siteRef.substring(6);
-                      if (!isShoppingAvailable(perms)) {
-                        // check that shopping period is still available unless activeShoppingData
-                        // is false
-                        break;
+              for (String nodeId : siteRefToNodeMap.get(siteRef)) {
+                while (nodeId != null && !"".equals(nodeId)) {
+                  Set<String> perms = userNodesAndPerms.get(nodeId);
+                  if (perms != null && getIsDirectAccess(perms)) {
+                    // check first that the user's isn't a member of the site, if so, return null:
+                    // don't waste time checking until we get to this level (for bulk searching
+                    // speed)
+                    if (!shoppingPeriod && memberRoles.get(siteRef) != null) {
+                      returnNodes.put(siteRef, null);
+                    } else {
+                      if (shoppingPeriod && activeShoppingData) {
+                        // do substring(6) b/c we need site ID and what is stored is a ref:
+                        // /site/1231231
+                        String siteId = siteRef.substring(6);
+                        if (!isShoppingAvailable(perms)) {
+                          // check that shopping period is still available unless activeShoppingData
+                          // is false
+                          break;
+                        }
                       }
+                      // Access Map:
+                      String[] access = getAccessRealmRole(perms);
+                      if (access == null
+                          || access.length != 2
+                          || access[0] == null
+                          || access[1] == null
+                          || "".equals(access[0])
+                          || "".equals(access[1])
+                          || "null".equals(access[0])
+                          || "null".equals(access[1])) {
+                        access = new String[] {"", ""};
+                      }
+
+                      accessMap.put(siteRef, access);
+
+                      // Denied Auth Tools List
+                      List<String> deniedAuthTools = getRestrictedAuthToolsForUser(perms);
+                      String[] deniedAuthToolsArr =
+                          (String[]) deniedAuthTools.toArray(new String[deniedAuthTools.size()]);
+                      if (deniedAuthToolsArr != null) {
+                        deniedAuthToolsMap.put(siteRef, deniedAuthToolsArr);
+                      } else {
+                        deniedAuthToolsMap.put(siteRef, new String[0]);
+                      }
+
+                      // Denied Public List
+                      List<String> deniedPublicTools = getRestrictedPublicToolsForUser(perms);
+                      String[] deniedPublicToolsArr =
+                          (String[])
+                              deniedPublicTools.toArray(new String[deniedPublicTools.size()]);
+                      if (deniedPublicToolsArr != null) {
+                        deniedPublicToolsMap.put(siteRef, deniedPublicToolsArr);
+                      } else {
+                        deniedPublicToolsMap.put(siteRef, new String[0]);
+                      }
+
+                      Date startDate = getShoppingStartDate(perms);
+                      Date endDate = getShoppingEndDate(perms);
+                      Date modified =
+                          getPermDate(perms, DelegatedAccessConstants.NODE_PERM_MODIFIED);
+                      String modifiedBy = getModifiedBy(perms);
+
+                      // set returnNode
+                      AccessNode returnNode =
+                          new AccessNode(
+                              userId,
+                              siteRef,
+                              access,
+                              deniedAuthToolsArr,
+                              deniedPublicToolsArr,
+                              startDate,
+                              endDate,
+                              modified,
+                              modifiedBy);
+                      returnNodes.put(siteRef, returnNode);
                     }
-                    // Access Map:
-                    String[] access = getAccessRealmRole(perms);
-                    if (access == null
-                        || access.length != 2
-                        || access[0] == null
-                        || access[1] == null
-                        || "".equals(access[0])
-                        || "".equals(access[1])
-                        || "null".equals(access[0])
-                        || "null".equals(access[1])) {
-                      access = new String[] {"", ""};
-                    }
-
-                    accessMap.put(siteRef, access);
-
-                    // Denied Auth Tools List
-                    List<String> deniedAuthTools = getRestrictedAuthToolsForUser(perms);
-                    String[] deniedAuthToolsArr =
-                        (String[]) deniedAuthTools.toArray(new String[deniedAuthTools.size()]);
-                    if (deniedAuthToolsArr != null) {
-                      deniedAuthToolsMap.put(siteRef, deniedAuthToolsArr);
-                    } else {
-                      deniedAuthToolsMap.put(siteRef, new String[0]);
-                    }
-
-                    // Denied Public List
-                    List<String> deniedPublicTools = getRestrictedPublicToolsForUser(perms);
-                    String[] deniedPublicToolsArr =
-                        (String[]) deniedPublicTools.toArray(new String[deniedPublicTools.size()]);
-                    if (deniedPublicToolsArr != null) {
-                      deniedPublicToolsMap.put(siteRef, deniedPublicToolsArr);
-                    } else {
-                      deniedPublicToolsMap.put(siteRef, new String[0]);
-                    }
-
-                    Date startDate = getShoppingStartDate(perms);
-                    Date endDate = getShoppingEndDate(perms);
-                    Date modified = getPermDate(perms, DelegatedAccessConstants.NODE_PERM_MODIFIED);
-                    String modifiedBy = getModifiedBy(perms);
-
-                    // set returnNode
-                    AccessNode returnNode =
-                        new AccessNode(
-                            userId,
-                            siteRef,
-                            access,
-                            deniedAuthToolsArr,
-                            deniedPublicToolsArr,
-                            startDate,
-                            endDate,
-                            modified,
-                            modifiedBy);
-                    returnNodes.put(siteRef, returnNode);
-                  }
-                  // break out of loop
-                  nodeId = null;
-                  break;
-                } else {
-                  Set<String> parentIds = null;
-                  if (siteNodes != null && siteNodes.containsKey(nodeId)) {
-                    // we've already spent the time looking this up in bulk
-                    parentIds = siteNodes.get(nodeId).parentNodeIds;
+                    // break out of loop
+                    nodeId = null;
+                    break;
                   } else {
-                    parentIds = getCachedNode(nodeId).parentNodeIds;
+                    Set<String> parentIds = null;
+                    if (siteNodes != null && siteNodes.containsKey(nodeId)) {
+                      // we've already spent the time looking this up in bulk
+                      parentIds = siteNodes.get(nodeId).parentNodeIds;
+                    } else {
+                      parentIds = getCachedNode(nodeId).parentNodeIds;
+                    }
+                    nodeId = getFirstAccessParent(parentIds, userNodesAndPerms);
                   }
-                  nodeId = getFirstAccessParent(parentIds, userNodesAndPerms);
                 }
               }
             }
@@ -2537,30 +2584,31 @@ public class ProjectLogicImpl implements ProjectLogic {
         && siteNodeMap.containsKey(siteRef)
         && siteNodeMap.get(siteRef) != null
         && siteNodeMap.get(siteRef).size() > 0) {
-      // there should only be 1 node with a siteRef like this, so just grab the first
-      HierarchyNodeSerialized node = getCachedNode(siteNodeMap.get(siteRef).get(0));
-      Set<String> nodeIds = node.parentNodeIds;
-      nodeIds.add(node.id);
-      Map<String, Map<String, Set<String>>> userPerms =
-          hierarchyService.getUsersAndPermsForNodes(nodeIds.toArray(new String[nodeIds.size()]));
-      List<String> siteRefs = new ArrayList<String>();
-      siteRefs.add(siteRef);
-      Set<String> usersWithAccess = new HashSet<String>();
-      // map returns nodeId -> {userId -> {perms}}, so lets just grab all the user Ids and look up
-      // their
-      // permissions later
-      for (Map<String, Set<String>> nodeUsers : userPerms.values()) {
-        for (String userId : nodeUsers.keySet()) {
-          if (!DelegatedAccessConstants.SHOPPING_PERIOD_USER.equals(userId))
-            usersWithAccess.add(userId);
+      for (String nodeStr : siteNodeMap.get(siteRef)) {
+        HierarchyNodeSerialized node = getCachedNode(nodeStr);
+        Set<String> nodeIds = node.parentNodeIds;
+        nodeIds.add(node.id);
+        Map<String, Map<String, Set<String>>> userPerms =
+            hierarchyService.getUsersAndPermsForNodes(nodeIds.toArray(new String[nodeIds.size()]));
+        List<String> siteRefs = new ArrayList<String>();
+        siteRefs.add(siteRef);
+        Set<String> usersWithAccess = new HashSet<String>();
+        // map returns nodeId -> {userId -> {perms}}, so lets just grab all the user Ids and look up
+        // their
+        // permissions later
+        for (Map<String, Set<String>> nodeUsers : userPerms.values()) {
+          for (String userId : nodeUsers.keySet()) {
+            if (!DelegatedAccessConstants.SHOPPING_PERIOD_USER.equals(userId))
+              usersWithAccess.add(userId);
+          }
         }
-      }
-      for (String userId : usersWithAccess) {
-        Map<String, AccessNode> userAccess = grantAccessToSites(siteRefs, false, false, userId);
-        if (userAccess != null
-            && userAccess.containsKey(siteRef)
-            && userAccess.get(siteRef) != null) {
-          returnMap.put(userId, userAccess.get(siteRef));
+        for (String userId : usersWithAccess) {
+          Map<String, AccessNode> userAccess = grantAccessToSites(siteRefs, false, false, userId);
+          if (userAccess != null
+              && userAccess.containsKey(siteRef)
+              && userAccess.get(siteRef) != null) {
+            returnMap.put(userId, userAccess.get(siteRef));
+          }
         }
       }
     }
@@ -2998,21 +3046,17 @@ public class ProjectLogicImpl implements ProjectLogic {
   public boolean isUserAllowBecomeUser(String userId, String siteRef) {
     Map<String, List<String>> nodeIds =
         getNodesBySiteRef(new String[] {siteRef}, DelegatedAccessConstants.HIERARCHY_ID);
-    if (nodeIds != null
-        && nodeIds.containsKey(siteRef)
-        && nodeIds.get(siteRef) != null
-        && nodeIds.get(siteRef).size() == 1) {
-      // we found the site, now look up this user's permission for this node
-      String nodeId = nodeIds.get(siteRef).get(0);
-      NodeModel model = getNodeModel(nodeId, userId);
-      if (model != null) {
-        return model.getNodeAccess() && model.getNodeAllowBecomeUser();
-      } else {
-        return false;
+    Boolean retVal = false;
+    if (nodeIds != null && nodeIds.containsKey(siteRef) && nodeIds.get(siteRef) != null) {
+      // we found the site, now look up this user's permission
+      for (String nodeId : nodeIds.get(siteRef)) {
+        NodeModel model = getNodeModel(nodeId, userId);
+        if (model != null) {
+          retVal = retVal || (model.getNodeAccess() && model.getNodeAllowBecomeUser());
+        }
       }
-    } else {
-      return false;
     }
+    return retVal;
   }
 
   public HierarchyNodeSerialized getRootNodeId() {

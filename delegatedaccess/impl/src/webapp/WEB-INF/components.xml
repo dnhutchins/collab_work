@@ -78,6 +78,29 @@
           <ref bean="org.sakaiproject.api.app.scheduler.SchedulerManager" />
        </property>
     </bean>
+
+        <bean id="org.sakaiproject.delegatedaccess.jobs.DelegatedAccessSitePropertiesJob"
+                class="org.sakaiproject.delegatedaccess.jobs.DelegatedAccessSitePropertiesJob"
+                init-method="init">
+                <property name="hierarchyService" ref="org.sakaiproject.hierarchy.HierarchyService" />
+                <property name="sakaiProxy" ref="org.sakaiproject.delegatedaccess.logic.SakaiProxy"/>
+                <property name="dao" ref="org.sakaiproject.delegatedaccess.dao.DelegatedAccessDao" />
+                <property name="projectLogic" ref="org.sakaiproject.delegatedaccess.logic.ProjectLogic" />
+        </bean>
+
+	<bean id="DelegatedAccessSitePropertiesJob"
+	       class="org.sakaiproject.component.app.scheduler.jobs.SpringJobBeanWrapper"
+	       init-method="init">
+	       <property name="beanId">
+	          <value>org.sakaiproject.delegatedaccess.jobs.DelegatedAccessSitePropertiesJob</value>
+	       </property>
+	       <property name="jobName">
+	          <value>Delegated Access Site Properties Job</value>
+	       </property>
+	       <property name="schedulerManager">
+	          <ref bean="org.sakaiproject.api.app.scheduler.SchedulerManager" />
+	       </property>
+	</bean>
     
     <bean id="org.sakaiproject.delegatedaccess.jobs.DelegatedAccessShoppingPeriodJob"
 		class="org.sakaiproject.delegatedaccess.jobs.DelegatedAccessShoppingPeriodJob"

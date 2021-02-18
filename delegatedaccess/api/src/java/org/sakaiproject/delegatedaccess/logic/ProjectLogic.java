@@ -245,6 +245,22 @@ public interface ProjectLogic {
   public Date getHierarchyJobLastRunDate(String nodeId);
 
   /**
+   * Saves the date for the last time the hierarchy job ran successfully
+   *
+   * @param runDate
+   * @param nodeId
+   */
+  public void savePropertiesJobLastRunDate(Date runDate, String nodeId);
+
+  /**
+   * returns the hierarchyjoblastrundate date for the node Id and hierarchy user
+   *
+   * @param nodeId
+   * @return
+   */
+  public Date getPropertiesJobLastRunDate(String nodeId);
+
+  /**
    * Removes this node an all permissions and children nodes
    *
    * @param nodeId

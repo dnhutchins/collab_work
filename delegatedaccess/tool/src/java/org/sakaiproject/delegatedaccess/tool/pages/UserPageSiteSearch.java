@@ -614,6 +614,18 @@ public class UserPageSiteSearch extends BasePage {
 
     // Data:
     provider = new SiteSearchResultDataProvider();
+    final List<String[]> terms =
+        new ArrayList<String[]>(sakaiProxy.getTerms()) {
+          @Override
+          public int indexOf(Object o) {
+            int i = 0;
+            for (Object sa : this) {
+              if (((String[]) sa)[0].equals((String) o)) return i;
+              i++;
+            }
+            return -1;
+          }
+        };
     final DataView<SiteSearchResult> dataView =
         new DataView<SiteSearchResult>("searchResult", provider) {
           @Override
@@ -626,7 +638,10 @@ public class UserPageSiteSearch extends BasePage {
             final String siteRef = siteSearchResult.getSiteReference();
             final String siteId = siteSearchResult.getSiteId();
             item.add(new Label("siteId", siteId));
-            item.add(new Label("term", siteSearchResult.getSiteTerm()));
+            String term = siteSearchResult.getSiteTerm();
+            int termIdx = terms.indexOf(term);
+            if (termIdx != -1) term = terms.get(termIdx)[1];
+            item.add(new Label("term", term));
             item.add(
                 new Label(
                     "instructor",
