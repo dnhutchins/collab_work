@@ -128,7 +128,21 @@ body {
   input[type='button'][name^='cancel'],
   input[type='button'][name^='Cancel'],
   input[type='button'][value^='cancel'],
-  input[type='button'][value^='Cancel'] {
+  input[type='button'][value^='Cancel'],
+  input[type='submit'][name^='back'],
+  input[type='submit'][name^='Back'],
+  input[type='submit'][value^='back'],
+  input[type='submit'][value^='Back'],
+  input[type='button'][name^='back'],
+  input[type='button'][name^='Back'],
+  input[type='button'][value^='back'],
+  input[type='button'][value^='Back'],
+  input[type='submit'][value^='Export Final Grades To SIS'],
+  input[type='button'][value^='Export Final Grades To SIS'],
+  input[type='submit'][value^='Import individual gradebook items'],
+  input[type='button'][value^='Import individual gradebook items'],
+  input[type='submit'][value^='Import an entire Spreadsheet'],
+  input[type='button'][value^='Import an entire Spreadsheet'] {
     @include uva_secondary_button();
   }
 

@@ -196,7 +196,7 @@ legend {
 	border: 0 none;
 }
 
-.formButtonDisabled, .formButtonDisabled:hover, .formButtonDisabled:active {
+.formButtonDisabled.formButtonDisabled.formButtonDisabled, .formButtonDisabled:hover {
 	color: $button-disabled-text-color;
 	text-decoration: none;
 	background: $button-disabled-background;
