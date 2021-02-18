@@ -48,20 +48,6 @@
                 </li>
             </ul>
 
-            <div class="Mrphs-footer--project">
-                <p class="Mrphs-footer--copyright">${bottomNavCopyright}</p>
-                <ul id="Mrphs-footer--poweredBy">
-
-                    #foreach ( $pb in $bottomNavPoweredBy )
-                    <li>
-                        <a href="${pb.poweredByUrl}" target="_blank" class="external__link">
-                            <img class="Mrphs-footer--poweredby__image" src="${pb.poweredByImage}" alt="${pb.poweredByAltText}" /><span class="skip external">(${rloader.site_newwindow})</span>
-                        </a>
-                    </li>
-                    #end ## END of FOREACH ( $pb in $bottomNavPoweredBy )
-
-                </ul>
-            </div>
         </footer>
         
         <div class="Mrphs-container Mrphs-container--extras">

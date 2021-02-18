@@ -5,7 +5,7 @@
 	@include justify-content(space-between);
 	@include align-items(center);
 	@include flex-wrap(wrap);
-	padding: $standard-spacing;
+	padding: 8px;
 	font-size: $footer-font-size;
 	color: $footer-color;
 	
@@ -15,7 +15,7 @@
 	}
 	
 	#footer-links, ##{$namespace}footer--poweredBy {
-		margin: 0;
+		margin: auto;
 		padding: 0;
 		list-style: none;
 		line-height: 2;
