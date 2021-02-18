@@ -80,7 +80,6 @@ public class ProjectLogicImpl implements ProjectLogic {
 
   private Cache restrictedPublicToolsCache;
 
-  private Cache hierarchySearchCache;
   /** init - perform any actions required here for when this bean starts up */
   public void init() {
     log.info("init");
@@ -92,9 +91,6 @@ public class ProjectLogicImpl implements ProjectLogic {
     restrictedPublicToolsCache =
         memoryService.getCache(
             "org.sakaiproject.delegatedaccess.logic.ProjectLogic.restrictedPublicToolsCache");
-    hierarchySearchCache =
-        memoryService.getCache(
-            "org.sakaiproject.delegatedaccess.logic.ProjectLogic.hierarchySearchCache");
   }
 
   /**
@@ -712,7 +708,7 @@ public class ProjectLogicImpl implements ProjectLogic {
 
   public List<SiteSearchResult> searchUserSites(
       String search,
-      Map<String, Object> advancedOptions,
+      Map<String, String> advancedOptions,
       boolean shoppingPeriod,
       boolean activeShoppingData) {
     List<SiteSearchResult> returnList = new ArrayList<SiteSearchResult>();
@@ -761,12 +757,7 @@ public class ProjectLogicImpl implements ProjectLogic {
     if (!(advancedOptions != null
         && advancedOptions.containsKey(DelegatedAccessConstants.ADVANCED_SEARCH_TERM)
         && advancedOptions.get(DelegatedAccessConstants.ADVANCED_SEARCH_TERM) != null
-        && !""
-            .equals(
-                advancedOptions
-                    .get(DelegatedAccessConstants.ADVANCED_SEARCH_TERM)
-                    .toString()
-                    .trim()))) {
+        && !"".equals(advancedOptions.get(DelegatedAccessConstants.ADVANCED_SEARCH_TERM).trim()))) {
       String termField = sakaiProxy.getTermField();
       Map<String, Map<String, String>> termProps =
           dao.searchSitesForProp(
@@ -782,7 +773,7 @@ public class ProjectLogicImpl implements ProjectLogic {
   }
 
   public Collection<SiteSearchResult> searchSites(
-      String search, Map<String, Object> advancedOptions, boolean publishedSitesOnly) {
+      String search, Map<String, String> advancedOptions, boolean publishedSitesOnly) {
     if ("".equals(search)) {
       search = null;
     }
@@ -798,14 +789,9 @@ public class ProjectLogicImpl implements ProjectLogic {
     if (advancedOptions != null
         && advancedOptions.containsKey(DelegatedAccessConstants.ADVANCED_SEARCH_TERM)
         && advancedOptions.get(DelegatedAccessConstants.ADVANCED_SEARCH_TERM) != null
-        && !""
-            .equals(
-                advancedOptions
-                    .get(DelegatedAccessConstants.ADVANCED_SEARCH_TERM)
-                    .toString()
-                    .trim())) {
+        && !"".equals(advancedOptions.get(DelegatedAccessConstants.ADVANCED_SEARCH_TERM).trim())) {
       // add term field to propMap for search
-      termValue = advancedOptions.get(DelegatedAccessConstants.ADVANCED_SEARCH_TERM).toString();
+      termValue = advancedOptions.get(DelegatedAccessConstants.ADVANCED_SEARCH_TERM);
       propsMap.put(termField, termValue);
       // check if we need to remove the searchByIdSite b/c of the term
       if (searchByIdSite != null
@@ -815,39 +801,11 @@ public class ProjectLogicImpl implements ProjectLogic {
               .getProperties()
               .getProperty(termField)
               .toLowerCase()
-              .contains(
-                  advancedOptions.get(DelegatedAccessConstants.ADVANCED_SEARCH_TERM).toString())) {
+              .contains(advancedOptions.get(DelegatedAccessConstants.ADVANCED_SEARCH_TERM))) {
         // do nothing, we found it
       } else {
         // doesn't exist in this term, remove it
         searchByIdSite = null;
-      }
-    }
-    // hierarchy fields search
-    if (advancedOptions != null
-        && advancedOptions.containsKey(DelegatedAccessConstants.ADVANCED_SEARCH_HIERARCHY_FIELDS)
-        && advancedOptions.get(DelegatedAccessConstants.ADVANCED_SEARCH_HIERARCHY_FIELDS) != null
-        && advancedOptions.get(DelegatedAccessConstants.ADVANCED_SEARCH_HIERARCHY_FIELDS)
-            instanceof Map) {
-      Map<String, String> hierarchyParams =
-          (Map<String, String>)
-              advancedOptions.get(DelegatedAccessConstants.ADVANCED_SEARCH_HIERARCHY_FIELDS);
-      for (Entry<String, String> entry : hierarchyParams.entrySet()) {
-        propsMap.put(entry.getKey(), entry.getValue());
-        // check if we need to remove the searchByIdSite b/c of the hierarchy key/value
-        if (searchByIdSite != null
-            && searchByIdSite.getProperties() != null
-            && searchByIdSite.getProperties().getProperty(entry.getKey()) != null
-            && searchByIdSite
-                .getProperties()
-                .getProperty(entry.getKey())
-                .toLowerCase()
-                .contains(entry.getValue())) {
-          // do nothing, we found it
-        } else {
-          // doesn't exist in this hierarchy, remove it
-          searchByIdSite = null;
-        }
       }
     }
 
@@ -858,13 +816,10 @@ public class ProjectLogicImpl implements ProjectLogic {
         && advancedOptions.get(DelegatedAccessConstants.ADVANCED_SEARCH_INSTRUCTOR) != null
         && !""
             .equals(
-                advancedOptions
-                    .get(DelegatedAccessConstants.ADVANCED_SEARCH_INSTRUCTOR)
-                    .toString()
-                    .trim())) {
+                advancedOptions.get(DelegatedAccessConstants.ADVANCED_SEARCH_INSTRUCTOR).trim())) {
       List<User> searchUsers =
           sakaiProxy.searchUsers(
-              advancedOptions.get(DelegatedAccessConstants.ADVANCED_SEARCH_INSTRUCTOR).toString());
+              advancedOptions.get(DelegatedAccessConstants.ADVANCED_SEARCH_INSTRUCTOR));
       // since we added a site by searching for ID, we need to make sure that at least 1 user is a
       // member,
       // otherwise, remove it from the results:
@@ -887,7 +842,7 @@ public class ProjectLogicImpl implements ProjectLogic {
     if (advancedOptions != null
         && advancedOptions.containsKey(DelegatedAccessConstants.ADVANCED_SEARCH_INSTRUCTOR_TYPE)) {
       instructorType =
-          advancedOptions.get(DelegatedAccessConstants.ADVANCED_SEARCH_INSTRUCTOR_TYPE).toString();
+          advancedOptions.get(DelegatedAccessConstants.ADVANCED_SEARCH_INSTRUCTOR_TYPE);
     }
     List<Object[]> siteResults =
         dao.searchSites(
@@ -3330,26 +3285,6 @@ public class ProjectLogicImpl implements ProjectLogic {
       }
     }
     syncMyworkspaceToolForUser(userId);
-  }
-
-  public Map<String, Set<String>> getHierarchySearchOptions(
-      Map<String, String> hierarchySearchMap) {
-    List<String> orderedKeys = new ArrayList<String>(hierarchySearchMap.keySet());
-    Collections.sort(orderedKeys);
-    String key = "";
-    for (String k : orderedKeys) {
-      key += k + ";" + (hierarchySearchMap.get(k) == null ? "" : hierarchySearchMap.get(k)) + ";";
-    }
-    Map<String, Set<String>> results = null;
-    if (hierarchySearchCache.containsKey(key)) {
-      results = (Map<String, Set<String>>) hierarchySearchCache.get(key);
-      if (results != null) {
-        return results;
-      }
-    }
-    results = dao.getHierarchySearchOptions(hierarchySearchMap);
-    hierarchySearchCache.put(key, results);
-    return results;
   }
 
   @Override

@@ -528,11 +528,11 @@ public class SearchAccessPage extends BasePage implements Serializable {
                 new Label(
                     "type", new StringResourceModel("accessType" + searchResult.getType(), null)));
             String level = "";
-            if (hierarchy != null && searchResult.getLevel() < hierarchy.length) {
-              level = sakaiProxy.getHierarchySearchLabel(hierarchy[searchResult.getLevel()]);
-            } else {
-              level = new StringResourceModel("site", null).getObject();
-            }
+            // if(hierarchy != null && searchResult.getLevel() < hierarchy.length){
+            //	level = sakaiProxy.getHierarchySearchLabel(hierarchy[searchResult.getLevel()]);
+            // }else{
+            level = new StringResourceModel("site", null).getObject();
+            // }
             item.add(new Label("level", level));
             AbstractReadOnlyModel<String> accessModel =
                 new AbstractReadOnlyModel<String>() {

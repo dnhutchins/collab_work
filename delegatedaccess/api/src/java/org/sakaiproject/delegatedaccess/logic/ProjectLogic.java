@@ -87,7 +87,7 @@ public interface ProjectLogic {
    */
   public List<SiteSearchResult> searchUserSites(
       String search,
-      Map<String, Object> advancedOptions,
+      Map<String, String> advancedOptions,
       boolean shoppingPeriod,
       boolean activeShoppingData);
 
@@ -411,8 +411,6 @@ public interface ProjectLogic {
    * @param userId
    */
   public void removeAllPermsForUser(String userId);
-
-  public Map<String, Set<String>> getHierarchySearchOptions(Map<String, String> hierarchySearchMap);
 
   /**
    * filters out any node id that the user doesn't have permission to modify shopping period
