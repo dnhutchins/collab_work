@@ -34,7 +34,7 @@
 
 				#if ($allowContainerRedirect)
 				  <dt>${rloader.site_server_label}</dt>
-                                  <dd><select id="switchto"></select></dd>
+                                  <dd><select id="switchto" onchange='if(confirm("${rloader.site_server_switch_confirm}")){window.location.href="/portal/switchto?"+jQuery("select option:selected").val();}'></select></dd>
 				#else
                                   <dt>${rloader.site_server_label}</dt>
                                   <dd>${bottomNavServer}</dd>
@@ -82,11 +82,6 @@
             switchList.append(hostIds.map(function(h) { return h.option; }));
           })
 
-          switchList.change(function () {
-            if (confirm("${rloader.site_server_switch_confirm}")) {
-               window.location.href = "/portal/switchto?" + jQuery("select option:selected").val();
-            }
-          });
         });
       </script>
       #end
