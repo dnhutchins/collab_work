@@ -31,6 +31,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.TimeZone;
+import java.util.TreeMap;
 import javax.faces.application.FacesMessage;
 import javax.faces.context.FacesContext;
 import javax.faces.event.ValueChangeEvent;
@@ -2292,7 +2293,7 @@ public class UserPrefsTool {
         terms.add(new Term(name, termsToSites.get(name)));
       }
 
-      termOrder = PortalUtils.getPortalTermOrder(null);
+      termOrder = PortalUtils.getPortalTermOrder(null, new TreeMap<String, String>());
 
       Collections.sort(terms);
     }
