@@ -127,6 +127,7 @@
 		<module>ui</module>
 		<module>mycourses</module>
 		<module>kaltura</module>
+		<module>iclicker</module>
             </modules>
         </profile>
         <profile>
