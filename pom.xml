@@ -125,6 +125,7 @@
                 <module>webjars</module>
 		<module>webservices</module>
 		<module>ui</module>
+		<module>mycourses</module>
             </modules>
         </profile>
         <profile>
