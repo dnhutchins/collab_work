@@ -172,11 +172,11 @@ sakai.editor.editors.ckeditor.launch = function(targetId, config, w, h) {
             ['Link','Unlink','Anchor'],
             (sakai.editor.enableResourceSearch
                 ? ( sakai.editor.contentItemUrl
-                    ? ['ContentItem','ResourceSearch', 'Image','Table','HorizontalRule','Smiley','SpecialChar']
+                    ? ['kaltura', 'ContentItem','ResourceSearch', 'Image','Table','HorizontalRule','Smiley','SpecialChar']
                     : ['ResourceSearch', 'Image','Table','HorizontalRule','Smiley','SpecialChar']
                   )
 		: ( sakai.editor.contentItemUrl
-                    ? ['ContentItem', 'Image','Table','HorizontalRule','Smiley','SpecialChar']
+                    ? ['kaltura', 'ContentItem', 'Image','Table','HorizontalRule','Smiley','SpecialChar']
                     : ['Image','Table','HorizontalRule','Smiley','SpecialChar']
                   )
             ),
@@ -259,6 +259,8 @@ sakai.editor.editors.ckeditor.launch = function(targetId, config, w, h) {
         CKEDITOR.plugins.addExternal('sakaipreview',basePath+'sakaipreview/', 'plugin.js');
         CKEDITOR.plugins.addExternal('bt_table',basePath+'bt_table/', 'plugin.js');
         CKEDITOR.plugins.addExternal('image2',webJars+'ckeditor-image2/${ckeditor.image2.version}/', 'plugin.js');
+	CKEDITOR.plugins.addExternal('kaltura',basePath+'kaltura/', 'plugin.js');
+
 
         //Autosave has a dependency on notification
         CKEDITOR.plugins.addExternal('autosave',webJars+'ckeditor-autosave/${ckeditor.autosave.version}/', 'plugin.js');
@@ -285,6 +287,7 @@ sakai.editor.editors.ckeditor.launch = function(targetId, config, w, h) {
         //ckconfig.contentsCss = [basePath+'atd-ckeditor/atd.css'];
 
         ckconfig.extraPlugins+="${ckeditor-extra-plugins}${ckeditor-a11y-extra-plugins}";
+	ckconfig.extraPlugins+=",kaltura";
 
         // Load FontAwesome CSS in case a user wants to manually add FA markup
         ckconfig.contentsCss.push(webJars+'fontawesome/4.7.0/css/font-awesome.min.css');

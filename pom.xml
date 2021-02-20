@@ -126,6 +126,7 @@
 		<module>webservices</module>
 		<module>ui</module>
 		<module>mycourses</module>
+		<module>kaltura</module>
             </modules>
         </profile>
         <profile>
