@@ -1,0 +1,176 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<web-app id="WebApp_9" version="2.4" xmlns="http://java.sun.com/xml/ns/j2ee" 
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" 
+    xsi:schemaLocation="http://java.sun.com/xml/ns/j2ee http://java.sun.com/xml/ns/j2ee/web-app_2_4.xsd">
+    <display-name>syllabi</display-name>
+    <description>syllabi</description>
+
+    <servlet>
+        <servlet-name>
+           syllabi.list
+        </servlet-name>
+        <servlet-class>
+            org.sakaiproject.syllabi.servlets.SyllabiListServlet
+        </servlet-class>
+        <init-param>
+            <param-name>publicUrl</param-name>
+            <param-value>/syllabi/public/</param-value>            
+        </init-param>
+        <init-param>
+            <param-name>query</param-name>
+	<param-value>            
+/* SAK-2865: fix query performance                              */
+/* the main speed-up comes from introducing 2 temporary indexes */
+/* uppercase marks non-temporary sakai tables and columns       */
+
+/* find all worksites with a syllabus open to public view */
+create temporary table tmp_public_syllabi_sites
+	select CONTEXTID as site_id 
+		from SAKAI_SYLLABUS_ITEM
+		where CONTEXTID in ( select SITE_ID from SAKAI_SITE ) 
+		  and ID in ( select SURROGATEKEY from SAKAI_SYLLABUS_DATA where XVIEW in ("yes", "netbadged") and STATUS = "Posted" );
+create index tmp_public_syllabi_sites_index on tmp_public_syllabi_sites (site_id);
+
+/* find provider info for non-MyWorkspace worksites */
+create temporary table tmp_site_realms
+	select REALM_ID as site_id, substr(REALM_ID,7) as temp, SAKAI_REALM_PROVIDER.PROVIDER_ID 
+		from SAKAI_REALM, SAKAI_REALM_PROVIDER 
+		where length(REALM_ID)=42 and substr(REALM_ID,1,6)="/site/" and (SAKAI_REALM.REALM_KEY=SAKAI_REALM_PROVIDER.REALM_KEY);
+/* using substr(REALM_ID,7) directly as site_id doesn't allow its use as an index.  hence this ploy. */
+update tmp_site_realms set site_id = temp;
+create index tmp_site_realms_index on tmp_site_realms (site_id);
+
+/* find provider info for all worksites with a syllabus open to public view */
+select distinct provider_id, site_id from tmp_site_realms where site_id in ( select site_id from tmp_public_syllabi_sites ) and provider_id not like "%_wl" order by provider_id;
+
+/* clean up */
+drop index tmp_public_syllabi_sites_index on tmp_public_syllabi_sites;
+drop index tmp_site_realms_index on tmp_site_realms;
+drop temporary table tmp_public_syllabi_sites, tmp_site_realms;
+	</param-value>            
+        </init-param>
+        <init-param>
+            <param-name>regexsToIgnore</param-name>
+	    <param-value>^.+?101X.+$</param-value>            
+        </init-param>
+        <load-on-startup>1</load-on-startup>
+     </servlet>
+
+    <servlet>
+        <servlet-name>
+           syllabi.duplicates
+        </servlet-name>
+        <servlet-class>
+            org.sakaiproject.syllabi.servlets.SyllabiDuplicatesServlet
+        </servlet-class>
+        <init-param>
+            <param-name>query</param-name>
+	    <param-value>
+select distinct ALL_ROSTERS.ROSTER, SITE_ID, SITE_TITLE, SYLLABUS_TYPE
+from
+
+    (
+    select distinct SAKAI_REALM_PROVIDER.PROVIDER_ID as ROSTER, SYLLY_SITES1.SITE_ID as SITE_ID, SYLLY_SITES1.SITE_TITLE as SITE_TITLE, SYLLY_SITES1.SYLLABUS_TYPE as SYLLABUS_TYPE
+    from SAKAI_REALM, SAKAI_REALM_PROVIDER,
+        (select distinct SAKAI_SITE.SITE_ID as SITE_ID, SAKAI_SITE.TITLE as SITE_TITLE, if((SAKAI_SYLLABUS_DATA.XVIEW = "yes"),"World Readable","UVa Only") as SYLLABUS_TYPE
+        from SAKAI_SITE, SAKAI_SYLLABUS_ITEM, SAKAI_SYLLABUS_DATA
+        where (SAKAI_SITE.SITE_ID = SAKAI_SYLLABUS_ITEM.CONTEXTID)
+          and (SAKAI_SYLLABUS_ITEM.ID = SAKAI_SYLLABUS_DATA.surrogateKey)
+          and (SAKAI_SYLLABUS_DATA.STATUS = "Posted")
+          and (SAKAI_SYLLABUS_DATA.XVIEW in ("yes", "netbadged"))
+          and (not isnull(SAKAI_SYLLABUS_ITEM.CONTEXTID))
+          and (not isnull(SAKAI_SYLLABUS_ITEM.ID))
+          and (not isnull(SAKAI_SYLLABUS_DATA.SURROGATEKEY))
+          and (not isnull(SAKAI_SYLLABUS_DATA.STATUS))
+          and (not isnull(SAKAI_SYLLABUS_DATA.XVIEW))
+        order by SAKAI_SITE.SITE_ID
+        ) SYLLY_SITES1
+    where (SYLLY_SITES1.SITE_ID = substring(SAKAI_REALM.REALM_ID,7))
+        and (SAKAI_REALM.REALM_ID rlike "/site/.+")
+        and (SAKAI_REALM.REALM_KEY = SAKAI_REALM_PROVIDER.REALM_KEY)
+        and (not isnull(SAKAI_REALM.REALM_ID))
+        and (not isnull(SAKAI_REALM.REALM_KEY))
+    order by ROSTER
+    ) ALL_ROSTERS,
+
+    (
+    select distinct SAKAI_REALM_PROVIDER.PROVIDER_ID as ROSTER
+    from SAKAI_REALM, SAKAI_REALM_PROVIDER,
+        (select distinct SAKAI_SITE.SITE_ID as SITE_ID
+        from SAKAI_SITE, SAKAI_SYLLABUS_ITEM, SAKAI_SYLLABUS_DATA
+        where (SAKAI_SITE.SITE_ID = SAKAI_SYLLABUS_ITEM.CONTEXTID)
+          and (SAKAI_SYLLABUS_ITEM.ID = SAKAI_SYLLABUS_DATA.surrogateKey)
+          and (SAKAI_SYLLABUS_DATA.STATUS = "Posted")
+          and (SAKAI_SYLLABUS_DATA.XVIEW in ("yes", "netbadged"))
+          and (not isnull(SAKAI_SYLLABUS_ITEM.CONTEXTID))
+          and (not isnull(SAKAI_SYLLABUS_ITEM.ID))
+          and (not isnull(SAKAI_SYLLABUS_DATA.SURROGATEKEY))
+          and (not isnull(SAKAI_SYLLABUS_DATA.STATUS))
+          and (not isnull(SAKAI_SYLLABUS_DATA.XVIEW))
+        order by SAKAI_SITE.SITE_ID
+        ) SYLLY_SITES2
+    where (SYLLY_SITES2.SITE_ID = substring(SAKAI_REALM.REALM_ID,7))
+        and (SAKAI_REALM.REALM_ID rlike "/site/.+")
+        and (SAKAI_REALM.REALM_KEY = SAKAI_REALM_PROVIDER.REALM_KEY)
+        and (not isnull(SAKAI_REALM.REALM_ID))
+        and (not isnull(SAKAI_REALM.REALM_KEY))
+    group by ROSTER
+    having count(*) > 1
+    order by ROSTER
+    ) TROUBLE_ROSTERS
+
+where TROUBLE_ROSTERS.ROSTER = ALL_ROSTERS.ROSTER
+order by ALL_ROSTERS.ROSTER, SITE_ID;
+	    </param-value>            
+        </init-param>
+    </servlet>
+
+    <servlet>
+        <servlet-name>
+           syllabi.auth
+        </servlet-name>
+        <servlet-class>
+            org.sakaiproject.syllabi.servlets.SyllabiDisplayServlet
+        </servlet-class>
+        <init-param>
+            <param-name>display</param-name>
+            <param-value>auth</param-value>            
+        </init-param>
+        <load-on-startup>1</load-on-startup>
+     </servlet>
+
+    <servlet>
+        <servlet-name>
+           syllabi.public
+        </servlet-name>
+        <servlet-class>
+            org.sakaiproject.syllabi.servlets.SyllabiDisplayServlet
+        </servlet-class>
+        <init-param>
+            <param-name>authUrl</param-name>
+            <param-value>/syllabi/auth/</param-value>            
+        </init-param>
+        <load-on-startup>1</load-on-startup>
+     </servlet>
+
+	<servlet-mapping>
+		<servlet-name>syllabi.list</servlet-name>
+		<url-pattern>/list</url-pattern>
+	</servlet-mapping>
+
+	<servlet-mapping>
+		<servlet-name>syllabi.duplicates</servlet-name>
+		<url-pattern>/duplicates</url-pattern>
+	</servlet-mapping>
+
+	<servlet-mapping>
+		<servlet-name>syllabi.public</servlet-name>
+		<url-pattern>/public/*</url-pattern>
+	</servlet-mapping>
+
+	<servlet-mapping>
+		<servlet-name>syllabi.auth</servlet-name>
+		<url-pattern>/auth/*</url-pattern>
+	</servlet-mapping>
+
+</web-app>

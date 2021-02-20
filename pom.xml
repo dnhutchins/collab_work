@@ -128,6 +128,7 @@
 		<module>mycourses</module>
 		<module>kaltura</module>
 		<module>iclicker</module>
+		<module>syllabi</module>
             </modules>
         </profile>
         <profile>
