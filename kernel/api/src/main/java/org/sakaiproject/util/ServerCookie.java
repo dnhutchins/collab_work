@@ -220,6 +220,7 @@ public class ServerCookie {
     // Secure
     if (isSecure) {
       buf.append("; Secure; SameSite=None");
+      sameSite = "None";
     }
 
     // HttpOnly
