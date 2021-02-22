@@ -64,6 +64,8 @@ function processKalturaLtiMedia() {
                     } else {
                         console.log("Unknown path = " + segments[4] + ", cannot process page");
                     }
+		} else if (segments[1] == 'portal' && segments[2] == 'site') {
+			PI.processDocument(undefined, segments[3]);
                 } else {
                     console.log("Unknown path, cannot process page");
                 }

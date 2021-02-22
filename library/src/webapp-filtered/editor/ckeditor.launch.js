@@ -155,7 +155,7 @@ sakai.editor.editors.ckeditor.launch = function(targetId, config, w, h) {
 
         toolbar_Basic:
         [
-            ['Source', '-', 'Bold', 'Italic', 'Underline', '-', 'Link', 'Unlink', '-', 'NumberedList','BulletedList', 'Image']
+            ['Source','-','Bold','Italic','Underline','-','Link','Unlink','-','NumberedList','BulletedList','Image','Preview']
         ],
         toolbar_Full:
         [
@@ -347,6 +347,14 @@ sakai.editor.editors.ckeditor.launch = function(targetId, config, w, h) {
         ckStyleSet = true;
         ckconfig.stylesSet = 'uva-default';
     })();
+
+    CKEDITOR.on('instanceCreated', function(event) {
+        event.editor.on('contentPreview', function (e) {
+            var pcontent = e.data.dataValue;
+            pcontent = pcontent.replace(/<\/head>/, '<script src=\"/media-gallery-tool/js/kaltura-upgrade.js\" defer></script></head>');
+            e.data.dataValue = pcontent;
+        });
+    });
 
       //SAK-22505
       CKEDITOR.on('dialogDefinition', function(e) {
