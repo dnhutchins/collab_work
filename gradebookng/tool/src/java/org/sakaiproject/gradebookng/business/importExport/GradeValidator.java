@@ -13,13 +13,19 @@
  */
 package org.sakaiproject.gradebookng.business.importExport;
 
+import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.util.List;
+import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.validator.routines.DoubleValidator;
 import org.sakaiproject.gradebookng.business.GradebookNgBusinessService;
 import org.sakaiproject.gradebookng.business.model.ImportedCell;
 import org.sakaiproject.gradebookng.business.model.ImportedColumn;
 import org.sakaiproject.gradebookng.business.model.ImportedColumn.Type;
 import org.sakaiproject.gradebookng.business.model.ImportedRow;
+import org.sakaiproject.gradebookng.business.util.FormatHelper;
+import org.sakaiproject.util.ResourceLoader;
 
 /**
  * Used to validate grades in an imported file.
@@ -29,9 +35,12 @@ import org.sakaiproject.gradebookng.business.model.ImportedRow;
  *
  * @author plukasew, bjones86
  */
+@Slf4j
 public class GradeValidator {
   private GradeValidationReport report;
   private final GradebookNgBusinessService bus;
+
+  private static ResourceLoader r1 = new ResourceLoader();
 
   public GradeValidator(GradebookNgBusinessService service) {
     bus = service;
@@ -56,9 +65,7 @@ public class GradeValidator {
           if (cell != null) {
             String studentIdentifier = row.getStudentEid();
 
-            // Validation is locale-aware, so use the raw score that the user input in their own
-            // locale
-            validateGrade(columnTitle, studentIdentifier, cell.getRawScore());
+            validateGrade(columnTitle, studentIdentifier, cell);
           }
         }
       }
@@ -73,16 +80,54 @@ public class GradeValidator {
    * @param userID
    * @param grade
    */
-  private void validateGrade(String columnTitle, String userID, String grade) {
+  private void validateGrade(String columnTitle, String userID, ImportedCell cell) {
+    // Validation is locale-aware, so use the raw score that the user input in their own locale
+
     // Empty grades are valid
-    if (StringUtils.isBlank(grade)) {
+    if (StringUtils.isBlank(cell.getRawScore())) {
       return;
     }
+
+    // attempt to auto-round
+    boolean gradeChangedByRounding = false;
+    final DoubleValidator dv = new DoubleValidator();
+    String roundedGradeForUserLocale = cell.getRawScore();
+    String roundedGradeForSystemLocale = cell.getScore();
+    Double gradeAsDouble = dv.validate(roundedGradeForUserLocale, r1.getLocale());
+    if (gradeAsDouble != null) {
+      // round to 2 decimals
+      final Double roundedGradeAsDouble =
+          new BigDecimal(gradeAsDouble)
+              .setScale(10, RoundingMode.HALF_UP)
+              .setScale(2, RoundingMode.HALF_UP)
+              .doubleValue();
+
+      if (Double.compare(gradeAsDouble, roundedGradeAsDouble) != 0) {
+        // if value changed, flag for user warning in report
+        gradeChangedByRounding = true;
+        // using the FormatHelper methods strip grouping separators
+        // that DoubleValidator.format inserts
+        roundedGradeForUserLocale =
+            FormatHelper.formatGradeFromUserLocale(dv.format(roundedGradeAsDouble, r1.getLocale()));
+        roundedGradeForSystemLocale = FormatHelper.formatGrade(dv.format(roundedGradeAsDouble));
+      }
+    }
+
     // TODO: when/if letter grades are introduce, determine if grade is numeric
     // or alphabetical here and call/write the appropriate business service method.
 
-    if (!bus.isValidNumericGrade(grade)) {
-      report.addInvalidNumericGrade(columnTitle, userID, grade);
+    if (!bus.isValidNumericGrade(roundedGradeForUserLocale)) {
+      // validation failed, flag as invalid for user warning
+      // and null out cell score to prevent saving downstream
+      report.addInvalidNumericGrade(columnTitle, userID, cell.getRawScore());
+      cell.setScore(null);
+    } else {
+      // validation passed, check if we changed it by rounding
+      if (gradeChangedByRounding) {
+        // if rounding changed it, use new value for setScore and add to report
+        report.addRoundedGrade(columnTitle, userID, roundedGradeForUserLocale);
+        cell.setScore(roundedGradeForSystemLocale);
+      }
     }
   }
 }

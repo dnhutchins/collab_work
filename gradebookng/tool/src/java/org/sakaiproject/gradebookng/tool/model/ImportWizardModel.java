@@ -20,6 +20,7 @@ import java.util.List;
 import java.util.Map;
 import lombok.Getter;
 import lombok.Setter;
+import org.sakaiproject.gradebookng.business.importExport.GradeValidationReport;
 import org.sakaiproject.gradebookng.business.importExport.OverrideSchemaReport;
 import org.sakaiproject.gradebookng.business.importExport.UserIdentificationReport;
 import org.sakaiproject.gradebookng.business.model.ImportedSpreadsheetWrapper;
@@ -77,6 +78,9 @@ public class ImportWizardModel implements Serializable {
 
   /** The {@link UserIdentificationReport} generated during parsing of the raw import file */
   @Getter @Setter private UserIdentificationReport userReport;
+
+  /** The {@link GradeValidationReport} generated during parsing of the raw import file */
+  @Getter @Setter private GradeValidationReport gradeReport;
 
   /** The {@link OverrideSchemaReport} generated during parsing of the raw import file */
   @Getter @Setter private OverrideSchemaReport schemaReport;

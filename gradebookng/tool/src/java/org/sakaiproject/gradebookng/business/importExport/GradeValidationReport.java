@@ -13,6 +13,7 @@
  */
 package org.sakaiproject.gradebookng.business.importExport;
 
+import java.io.Serializable;
 import java.util.SortedMap;
 import java.util.concurrent.ConcurrentSkipListMap;
 import lombok.Getter;
@@ -23,16 +24,26 @@ import lombok.Getter;
  *
  * @author plukasew, bjones86
  */
-public class GradeValidationReport {
+public class GradeValidationReport implements Serializable {
   // @Getter
   // private final SortedMap<String, SortedMap<String, String>> invalidLetterGrades;
 
   /** maps columnTitle -> (userEid -> grade) */
   @Getter private final SortedMap<String, SortedMap<String, String>> invalidNumericGrades;
 
+  @Getter private int numInvalidNumericGrades;
+
+  /** maps columnTitle -> (userEid -> grade) */
+  @Getter private final SortedMap<String, SortedMap<String, String>> roundedGrades;
+
+  @Getter private int numRoundedGrades;
+
   public GradeValidationReport() {
     // invalidLetterGrades = new ConcurrentSkipListMap<>();
     invalidNumericGrades = new ConcurrentSkipListMap<>();
+    numInvalidNumericGrades = 0;
+    roundedGrades = new ConcurrentSkipListMap<>();
+    numRoundedGrades = 0;
   }
 
   // public void addInvalidLetterGrade(String columnTitle, String userEID, String grade)
@@ -48,5 +59,22 @@ public class GradeValidationReport {
     } else {
       columnInvalidGradesMap.put(studentIdentifier, grade);
     }
+    numInvalidNumericGrades++;
+  }
+
+  public void addRoundedGrade(String columnTitle, String studentIdentifier, String roundedGrade) {
+    SortedMap<String, String> columnRoundedGradesMap = roundedGrades.get(columnTitle);
+    if (columnRoundedGradesMap == null) {
+      columnRoundedGradesMap = new ConcurrentSkipListMap<>();
+      columnRoundedGradesMap.put(studentIdentifier, roundedGrade);
+      roundedGrades.put(columnTitle, columnRoundedGradesMap);
+    } else {
+      columnRoundedGradesMap.put(studentIdentifier, roundedGrade);
+    }
+    numRoundedGrades++;
+  }
+
+  public boolean hasWarnings() {
+    return (numInvalidNumericGrades > 0 || numRoundedGrades > 0);
   }
 }

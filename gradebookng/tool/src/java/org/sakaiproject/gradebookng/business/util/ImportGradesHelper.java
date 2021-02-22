@@ -24,7 +24,6 @@ import java.io.InputStreamReader;
 import java.text.DecimalFormat;
 import java.text.NumberFormat;
 import java.util.ArrayList;
-import java.util.Collection;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -361,13 +360,19 @@ public class ImportGradesHelper {
               }
             }
           }
-          // fix the separator for the comparison with the current values
+
           if (StringUtils.isNotBlank(lineVal)) {
-            if (lineVal.contains(".")) {
-              cell.setRawScore(lineVal.replace(".", decSeparator));
+            // strip grouping (thousands) separators
+            if (",".equals(decSeparator)) {
+              lineVal = lineVal.replace(".", "");
             } else {
-              cell.setRawScore(lineVal);
+              lineVal = lineVal.replace(",", "");
             }
+          }
+
+          if (StringUtils.isNotBlank(lineVal)) {
+            cell.setRawScore(lineVal);
+
             cell.setScore(
                 ",".equals(userDecimalSeparator)
                     ? lineVal.replace(userDecimalSeparator, ".")
@@ -460,6 +465,7 @@ public class ImportGradesHelper {
     List<ImportedColumn> columns = spreadsheetWrapper.getColumns();
     List<ImportedRow> rows = spreadsheetWrapper.getRows();
     GradeValidationReport gradeReport = new GradeValidator(businessService).validate(rows, columns);
+    /* COL-7078 pass grade report along to later in workflow, rather than put up a blocking error
     // maps columnTitle -> (userEid -> grade)
     SortedMap<String, SortedMap<String, String>> invalidGradesMap =
         gradeReport.getInvalidNumericGrades();
@@ -478,6 +484,7 @@ public class ImportGradesHelper {
               badGrades));
       hasValidationErrors = true;
     }
+    */
 
     // Perform comment validation; present error message with invalid gradebook items and
     // corresponding student identifiers on current page
@@ -574,6 +581,7 @@ public class ImportGradesHelper {
     importWizardModel.setProcessedGradeItems(processedGradeItems);
     importWizardModel.setProcessedOverrideSchemas(processedGradeOverrides);
     importWizardModel.setUserReport(userReport);
+    importWizardModel.setGradeReport(gradeReport);
     importWizardModel.setSchemaReport(spreadsheetWrapper.getSchemaReport());
     return true;
   }
@@ -672,7 +680,7 @@ public class ImportGradesHelper {
 
         if (cell != null) {
           // Only process the grade item if the user is valid (present in the site/gradebook)
-          if (row.getUser().isValid()) {
+          if (row.getUser().isValid() && StringUtils.isNotBlank(cell.getScore())) {
             final ProcessedGradeItemDetail processedGradeItemDetail =
                 new ProcessedGradeItemDetail();
             processedGradeItemDetail.setUser(row.getUser());

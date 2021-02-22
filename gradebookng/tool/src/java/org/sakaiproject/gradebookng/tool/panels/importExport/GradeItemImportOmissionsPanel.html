@@ -46,6 +46,53 @@
                         </div>
                     </div>
                 </div>
+                <div wicket:id="invalidNumericGradesContainer">
+                    <div class="panel panel-default">
+                        <div class="panel-heading" role="tab" id="invalidNumericGradesHeader">
+                            <h3 class="panel-title">
+                                <a role="button" data-toggle="collapse" href="#invalidNumericGrades" aria-expanded="false" aria-controls="invalidNumericGrades">
+                                    <wicket:message wicket:id="invalidNumericGradesHeader">{0} invalid scores were excluded from import</wicket:message>
+                                </a>
+                            </h3>
+                        </div>
+                        <div id="invalidNumericGrades" class="panel-collapse collapse" role="tabpanel" aria-labelledby="invalidNumericGradesHeader">
+                            <div class="panel-body">
+                                <p class="sak-banner-info">
+                                    <wicket:message key="grade.notifications.invalid" />
+                                    <wicket:message wicket:id="invalidNumericGradesInfo">These invalid scores will not be imported.</wicket:message>
+                                </p>
+                                <ul id="invalidNumericGradesContent">
+                                    <li wicket:id="invalidNumericGrades">
+                                        <span wicket:id="invalidNumericGradeColumn">[Column]: [student1]=>[score1], [student2]=>[score2] ...</span>
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div wicket:id="roundedGradesContainer">
+                    <div class="panel panel-default">
+                        <div class="panel-heading" role="tab" id="roundedGradesHeader">
+                            <h3 class="panel-title">
+                                <a role="button" data-toggle="collapse" href="#roundedGrades" aria-expanded="false" aria-controls="roundedGrades">
+                                    <wicket:message wicket:id="roundedGradesHeader">{0} scores were rounded for import</wicket:message>
+                                </a>
+                            </h3>
+                        </div>
+                        <div id="roundedGrades" class="panel-collapse collapse" role="tabpanel" aria-labelledby="roundedGradesHeader">
+                            <div class="panel-body">
+                                <p class="sak-banner-info">
+                                    <wicket:message wicket:id="roundedGradesInfo">These scores have been automatically rounded.</wicket:message>
+                                </p>
+                                <ul id="roundedGradesContent">
+                                    <li wicket:id="roundedGrades">
+                                        <span wicket:id="roundedGradeColumn">[Column]: [student1]=>[score1], [student2]=>[score2] ...</span>
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
                 <div wicket:id="unknownSchemasContainer">
                     <div class="panel panel-default">
                         <div class="panel-heading" role="tab" id="unknownSchemasHeader">
