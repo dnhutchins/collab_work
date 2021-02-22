@@ -1772,6 +1772,15 @@ public class DeliveryBean implements Serializable {
       Placement currentPlacement = ToolManager.getCurrentPlacement();
       if (currentPlacement != null) {
         siteId = currentPlacement.getContext();
+      } else {
+        siteId = AgentFacade.getCurrentSiteId();
+        if (siteId == null) {
+          // take assessment via url
+          PublishedAssessmentService publishedAssessmentService = new PublishedAssessmentService();
+          siteId =
+              publishedAssessmentService.getPublishedAssessmentOwner(
+                  publishedAssessment.getPublishedAssessmentId());
+        }
       }
       return siteId;
     }

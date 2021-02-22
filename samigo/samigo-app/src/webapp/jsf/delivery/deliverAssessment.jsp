@@ -50,6 +50,12 @@
     </h:panelGroup>
 
     <h:outputText value="#{delivery.mathJaxHeader}" escape="false" rendered="#{(delivery.actionString=='takeAssessmentViaUrl' ||  delivery.actionString=='previewAssessment') and delivery.isMathJaxEnabled}"/>
+    <script type="text/javascript">
+	    // KAF plugin for ckeditor needs the siteID
+	    if (typeof window.top.portal == "undefined") {
+	      window.top.portal = {"siteId": "<h:outputText value='#{delivery.siteId}' />","user": {"id": undefined} };
+	    }
+    </script>
       </head>
 	<body>
 
