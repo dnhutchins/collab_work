@@ -6,6 +6,7 @@ package org.sakaiproject.kaltura.models;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import lombok.Data;
 import org.sakaiproject.kaltura.util.JsonUtil;
@@ -48,5 +49,12 @@ public class User {
   @Override
   public String toString() {
     return JsonUtil.parseToJson(this);
+  }
+
+  public void sortUserSiteRoles() {
+    if (userSiteRoles != null) {
+      userSiteRoles.sort(
+          Comparator.comparing(UserSiteRole::getContextTitle, String.CASE_INSENSITIVE_ORDER));
+    }
   }
 }

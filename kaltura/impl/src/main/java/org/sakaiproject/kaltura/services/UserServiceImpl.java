@@ -104,11 +104,14 @@ public class UserServiceImpl implements UserService {
             userSiteRole.setLtiRoles(ltiRole);
 
             Site site = siteService.getSite(siteId);
-            if (site != null) {
-              String siteTitle = site.getTitle();
-              userSiteRole.setContextTitle(siteTitle);
+            boolean includeSite =
+                ((site != null)
+                    && (!site.isSoftlyDeleted())
+                    && (site.getToolForCommonId("kaltura.media") != null));
+            if (includeSite) {
+              userSiteRole.setContextTitle(site.getTitle());
+              user.addUserSiteRole(userSiteRole);
             }
-            user.addUserSiteRole(userSiteRole);
           }
         }
       } catch (Exception e) {
@@ -120,5 +123,6 @@ public class UserServiceImpl implements UserService {
             e);
       }
     }
+    user.sortUserSiteRoles();
   }
 }
