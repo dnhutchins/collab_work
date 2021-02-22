@@ -179,7 +179,7 @@ public class GradeItemImportOmissionsPanel extends Panel {
         new AjaxEventBehavior("hidden.bs.collapse") {
           @Override
           protected void onEvent(final AjaxRequestTarget ajaxRequestTarget) {
-            missingUsersContainer.add(new AttributeModifier("class", "panel-collapse collapse"));
+            unknownSchemasContainer.add(new AttributeModifier("class", "panel-collapse collapse"));
           }
         });
 
