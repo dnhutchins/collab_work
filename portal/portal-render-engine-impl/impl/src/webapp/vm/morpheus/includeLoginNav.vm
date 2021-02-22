@@ -108,7 +108,7 @@
                                             <div class="has-avatar">
                                                 <a role="menuitem" class="Mrphs-userNav__submenuitem--profilelink" href="${tabsSites.mrphs_profileToolUrl}" aria-haspopup="dialog">
                                                   #if (${officialImage})
-                                                    <span class="Mrphs-userNav__submenuitem--officialprofilepicture" style="background-image:url(${profileImageURL})"></span>
+                                                    <span class="Mrphs-userNav__submenuitem--officialprofilepicture Mrphs-userNav__pic-changer" style="background-image:url(${profileImageURL})"></span>
                                                   #else
                                                     <span class="Mrphs-userNav__submenuitem--profilepicture Mrphs-userNav__pic-changer" style="background-image:url(${profileImageURL})"></span>
                                                   #end
