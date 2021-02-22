@@ -9,16 +9,16 @@
 	</div>
 	<div class="instruction">
 	#if ($dropboxMode == 'true')
-		$tlang.getFormattedMessage("quota.instr.param", "File Drop")
+		$clang.getFormattedMessage("quota.instr.param", "File Drop")
 	#else
-		$tlang.getFormattedMessage("quota.instr.param", "Resources")
+		$clang.getFormattedMessage("quota.instr.param", "Resources")
 	#end
 	</div>
 	<div class="highlightPanel">
 	#if ($dropboxMode == 'true')
-		$tlang.getFormattedMessage("quota.using.param", $usagePercent, $usage, $quota, "File Drop")
+		$clang.getFormattedMessage("quota.using.param", $usagePercent, $usage, $quota, "File Drop")
 	#else
-		$tlang.getFormattedMessage("quota.using.param", $usagePercent, $usage, $quota, "Resources")
+		$clang.getFormattedMessage("quota.using.param", $usagePercent, $usage, $quota, "Resources")
 	#end
 	</div>
 	<form action="#toolForm("ResourcesAction")" name="quotaForm" method="post" >
