@@ -785,7 +785,7 @@ public class GradebookNgBusinessService {
     String oldGradeAdjusted = oldGrade;
     String storedGradeAdjusted =
         (StringUtils.isNotBlank(storedGrade))
-            ? FormatHelper.formatDoubleToMatch(Double.valueOf(storedGrade), oldGrade)
+            ? FormatHelper.formatDoubleToMatch(FormatHelper.validateDouble(storedGrade), oldGrade)
             : storedGrade;
 
     // Fix a problem when the grades comes from the old Gradebook API with locale separator, always
