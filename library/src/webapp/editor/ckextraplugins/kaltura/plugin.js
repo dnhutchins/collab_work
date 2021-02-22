@@ -40,7 +40,7 @@ var ckeditorId;
                 editor.addCommand(pluginName, new CKEDITOR.dialogCommand( 'kaltura' ) );
 
                 editor.ui.addButton(pluginName, {
-                    label: pluginName,
+                    label: 'Kaltura',
                     command: pluginName,
                     icon: this.path + 'images/kaltura.png'
                 });
