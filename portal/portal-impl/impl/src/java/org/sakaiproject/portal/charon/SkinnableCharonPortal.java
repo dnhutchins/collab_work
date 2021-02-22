@@ -1298,6 +1298,26 @@ public class SkinnableCharonPortal extends HttpServlet implements Portal {
             + EditorConfiguration.getCKEditorFileBrowser()
             + "';\n");
     headJs.append("</script>\n");
+
+    // poke the site's CKEditor templates and plugins into the page if configured
+    if (placement != null) {
+      headJs.append("<script type=\"text/javascript\">\n");
+      headJs.append("sakai.editor.siteId = '" + placement.getContext() + "';\n");
+      // Site site = siteHelper.getSiteVisit(placement.getContext());
+      if (site != null) {
+        ResourceProperties rp = site.getProperties();
+        String ckeditorTemplates = (String) rp.getProperty("ckeditor_templates");
+        if (ckeditorTemplates != null) {
+          headJs.append("sakai.editor.templates = '" + ckeditorTemplates + "';\n");
+        }
+        String ckeditorPlugins = (String) rp.getProperty("ckeditor_plugins");
+        if (ckeditorPlugins != null) {
+          headJs.append("sakai.editor.plugins = '" + ckeditorPlugins + "';\n");
+        }
+      }
+      headJs.append("</script>\n");
+    }
+
     headJs.append(preloadScript);
     headJs.append(editorScript);
     headJs.append(launchScript);
