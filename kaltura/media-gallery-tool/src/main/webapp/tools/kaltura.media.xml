@@ -9,6 +9,7 @@ Copyright ©2016 Kaltura, Inc.
 		title="Media Gallery"
 		description="For creating a media gallery using uploaded video, audio, and image content">
 		<category name="course" />
+		<category name="collaboration" />
 		<category name="project" />
 	</tool>
 </registration>
