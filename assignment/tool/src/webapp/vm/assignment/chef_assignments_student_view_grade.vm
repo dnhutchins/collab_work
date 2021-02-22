@@ -14,6 +14,19 @@
                     }
                 }
         );
+
+        // set variables needed for kaltura if not already set
+        if (typeof window.top.portal == "undefined") {
+            window.top.portal = {"siteId": sakai.editor.siteId,
+                                 "user": {"id": undefined}
+                                };
+        }
+
+        #set( $J = '$' )
+        // load kaltura embed JS if not already present
+        if (!(typeof processKalturaLtiMedia == 'function')) {
+            ${J}.getScript("/media-gallery-tool/js/kaltura-upgrade.js");
+        }
     });
 </script>
 
