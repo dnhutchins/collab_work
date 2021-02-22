@@ -348,14 +348,6 @@ sakai.editor.editors.ckeditor.launch = function(targetId, config, w, h) {
         ckconfig.stylesSet = 'uva-default';
     })();
 
-    CKEDITOR.on('instanceCreated', function(event) {
-        event.editor.on('contentPreview', function (e) {
-            var pcontent = e.data.dataValue;
-            pcontent = pcontent.replace(/<\/head>/, '<script src=\"/media-gallery-tool/js/kaltura-upgrade.js\" defer></script></head>');
-            e.data.dataValue = pcontent;
-        });
-    });
-
       //SAK-22505
       CKEDITOR.on('dialogDefinition', function(e) {
           // Take the dialog name and its definition from the event

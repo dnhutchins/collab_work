@@ -93,6 +93,7 @@
                         CKEDITOR.tools.buildStyleHtml( editor.config.contentsCss ) +
                         sakaiStylesheets +
                         mathjaxIncludes +
+			'<script src="/media-gallery-tool/js/kaltura-upgrade.js" defer></script></head>'+
                     '</head>'+
                     bodyHtml +
                     contentToPreview +
