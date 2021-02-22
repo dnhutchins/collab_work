@@ -36,7 +36,6 @@
 <body onload="<%= request.getAttribute("html.body.onload") %>">
 <div class="portletBody container-fluid">
     <!-- content... -->
-    <h:form id="authorIndexForm">
         <!-- HEADINGS -->
         <%@ include file="/jsf/author/editAssessmentHeadings.jsp" %>
         <script type="text/JavaScript">includeWebjarLibrary('datatables');</script>
@@ -45,7 +44,7 @@
 <%--        header--%>
         <div class="page-header">
             <h1>
-                <h:outputText value="#{questionPoolMessages.add} #{authorFrontDoorMessages.assessments}" />
+                <h:outputText value="#{questionPoolMessages.add} #{authorFrontDoorMessages.assessment}" />
             </h1>
         </div>
 
@@ -54,8 +53,16 @@
                 <h:messages rendered="#{! empty facesContext.maximumSeverity}" layout="table"/>
             </h:panelGroup>
 
-            <div id="samigo-create-new-box" class="col-md-6">
-                <h2><h:outputText value="#{authorFrontDoorMessages.assessment_scratch}" rendered="#{authorization.createAssessment}" /></h2>
+            <div id="samigo-create-new-box">
+    <h:form id="authorIndexForm">
+              <div class="lead">
+                <h2>
+                    <h:outputText value="#{authorFrontDoorMessages.assessment_scratch}" rendered="#{authorization.createAssessment}" />
+                </h2>
+              </div>
+                <p>
+                  <h:outputText value="#{authorFrontDoorMessages.assessment_detail}"/>
+                </p>
 
                 <div class="form-group form-inline">
                     <h:outputLabel for="title" value="#{authorFrontDoorMessages.assessment_create}"/>
@@ -87,22 +94,26 @@
                 </h:panelGroup>
 
                 <div class="form-group act">
-                    <h:commandButton id="createnew" styleClass="active" type="submit" value="#{authorFrontDoorMessages.button_create}" action="#{author.getOutcome}">
+                    <h:commandButton id="createnew" type="submit" value="#{authorFrontDoorMessages.button_create}" action="#{author.getOutcome}">
                         <f:actionListener type="org.sakaiproject.tool.assessment.ui.listener.author.AuthorAssessmentListener" />
                     </h:commandButton>
                 </div>
+    </h:form>
             </div>
 
-            <div id="samigo-create-or-box" class="col-md-1">
-                <h:outputText value="#{authorFrontDoorMessages.label_or}"/>
-            </div>
+            <br/>
 
-            <div id="samigo-create-import-box" class="col-md-5">
-                <h2><h:outputText value="#{authorFrontDoorMessages.assessment_import}" rendered="#{authorization.createAssessment}"/></h2>
-                <h:commandButton id="import" value="#{authorFrontDoorMessages.button_import}" immediate="true" type="submit" rendered="#{authorization.createAssessment}" action="importAssessment" />
+            <div id="samigo-create-import-box">
+                    <h2>
+                        <h:outputText value="#{authorFrontDoorMessages.assessment_import}" rendered="#{authorization.createAssessment}"/>
+                    </h2>
+                    <h:form id="importAssessmentForm" enctype="multipart/form-data">
+                        <%@ include file="/jsf/qti/importAssessmentForm.jsp" %>
+                        <%-- activates the valueChangeListener --%>
+                        <h:commandButton id="importnew" value="#{authorImportExport.import_action}" type="submit" action="#{author.getImportOutcome}" />
+                    </h:form>
             </div>
         </div>
-    </h:form>
     <!-- end content -->
 </div>
 </body>
