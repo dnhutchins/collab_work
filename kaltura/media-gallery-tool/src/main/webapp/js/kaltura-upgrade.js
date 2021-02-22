@@ -90,7 +90,7 @@ function processKalturaLtiMedia() {
             var iframe = $("<iframe src='" + src + "' allowfullscreen webkitallowfullscreen mozAllowFullScreen allow='autoplay *; fullscreen *; encrypted-media *' />");
             iframe.css("border", "none");
             iframe.css("height", "100%");
-            iframe.css("width", "100%");
+            iframe.css("width", "80%");
 
             var kvdiv = $("<div id='kaltura-video'/>");
             var height = ( ( $(media).attr("height") || 0 ) > 0 ) ? $(media).attr("height") :

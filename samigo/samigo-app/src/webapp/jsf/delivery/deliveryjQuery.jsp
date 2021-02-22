@@ -36,6 +36,11 @@
      $(document).ready(function(){
 
                 var timerSave = false;
+
+		// load kaltura embed JS if not already present
+		if (!(typeof processKalturaLtiMedia == 'function')) {
+			$.getScript("/media-gallery-tool/js/kaltura-upgrade.js");
+		}
 	
 		//Turn off browser autocomplete on all forms
 		$("form").attr("autocomplete", "off");
