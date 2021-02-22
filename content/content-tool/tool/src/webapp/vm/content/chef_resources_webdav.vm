@@ -70,19 +70,19 @@
 		<div class="page-header">
 			<h1>$clang.getString("dav.webdav2")</h1>
 		</div>
-		<p>$tlang.getString("dav.graf1") <em>$tlang.getString("dav.graf2")</em> $tlang.getString("dav.graf3") <em>$tlang.getString("dav.graf4")</em> $tlang.getString("dav.graf5")</p>
+		<p>$clang.getString("dav.graf1") <em>$clang.getString("dav.graf2")</em> $clang.getString("dav.graf3") <em>$clang.getString("dav.graf4")</em> $clang.getString("dav.graf5")</p>
 		<ul>
-			<li>$tlang.getString("dav.graf6") <em>$tlang.getString("dav.graf2")</em> $tlang.getString("dav.graf3") <em>$tlang.getString("dav.graf4")</em>,</li>
-			<li>$tlang.getString("dav.graf7") <em>$tlang.getString("dav.graf2")</em> $tlang.getString("dav.graf3") <em>$tlang.getString("dav.graf4")</em> $tlang.getString("dav.graf8")</li>
-			<li>$tlang.getString("dav.graf9") <strong>$tlang.getString("dav.graf10")</strong> $tlang.getString("dav.graf11")</li>
+			<li>$clang.getString("dav.graf6") <em>$clang.getString("dav.graf2")</em> $clang.getString("dav.graf3") <em>$clang.getString("dav.graf4")</em>,</li>
+			<li>$clang.getString("dav.graf7") <em>$clang.getString("dav.graf2")</em> $clang.getString("dav.graf3") <em>$clang.getString("dav.graf4")</em> $clang.getString("dav.graf8")</li>
+			<li>$clang.getString("dav.graf9") <strong>$clang.getString("dav.graf10")</strong> $clang.getString("dav.graf11")</li>
 		</ul></p>
-		<p><strong>$tlang.getString("dav.graf12")</strong> $tlang.getString("dav.graf13") <em>$tlang.getString("dav.graf2")</em> $tlang.getString("dav.graf14") <em>$tlang.getString("dav.graf4")</em> $tlang.getString("dav.graf15") </p>
+		<p><strong>$clang.getString("dav.graf12")</strong> $clang.getString("dav.graf13") <em>$clang.getString("dav.graf2")</em> $clang.getString("dav.graf14") <em>$clang.getString("dav.graf4")</em> $clang.getString("dav.graf15") </p>
 			<div class="sak-banner-error">$clang.getString("dav.copyrt")</div>
-			<div class="bs-callout-alert">$tlang.getString("dav.import")</div>
+			<div class="bs-callout-alert">$clang.getString("dav.import")</div>
 		<div id="davdocs_step1">
-		<h4>$tlang.getString("dav.setup1")</h4>
+		<h4>$clang.getString("dav.setup1")</h4>
 			<ol>
-				<li>$tlang.getString("dav.setup2")<br />
+				<li>$clang.getString("dav.setup2")<br />
 
 	<p class="form-group">
 <input class="form-control" id="webDavUrl" type="text" value="
@@ -139,13 +139,13 @@ ${server_url}${dav_group}$site_id
 	</div>
 				</li>
 			#if("$!login_token_enabled" == "true")
-				<li>$tlang.getFormattedMessage("dav.setup3", ${login_token_expires})<br />
+				<li>$clang.getFormattedMessage("dav.setup3", ${login_token_expires})<br />
 					<p class="form-group">
 					<textarea class="form-control" id="loginToken" readonly>${login_token_jwt}</textarea>
 					</p>
 				</li>
 			#end
-				<li>$tlang.getString("dav.setup4")</li>
+				<li>$clang.getString("dav.setup4")</li>
 			</ol>
 </div>
 
