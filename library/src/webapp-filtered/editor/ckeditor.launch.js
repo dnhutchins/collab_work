@@ -173,11 +173,11 @@ sakai.editor.editors.ckeditor.launch = function(targetId, config, w, h) {
             (sakai.editor.enableResourceSearch
                 ? ( sakai.editor.contentItemUrl
                     ? ['kaltura', 'ContentItem','ResourceSearch', 'Image','Table','HorizontalRule','Smiley','SpecialChar']
-                    : ['ResourceSearch', 'Image','Table','HorizontalRule','Smiley','SpecialChar']
+                    : ['kaltura', 'ResourceSearch', 'Image','Table','HorizontalRule','Smiley','SpecialChar']
                   )
 		: ( sakai.editor.contentItemUrl
                     ? ['kaltura', 'ContentItem', 'Image','Table','HorizontalRule','Smiley','SpecialChar']
-                    : ['Image','Table','HorizontalRule','Smiley','SpecialChar']
+                    : ['kaltura', 'Image','Table','HorizontalRule','Smiley','SpecialChar']
                   )
             ),
             '/',
