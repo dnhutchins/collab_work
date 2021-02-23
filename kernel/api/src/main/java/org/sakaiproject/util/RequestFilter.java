@@ -878,7 +878,7 @@ public class RequestFilter implements Filter {
         serverConfigurationService.getBoolean("content.separateDomains", false);
     contentPaths = serverConfigurationService.getStrings("content.chs.urlprefixes");
     if (contentPaths == null) {
-      contentPaths = new String[] {"/access/", "/web/"};
+      contentPaths = new String[] {"/access/", "/web/", "/media-gallery-tool/"};
     }
     loginPaths = serverConfigurationService.getStrings("content.login.urlprefixes");
     if (loginPaths == null) {
