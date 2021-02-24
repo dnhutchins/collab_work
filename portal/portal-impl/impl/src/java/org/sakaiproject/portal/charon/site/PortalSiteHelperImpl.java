@@ -48,6 +48,7 @@ import org.sakaiproject.entity.api.Reference;
 import org.sakaiproject.entity.api.ResourceProperties;
 import org.sakaiproject.entity.api.Summary;
 import org.sakaiproject.entity.cover.EntityManager;
+import org.sakaiproject.entitybroker.util.PageTitleHelper;
 import org.sakaiproject.exception.IdUnusedException;
 import org.sakaiproject.exception.PermissionException;
 import org.sakaiproject.lessonbuildertool.model.SimplePageToolDao;
@@ -746,8 +747,13 @@ public class PortalSiteHelperImpl implements PortalSiteHelper {
         m.put("current", Boolean.valueOf(current));
         m.put("ispopup", Boolean.valueOf(p.isPopUp()));
         m.put("pagePopupUrl", pagePopupUrl);
-        m.put("pageTitle", Web.escapeHtml(p.getTitle()));
-        m.put("jsPageTitle", Web.escapeJavascript(p.getTitle()));
+
+        // Prefix certain workspace tools with "My"
+        String displayTitle = PageTitleHelper.prefixTitle(site.getId(), p.getTitle());
+
+        m.put("pageTitle", Web.escapeHtml(displayTitle));
+        m.put("jsPageTitle", Web.escapeJavascript(displayTitle));
+
         m.put("pageId", Web.escapeUrl(p.getId()));
         m.put("jsPageId", Web.escapeJavascript(p.getId()));
         m.put("pageRefUrl", pagerefUrl);
