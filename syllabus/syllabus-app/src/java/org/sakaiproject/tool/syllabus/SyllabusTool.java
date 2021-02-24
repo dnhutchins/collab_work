@@ -165,10 +165,6 @@ public class SyllabusTool {
 
       attachments.clear();
 
-      ExternalContext context = FacesContext.getCurrentInstance().getExternalContext();
-
-      returnToMain = "true".equals(context.getRequestParameterMap().get("returnToMain"));
-
       SyllabusData sd = syllabusManager.getSyllabusData(in_entry.getSyllabusId().toString());
       Set tempAttach = syllabusManager.getSyllabusAttachmentsForSyllabusData(sd);
 
@@ -391,8 +387,6 @@ public class SyllabusTool {
   @Getter @Setter private ArrayList oldAttachments = new ArrayList();
 
   @Setter private ArrayList allAttachments = new ArrayList();
-
-  @Getter private boolean returnToMain = false;
 
   private List filePickerList;
 
@@ -893,12 +887,7 @@ public class SyllabusTool {
     entry = null;
     attachments.clear();
 
-    ExternalContext context = FacesContext.getCurrentInstance().getExternalContext();
-    if ("true".equals(context.getRequestParameterMap().get("returnToMain"))) {
-      return "main";
-    } else {
-      return "main_edit";
-    }
+    return "main_edit";
   }
 
   public String processEditSave() throws PermissionException {
@@ -959,12 +948,7 @@ public class SyllabusTool {
       entry = null;
       attachments.clear();
 
-      ExternalContext context = FacesContext.getCurrentInstance().getExternalContext();
-      if ("true".equals(context.getRequestParameterMap().get("returnToMain"))) {
-        return "main";
-      } else {
-        return "main_edit";
-      }
+      return "main_edit";
     } catch (Exception e) {
       log.info(this + ".processEditSave in SyllabusTool: " + e);
       FacesContext.getCurrentInstance()
@@ -1239,7 +1223,7 @@ public class SyllabusTool {
           entry = null;
           attachments.clear();
 
-          return "main";
+          return "main_edit";
         }
       }
     } catch (Exception e) {
@@ -1345,9 +1329,6 @@ public class SyllabusTool {
 
         entries.clear();
 
-        ExternalContext context = FacesContext.getCurrentInstance().getExternalContext();
-        returnToMain = "true".equals(context.getRequestParameterMap().get("returnToMain"));
-
         return "edit";
       }
     } catch (Exception e) {
@@ -1421,7 +1402,6 @@ public class SyllabusTool {
   }
 
   public String processReadCancel() {
-    ExternalContext context = FacesContext.getCurrentInstance().getExternalContext();
     // log.info(this + ".processReadCancel() in SyllabusTool");
 
     try {
@@ -1444,11 +1424,7 @@ public class SyllabusTool {
     attachments.clear();
     oldAttachments.clear();
 
-    if ("true".equals(context.getRequestParameterMap().get("returnToMain"))) {
-      return "main";
-    } else {
-      return "main_edit";
-    }
+    return "main_edit";
   }
 
   public String processReadSave() throws PermissionException {
@@ -1525,12 +1501,7 @@ public class SyllabusTool {
       attachments.clear();
       oldAttachments.clear();
 
-      ExternalContext context = FacesContext.getCurrentInstance().getExternalContext();
-      if ("true".equals(context.getRequestParameterMap().get("returnToMain"))) {
-        return "main";
-      } else {
-        return "main_edit";
-      }
+      return "main_edit";
     } catch (Exception e) {
       log.info(this + ".processReadSave in SyllabusTool: " + e);
       FacesContext.getCurrentInstance()
@@ -1621,12 +1592,7 @@ public class SyllabusTool {
           attachments.clear();
           oldAttachments.clear();
 
-          ExternalContext context = FacesContext.getCurrentInstance().getExternalContext();
-          if ("true".equals(context.getRequestParameterMap().get("returnToMain"))) {
-            return "main";
-          } else {
-            return "main_edit";
-          }
+          return "main_edit";
         }
       }
     } catch (Exception e) {
