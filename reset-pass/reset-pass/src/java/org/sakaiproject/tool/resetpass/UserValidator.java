@@ -104,14 +104,6 @@ public class UserValidator implements Validator {
       return;
     }
 
-    String providedUserMarker =
-        serverConfigurationService.getString("invalidNonOfficialAccountString");
-    if (retUser.getEmail().endsWith(providedUserMarker)) {
-      log.debug("user input ends with local domain name");
-      errors.reject(WRONG_TYPE_MSG_BUNDLE_KEY, "wrong type");
-      return;
-    }
-
     User user = null;
 
     // UVa SAK-1771
