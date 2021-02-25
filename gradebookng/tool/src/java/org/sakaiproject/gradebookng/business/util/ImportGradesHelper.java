@@ -24,6 +24,7 @@ import java.io.InputStreamReader;
 import java.text.DecimalFormat;
 import java.text.NumberFormat;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -465,7 +466,6 @@ public class ImportGradesHelper {
     List<ImportedColumn> columns = spreadsheetWrapper.getColumns();
     List<ImportedRow> rows = spreadsheetWrapper.getRows();
     GradeValidationReport gradeReport = new GradeValidator(businessService).validate(rows, columns);
-    /* COL-7078 pass grade report along to later in workflow, rather than put up a blocking error
     // maps columnTitle -> (userEid -> grade)
     SortedMap<String, SortedMap<String, String>> invalidGradesMap =
         gradeReport.getInvalidNumericGrades();
@@ -477,14 +477,17 @@ public class ImportGradesHelper {
       }
 
       String badGrades = StringUtils.join(badGradeEntries, ", ");
-      sourcePanel.error(
+      // COL-7083 warn (rather than error) about invalid grades; will only display if
+      // no other valid changes are present (import stops on first page); otherwise,
+      // accordion will display on following selection page
+      sourcePanel.warn(
           MessageHelper.getString(
               "importExport.error.invalidGradeData",
               MessageHelper.getString("grade.notifications.invalid"),
               badGrades));
-      hasValidationErrors = true;
+      // COL-7078 pass grade report along to later in workflow, rather than put up a blocking error
+      // hasValidationErrors = true;
     }
-    */
 
     // Perform comment validation; present error message with invalid gradebook items and
     // corresponding student identifiers on current page
