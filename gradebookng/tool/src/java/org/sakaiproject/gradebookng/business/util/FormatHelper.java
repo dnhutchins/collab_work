@@ -183,6 +183,29 @@ public class FormatHelper {
    * @return
    */
   public static String formatGradeForDisplay(final String grade) {
+    return formatGradeForSavingOrDisplay(grade, true);
+  }
+
+  /**
+   * Format a grade from the root locale for saving (no grouping separators) using the user's locale
+   *
+   * @param grade - string representation of a grade
+   * @return
+   */
+  public static String formatGradeForSaving(final String grade) {
+    return formatGradeForSavingOrDisplay(grade, false);
+  }
+
+  /**
+   * Format a grade from the root locale for display (with grouping separators) or saving (without
+   * grouping separators) using the user's locale
+   *
+   * @param grade - string representation of a grade
+   * @param useGrouping - include grouping (thousands) separators
+   * @return
+   */
+  private static String formatGradeForSavingOrDisplay(
+      final String grade, final boolean useGrouping) {
     if (StringUtils.isBlank(grade)) {
       return "";
     }
@@ -194,7 +217,7 @@ public class FormatHelper {
       final DecimalFormat dfFormat = (DecimalFormat) NumberFormat.getInstance(rl.getLocale());
       dfFormat.setMinimumFractionDigits(0);
       dfFormat.setMaximumFractionDigits(2);
-      dfFormat.setGroupingUsed(true);
+      dfFormat.setGroupingUsed(useGrouping);
       s = dfFormat.format(d);
     } catch (final NumberFormatException e) {
       log.warn("Bad format, returning original string: {}", grade);

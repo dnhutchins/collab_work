@@ -85,8 +85,7 @@ public class ImportGradesHelper {
   public static final int USER_ID_POS = 0;
 
   // patterns for detecting column headers and their types
-  static final Pattern ASSIGNMENT_PATTERN =
-      Pattern.compile("([^\\[]+)(\\[(\\d+([\\.,]\\d+)?)\\])?");
+  static final Pattern ASSIGNMENT_PATTERN = Pattern.compile("([^\\[]+)(\\[([\\d\\.,]+)\\])?");
   static final Pattern COMMENT_PATTERN = Pattern.compile("\\* (.+)");
   static final Pattern IGNORE_PATTERN = Pattern.compile("(\\#.+)");
   static final Pattern GRADE_OVERRIDE_PATTERN = Pattern.compile("(\\^ *(.*))");
@@ -1100,8 +1099,13 @@ public class ImportGradesHelper {
     if (m.matches()) {
       column.setColumnTitle(StringUtils.trimToNull(m.group(1)));
       String points = m.group(3);
-      if (StringUtils.isNotBlank(points)) {
-        column.setPoints(points);
+
+      // adjust points value to prevent saving errors
+      // (format for system locale, round to 2 places, remove grouping separators)
+      final String pointsForSystemLocale =
+          FormatHelper.formatDoubleToDecimal(FormatHelper.validateDouble(points));
+      if (StringUtils.isNotBlank(pointsForSystemLocale)) {
+        column.setPoints(pointsForSystemLocale);
         column.setType(ImportedColumn.Type.GB_ITEM_WITH_POINTS);
       } else {
         column.setType(ImportedColumn.Type.GB_ITEM_WITHOUT_POINTS);

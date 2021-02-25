@@ -105,6 +105,7 @@ public class GbGradebookData {
     private String title;
     private String abbrevTitle;
     private String points;
+    private String pointsForDisplay;
     private String dueDate;
 
     private boolean isReleased;
@@ -568,6 +569,7 @@ public class GbGradebookData {
               FormatHelper.stripLineBreaks(a1.getName()),
               FormatHelper.abbreviateMiddle(a1.getName()),
               FormatHelper.formatDoubleToDecimal(a1.getPoints()),
+              FormatHelper.formatGradeForDisplay(a1.getPoints()),
               FormatHelper.formatDate(a1.getDueDate(), getString("label.studentsummary.noduedate")),
               a1.isReleased(),
               counted,
