@@ -526,7 +526,7 @@ public class ExportPanel extends BasePanel {
                             if (gradeInfo.isDroppedFromCategoryScore())
                               grade += " " + getString("importExport.export.csv.grade.dropped");
                             if (gradeInfo.isExcused())
-                              grade += " " + getString("importExport.export.csv.grade.excluded");
+                              grade += " " + getString("importExport.export.csv.grade.excused");
                             line.add(grade);
                           }
                           if (!isCustomExport || this.includeGradeItemComments) {

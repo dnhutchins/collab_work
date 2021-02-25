@@ -104,7 +104,10 @@ public class ImportGradesHelper {
   private static final char CSV_SEMICOLON_SEPARATOR = ';';
 
   // filter export drop/excluded flags from score values
-  static final String[] EXPORT_SCORE_FLAGS = {"(excl)", "(drop)"};
+  static final String[] EXPORT_SCORE_FLAGS = {
+    MessageHelper.getString("importExport.export.csv.grade.dropped"),
+    MessageHelper.getString("importExport.export.csv.grade.excused")
+  };
 
   /**
    * Helper to parse the imported file into an {@link ImportedSpreadsheetWrapper} depending on its
