@@ -85,7 +85,8 @@ public class ImportGradesHelper {
   public static final int USER_ID_POS = 0;
 
   // patterns for detecting column headers and their types
-  static final Pattern ASSIGNMENT_PATTERN = Pattern.compile("([^\\[]+)(\\[([\\d\\.,]+)\\])?");
+  static final Pattern ASSIGNMENT_PATTERN =
+      Pattern.compile("^([^\\*\\#\\^\\[].*?)(\\[([\\d\\.,]+)\\])?$");
   static final Pattern COMMENT_PATTERN = Pattern.compile("\\* (.+)");
   static final Pattern IGNORE_PATTERN = Pattern.compile("(\\#.+)");
   static final Pattern GRADE_OVERRIDE_PATTERN = Pattern.compile("(\\^ *(.*))");
