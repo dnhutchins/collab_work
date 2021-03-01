@@ -48,7 +48,7 @@
     }
     .#{$namespace}pageColumns--single {
       .#{$namespace}toolTitleNav__button_container {
-        top: -30px !important;
+        //top: -30px !important;
         right: 0 !important;
         position: absolute !important;
         float: none !important;
@@ -59,7 +59,7 @@
       .#{$namespace}toolTitleNav__button_container {
         top: -25px !important; //uva -4px !important;
         right: -11px !important;
-        min-width: 100px; //uva addition
+        //min-width: 70px; //uva addition
         text-align: right; //uva addition
       }
       .#{$namespace}pageColumns--single {
@@ -265,8 +265,14 @@ form[name^='announcementListForm'] .instruction {
     }
 
     .#{$namespace}container--toolTitleNav {
-      background-color: $uva-overview-portlet-title-background-color;
+      //background-color: $uva-overview-portlet-title-background-color;
       border-bottom: 1px solid $uva-overview-portlet-border-color;
+      padding-top: 8px;
+      padding-bottom: 8px;
+      padding-left:16px;
+      padding-right: 8px;
+      min-height: 39px;
+
 
       .#{$namespace}toolTitleNav__title {
         color: $uva-overview-portlet-title-color !important;
@@ -278,11 +284,11 @@ form[name^='announcementListForm'] .instruction {
   }
 
   // exciting synoptic changes for announcements
-  .#{$namespace}sakai-synoptic-announcement {
-    .#{$namespace}toolTitleNav.#{$namespace}container--toolTitleNav {
-        display: none;
-    }
-  }
+  //.#{$namespace}sakai-synoptic-announcement {
+  //  .#{$namespace}toolTitleNav.#{$namespace}container--toolTitleNav {
+  //      display: none;
+  //  }
+  //}
   &.uva-synoptic-announcements {
     margin: -14px -14px 10px -14px;
 

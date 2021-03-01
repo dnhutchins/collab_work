@@ -43,7 +43,7 @@ $header-font-weight: 700 !default;										// 400 or 700 as you wish
 $background-color: 			 #FFFFFF !default;
 $background-color-secondary: #002f6c !default;
 
-$primary-color:    			 #002F6C !default;
+$primary-color:    			 #102050 !default;
 $primary-color-highContrast: darken( $primary-color, 4% ) !default;	// for use of primary on non-white light backgrounds, such as greys
 $primary-color-shadow:			 adjust-hue( $primary-color, 5 ) !default;	// To give primary a darker shadow
 $secondary-color:  			 #F00 !default;
@@ -129,7 +129,7 @@ $link-hover-background-color: transparent !default;
 
 /* General button design */
 $button-radius:                 3px !default;
-$button-radius-pill:            16px !default;
+$button-radius-pill:            10px !default;
 $button-text-transform:         none !default;
 
 // Default (non-primary) button design:
@@ -229,7 +229,7 @@ $swapped-view-enabled: false !default;
 //$swapped-view-primary: 		 #bf360c !default;
 
 /* Admin Become User view */
-$become-user-primary: #52b387 !default;
+$become-user-primary: #0f2050 !default;
 
 /* This is the gradient in the header of the page */
 $header-gradient-a: #fafafa !default;
@@ -414,7 +414,7 @@ $tool-menu-collapseButton-height: $tool-menu-width-collapsed !default;
 
 $tool-menu-item-separator-color:                           #E5E5E5 !default;
 $tool-menu-item-text-color:                                #333333 !default;
-$tool-menu-item-icon-color:                                #666666 !default;
+$tool-menu-item-icon-color:                                #000000 !default;
 $tool-menu-item-text-weight:                               normal !default;
 $tool-menu-item-background-color:                          #FAFAFA !default;
 $tool-menu-item-border-left:                               4px solid transparent !default;

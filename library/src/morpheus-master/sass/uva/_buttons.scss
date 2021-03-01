@@ -155,7 +155,30 @@ body {
       span {
         a {
           @media #{$phone}{
-            @include uva_secondary_button();
+		color: uva-button-secondary-text-color;
+		background: uva-button-secondary-background-color !important;
+		border-top-left-radius: $uva-button-radius !important;
+		border-top-right-radius: $uva-button-radius !important;
+		box-shadow: none !important;
+		text-decoration: none !important;
+		text-transform: $uva-button-text-transform !important;
+
+		&:before {
+			color: $uva-button-secondary-icon-color !important;
+		}
+
+		&:active,
+		&:focus,
+		&:hover {
+			color: $uva-button-secondary-hover-text-color !important;
+			background: $uva-button-secondary-hover-background-color !important;
+			border-color: $uva-button-secondary-hover-border-color !important;
+			text-decoration: none !important;
+
+			&:before {
+				color: $uva-button-secondary-hover-icon-color !important;
+			}
+		}
           }
         }
         &.current{
@@ -182,7 +205,8 @@ body {
       .#{$namespace}toolTitleNav__link{
         @include uva_secondary_button();
         line-height: 18px !important;
-        padding: 0.4em 0.8em 0.45em 0.8em !important;
+	padding: 0.4em 0.7em 0.3em 0.8em !important;
+//        padding: 0.4em 0.8em 0.45em 0.8em !important;
         font-family: $font-family !important;
         font-size: 12px !important;
         display: inline-block;

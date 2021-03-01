@@ -139,9 +139,12 @@ input[type="checkbox"], input[type="radio"]{
 	background-color: #FFF;
 	border: 1px solid #A0A0A0;
 	display: inline-block;
-	height: 16px;
-	width: 16px;
+	height: 19px;
+	width: 19px;
+	min-height: 19px;
+	min-width: 19px;
 	vertical-align: sub;
+	margin-right: 5px;
 	@include appearance(none);
 	&:focus
 	{

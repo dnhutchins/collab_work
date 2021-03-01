@@ -205,7 +205,7 @@ body.is-logged-out{
 	@include flex-basis( $tool-menu-width );
 	padding: $tool-menu-padding;
 	text-align: center;
-	border-right: 1px solid $tool-border-color;
+	//border-right: 1px solid $tool-border-color;
 	@include transition( left 0.25s linear 0s );
 
 	@media #{$phone}{
@@ -322,7 +322,8 @@ nav#subSites{
 		}
 		
 		li{
-			border-bottom: 1px solid $tool-menu-item-separator-color;
+			//border-bottom: 1px solid $tool-menu-item-separator-color;
+			margin-bottom: 3px;
 
 			&.#{$namespace}collapseTools
 			{
@@ -405,7 +406,8 @@ nav#subSites{
 	
 			// add a top border to the first tool to prevent jitter on hover when collapsed
 			&:first-of-type a {
-				border-top: 1px solid $tool-menu-item-separator-color;
+				//border-top: 1px solid $tool-menu-item-separator-color;
+				margin-top: 1px;
 			}
 	
 			.Mrphs-toolsNav__menuitem--link{
@@ -424,9 +426,17 @@ nav#subSites{
 				
 				@if $tool-menu-icon-on-left {
 					text-align: left;
-					border-radius: $tool-menu-item-border-radius;
+					//border-radius: $tool-menu-item-border-radius;
+					border-top-right-radius: 10px;
+					border-bottom-right-radius: 10px;
 					margin-right: $tool-menu-item-margin-right; 
 					padding: $tool-menu-item-padding;
+					border-top: 1px solid #bbb;
+					border-bottom: 1px solid #bbb;
+					border-right: 1px solid #bbb;
+					border-left: 6px solid #bbb;
+				        padding-right: 8px;
+
 				} @else {
 					text-align: center;
 					padding: 0.5em 0.25em;
@@ -447,6 +457,10 @@ nav#subSites{
 				&:hover, &:focus {
 					color: $tool-menu-item-hover-text-color;
 					background: $tool-menu-item-hover-background-color;
+					border-bottom: 1px solid #949494;
+                                        border-top: 1px solid #949494;
+                                        border-right: 1px solid #949494;
+                                        border-left: 6px solid #000;
 
 					&:before{
 						border-left: $tool-menu-item-hover-border-left;
@@ -559,6 +573,10 @@ nav#subSites{
 				.Mrphs-toolsNav__menuitem--link{
 					color: $tool-menu-item-selected-text-color;
 					background: $tool-menu-item-selected-background-color;
+					border-bottom: 1px solid #949494;
+					border-top: 1px solid #949494;
+					border-right: 1px solid #949494;
+					border-left: 6px solid #4069a2;
 
 					&:before{
 						border-left: $tool-menu-item-selected-border-left;

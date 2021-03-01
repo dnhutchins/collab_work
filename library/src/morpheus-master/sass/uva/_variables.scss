@@ -6,7 +6,7 @@ $uva-breakpoint-mobile:                                       1px;
 $uva-breakpoint-tablet:                                       770px;
 
 // Desktop / General Variables
-$uva-navy:                                                    #002F6C;
+$uva-navy:                                                    #102050;
 $uva-text-color:                                              #191919;
 
 $uva-link-color:                                              #40699F;
@@ -17,7 +17,7 @@ $uva-link-hover-decoration:                                   underline;
 $uva-body-background-color:                                   #FAFAFA;
 $uva-login-padding:                                           15px;
 
-$uva-header-height:                                           52px;
+$uva-header-height:                                           58px;
 $uva-header-background:                                       $uva-navy;
 $uva-header-logo-text-size:                                   50px;
 $uva-header-logo-padding:                                     0;
@@ -39,7 +39,7 @@ $uva-role-switch-background-color:                            transparent;
 
 $uva-favorite-sites-height:                                   52px;
 $uva-favorite-sites-padding:                                  4px 4px 4px 8px;
-$uva-favorite-sites-background-color:                         #FAFAFA;
+$uva-favorite-sites-background-color:                         #eef0f6;
 $uva-favorite-sites-button-background-color:                  #FFFFFF;
 $uva-favorite-sites-button-border-color:                      #E5E5E5;
 $uva-favorite-sites-button-text-color:                        #4C4C4C;
@@ -49,8 +49,8 @@ $uva-favorite-sites-button-hover-background-color:            #FFFFFF;
 $uva-favorite-sites-button-hover-border-color:                #7F7F7F;
 $uva-favorite-sites-button-hover-text-color:                  #191919;
 $uva-favorite-sites-button-hover-icon-color:                  #424242;
-$uva-favorite-sites-button-current-background-color:          #3365A6;
-$uva-favorite-sites-button-current-border-color:              #326B97;
+$uva-favorite-sites-button-current-background-color:          #FFFFFF;
+$uva-favorite-sites-button-current-border-color:              #616161;
 $uva-favorite-sites-button-current-text-color:                #FFFFFF;
 $uva-favorite-sites-button-current-icon-color:                #FFFFFF;
 $uva-favorite-sites-button-current-text-size:                 14px;
@@ -133,10 +133,10 @@ $uva-site-status-text-color:                                  #8a6d3b;
 $uva-site-status-border-color:                                #E5E5E5;
 $uva-site-status-border-radius:                               0;
 
-$uva-button-radius:                                           3px;
+$uva-button-radius:                                           7px;
 $uva-button-text-transform:                                   none;
 $uva-button-primary-text-color:                               #FFFFFF;
-$uva-button-primary-background-color:                         #3365A6;
+$uva-button-primary-background-color:                         #0f2050;
 $uva-button-primary-border-color:                             #326B97;
 $uva-button-primary-hover-text-color:                         #FFFFFF;
 $uva-button-primary-hover-background-color:                   #598BCC;
@@ -232,8 +232,8 @@ $uva-all-sites-button-drag-hover-color:                       #CECECE;
 // Overview (synoptic tools) portlet layout
 $uva-overview-portlet-border-color:                           #E5E5E5;
 $uva-overview-portlet-shadow:                                 1px 1px 5px rgba(0,0,0,0.2);
-$uva-overview-portlet-title-color:                            #4C4C4C;
-$uva-overview-portlet-title-background-color:                 #FAFAFA;
+$uva-overview-portlet-title-color:                            #000000;
+$uva-overview-portlet-title-background-color:                 #E4E4E4;
 $uva-overview-portlet-title-text-size:                        1em;
 $uva-overview-portlet-title-letter-spacing:                   normal;
 

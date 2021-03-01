@@ -24,14 +24,26 @@ body.is-logged-out{
 }
 
 .#{$namespace}mainHeader{
-		box-shadow: $divider-shadow-fixed;
+		//box-shadow: $divider-shadow-fixed;
 		
 		position: relative;
+
+	#loginLink1{
+            color: #fff;
+	    font-size: 1.13em;
+	    text-decoration: underline;
+	}
+
+	#loginLink2{
+            color: #fff;
+            font-size: 1.13em;
+	    text-decoration: underline;
+        }
 
 	.#{$namespace}headerLogo{
 		width: 100%;
 		padding: 0 $standard-spacing;
-		height: $banner-height;
+		height: 58px;
 		background: $top-header-background;
 
 		text-align: center;
@@ -56,6 +68,7 @@ body.is-logged-out{
 		position: absolute;
 		left: 50%;
 		top: 0;
+		padding-top: 6px;
 		margin-left: -($logo-center-width / 2);
 		.#{$namespace}headerCenterLogo--image{
 			background: url($logo-center) no-repeat center center;
@@ -113,6 +126,8 @@ body.is-logged-out{
 	&.is-fixed {
 		.#{$namespace}topHeader {
 			padding-top: $banner-height;
+			border-top: 6px solid #e57100;
+
 		}
 		.#{$namespace}headerLogo {
 			position: fixed;
@@ -122,6 +137,9 @@ body.is-logged-out{
 			z-index: 1000;
 			overflow: visible;
 		}
+		.#{$namespace}headerCenterLogo{
+                        padding-top: 0px;
+                }
 	}
 
 	@media #{$phone}{
@@ -816,6 +834,7 @@ body.is-logged-out{
 	height: $top-header-icon-size;
 	.icon-sakai--academic-bullhorn {
 		padding:0;
+		color: #fff;
 	}
 	&:hover {
 		text-decoration: none;
@@ -894,12 +913,14 @@ body.is-logged-out{
 	display: inline-block;
 	width: $top-header-icon-size;
 	height: $top-header-icon-size;
+	color: #fff;
 }
 #topnav_container
 {
 	@include display-flex;
 	@include align-items(center);
-	background-color: $sites-nav-background;
+	background-color: #efefef;
+	//border-bottom: 1px solid #909090;
 	min-height: $banner-height;
 	padding: 0 $standard-spacing;		// space on the sides; top and bottom spacing will be determined by children
 }
@@ -909,17 +930,18 @@ body.is-logged-out{
 		@include display-flex;
 		@include flex-wrap( wrap );
 		font-family: $header-font-family;
-		margin: $standard-spacing 0 0 0;
+		margin: 8px 0 0 0;
 		padding: 0;
 		
 		li.#{$namespace}sitesNav__menuitem{
 			@include display-flex;
 			@include align-items(center);
 			position: relative;
-			margin: 0 $standard-spacing $standard-spacing 0;	// space the items apart, and space vertically if wrapped
+			margin: 0 8px 8px 0;	// space the items apart, and space vertically if wrapped
 			padding: 0;
 			border-radius: $sites-nav-menu-item-border-radius;
 			background: $sites-nav-menu-item-background;
+			border: 1px solid #c7c7c7;
 			.link-container{
 				@include display-flex;
 				@include align-items( center );
@@ -940,11 +962,11 @@ body.is-logged-out{
 				}
 				
 				.link-container, .#{$namespace}sitesNav__dropdown, .#{$namespace}sitesNav__favbtn {
-						border-top: $sites-nav-menu-item-hover-border-top;
-						border-right: $sites-nav-menu-item-hover-border-right;
-						border-bottom: $sites-nav-menu-item-hover-border-bottom;
-						border-left: $sites-nav-menu-item-hover-border-left;
-						background: $sites-nav-menu-item-hover-background;
+						//border-top: $sites-nav-menu-item-hover-border-top;
+						//border-right: $sites-nav-menu-item-hover-border-right;
+						//border-bottom: $sites-nav-menu-item-hover-border-bottom;
+						//border-left: $sites-nav-menu-item-hover-border-left;
+						//background: $sites-nav-menu-item-hover-background;
 				}
 			}
 
@@ -1044,20 +1066,21 @@ body.is-logged-out{
 			// Current site is selected:
 			&.is-selected {
 				background: $sites-nav-menu-item-selected-background;
+				border: 1px solid #585858;
 				.link-container, .#{$namespace}sitesNav__dropdown, .#{$namespace}sitesNav__favbtn {
-					background: $sites-nav-menu-item-selected-background;
-					border-top: $sites-nav-menu-item-selected-border-top;
-					border-right: $sites-nav-menu-item-selected-border-right;
-					border-bottom: $sites-nav-menu-item-selected-border-bottom;
-					border-left: $sites-nav-menu-item-selected-border-left;
+					//background: $sites-nav-menu-item-selected-background;
+					//border-top: $sites-nav-menu-item-selected-border-top;
+					//border-right: $sites-nav-menu-item-selected-border-right;
+					//border-bottom: $sites-nav-menu-item-selected-border-bottom;
+					//border-left: $sites-nav-menu-item-selected-border-left;
 					color: $sites-nav-menu-item-selected-color;
 					font-weight: $sites-nav-menu-item-selected-font-weight;
 					&:hover, &:focus {
-						border-top: $sites-nav-menu-item-selected-hover-border-top;
-						border-right: $sites-nav-menu-item-selected-hover-border-right;
-						border-bottom: $sites-nav-menu-item-selected-hover-border-bottom;
-						border-left: $sites-nav-menu-item-selected-hover-border-left;
-						background: $sites-nav-menu-item-selected-hover-background;
+						//border-top: $sites-nav-menu-item-selected-hover-border-top;
+						//border-right: $sites-nav-menu-item-selected-hover-border-right;
+						//border-bottom: $sites-nav-menu-item-selected-hover-border-bottom;
+						//border-left: $sites-nav-menu-item-selected-hover-border-left;
+						//background: $sites-nav-menu-item-selected-hover-background;
 					}
 				}
 
@@ -1068,11 +1091,11 @@ body.is-logged-out{
 					}
 					
 					.link-container, .#{$namespace}sitesNav__dropdown, .#{$namespace}sitesNav__favbtn {
-						border-top: $sites-nav-menu-item-selected-hover-border-top;
-						border-right: $sites-nav-menu-item-selected-hover-border-right;
-						border-bottom: $sites-nav-menu-item-selected-hover-border-bottom;
-						border-left: $sites-nav-menu-item-selected-hover-border-left;
-						background: $sites-nav-menu-item-selected-hover-background;
+						//border-top: $sites-nav-menu-item-selected-hover-border-top;
+						//border-right: $sites-nav-menu-item-selected-hover-border-right;
+						//border-bottom: $sites-nav-menu-item-selected-hover-border-bottom;
+						//border-left: $sites-nav-menu-item-selected-hover-border-left;
+						//background: $sites-nav-menu-item-selected-hover-background;
 					}
 				}
 

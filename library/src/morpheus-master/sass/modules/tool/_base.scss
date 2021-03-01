@@ -2,7 +2,7 @@
 	.#{$namespace}toolTitleNav__button_container {
 		@include display-flex;
 		@include align-items(center);
-		margin-top: -48px;			// position the buttons beside the tool title
+		margin-top: -32px;			// position the buttons beside the tool title
 		
 		@media #{$phone} {	// position the buttons for mobile
 			margin-top: 0;
@@ -19,10 +19,13 @@
 
 .#{$namespace}multipleTools{
 	.#{$namespace}container {
-		border: $overview-portlet-border;
-		border-radius: $overview-portlet-border-radius;
-		box-shadow: $overview-portlet-shadow;
+		//border: $overview-portlet-border;
+		border-top-left-radius: 10px; // $overview-portlet-border-radius;
+		border-top-right-radius: 10px; // $overview-portlet-border-radius;
+		//box-shadow: $overview-portlet-shadow;
 		margin-bottom: $standard-spacing;
+		border: 1px solid #cfcfcf;
+		background-color: $uva-overview-portlet-title-background-color;
 
 		&.#{$namespace}toolTitleNav.#{$namespace}container.#{$namespace}container--toolTitleNav {
 			border-top: 0;
@@ -36,9 +39,11 @@
 			@include display-flex;
 			@include align-items(center);
 			@include justify-content(space-between);
-			background-color: $overview-portlet-title-background-color;
-			border-bottom: $overview-portlet-border;
-			padding: $standard-spacing;
+			border-bottom: 1px solid #cfcfcf;
+			padding-left: 16px;
+			padding-right: 6px;
+			padding-top: 6px;
+			padding-bottom: 6px;
 		}
 
 		.#{$namespace}toolBody {
@@ -130,11 +135,11 @@
 	}
 
 	.#{$namespace}toolTitleNav__link{
-		@include sakai_secondary_button();
+		@include uva_secondary_button();
 		// override some button properties below:
 		@include display-flex;
 		@include align-items(center);
-		margin: 0 0 0 $standard-space;
+		margin: 0 0 0 2px;
 
 		&:before {
 			@extend .fa;

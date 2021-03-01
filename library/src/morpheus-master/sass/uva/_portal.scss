@@ -15,8 +15,9 @@ body a[href] {
 // --------------------------------------------------------------------------------------------------------------------
 .#{$namespace}mainHeader{
   .#{$namespace}headerLogo{
-    height: $uva-header-height;
+    height: 58px;
     background-color: $uva-header-background;
+    border-top: 6px solid #e57100;
     padding: 0 !important;
 
     @media #{$nonPhone} {
