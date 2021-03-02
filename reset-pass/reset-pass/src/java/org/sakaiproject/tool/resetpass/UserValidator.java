@@ -75,6 +75,16 @@ public class UserValidator implements Validator {
     this.toolManager = tm;
   }
 
+  private void wrongTypeError(Errors errors) {
+    Placement placement = toolManager.getCurrentPlacement();
+    String toolPropWrongType = placement.getConfig().getProperty(WRONG_TYPE_MSG_BUNDLE_KEY);
+    if (StringUtils.isBlank(toolPropWrongType)) {
+      errors.reject(WRONG_TYPE_MSG_BUNDLE_KEY, "wrong type");
+    } else {
+      errors.reject(TOOL_CONFIG_PREFIX + WRONG_TYPE_MSG_BUNDLE_KEY, toolPropWrongType);
+    }
+  }
+
   public void validate(Object obj, Errors errors) {
     RetUser retUser = (RetUser) obj;
     log.debug("validating user " + retUser.getEmail());
@@ -93,13 +103,7 @@ public class UserValidator implements Validator {
         && invalidDomains
             .stream()
             .anyMatch(d -> retUser.getEmail().toLowerCase().contains(d.toLowerCase()))) {
-      Placement placement = toolManager.getCurrentPlacement();
-      String toolPropWrongType = placement.getConfig().getProperty(WRONG_TYPE_MSG_BUNDLE_KEY);
-      if (StringUtils.isBlank(toolPropWrongType)) {
-        errors.reject(WRONG_TYPE_MSG_BUNDLE_KEY, "wrong type");
-      } else {
-        errors.reject(TOOL_CONFIG_PREFIX + WRONG_TYPE_MSG_BUNDLE_KEY, toolPropWrongType);
-      }
+      wrongTypeError(errors);
 
       return;
     }
@@ -116,6 +120,11 @@ public class UserValidator implements Validator {
       User userByEid = null;
       try {
         userByEid = this.userDirectoryService.getUserByEid(retUser.getEmail().trim());
+        if (!"guest".equals(userByEid.getType())) {
+          wrongTypeError(errors);
+          retUser.setUser(null);
+          return;
+        }
         log.debug(
             "userByEid, Id: "
                 + userByEid.getId()
