@@ -76,7 +76,6 @@
   border-right: 1px solid #BBB;
 }
 #gradeTableWrapper .handsontable thead th {
-  color: #666;
   border-bottom: 1px solid #BBB;
 }
 #gradeTableWrapper .handsontable tbody tr:nth-child(2n) td,
@@ -200,7 +199,7 @@
   line-height: 10px;
   padding: 0 10px;
   opacity: 0.2;
-  border-color: #EEE;
+  border-color: #545454;
 }
 #gradeTableWrapper th:hover .btn-group > a,
 #gradeTableWrapper td:hover .btn-group > a,
@@ -224,12 +223,10 @@
   box-shadow: 1px 1px 2px #CCC;
 }
 #gradeTableWrapper .gb-category-weight {
-  color: #999;
   font-weight: normal;
 }
 #gradeTableWrapper .gb-uncategorized {
   text-align: left;
-  color: #999;
 }
 #gradeTableWrapper tbody td .gb-value {
   line-height: 1em;
@@ -249,7 +246,7 @@
   font-size: 16px;
   min-width: 16px;
   height: 20px;
-  color: #AAA;
+  color: #545454;
 }
 #gradeTableWrapper .gb-comment-notification:before,
 .gb-flag-comment:before {
@@ -267,7 +264,7 @@
   margin-top: -10px;
 }
 [class*="gb-flag"] {
-  color: #999;
+  color: #545454;
   font-family: 'gradebook-icons';
   display: inline-block;
   min-width: 16px;
@@ -294,11 +291,11 @@
 }
 .gb-flag-equal-weight:before {
   content: '\2696';
-  color: rgb(200,144,0);
+  color: rgb(102,73,0);
 }
 .gb-flag-extra-credit:before {
   content: '\f0fe';
-  color: rgb(200,144,0);
+  color: rgb(102,73,0);
 }
 #gradeTableWrapper .gb-excused {
   text-decoration: line-through;
@@ -359,7 +356,7 @@
 .gb-flag-save-error:before {
   font-family: "gradebook-icons";
   content: "\f06a" !important;
-  color: rgb(204,0,0) !important;
+  color: rgb(112,0,0) !important;
 }
 #gradeTableWrapper .gb-save-invalid,
 #gradeTableWrapper .gb-external-invalid {
@@ -370,21 +367,21 @@
 #gradeTableWrapper .gb-external-invalid .gb-notification:before {
   font-family: "gradebook-icons";
   content: "\f071" !important;
-  color: rgb(200,144,0) !important;
+  color: rgb(102,73,0) !important;
 }
 #gradeTableWrapper .gb-read-only {
-  color: #777;
+  color: #6e6e6e;
 }
 #gradeTableWrapper .gb-read-only .gb-notification:before {
   font-family: "gradebook-icons";
   content: '\f023';
-  color: #DDD;
+  color: #545454;
 }
 #gradeTableWrapper .gb-read-only .gb-notification.gb-flag-equal-weight:after,
 #gradeTableWrapper .gb-read-only .gb-notification.gb-flag-extra-credit:after {
   font-family: "gradebook-icons";
   content: '\f0fe';
-  color: rgb(200,144,0);
+  color: rgb(102,73,0);
   font-size: 10px;
   position: absolute;
   right: -5px;
@@ -411,7 +408,7 @@
   position: absolute;
   width: 300px;
   padding: 10px;
-  font-size: 0.9em;
+  font-size: 1em;
   background: #FAFAFA;
   color: #212121;
   z-index: 1000;
