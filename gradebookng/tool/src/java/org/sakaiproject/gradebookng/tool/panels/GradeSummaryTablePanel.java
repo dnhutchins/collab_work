@@ -242,10 +242,13 @@ public class GradeSummaryTablePanel extends BasePanel {
 
                     final GbGradeInfo gradeInfo = grades.get(assignment.getId());
                     boolean excused;
+                    boolean dropped;
                     if (gradeInfo == null) {
                       excused = false;
+                      dropped = false;
                     } else {
                       excused = gradeInfo.isExcused();
+                      dropped = gradeInfo.isDroppedFromCategoryScore();
                     }
 
                     final String rawGrade;
@@ -315,6 +318,12 @@ public class GradeSummaryTablePanel extends BasePanel {
                             .add(new AttributeModifier("data-trigger", "focus"))
                             .add(new AttributeModifier("data-container", "#gradeSummaryTable"))
                             .setVisible(excused));
+                    flags.add(
+                        page.buildFlagWithPopover(
+                                "isDropped", getString("grade.notifications.dropped"))
+                            .add(new AttributeModifier("data-trigger", "focus"))
+                            .add(new AttributeModifier("data-container", "#gradeSummaryTable"))
+                            .setVisible(dropped));
                     flags.add(
                         page.buildFlagWithPopover(
                                 "isExternal",
@@ -454,7 +463,7 @@ public class GradeSummaryTablePanel extends BasePanel {
 
                       gradeScore.add(sakaiRubricButton);
                     }
-                    if (gradeInfo != null && gradeInfo.isDroppedFromCategoryScore()) {
+                    if (gradeInfo != null && dropped) {
                       gradeScore.add(
                           AttributeModifier.append("class", "gb-summary-grade-score-dropped"));
                     }

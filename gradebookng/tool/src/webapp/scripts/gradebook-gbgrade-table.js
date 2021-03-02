@@ -498,7 +498,18 @@ GbGradeTable.cellRenderer = function (instance, td, row, col, prop, value, cellP
     $cellDiv.removeClass("gb-extra-credit");
   }
 
-  $cellDiv.toggleClass("gb-dropped-grade-cell", isDropped && scoreState !== "error" && scoreState !== "invalid");
+  if(isDropped && scoreState !== "error" && scoreState !== "invalid") {
+    $cellDiv.addClass("gb-dropped");
+    $(gbNotification).addClass("gb-flag-dropped");
+
+    notifications.push({
+        type: 'dropped'
+    });
+  }else{
+    $cellDiv.removeClass("gb-dropped");
+    $(gbNotification).removeClass("gb-flag-dropped");
+  }
+
   if(hasExcuse){
     $cellDiv.removeClass("gb-extra-credit");
     $(gbNotification).removeClass("gb-flag-extra-credit");

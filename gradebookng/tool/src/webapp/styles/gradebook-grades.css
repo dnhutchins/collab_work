@@ -561,12 +561,6 @@ div.wicket-modal div.w_right > div {
   text-align: left;
 }
 
-.gb-summary-grade-score-dropped
-{
-  background-image: repeating-linear-gradient(135deg, #eee, #eee 5px, #fff 5px, #fff 10px);
-  position: relative;
-}
-
 .gb-summary-grade-score-dropped .gb-summary-grade-score-raw,
 .gb-summary-grade-score-excused .gb-summary-grade-score-raw
 {

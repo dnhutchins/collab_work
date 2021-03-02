@@ -422,6 +422,10 @@
                                     <li>
                                         <span class="gb-flag-excused"></span> <wicket:message key="grade.notifications.excused"/>
                                     </li>
+                                {elseif notification.type == 'dropped'}
+                                    <li>
+                                        <span class="gb-flag-dropped"></span> <wicket:message key="grade.notifications.dropped"/>
+                                    </li>
                                 {elseif notification.type == 'save-error'}
                                     <li>
                                         <span class="gb-flag-save-error"></span> <wicket:message key="grade.notifications.haserror"/>

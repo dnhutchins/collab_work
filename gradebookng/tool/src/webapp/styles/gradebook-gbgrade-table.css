@@ -297,15 +297,16 @@
   content: '\f0fe';
   color: rgb(102,73,0);
 }
+#gradeTableWrapper .gb-dropped,
 #gradeTableWrapper .gb-excused {
   text-decoration: line-through;
   color: #555;
 }
 
+.gb-flag-dropped::before,
 .gb-flag-excused::before {
   content: '\e600';
 }
-
 
  .gb-flag-external:before {
   content: '\f045';
@@ -378,29 +379,32 @@
   color: #545454;
 }
 #gradeTableWrapper .gb-read-only .gb-notification.gb-flag-equal-weight:after,
-#gradeTableWrapper .gb-read-only .gb-notification.gb-flag-extra-credit:after {
+#gradeTableWrapper .gb-read-only .gb-notification.gb-flag-extra-credit:after,
+#gradeTableWrapper .gb-read-only .gb-notification.gb-flag-dropped::after,
+#gradeTableWrapper .gb-read-only .gb-notification.gb-flag-excused::after {
   font-family: "gradebook-icons";
+  font-size: 0.8em;
+  position: absolute;
+  left: 14px;
+  top: 6px;
+}
+
+#gradeTableWrapper .gb-read-only .gb-notification.gb-flag-equal-weight:after,
+#gradeTableWrapper .gb-read-only .gb-notification.gb-flag-extra-credit:after {
   content: '\f0fe';
   color: rgb(102,73,0);
-  font-size: 10px;
-  position: absolute;
-  right: -5px;
-  bottom: -5px;
 }
+
+#gradeTableWrapper .gb-read-only .gb-notification.gb-flag-dropped::after,
+#gradeTableWrapper .gb-read-only .gb-notification.gb-flag-excused::after {
+  content: '\e600';
+}
+
 #gradeTableWrapper .gb-concurrent-edit .gb-notification:before,
 .gb-flag-concurrent-edit:before {
   font-family: "gradebook-icons";
   content: '\f040';
   color: rgb(204,0,0);
-}
-#gradeTableWrapper .handsontable tbody tr td .gb-dropped-grade-cell,
-#gradeTableWrapper .handsontable tbody tr:nth-child(2n) td .gb-dropped-grade-cell,
-#gradeTableWrapper .handsontable tbody tr:nth-child(2n) td .relative .gb-dropped-grade-cell {
-  background-image: repeating-linear-gradient(135deg, #eee, #eee 5px, #fff 5px, #fff 10px);
-  background-clip: padding-box;
-}
-#gradeTableWrapper .handsontable tbody tr td .gb-dropped-grade-cell .gb-value {
-  text-decoration: line-through;
 }
 
 /* Cell Metadata Summary */
