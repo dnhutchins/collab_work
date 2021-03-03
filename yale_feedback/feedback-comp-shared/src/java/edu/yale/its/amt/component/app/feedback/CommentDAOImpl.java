@@ -22,15 +22,14 @@ package edu.yale.its.amt.component.app.feedback;
 
 import edu.yale.its.amt.app.feedback.CommentDAO;
 import edu.yale.its.amt.app.feedback.FeedbackComment;
-import java.sql.SQLException;
 import java.util.*;
 import org.hibernate.Criteria;
 import org.hibernate.HibernateException;
 import org.hibernate.Session;
 import org.hibernate.SessionFactory;
 import org.hibernate.criterion.Expression;
-import org.springframework.orm.hibernate3.HibernateCallback;
-import org.springframework.orm.hibernate3.HibernateTemplate;
+import org.springframework.orm.hibernate4.HibernateCallback;
+import org.springframework.orm.hibernate4.HibernateTemplate;
 
 /** @author afz2 */
 public class CommentDAOImpl implements CommentDAO {
@@ -74,7 +73,7 @@ public class CommentDAOImpl implements CommentDAO {
 
     HibernateCallback hcb =
         new HibernateCallback() {
-          public Object doInHibernate(Session session) throws HibernateException, SQLException {
+          public Object doInHibernate(Session session) throws HibernateException {
             Criteria crit = session.createCriteria(FeedbackCommentImpl.class);
             crit.add(Expression.in("commentId", toHide));
             List found = crit.list();
@@ -97,7 +96,7 @@ public class CommentDAOImpl implements CommentDAO {
 
     HibernateCallback hcb =
         new HibernateCallback() {
-          public Object doInHibernate(Session session) throws HibernateException, SQLException {
+          public Object doInHibernate(Session session) throws HibernateException {
             Criteria crit = session.createCriteria(FeedbackCommentImpl.class);
             crit.add(Expression.in("commentId", toFlag));
             List found = crit.list();

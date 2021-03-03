@@ -73,11 +73,13 @@
                 <module>gradebookng</module>
                 <module>help</module>
 		<module>hierarchy</module>
+		<module>iclicker</module>
 		<module>irubric-core</module>
                 <module>irubric-tool</module>
                 <module>jobscheduler</module>
                 <module>jsf</module>
                 <module>jsf2</module>
+		<module>kaltura</module>
                 <module>kernel</module>
                 <module>lessonbuilder</module>
                 <module>library</module>
@@ -112,9 +114,11 @@
                 <module>site</module>
                 <module>site-manage</module>
                 <module>sitestats</module>
+		<module>syllabi</module>
                 <module>syllabus</module>
                 <module>taggable</module>
                 <module>textarea</module>
+		<module>ui</module>
                 <module>user</module>
                 <module>userauditservice</module>
 		<module>usermembership</module>
@@ -124,98 +128,8 @@
                 <module>webcomponents</module>
                 <module>webjars</module>
 		<module>webservices</module>
-		<module>ui</module>
 		<module>mycourses</module>
-		<module>kaltura</module>
-		<module>iclicker</module>
-		<module>syllabi</module>
-            </modules>
-        </profile>
-        <profile>
-            <id>experimental</id>
-            <modules>
-                <module>master</module>
-                <module>access</module>
-                <module>admin-su</module>
-                <module>announcement</module>
-                <module>archive</module>
-                <module>assignment</module>
-                <module>assignment2</module>
-                <module>basiclti</module>
-                <module>calendar</module>
-                <module>chat</module>
-                <module>citations</module>
-                <module>clog</module>
-                <module>common</module>
-                <module>commons</module>
-                <module>config</module>
-                <module>cloud-content</module>
-                <module>cloud-storage</module>
-                <module>content</module>
-                <module>content-review</module>
-                <module>courier</module>
-                <module>dav</module>
-                <module>delegatedaccess</module>
-                <module>deploy</module>
-                <module>edu-services</module>
-                <module>emailtemplateservice</module>
-                <module>endorsed</module>
-                <module>entitybroker</module>
-                <module>evaluation</module>
-                <module>external-calendaring-service</module>
-                <module>formbuilder</module>
-                <module>gradebook1</module>
-                <module>help</module>
-                <module>hierarchy</module>
-                <module>jobscheduler</module>
-                <module>jsf</module>
-                <module>kernel</module>
-                <module>lessonbuilder</module>
-                <module>library</module>
-                <module>login</module>
-                <module>mailarchive</module>
-                <module>mailsender</module>
-                <module>message</module>
-                <module>metaobj</module>
-                <module>msgcntr</module>
-                <module>mycalendar</module>
-                <module>myconnections</module>
-                <module>osp</module>
-                <module>podcasts</module>
-                <module>polls</module>
-                <module>portal</module>
-                <module>postem</module>
-                <module>presence</module>
-                <module>profile2</module>
-                <module>providers</module>
-                <module>reports</module>
-                <module>reset-pass</module>
-                <module>roster2</module>
-                <module>rss</module>
-                <module>rubrics</module>
-                <module>rwiki</module>
-                <module>tags</module>
-                <module>samigo</module>
-                <module>search</module>
-                <module>sections</module>
-                <module>shortenedurl</module>
-                <module>signup</module>
-                <module>site</module>
-                <module>site-manage</module>
-                <module>sitestats</module>
-                <module>syllabus</module>
-                <module>taggable</module>
-                <module>textarea</module>
-                <module>user</module>
-                <module>userauditservice</module>
-                <module>usermembership</module>
-                <module>velocity</module>
-                <module>warehouse</module>
-                <module>web</module>
-                <module>webjars</module>
-                <module>webservices</module>
-		<module>yaft</module>
-		<module>yale-feedback</module>
+		<module>yale_feedback</module>
             </modules>
         </profile>
 
