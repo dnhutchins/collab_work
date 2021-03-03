@@ -186,14 +186,14 @@
 }
 #gradeTableWrapper .gb-grade-item-flags {
   position: absolute;
-  bottom: 0;
+  bottom: 8px;
   left: 5px;
 }
 #gradeTableWrapper th .btn-group,
 #gradeTableWrapper td .btn-group {
   position: absolute;
-  bottom: 5px;
-  right: 5px;
+  bottom: 13px;
+  right: 0px;
 }
 #gradeTableWrapper .btn-group > a {
   line-height: 10px;
