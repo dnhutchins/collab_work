@@ -2384,13 +2384,16 @@ public class GradebookServiceHibernateImpl extends BaseHibernateManager
             gradeRecordsToUpdate.add(gradeRec);
 
             // Add a GradingEvent, which stores the actual input grade rather than the converted one
-            final GradingEvent event = new GradingEvent(assignment, graderId, studentId, newGrade);
+            String gradeForLog = StringUtils.isNotBlank(newGrade) ? newGrade : "null";
+            if (excuse) gradeForLog += " (excused)";
+            final GradingEvent event =
+                new GradingEvent(assignment, graderId, studentId, gradeForLog);
             eventsToAdd.add(event);
           }
         } else {
-          // if the grade is something other than null, add a new AGR
-          if (StringUtils.isNotBlank(newGrade)
-              && (StringUtils.isNotBlank(gradeDef.getGrade()) || excuse != currentExcuse)) {
+          // if the grade is something other than null, or excuse changes, add a new AGR
+          if ((StringUtils.isNotBlank(newGrade) && StringUtils.isNotBlank(gradeDef.getGrade()))
+              || excuse != currentExcuse) {
             gradeRec = new AssignmentGradeRecord(assignment, studentId, convertedGrade);
             gradeRec.setGraderId(graderUid);
             gradeRec.setDateRecorded(gradedDate);
@@ -2398,7 +2401,10 @@ public class GradebookServiceHibernateImpl extends BaseHibernateManager
             gradeRec.setExcludedFromGrade(excuse);
 
             // Add a GradingEvent, which stores the actual input grade rather than the converted one
-            final GradingEvent event = new GradingEvent(assignment, graderId, studentId, newGrade);
+            String gradeForLog = StringUtils.isNotBlank(newGrade) ? newGrade : "null";
+            if (excuse) gradeForLog += " (excused)";
+            final GradingEvent event =
+                new GradingEvent(assignment, graderId, studentId, gradeForLog);
             eventsToAdd.add(event);
           }
         }
