@@ -52,6 +52,7 @@ public class FormProducer implements ViewComponentProducer, DefaultView, Navigat
   // bundle
   private final String TOOL_CONFIG_PREFIX = "toolconfig_";
 
+  private static final String VALIDATE_NEW_USERS = "siteManage.validateNewUsers";
   private static final String MAX_PASSWORD_RESET_MINUTES =
       "accountValidator.maxPasswordResetMinutes";
   private static final int MAX_PASSWORD_RESET_MINUTES_DEFAULT = 60;
@@ -141,7 +142,8 @@ public class FormProducer implements ViewComponentProducer, DefaultView, Navigat
     int expirationTime =
         serverConfigurationService.getInt(
             MAX_PASSWORD_RESET_MINUTES, MAX_PASSWORD_RESET_MINUTES_DEFAULT);
-    if (tml != null && tml.size() == 0) {
+    boolean validatingAccounts = serverConfigurationService.getBoolean(VALIDATE_NEW_USERS, false);
+    if (validatingAccounts && tml != null && tml.size() == 0) {
       UIOutput.make(
           form,
           "output",
@@ -151,8 +153,6 @@ public class FormProducer implements ViewComponentProducer, DefaultView, Navigat
 
     UIInput.make(form, "input", "#{userBean.email}");
 
-    boolean validatingAccounts =
-        serverConfigurationService.getBoolean("siteManage.validateNewUsers", false);
     if (validatingAccounts) {
       UICommand.make(form, "submit", UIMessage.make("postForm2"), "#{formHandler.processAction}");
     } else {
