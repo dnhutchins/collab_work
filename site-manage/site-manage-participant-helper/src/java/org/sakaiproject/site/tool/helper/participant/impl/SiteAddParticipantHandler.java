@@ -852,6 +852,10 @@ public class SiteAddParticipantHandler {
           StringBuilder eidsForAllMatches = new StringBuilder();
           StringBuilder eidsForAllMatchesAlertBuffer = new StringBuilder();
 
+          // UVa only allows non-email strings (computing IDs) for UVa Participants,
+          // so the code that handled verification of email addresses is removed for
+          // the UVa Participants (official accounts).
+
           if (!officialAccount.contains(at)) {
             // is not of email format, then look up by eid only
             try {
@@ -863,70 +867,6 @@ public class SiteAddParticipantHandler {
                       + ".checkAddParticipant: "
                       + messageLocator.getMessage("java.username", officialAccount),
                   e);
-            }
-          } else {
-            // is email. Need to lookup by both eid and email address
-            try {
-              // look for user based on eid first
-              u = userDirectoryService.getUserByEid(officialAccount);
-            } catch (UserNotDefinedException e) {
-              log.debug(
-                  this
-                      + ".checkAddParticipant: "
-                      + messageLocator.getMessage("java.username", officialAccount),
-                  e);
-            }
-
-            // Changed user lookup to satisfy BSP-1010 (jholtzman)
-            // continue to look for the user by their email address
-            // if the email address is not marked as eid only
-            if (!officialAccountEidOnly.contains(officialAccount)) {
-              Collection<User> usersWithEmail =
-                  userDirectoryService.findUsersByEmail(officialAccount);
-
-              if (usersWithEmail != null) {
-                if (usersWithEmail.isEmpty()) {
-                  // If the collection is empty, we didn't find any users with this email address
-                  log.debug("Unable to find users with email " + officialAccount);
-                } else if (usersWithEmail.size() == 1) {
-                  if (u == null) {
-                    // We found one user with this email address.  Use it.
-                    u = (User) usersWithEmail.iterator().next();
-                  }
-                } else if (!usersWithEmail.isEmpty()) {
-                  // If we have multiple users with this email address, expand the list with all
-                  // matching user's eids and let the instructor choose from them
-                  log.debug("Found multiple user with email " + officialAccount);
-
-                  // multiple matches
-                  for (User user : usersWithEmail) {
-                    String displayId = user.getDisplayId();
-                    eidsForAllMatches.append(displayId).append("\n");
-                    eidsForAllMatchesAlertBuffer.append(displayId).append(", ");
-
-                    // this is to mark the eid so that it won't be used again for email lookup in
-                    // the future
-                    officialAccountEidOnly.add(user.getEid());
-                  }
-                  // trim the alert message
-                  String eidsForAllMatchesAlert = eidsForAllMatchesAlertBuffer.toString();
-                  if (eidsForAllMatchesAlert.endsWith(", ")) {
-                    eidsForAllMatchesAlert =
-                        eidsForAllMatchesAlert.substring(0, eidsForAllMatchesAlert.length() - 2);
-                  }
-
-                  // update ui input
-                  updateOfficialAccountParticipant(
-                      officialAccount, u, eidsForAllMatches.toString());
-
-                  // show alert message
-                  targettedMessageList.addMessage(
-                      new TargettedMessage(
-                          "java.username.multiple",
-                          new Object[] {officialAccount, eidsForAllMatchesAlert},
-                          TargettedMessage.SEVERITY_INFO));
-                }
-              }
             }
           }
 
