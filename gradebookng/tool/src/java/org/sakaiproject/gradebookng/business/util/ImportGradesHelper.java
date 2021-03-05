@@ -532,16 +532,25 @@ public class ImportGradesHelper {
       hasValidationErrors = true;
     }
 
-    // if the file has no valid users, tell the user now
+    boolean noValidUsers = false;
+    boolean noValidGrades = false;
     if (userReport.getIdentifiedUsers().isEmpty()) {
-      hasValidationErrors = true;
-      sourcePanel.error(MessageHelper.getString("importExport.error.noValidStudents"));
+      noValidUsers = true;
+    }
+    if (processedGradeItems.isEmpty() && processedGradeOverrides.isEmpty()) {
+      noValidGrades = true;
     }
 
-    // if empty there are no grade columns, tell the user now
-    if (processedGradeItems.isEmpty()
-        && processedGradeOverrides.isEmpty()
-        && !userReport.getIdentifiedUsers().isEmpty()) {
+    if (noValidUsers && noValidGrades) {
+      // invalid format? wrong separator? no users or grades, something's wrong...
+      hasValidationErrors = true;
+      sourcePanel.error(MessageHelper.getString("importExport.error.noValidData"));
+    } else if (noValidUsers) {
+      // if the file has no valid users, tell the user now
+      hasValidationErrors = true;
+      sourcePanel.error(MessageHelper.getString("importExport.error.noValidStudents"));
+    } else if (noValidGrades) {
+      // if empty there are no grade columns, tell the user now
       hasValidationErrors = true;
       sourcePanel.error(MessageHelper.getString("importExport.error.noValidGrades"));
     }
