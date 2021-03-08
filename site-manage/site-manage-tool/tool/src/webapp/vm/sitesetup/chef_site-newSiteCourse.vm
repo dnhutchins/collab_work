@@ -200,9 +200,16 @@
 				 </table>
 			#else
 				## no registered course
-				<p class="instruction">$tlang.getString("noterm_class")</p>
+				## <p class="instruction">$tlang.getString("noterm_class")</p>
 			#end	
 				## instructor could choose to go to the manual creation page
+				#if(!$hasRosters)
+					<ul type="square">
+						<li>You currently have no class rosters for which you are the Instructor of Record.</li>
+						<li>You must be listed as an instructor in SIS to add and remove rosters later using Site Info for your course worksite.</li>
+						<li>If you have no rosters in SIS, you may manually add students to your site.</li>
+					</ul>
+				#end
 				<input  type="hidden" name="manualAdds" value="x" id="manual_add"/>
 				<input type="hidden" name="find_course"  value="x" id="find_course"/>
 				

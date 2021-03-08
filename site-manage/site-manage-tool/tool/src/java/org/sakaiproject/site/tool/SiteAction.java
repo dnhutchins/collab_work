@@ -15827,7 +15827,8 @@ public class SiteAction extends PagedResourceActionII {
               ServerConfigurationService.getBoolean(
                   SAK_PROP_SKIP_COURSE_SECTION_SELECTION, Boolean.FALSE);
           if (!skipCourseSectionSelection.booleanValue() && courseManagementIsImplemented()) {
-            state.setAttribute(STATE_TEMPLATE_INDEX, "53");
+            // state.setAttribute(STATE_TEMPLATE_INDEX, "53");
+            state.setAttribute(STATE_TEMPLATE_INDEX, "36");
           } else {
             if (ServerConfigurationService.getBoolean(SAK_PROP_FILTER_TERMS, Boolean.FALSE)) {
               // Filter terms is intended to prevent users from hitting case 37 (manual creation).
