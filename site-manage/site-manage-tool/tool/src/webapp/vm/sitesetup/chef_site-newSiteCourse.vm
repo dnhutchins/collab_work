@@ -248,7 +248,7 @@
 		<input type="hidden" name="eventSubmit_doContinue_new_course" value="x" />
 			#if (!$site)
 				## determine to skip manual course site create link in worksite setup
-				#if( !$skipCourseSectionSelection || !$skipManualCourseCreation)
+				#if( !$skipCourseSectionSelection && !$skipManualCourseCreation)
 					<!-- Add Not Listed Courses -->
 					<a href="#" onclick="javascript:submitFindCourse();">$tlang.getString('nscourse.add_course_not_listed')</a>
 				#end
@@ -300,7 +300,7 @@
 					/>
 				</p>
 			#else
-				#if( !$skipCourseSectionSelection || !$skipManualCourseCreation)
+				#if( !$skipCourseSectionSelection && !$skipManualCourseCreation)
 					<!-- Add Not Listed Courses -->
 					<a href="#" onclick="javascript:submitFindCourse();">$tlang.getString('nscourse.add_course_not_listed')</a>
 				#end
