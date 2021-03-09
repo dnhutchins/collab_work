@@ -1066,9 +1066,17 @@ public class BaseSite implements Site {
     // ordering, move them into the newOrder and remove from the old
     List newOrder = new Vector();
 
+    final String ltiPluginToolRegistration = "sakai.web.168";
+
     // for each entry in the order
     for (Iterator i = order.iterator(); i.hasNext(); ) {
       String toolId = (String) i.next();
+
+      // COL-6731
+      // special-case handling for LTI "plugin" tools specified in toolorder with compound id
+      //  ex: sakai.web.168-47
+      boolean isPluginToolOrder = false;
+      if (StringUtils.startsWith(toolId, ltiPluginToolRegistration)) isPluginToolOrder = true;
 
       // find any pages that have this tool
       for (Iterator p = pages.iterator(); p.hasNext(); ) {
@@ -1091,7 +1099,18 @@ public class BaseSite implements Site {
         List tools = page.getTools();
         for (Iterator t = tools.iterator(); t.hasNext(); ) {
           ToolConfiguration tool = (ToolConfiguration) t.next();
-          if (tool.getToolId().equals(toolId)) {
+
+          String ltiPluginCompoundId = "";
+          if (isPluginToolOrder && tool.getToolId().equals(ltiPluginToolRegistration)) {
+            // if we're looking at an lti w/ compound id in toolorder, and the current tool has the
+            // lti tool ID, fetch the lti tool index value for comparison
+            ltiPluginCompoundId =
+                ltiPluginToolRegistration
+                    + "-"
+                    + tool.getPlacementConfig().getProperty(LTI_PLUGIN_TOOL_ID);
+          }
+          if ((!isPluginToolOrder && tool.getToolId().equals(toolId))
+              || (isPluginToolOrder && ltiPluginCompoundId.equals(toolId))) {
             // this page has this tool, so move it from the pages to
             // the newOrder
             newOrder.add(page);

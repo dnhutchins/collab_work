@@ -48,15 +48,6 @@
 			destroy-method="destroy">
 	</bean>
 	 
-	<!--<bean id="org.sakaiproject.sitemanage.api.UserNotificationProvider" 
-		class="org.sakaiproject.sitemanage.impl.UserNotificationProviderImpl"
-		init-method="init">
-		<property name="emailService" ref="org.sakaiproject.email.api.EmailService"/>
-		<property name="userDirectoryService" ref="org.sakaiproject.user.api.UserDirectoryService"/>
-		<property name="serverConfigurationService" ref="org.sakaiproject.component.api.ServerConfigurationService"/>
-		<property name="developerHelperService" ref="org.sakaiproject.entitybroker.DeveloperHelperService" />
-	</bean>-->
-
 	<!-- Uncomment to use the EmailTemplateService notification provider -->
 	<bean id="org.sakaiproject.sitemanage.api.UserNotificationProvider" 
 		class="org.sakaiproject.sitemanage.impl.ETSUserNotificationProviderImpl"
@@ -223,5 +214,6 @@
     <bean id="org.sakaiproject.sitemanage.impl.toolrecommendation.SourceSiteProvider" class="org.sakaiproject.sitemanage.impl.toolrecommendation.SourceSiteProvider" init-method="init" destroy-method="destroy">
         <property name="serverConfigurationService" ref="org.sakaiproject.component.api.ServerConfigurationService"/>
         <property name="siteService" ref="org.sakaiproject.site.api.SiteService"/>
+        <property name="ltiService" ref="org.sakaiproject.lti.api.LTIService" />
     </bean>
 </beans>

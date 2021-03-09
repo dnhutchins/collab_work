@@ -1268,6 +1268,7 @@ public class LessonBuilderEntityProducer extends AbstractEntityProvider
                 tool.setTitle(toolTitle);
                 page.setTitle(toolTitle);
                 page.setTitleCustom(true);
+                page.getProperties().addProperty(SitePage.CREATED_FROM, oldToolId);
                 siteService.save(site);
                 count++;
 

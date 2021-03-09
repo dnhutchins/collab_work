@@ -776,6 +776,12 @@ public abstract class BaseLTIService implements LTIService {
         tool.getPlacementConfig().setProperty("source", (String) content.get("launch_url"));
         tool.setTitle((String) content.get(LTI_TITLE));
 
+        // add a tool property for use w/ BaseSite's page-ordering
+        final String ltiPluginToolId = (String) content.get(LTIService.LTI_TOOL_ID).toString();
+        if (ltiPluginToolId != null) {
+          tool.getPlacementConfig().setProperty(Site.LTI_PLUGIN_TOOL_ID, ltiPluginToolId);
+        }
+
         sitePage.setTitle(button_text);
         sitePage.setTitleCustom(true);
         siteService.save(site);

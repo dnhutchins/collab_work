@@ -451,6 +451,7 @@ public class WebServiceImpl implements WebService, EntityTransferrer {
                 if (visibility != null) {
                   tool.getPlacementConfig().setProperty(PORTAL_VISIBLE_PROP, visibility);
                 }
+                page.getProperties().addProperty(SitePage.CREATED_FROM, currPage.getId());
               }
             }
           }
