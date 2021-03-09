@@ -105,7 +105,8 @@ public class ExcuseGradeAction extends InjectableAction implements Serializable 
         String.format(
             "GbGradeTable.updateExcuse('%s', '%s', '%s');", assignmentId, studentUuid, excuse));
 
-    final CourseGrade studentCourseGrade = businessService.getCourseGrade(studentUuid);
+    final CourseGrade studentCourseGrade =
+        businessService.getCourseGrade(studentUuid, page.getUsedGradeMappings());
 
     boolean isOverride = false;
     String grade = getGrade(studentUuid, studentCourseGrade, page);
@@ -142,8 +143,7 @@ public class ExcuseGradeAction extends InjectableAction implements Serializable 
             true,
             uiSettings.getShowGradingSchema());
     if (studentCourseGrade != null) {
-      final HashMap<String, GradeMapping> usedGradeMappings =
-          businessService.getUsedGradeMappings();
+      final HashMap<String, GradeMapping> usedGradeMappings = page.getUsedGradeMappings();
       final HashMap<String, String> filterList = new HashMap();
       for (String filter : businessService.getSchemeRosterMap(studentUuid).keySet()) {
         filterList.put(filter, usedGradeMappings.get(filter).getName());

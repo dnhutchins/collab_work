@@ -176,10 +176,11 @@ public class GradeUpdateAction extends InjectableAction implements Serializable 
       return new SaveGradeErrorResponse(result);
     }
 
-    final CourseGrade studentCourseGrade = businessService.getCourseGrade(studentUuid);
+    final HashMap<String, GradeMapping> usedGradeMappings = page.getUsedGradeMappings();
+    final CourseGrade studentCourseGrade =
+        businessService.getCourseGrade(studentUuid, usedGradeMappings);
     final Gradebook gradebook = businessService.getGradebook();
 
-    final HashMap<String, GradeMapping> usedGradeMappings = businessService.getUsedGradeMappings();
     final HashMap<String, String> filterList = new HashMap();
     for (String filter : businessService.getSchemeRosterMap(studentUuid).keySet()) {
       filterList.put(filter, usedGradeMappings.get(filter).getName());

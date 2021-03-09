@@ -78,6 +78,7 @@ import org.sakaiproject.service.gradebook.shared.GraderPermission;
 import org.sakaiproject.service.gradebook.shared.GradingType;
 import org.sakaiproject.service.gradebook.shared.PermissionDefinition;
 import org.sakaiproject.service.gradebook.shared.SortType;
+import org.sakaiproject.tool.gradebook.GradeMapping;
 import org.sakaiproject.tool.gradebook.Gradebook;
 
 /**
@@ -117,6 +118,7 @@ public class GradebookPage extends BasePage {
   Form<Void> form;
 
   List<PermissionDefinition> permissions = new ArrayList<>();
+  HashMap<String, GradeMapping> usedGradeMappings = new HashMap<>();
   boolean showGroupFilter = true;
   private GbGradeTable gradeTable;
 
@@ -156,6 +158,8 @@ public class GradebookPage extends BasePage {
         sendToAccessDeniedPage(getString("ta.nopermission"));
       }
     }
+
+    this.usedGradeMappings = this.businessService.getUsedGradeMappings();
 
     final GbStopWatch stopwatch = new GbStopWatch();
     stopwatch.start();
@@ -599,6 +603,10 @@ public class GradebookPage extends BasePage {
     if (persistToUserPrefs) {
       this.businessService.setUserGbPreference("GROUP_BY_CAT", settings.isGroupedByCategory() + "");
     }
+  }
+
+  public HashMap<String, GradeMapping> getUsedGradeMappings() {
+    return this.usedGradeMappings;
   }
 
   @Override
