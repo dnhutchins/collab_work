@@ -3548,7 +3548,7 @@ public class SiteAction extends PagedResourceActionII {
 
           // SAK-23256
           List<AcademicSession> terms =
-              setTermListForContext(context, state, true, true); // true -> upcoming only
+              setTermListForContext(context, state, false, true); // true -> upcoming only
 
           AcademicSession t = (AcademicSession) state.getAttribute(STATE_TERM_SELECTED);
 
