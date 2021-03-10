@@ -233,6 +233,7 @@ body {
       .#{$namespace}toolTitleNav__link {
         @include uva_secondary_button();
         font-size: 12px !important;
+	padding: 6px;
       }
     }
     sakai-iframe-myworkspace,

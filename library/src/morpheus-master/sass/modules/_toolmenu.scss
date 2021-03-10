@@ -78,17 +78,16 @@ body.is-logged-out{
 								position: absolute;
 								top: -1px;
 								bottom: -1px;
-								left: calc(#{$tool-menu-width-collapsed} - 1px);
+								left: calc(#{$tool-menu-width-collapsed} - 7px);
 								z-index: 100;
 								width: auto;
-								border-radius: 0 5px 5px 0;
+								border-radius: 0 10px 10px 0;
 								
 								line-height: 40px;
 								background: $tool-menu-item-hover-background-color;
-								border-top: 1px solid $tool-menu-item-separator-color;
-								border-right: 1px solid $tool-menu-item-separator-color;
-								border-bottom: 1px solid $tool-menu-item-separator-color;
-								border-radius: $tool-menu-item-border-radius;
+								border-top: 1px solid #949494; //$tool-menu-item-separator-color;
+								border-right: 1px solid #949494; //$tool-menu-item-separator-color;
+								border-bottom: 1px solid #949494; //$tool-menu-item-separator-color;
 								border-left-color: $tool-menu-item-hover-background-color;
 								padding: 0 10px;
 								margin: 0;
@@ -436,6 +435,7 @@ nav#subSites{
 					border-right: 1px solid #bbb;
 					border-left: 6px solid #bbb;
 				        padding-right: 8px;
+					box-shadow: -2px 2px 5px #ccc;
 
 				} @else {
 					text-align: center;

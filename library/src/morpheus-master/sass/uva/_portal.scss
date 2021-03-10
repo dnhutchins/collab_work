@@ -25,9 +25,9 @@ body a[href] {
       justify-content: flex-start !important;
       border-bottom: $uva-divider-width solid $uva-navy;
     }
-    @media #{$phone} {
-      width: 160px !important;
-    }
+    //@media #{$phone} {
+    //  width: 160px !important;
+    //}
 
     .#{$namespace}headerLogo--institution{
       background-size: 60% !important;

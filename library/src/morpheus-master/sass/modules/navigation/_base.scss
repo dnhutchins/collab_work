@@ -914,6 +914,9 @@ body.is-logged-out{
 	width: $top-header-icon-size;
 	height: $top-header-icon-size;
 	color: #fff;
+	@media #{$phone} {
+	    color: #000;
+	}
 }
 #topnav_container
 {
@@ -942,6 +945,7 @@ body.is-logged-out{
 			border-radius: $sites-nav-menu-item-border-radius;
 			background: $sites-nav-menu-item-background;
 			border: 1px solid #c7c7c7;
+			box-shadow: -2px 2px 5px #ccc;
 			.link-container{
 				@include display-flex;
 				@include align-items( center );

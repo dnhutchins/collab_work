@@ -21,6 +21,7 @@
 	@include display-flex;
 	@include flex-direction(row);
 	background-color: #efefef;
+	padding-top: 3px;
 	
 	> .#{$namespace}pagebody{
 		@include display-flex;
@@ -30,8 +31,14 @@
 		border-left: 1px solid #c7c7c7;
 		border-top-left-radius: 10px;
 		background-color: #FFFFFF;
-		box-shadow: -5px 5px 5px #c7c7c7;
-		margin-left: 6px;
+		box-shadow: -2px 5px 10px #c7c7c7;
+		margin-left: 3px;
+		@media #{$phone} {
+			border-top: none;
+			border-left: none;
+			border-top-left-radius: 0;
+			margin-left: 0;
+		}
 	}
 }
 
