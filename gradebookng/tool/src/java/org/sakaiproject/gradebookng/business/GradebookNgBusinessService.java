@@ -3038,6 +3038,10 @@ public class GradebookNgBusinessService {
         && this.gradebookService.currentUserHasViewStudentNumbersPerm(getGradebook().getUid());
   }
 
+  public boolean isStudentDisplayIdVisible() {
+    return serverConfigService.getBoolean("gradebookng.showStudentDisplayIdExport", true);
+  }
+
   public String getStudentNumber(final User u, final Site site) {
     if (site == null || getCandidateDetailProvider() == null) {
       return "";

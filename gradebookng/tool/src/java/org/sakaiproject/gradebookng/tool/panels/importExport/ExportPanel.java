@@ -103,6 +103,7 @@ public class ExportPanel extends BasePanel {
           }
         });
 
+    final boolean stuDisplayIdVisible = businessService.isStudentDisplayIdVisible();
     add(
         new AjaxCheckBox("includeStudentDisplayId", Model.of(this.includeStudentDisplayId)) {
           private static final long serialVersionUID = 1L;
@@ -111,6 +112,11 @@ public class ExportPanel extends BasePanel {
           protected void onUpdate(final AjaxRequestTarget ajaxRequestTarget) {
             ExportPanel.this.includeStudentDisplayId = !ExportPanel.this.includeStudentDisplayId;
             setDefaultModelObject(ExportPanel.this.includeStudentDisplayId);
+          }
+
+          @Override
+          public boolean isVisible() {
+            return stuDisplayIdVisible;
           }
         });
 
