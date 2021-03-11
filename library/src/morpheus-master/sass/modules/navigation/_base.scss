@@ -925,7 +925,7 @@ body.is-logged-out{
 	background-color: #efefef;
 	//border-bottom: 1px solid #909090;
 	min-height: $banner-height;
-	padding: 0 $standard-spacing;		// space on the sides; top and bottom spacing will be determined by children
+	padding: 0 10px; // $standard-spacing;		// space on the sides; top and bottom spacing will be determined by children
 }
 
 #linkNav{
@@ -933,14 +933,14 @@ body.is-logged-out{
 		@include display-flex;
 		@include flex-wrap( wrap );
 		font-family: $header-font-family;
-		margin: 8px 0 0 0;
+		margin: 9px 0 0 0;
 		padding: 0;
 		
 		li.#{$namespace}sitesNav__menuitem{
 			@include display-flex;
 			@include align-items(center);
 			position: relative;
-			margin: 0 8px 8px 0;	// space the items apart, and space vertically if wrapped
+			margin: 0 5px 8px 0;	// space the items apart, and space vertically if wrapped
 			padding: 0;
 			border-radius: $sites-nav-menu-item-border-radius;
 			background: $sites-nav-menu-item-background;
