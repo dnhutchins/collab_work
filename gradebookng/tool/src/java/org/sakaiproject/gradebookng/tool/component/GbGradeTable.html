@@ -296,8 +296,8 @@
                     </a>
                     <ul class="dropdown-menu dropdown-menu-right" role="menu">
                         <li class="{if !hasAssociatedRubric} hidden {/if}"><a class="gb-grade-rubric" href="#" role="menuitem"><wicket:message key="rubrics.option.graderubric" /></a></li>
-                        <li><a class="gb-view-log" href="#" role="menuitem"><wicket:message key="grade.option.viewlog" /></a></li>
-                        <li><a class="gb-edit-comments" href="#" role="menuitem"><wicket:message key="comment.option.edit" /></a></li>
+                        <li class="{if externallyMaintained} hidden {/if}"><a class="gb-view-log" href="#" role="menuitem"><wicket:message key="grade.option.viewlog" /></a></li>
+                        <li class="{if externallyMaintained} hidden {/if}"><a class="gb-edit-comments" href="#" role="menuitem"><wicket:message key="comment.option.edit" /></a></li>
                         <li><a class="gb-excuse-grade" href="#" role="menuitem"><wicket:message id="excuse-message" key="excuse.grade" /></a></li>
                     </ul>
                 </div>
@@ -408,9 +408,14 @@
                                     <li class="gb-metadata-comment-notification">
                                         <span class="gb-flag-comment"></span> <wicket:message key="grade.notifications.hascomment"/>
                                         <blockquote><wicket:message key="grade.notifications.commentloading"/></blockquote>
-                                        {if defined('readonly') && !readonly} 
+                                        {if defined('readonly') && !readonly && defined('externallyMaintained') && !externallyMaintained} 
                                             <div>
                                                 <a href="javascript:void(0);" class="gb-edit-comments"><wicket:message key="grade.notifications.editcomment"/></a>
+                                            </div>
+                                        {/if}
+                                        {if defined('externallyMaintained') && externallyMaintained}
+                                            <div class="gb-external-app-wrapper">
+                                                <span class="gb-flag-external"></span> <wicket:message key="comment.option.external"/>
                                             </div>
                                         {/if}
                                     </li>
