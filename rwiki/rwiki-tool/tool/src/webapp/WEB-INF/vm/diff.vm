@@ -15,12 +15,14 @@
 	    ##  $homeBean $viewBean $resourceLoaderBean )
 	    ##            uhl  upl  uvl  vln    uel   uil  uhl  uwl  wn
 	  	 #commandlinks(true true true ${rlb.jsp_view_current}	false  false true true false	${homeBean} ${historyBean} ${rlb} ) 
+#* UVa comment out search
 	    <li class="rwiki_searchBox">
 	      <label for="searchField">${rlb.jsp_search}:</label>
 	      <input type="hidden" name="action" value="${util.escapeHtml($requestScope.SearchTarget)}" />
 	      <input type="hidden" name="panel" value="Main" />
 	      <input type="text" id="searchField" name="search" />
 	    </li>
+*#
 	    </ul>
 	  </form>
 	
