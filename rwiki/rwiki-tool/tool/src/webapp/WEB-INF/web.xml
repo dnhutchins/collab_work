@@ -83,6 +83,7 @@
 				<script type="text/javascript" src="/sakai-rwiki-tool/scripts/autosave.js" > </script>
 				<script type="text/javascript" src="/sakai-rwiki-tool/scripts/flashbridge.js" > </script>
 				<script type="text/javascript" src="/sakai-rwiki-tool/scripts/utils.js" > </script>
+				<script>jsMath = {Font: {Message: function () {}}}</script>
 				<!--[if IE 6]>
 				<link href="/sakai-rwiki-tool/styles/wikiStyleIE6.css" type="text/css" rel="stylesheet" media="all" > </link>
 				<![endif]-->
@@ -111,9 +112,7 @@
 			<param-value></param-value>
 			<!-- 
 			-->
-			<!-- Uncomment this if you want jsmath
-			<param-value>/library/jsMath/jsMath.js</param-value>
-			-->
+			<param-value>/apps/jsMath/jsMath.js</param-value>
 		</init-param>
 		<init-param>
 			
@@ -121,9 +120,7 @@
 			<!--
 			-->
 			<param-value> </param-value>
-			<!-- Uncomment this if you want jsmath
 			<param-value>if (typeof(jsMath) == "undefined" ) { alert("Maths support has been enabled, \nbut I cant find the jsMath javascript library.\n Please check web.xml "); } else { if  (jsMath.Process) { jsMath.Process(); }}</param-value>
-			-->
 			
 		</init-param>
 	
