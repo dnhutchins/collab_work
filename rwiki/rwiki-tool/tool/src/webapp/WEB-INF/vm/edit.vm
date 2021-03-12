@@ -57,11 +57,11 @@
 		</ul>		
 	  </form>
 	
-	#if (${rightRenderBean.hasContent})
-		#set( $rwikiContentStyle = "withsidebar" )
-	#else
+	##if (${rightRenderBean.hasContent})
+	#	#set( $rwikiContentStyle = "withsidebar" )
+	##else
 		#set( $rwikiContentStyle = "nosidebar" )
-	#end
+	##end
 
 		<div class="navPanel">
 			<div class="viewNav">
@@ -273,6 +273,7 @@ WikiAutoSave_autoSaveOn('realm', 'pageName','pageVersion','restoreTimestamp','wi
 #else
 WikiAutoSave_autoSaveOn('realm', 'pageName','pageVersion','restoreTimestamp','wiki-textarea-content','restoreContent','restoreVersion','restoreDate','autosave','tabHeadOff');
 #end
+hideSidebar('none');
 </script>
 
 #footer()
