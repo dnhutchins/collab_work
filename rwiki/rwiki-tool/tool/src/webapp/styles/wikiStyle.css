@@ -818,6 +818,7 @@ h6 {
 .rwikiRenderedContent ul,.rwiki_renderedContent ul{
 	padding: 0 0 0 2em;
 }
+ul {list-style-position:inside;}
 ul.minus { list-style-type: square }
 ul.star { list-style-type: circle }
 ol {
