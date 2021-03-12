@@ -18,7 +18,7 @@
 	#if ($termSelection == "Any")
 		#set ($termDisplay = $tlang.getString("se.any"))
 	#else
-		#set( $termDisplay = $termsmap.get( $termSelection ) )
+		#set( $termDisplay = $termSelection )
 	#end
 #else
 	#set( $termDisplay = $tlang.getString( "list.noterm" ) )
@@ -172,7 +172,7 @@
 								## SAK-28997
 								#if( $termProp && $site.getProperties().getProperty( $termProp ) )
 									#set( $termprop = $site.getProperties().getProperty( $termProp ) )
-									#set( $termDisplay = $termsmap.get( $termprop ) )
+									#set( $termDisplay = $termprop )
 								#else
 									#set( $termDisplay = $tlang.getString( "list.noterm" ) )
 								#end

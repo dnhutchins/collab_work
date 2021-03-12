@@ -25,6 +25,7 @@ import java.util.Collection;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.Iterator;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Vector;
@@ -349,7 +350,7 @@ public class SiteBrowserAction extends PagedResourceActionII implements SiteHelp
         // SAK-28997
         String searchTermDisplay =
             ServerConfigurationService.getString(SEARCH_TERM_DISPLAY, SEARCH_TERM_TITLE);
-        Map<String, String> termsMap = new HashMap<String, String>();
+        Map<String, String> termsMap = new LinkedHashMap<String, String>();
         Collection<AcademicSession> academicSessions =
             sortAcademicSessions(cms.getAcademicSessions());
         for (AcademicSession as : academicSessions) {

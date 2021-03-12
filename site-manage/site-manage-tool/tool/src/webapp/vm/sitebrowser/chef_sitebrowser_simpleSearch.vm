@@ -38,7 +38,7 @@
 
 							## SAK-28997
 							#foreach( $term in $terms.entrySet() )
-								<option value="$term.key">$term.value</option>
+								<option value="$term.value">$term.value</option>
 							#end
 						</select>
 					</div>
