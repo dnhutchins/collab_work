@@ -335,6 +335,12 @@ ul.favoriteSiteList{
 			&:hover {
 				color: $all-sites-button-hover-text-color;
 			}
+
+			&:focus {
+				background-color: #5b9dd9;
+				outline-offset: 0 !important;
+				outline: 2px solid #5b9dd9;
+			}
 		}
 
 		.site-favorite-btn {
@@ -347,6 +353,12 @@ ul.favoriteSiteList{
 			}
 			.site-favorite {
 				color: $all-sites-button-star-full-color;
+			}
+
+			&:focus {
+				background-color: #5b9dd9;
+				outline-offset: 0 !important;
+				outline: 2px solid #5b9dd9;
 			}
 		}
 
@@ -361,6 +373,12 @@ ul.favoriteSiteList{
 				i {
 					@include transform( rotate(180deg) );
 				}
+			}
+
+			&:focus {
+				background-color: #5b9dd9;
+				outline-offset: 0 !important;
+				outline: 10px solid #5b9dd9;
 			}
 		}
 
@@ -436,10 +454,20 @@ ul.favoriteSiteList{
 		outline: none;
 	}
 
+	.other-site-search-clear:focus {
+		outline: none !important;
+	}
+
         .other-site-search-clear{
 		position: relative;
 		text-decoration: none;
 		font-family: 'FontAwesome';
+		&:focus {
+			&:before {
+				outline-offset: 2px !important;
+                	        outline: 3px solid #5b9dd9
+			}
+                }
 	}
 
 	.other-site-search-clear:before{
