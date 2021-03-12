@@ -113,7 +113,7 @@ public class TimedAssessmentRunnable implements Runnable {
           } else {
             session = sessionManager.getCurrentSession();
             if (session != null) {
-              session = sessionManager.startSession();
+              session.setUserId(ag.getAgentId());
             }
           }
           session.setUserId(ag.getAgentId());
@@ -147,8 +147,8 @@ public class TimedAssessmentRunnable implements Runnable {
 
             // Create a new session here so this is associated in the database with the correct
             // userid
-            usageSessionService.startSession(
-                ag.getAgentId(), serverName, "TimedAssessmentRunnable");
+            // usageSessionService.startSession(
+            //    ag.getAgentId(), serverName, "TimedAssessmentRunnable");
 
             ag.setForGrade(Boolean.TRUE);
             ag.setTimeElapsed(timedAG.getTimeLimit());
@@ -235,7 +235,7 @@ public class TimedAssessmentRunnable implements Runnable {
       log.warn("SAMIGO_TIMED_ASSESSMENT:SUBMIT:ERROR - {}", ex.getMessage(), ex);
       this.queue.remove(this.timedAGId);
     } finally {
-      usageSessionService.logout();
+      // usageSessionService.logout();
       threadLocalManager.clear();
     }
   }
