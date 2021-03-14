@@ -1235,6 +1235,7 @@ public class SkinnableCharonPortal extends HttpServlet implements Portal {
     StringBuilder headJs = new StringBuilder();
 
     // SAK-22384
+    boolean mathJaxIncluded = false;
     if (site != null && MATHJAX_ENABLED_AT_SYSTEM_LEVEL) {
       if (site != null) {
         String strMathJaxEnabledForSite =
@@ -1242,12 +1243,30 @@ public class SkinnableCharonPortal extends HttpServlet implements Portal {
         if (StringUtils.isNotBlank(strMathJaxEnabledForSite)) {
           if (Boolean.valueOf(strMathJaxEnabledForSite)) {
             // this call to MathJax.Hub.Config seems to be needed for MathJax to work in IE
+            // headJs.append(
+            //    "<script type=\"text/x-mathjax-config\">\nMathJax.Hub.Config({\nmessageStyle:
+            // \"none\",\ntex2jax: { inlineMath: [['\\\\(','\\\\)']] }\n});\n</script>\n");
             headJs.append(
-                "<script type=\"text/x-mathjax-config\">\nMathJax.Hub.Config({\nmessageStyle: \"none\",\ntex2jax: { inlineMath: [['\\\\(','\\\\)']] }\n});\n</script>\n");
+                "<script type=\"text/x-mathjax-config\">\n"
+                    + "MathJax.Hub.Config({\n"
+                    + "    tex2jax: {\n"
+                    + "        inlineMath:  [['$','$'], ['\\\\(','\\\\)']],\n"
+                    + "        displayMath: [['$$','$$'], ['\\\\[','\\\\]']]\n"
+                    + "    },\n"
+                    + "    asciimath2jax: {\n"
+                    + "        delimiters: [['`','`']]\n"
+                    + "    }\n"
+                    + "});\n"
+                    + "</script>\n");
             headJs
                 .append("<script src=\"")
                 .append(MATHJAX_SRC_PATH)
                 .append("\" type=\"text/javascript\"></script>\n");
+            headJs.append(
+                "<script src=\"/mathjax/extensions/asciimath2jax.js\"  language=\"JavaScript\" type=\"text/javascript\"></script>\n");
+            headJs.append(
+                "<script src=\"/mathjax/extensions/mml2jax.js\"  language=\"JavaScript\" type=\"text/javascript\"></script>\n");
+            mathJaxIncluded = true;
           }
         }
       }
@@ -1297,6 +1316,10 @@ public class SkinnableCharonPortal extends HttpServlet implements Portal {
         "sakai.editor.editors.ckeditor.browser = '"
             + EditorConfiguration.getCKEditorFileBrowser()
             + "';\n");
+    if (mathJaxIncluded) {
+      headJs.append("sakai.editor.enableMathJax = true;\n");
+      headJs.append("sakai.editor.mathJaxPath = '" + MATHJAX_SRC_PATH + "';\n");
+    }
     headJs.append("</script>\n");
 
     // poke the site's CKEditor templates and plugins into the page if configured

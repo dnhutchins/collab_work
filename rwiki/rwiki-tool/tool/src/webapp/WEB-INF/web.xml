@@ -112,7 +112,7 @@
 			<param-value></param-value>
 			<!-- 
 			-->
-			<param-value>/apps/jsMath/jsMath.js</param-value>
+			<param-value>/jsMath/jsMath.js</param-value>
 		</init-param>
 		<init-param>
 			
