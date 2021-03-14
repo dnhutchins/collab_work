@@ -1255,7 +1255,8 @@ public class SkinnableCharonPortal extends HttpServlet implements Portal {
                     + "    },\n"
                     + "    asciimath2jax: {\n"
                     + "        delimiters: [['`','`']]\n"
-                    + "    }\n"
+                    + "    },\n"
+                    + "    extensions: ['jsMath2jax.js']\n"
                     + "});\n"
                     + "</script>\n");
             headJs
