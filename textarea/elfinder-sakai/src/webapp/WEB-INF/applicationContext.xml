@@ -37,7 +37,6 @@
 							<property name="userDirectoryService" ref="org.sakaiproject.user.api.UserDirectoryService"/>
 							<property name="serverConfigurationService" ref="org.sakaiproject.component.api.ServerConfigurationService"/>
 						</bean>
-
 						<bean class="org.sakaiproject.elfinder.sakai.assignment.AssignmentSiteVolumeFactory">
 							<property name="assignmentService" ref="org.sakaiproject.assignment.api.AssignmentService"/>
 							<property name="userDirectoryService" ref="org.sakaiproject.user.api.UserDirectoryService"/>
@@ -48,8 +47,13 @@
 								<bean class="org.sakaiproject.tool.assessment.services.assessment.PublishedAssessmentService"/>
 							</property>
 							<property name="serverConfigurationService" ref="org.sakaiproject.component.api.ServerConfigurationService"/>
-
 						</bean>
+                                                <bean class="org.sakaiproject.elfinder.sakai.jforum.JForumSiteVolumeFactory">
+                                                        <property name="securityService" ref="org.sakaiproject.authz.api.SecurityService"/>
+                                                        <property name="serverConfigurationService" ref="org.sakaiproject.component.api.ServerConfigurationService"/>
+                                                        <property name="siteService" ref="org.sakaiproject.site.api.SiteService"/>
+                                                </bean>
+
 					</set>
 				</property>
 			</bean>
