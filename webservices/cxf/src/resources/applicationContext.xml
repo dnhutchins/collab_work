@@ -199,7 +199,10 @@
             
     <jaxws:endpoint id="SakaiLessons"
                     implementor="#org.sakaiproject.webservices.LessonBuilder"
-                    address="/soap/lessons"/>
+		    address="/soap/lessons"/>
+    <jaxws:endpoint id="MHAssignment"
+                    implementor="#org.sakaiproject.webservices.MHAssignment"
+		    address="/soap/mhassignment"/>
 
 
     <bean id="org.sakaiproject.webservices.AbstractWebService" class="org.sakaiproject.webservices.AbstractWebService">
@@ -257,5 +260,8 @@
      </bean>
     <bean id="org.sakaiproject.webservices.SakaiGradebook" class="org.sakaiproject.webservices.SakaiGradebook" parent="org.sakaiproject.webservices.AbstractWebService" >
         <property name="gradebookFrameworkService" ref="org.sakaiproject.service.gradebook.GradebookFrameworkService"/>
+    </bean>
+    <bean id="org.sakaiproject.webservices.MHAssignment" class="org.sakaiproject.webservices.MHAssignment" init-method="init" parent="org.sakaiproject.webservices.AbstractWebService">
+        <property name="gradebookExternalAssessmentService" ref="org.sakaiproject.service.gradebook.GradebookExternalAssessmentService"/>
     </bean>
 </beans>
