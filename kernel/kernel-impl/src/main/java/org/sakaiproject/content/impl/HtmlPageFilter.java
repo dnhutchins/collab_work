@@ -64,7 +64,18 @@ public class HtmlPageFilter implements ContentFilter {
   private String footerTemplate = "\n" + "  </body>\n" + "</html>\n";
 
   private String mathjaxTemplate =
-      "    <script type=\"text/x-mathjax-config\">\nMathJax.Hub.Config('{'\nmessageStyle: \"none\",\ntex2jax: '{' inlineMath: [[''\\\\('',''\\\\)'']] '}'\n'}');\n</script>\n"
+      "<script type=\"text/x-mathjax-config\">\n"
+          + "MathJax.Hub.Config({\n"
+          + "    tex2jax: {\n"
+          + "        inlineMath:  [['$','$'], ['\\\\(','\\\\)']],\n"
+          + "        displayMath: [['$$','$$'], ['\\\\[','\\\\]']]\n"
+          + "    },\n"
+          + "    asciimath2jax: {\n"
+          + "        delimiters: [['`','`']]\n"
+          + "    },\n"
+          + "    extensions: ['jsMath2jax.js']\n"
+          + "});\n"
+          + "</script>\n"
           + "    <script src=\"{0}\" type=\"text/javascript\"></script>\n";
 
   public void setEntityManager(EntityManager entityManager) {
