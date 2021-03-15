@@ -23,14 +23,14 @@ ${includeLatestJQuery}
                     <div class="form-group">
                     <!--<span class="reqStar">*</span>-->
                     <label for="title-of-tool" class="control-label form-control-label">* $tlang.getString("gen.tootit")</label>
-                    <input type="text" id="title-of-tool" class="form-control" name="title" value="$title" /><br />
+                    <input type="text" id="title-of-tool" class="form-control" name="title" size="40" value="$title" /><br />
                     </div>
 
 
                     <div class="form-group">
                     <!--<span class="reqStar">*</span>-->
                     <label for="title-of-page" class="control-label form-control-label">* $tlang.getString("gen.pagtit")</label>
-                    <input type="text" id="title-of-page" class="form-control" name="title-of-page" value="$page_title" /><br />
+                    <input type="text" id="title-of-page" class="form-control" name="title-of-page" size="40" value="$page_title" /><br />
                     </div>
 
                 #else
