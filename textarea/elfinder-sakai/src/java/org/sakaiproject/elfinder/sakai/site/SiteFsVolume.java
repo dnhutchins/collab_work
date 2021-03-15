@@ -29,6 +29,8 @@ import org.sakaiproject.exception.IdUnusedException;
 import org.sakaiproject.exception.PermissionException;
 import org.sakaiproject.site.api.Site;
 import org.sakaiproject.site.api.SiteService;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
  * This is the top-level volume. It contains the volumes for the site. At the moment it will just
@@ -37,6 +39,8 @@ import org.sakaiproject.site.api.SiteService;
  */
 @Slf4j
 public class SiteFsVolume extends ReadOnlyFsVolume {
+
+  private static final Logger LOG = LoggerFactory.getLogger(SiteFsVolume.class);
 
   public String getSiteId() {
     return siteId;
@@ -157,9 +161,11 @@ public class SiteFsVolume extends ReadOnlyFsVolume {
         }
       }
     } catch (PermissionException pe) {
-      throw new IllegalArgumentException("The current user doesn't have access to: " + siteId);
+      LOG.warn("The current user doesn't have access to: " + siteId);
+      children.clear();
     } catch (IdUnusedException iue) {
-      throw new IllegalArgumentException("There is no site with ID: " + siteId);
+      LOG.warn("There is no site with ID: " + siteId);
+      children.clear();
     }
     return children.toArray(new FsItem[0]);
   }
