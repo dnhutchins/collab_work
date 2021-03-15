@@ -90,10 +90,10 @@ window.addEventListener('message', function(e) {
   try {
     var message = JSON.parse(e.data);
     var idval = 'id$placement';
-    if ( message.subject == 'lti.frameResize' ) {
+    if ((message.subject == 'lti.frameResize') && (message.windowid == idval)) {
       var height = message.height;
       document.getElementById(idval).height = height;
-      console.debug('Reveived lti.frameResize height='+height);
+      console.debug('Received lti.frameResize height='+height);
     }
   } catch (error) {
    console.debug('lti.frameResize of '+idval+' failed height='+height);
