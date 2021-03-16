@@ -653,6 +653,11 @@ public class ImportGradesHelper {
       processedGradeItem.setStatus(status);
       processedGradeItem.setItemTitle(columnTitle);
 
+      if (status == Status.EXTERNAL) {
+        // also set tool name
+        processedGradeItem.setExternalAppName(assignment.getExternalAppName());
+      }
+
       log.debug("Column name: {}, type: {}, status: {}", columnTitle, column.getType(), status);
 
       // process the header as applicable

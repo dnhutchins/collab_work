@@ -37,6 +37,7 @@ import org.apache.wicket.model.IModel;
 import org.apache.wicket.model.Model;
 import org.apache.wicket.model.PropertyModel;
 import org.apache.wicket.model.ResourceModel;
+import org.apache.wicket.model.StringResourceModel;
 import org.sakaiproject.gradebookng.business.model.ProcessedGradeItem;
 import org.sakaiproject.gradebookng.business.model.ProcessedGradeItem.Status;
 import org.sakaiproject.gradebookng.business.model.ProcessedGradeItem.Type;
@@ -369,10 +370,22 @@ public class GradeItemImportSelectionStep extends BasePanel {
                 };
             final Label gradeItemTitle = new Label("title", gradeItem.getItemTitle());
             final Label gradeItemPoints = new Label("points", gradeItem.getItemPointValue());
-            final Label gradeItemStatus =
-                new Label(
-                    "status",
-                    new ResourceModel("importExport.status." + gradeItem.getStatus().name()));
+            Label gradeItemStatus = null;
+            if (gradeItem.getStatus() == Status.EXTERNAL) {
+              gradeItemStatus =
+                  new Label(
+                      "status",
+                      new StringResourceModel(
+                          "importExport.status." + gradeItem.getStatus().name(),
+                          Model.of(gradeItem.getStatus()),
+                          null,
+                          gradeItem.getExternalAppName()));
+            } else {
+              gradeItemStatus =
+                  new Label(
+                      "status",
+                      new ResourceModel("importExport.status." + gradeItem.getStatus().name()));
+            }
 
             gbItemWrap.add(gradeItemCheckbox);
             gbItemWrap.add(gradeItemTitle);
@@ -397,10 +410,22 @@ public class GradeItemImportSelectionStep extends BasePanel {
                   }
                 };
 
-            final Label commentsStatus =
-                new Label(
-                    "status",
-                    new ResourceModel("importExport.status." + commentItem.getStatus().name()));
+            Label commentsStatus = null;
+            if (commentItem.getStatus() == Status.EXTERNAL) {
+              commentsStatus =
+                  new Label(
+                      "status",
+                      new StringResourceModel(
+                          "importExport.status." + commentItem.getStatus().name(),
+                          Model.of(commentItem.getStatus()),
+                          null,
+                          commentItem.getExternalAppName()));
+            } else {
+              commentsStatus =
+                  new Label(
+                      "status",
+                      new ResourceModel("importExport.status." + commentItem.getStatus().name()));
+            }
             commentWrap.add(commentsCheckbox);
             commentWrap.add(commentsStatus);
             item.add(commentWrap);

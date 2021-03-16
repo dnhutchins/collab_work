@@ -107,4 +107,6 @@ public class ProcessedGradeItem implements Serializable, Comparable {
   @Getter @Setter private String assignmentTitle;
 
   @Getter @Setter private Double assignmentPoints;
+
+  @Getter @Setter private String externalAppName;
 }
