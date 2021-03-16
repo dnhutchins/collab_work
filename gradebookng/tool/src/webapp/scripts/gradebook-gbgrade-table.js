@@ -3278,6 +3278,7 @@ GbGradeTable.focusColumnForAssignmentId = function(assignmentId, showPopupForNew
       GbGradeTable.addReadyCallback(function() {
           var col = GbGradeTable.colForAssignment(assignmentId);
           GbGradeTable.instance.selectCell(0, col);
+          /* COL-7862 disable new item popovers
           if(showPopupForNewItem === true){
             
             var $selectedField = $('.current.highlight .relative');
@@ -3297,6 +3298,7 @@ GbGradeTable.focusColumnForAssignmentId = function(assignmentId, showPopupForNew
             $selectedField.popover();
             $selectedField.popover('show');
           }
+          */
       });
   }
 };
