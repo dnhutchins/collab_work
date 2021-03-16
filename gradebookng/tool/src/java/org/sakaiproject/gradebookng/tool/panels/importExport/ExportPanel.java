@@ -388,8 +388,13 @@ public class ExportPanel extends BasePanel {
         // get list of schemes used in this gradebook (based on rosters)
         final List<String> schemes = this.businessService.getUsedGradingSchemesForGradebook();
 
+        final boolean addTemplateColumns =
+            this.businessService
+                .getServerConfigService()
+                .getBoolean("gradebookng.addTemplateDataToEmptyExport", true);
+
         // no assignments, give a template
-        if (assignments.isEmpty()) {
+        if (addTemplateColumns && assignments.isEmpty()) {
           // with points
           header.add(
               String.join(
@@ -512,7 +517,7 @@ public class ExportPanel extends BasePanel {
                         : getString("sections.label.none"));
               }
               if (!isCustomExport || this.includeGradeItemScores || this.includeGradeItemComments) {
-                if (assignments.isEmpty()) {
+                if (addTemplateColumns && assignments.isEmpty()) {
                   // add empty cell to compensate for examples above
                   line.add(null); // points
                   line.add(null); // no points
