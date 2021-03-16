@@ -128,6 +128,9 @@ public class SettingsPage extends BasePage {
         new SettingsGradingSchemaPanel(
             "gradingSchemaPanel", Model.ofMap(schemaPanelData), this.gradingSchemaExpanded);
 
+    // COL-7684 temporarily disable stats panel until work can be done on graphs
+    this.statisticsPanel.setVisible(false);
+
     // Hide the panel if not showing to non admins and user is not admin
     if (!this.showGradeEntryToNonAdmins && !this.businessService.isSuperUser()) {
       this.gradeEntryPanel.setVisible(false);
