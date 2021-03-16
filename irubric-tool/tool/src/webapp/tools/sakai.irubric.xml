@@ -31,6 +31,6 @@
 		</configuration>
     
 	<category name="course"/>
-	<category name="project"/>
+	<category name="collaboration"/>
 	</tool>
 </registration>
