@@ -697,7 +697,7 @@ public class ImportGradesHelper {
 
         if (cell != null) {
           // Only process the grade item if the user is valid (present in the site/gradebook)
-          if (row.getUser().isValid() && StringUtils.isNotBlank(cell.getScore())) {
+          if (row.getUser().isValid()) {
             final ProcessedGradeItemDetail processedGradeItemDetail =
                 new ProcessedGradeItemDetail();
             processedGradeItemDetail.setUser(row.getUser());
