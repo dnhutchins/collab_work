@@ -985,7 +985,8 @@ public class ImportGradesHelper {
             boolean importClearsExistingComment =
                 (StringUtils.isBlank(importedComment) && StringUtils.isNotBlank(existingComment));
 
-            if (importContainsNewComment || importClearsExistingComment) {
+            // COL-7711 do not overwrite comments with blank import values
+            if (importContainsNewComment) {
               status = Status.UPDATE;
               break;
             }

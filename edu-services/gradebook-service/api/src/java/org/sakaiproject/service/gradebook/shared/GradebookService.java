@@ -604,6 +604,7 @@ public interface GradebookService {
    * @param gradebookUid
    * @param assignmentId
    * @param gradeDefList
+   * @param overwriteWithBlanks
    * @throws InvalidGradeException if any of the grades are not valid - none will be saved
    * @throws SecurityException if the user does not have access to a student in the list - no grades
    *     or comments will be saved for any student
@@ -612,6 +613,13 @@ public interface GradebookService {
    */
   public void saveGradesAndComments(
       String gradebookUid, Long assignmentId, List<GradeDefinition> gradeDefList)
+      throws InvalidGradeException, GradebookNotFoundException, AssessmentNotFoundException;
+
+  public void saveGradesAndComments(
+      String gradebookUid,
+      Long assignmentId,
+      List<GradeDefinition> gradeDefList,
+      boolean overwriteWithBlanks)
       throws InvalidGradeException, GradebookNotFoundException, AssessmentNotFoundException;
 
   public void saveGradeAndExcuseForStudent(

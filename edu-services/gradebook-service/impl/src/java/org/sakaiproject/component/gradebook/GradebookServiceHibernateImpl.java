@@ -2243,6 +2243,17 @@ public class GradebookServiceHibernateImpl extends BaseHibernateManager
       final String gradebookUid,
       final Long gradableObjectId,
       final List<GradeDefinition> gradeDefList) {
+    // COL-7711 legacy method definition to default new "overwriteWithBlanks" arg to true
+    // currently, only place setting it to false is spreadsheet import
+    saveGradesAndComments(gradebookUid, gradableObjectId, gradeDefList, true);
+  }
+
+  @Override
+  public void saveGradesAndComments(
+      final String gradebookUid,
+      final Long gradableObjectId,
+      final List<GradeDefinition> gradeDefList,
+      final boolean overwriteWithBlanks) {
     if (gradebookUid == null || gradableObjectId == null) {
       throw new IllegalArgumentException(
           "Null gradebookUid or gradableObjectId passed to saveGradesAndComments");
@@ -2370,14 +2381,16 @@ public class GradebookServiceHibernateImpl extends BaseHibernateManager
 
         if (gradeRec != null) {
           final Double pointsEarned = gradeRec.getPointsEarned();
-          if ((convertedGrade == null && pointsEarned != null)
+          if ((overwriteWithBlanks && convertedGrade == null && pointsEarned != null)
               || (convertedGrade != null && pointsEarned == null)
               || (convertedGrade != null
                   && pointsEarned != null
                   && !convertedGrade.equals(pointsEarned))
               || (excuse != currentExcuse)) {
 
-            gradeRec.setPointsEarned(convertedGrade);
+            if (overwriteWithBlanks || convertedGrade != null) {
+              gradeRec.setPointsEarned(convertedGrade);
+            }
             gradeRec.setGraderId(graderUid);
             gradeRec.setDateRecorded(gradedDate);
             gradeRec.setExcludedFromGrade(excuse);
@@ -2416,7 +2429,7 @@ public class GradebookServiceHibernateImpl extends BaseHibernateManager
           final boolean existingCommentTextIsEmpty = existingCommentText.isEmpty();
           final boolean newCommentTextIsEmpty = newCommentText.isEmpty();
           if ((existingCommentTextIsEmpty && !newCommentTextIsEmpty)
-              || (!existingCommentTextIsEmpty && newCommentTextIsEmpty)
+              || (overwriteWithBlanks && !existingCommentTextIsEmpty && newCommentTextIsEmpty)
               || (!existingCommentTextIsEmpty
                   && !newCommentTextIsEmpty
                   && !newCommentText.equals(existingCommentText))) {

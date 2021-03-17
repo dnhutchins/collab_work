@@ -949,18 +949,24 @@ public class GradebookNgBusinessService {
     GradeSaveResponse rval = null;
 
     try {
-      gradebookService.saveGradesAndComments(gradebook.getUid(), assignment.getId(), gradeDefList);
+      // COL-7711 call bulk-save without blanks overwriting
+      // to-do: configure via property or allow user to specify?
+      final boolean overwriteWithBlanks = false;
+      gradebookService.saveGradesAndComments(
+          gradebook.getUid(), assignment.getId(), gradeDefList, overwriteWithBlanks);
       rval = GradeSaveResponse.OK;
 
       // post relevant events
       for (GradeDefinition gradeDef : gradeDefList) {
-        EventHelper.postUpdateGradeEvent(
-            gradebook,
-            assignment.getId(),
-            gradeDef.getStudentUid(),
-            gradeDef.getGrade(),
-            rval,
-            getUserRoleOrNone());
+        if (overwriteWithBlanks || StringUtils.isNotBlank(gradeDef.getGrade())) {
+          EventHelper.postUpdateGradeEvent(
+              gradebook,
+              assignment.getId(),
+              gradeDef.getStudentUid(),
+              gradeDef.getGrade(),
+              rval,
+              getUserRoleOrNone());
+        }
       }
 
     } catch (InvalidGradeException | GradebookNotFoundException | AssessmentNotFoundException e) {
