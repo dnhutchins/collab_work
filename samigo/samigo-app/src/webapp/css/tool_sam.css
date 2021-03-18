@@ -1540,3 +1540,12 @@ td.stats-correctness {
 .sam-data-discrepancy-ol {
 	margin-top: 10px;
 }
+
+span.feedbackText {
+    padding-left: 5px;
+}
+
+span.feedbackText P {
+    display:inline;
+}
+
