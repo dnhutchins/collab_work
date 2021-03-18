@@ -940,12 +940,17 @@ body.is-logged-out{
 			@include display-flex;
 			@include align-items(center);
 			position: relative;
-			margin: 0 5px 8px 0;	// space the items apart, and space vertically if wrapped
+			margin: 0 3px 8px 0;	// space the items apart, and space vertically if wrapped
 			padding: 0;
 			border-radius: $sites-nav-menu-item-border-radius;
 			background: $sites-nav-menu-item-background;
 			border: 1px solid #c7c7c7;
 			box-shadow: -2px 2px 5px #ccc;
+
+			&:hover {
+				background: #ddd;
+			}
+
 			.link-container{
 				@include display-flex;
 				@include align-items( center );
@@ -983,13 +988,19 @@ body.is-logged-out{
 				box-sizing: content-box;			// to allow width and height control the size to match the site title link text
 				width: $default-font-size; 			// to match the height
 				height: $default-font-size;			// to match the link text size
+				&:hover {
+					background: #c7c7c7;
+				}
 			}
 			
 			.#{$namespace}sitesNav__dropdown{
 				@extend .fa-angle-down;
 				@extend .fa;
 				@extend .fa-lg;
-				margin-left: -#{$sites-nav-menu-item-border-thickness}; 					// to overlap the left border with the site title's border, so border thickness will remain 1px and hover will still work				
+				margin-left: -10px; //#{$sites-nav-menu-item-border-thickness}; 					// to overlap the left border with the site title's border, so border thickness will remain 1px and hover will still work
+				//&:hover {
+				//	background-color: #586a9a;
+				//}
 				
 				&.is-clicked{
 					@include transform( rotate(180deg) );
@@ -1004,11 +1015,16 @@ body.is-logged-out{
 			.#{$namespace}sitesNav__favbtn {
 				@extend .fa-star;
 				@extend .fa;
-				margin-right: -#{$sites-nav-menu-item-border-thickness}; 					// to overlap the right border with the site title's border, so border thickness will remain 1px and hover will still work				
+				color: #e57100;
+				margin-right: -10px; //#{$sites-nav-menu-item-border-thickness}; 					// to overlap the right border with the site title's border, so border thickness will remain 1px and hover will still work				
+			//	&:hover {
+			//		background-color: #586a9a;
+			//	}
 
 				&.non-fav {
 					@extend .fa-star-o;
 					@extend .fa;
+					color: #e57100;
 				}
 			}
 			
@@ -1071,6 +1087,9 @@ body.is-logged-out{
 			&.is-selected {
 				background: $sites-nav-menu-item-selected-background;
 				border: 1px solid #585858;
+				&:hover {
+					background: #314375;
+				}
 				.link-container, .#{$namespace}sitesNav__dropdown, .#{$namespace}sitesNav__favbtn {
 					//background: $sites-nav-menu-item-selected-background;
 					//border-top: $sites-nav-menu-item-selected-border-top;
@@ -1085,6 +1104,19 @@ body.is-logged-out{
 						//border-bottom: $sites-nav-menu-item-selected-hover-border-bottom;
 						//border-left: $sites-nav-menu-item-selected-hover-border-left;
 						//background: $sites-nav-menu-item-selected-hover-background;
+					}
+				}
+
+				.#{$namespace}sitesNav__dropdown {
+					&:hover {
+						background-color: #586a9a;
+					}
+				}
+
+				.#{$namespace}sitesNav__favbtn {
+					color: #e57100;
+					&:hover {
+						background-color: #586a9a;
 					}
 				}
 

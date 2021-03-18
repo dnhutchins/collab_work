@@ -724,9 +724,9 @@ li.organizeFavorites:not(.active) .favoriteCountAndWarning.maxFavoritesReached {
 }
 
 .site-favorite-icon.site-favorite:before{
+	color: #E57100;
 	@extend .fa;
 	@extend .fa-star;
-	color: #F49D08;
 }
 
 .site-favorite-icon.site-nonfavorite:before{
