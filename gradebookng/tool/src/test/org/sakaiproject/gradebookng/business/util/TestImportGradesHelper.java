@@ -51,6 +51,7 @@ public class TestImportGradesHelper {
     service = Mockito.mock(GradebookNgBusinessService.class);
     Assert.assertNotNull(service);
     Mockito.when(service.getUserEidMap()).thenReturn(USER_MAP);
+    Mockito.when(service.useSemicolonForCommaDecimalCsv()).thenReturn(true);
   }
 
   @Test

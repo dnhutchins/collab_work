@@ -334,7 +334,7 @@ public class ExportPanel extends BasePanel {
     try {
       tempFile = File.createTempFile("gradebookTemplate", ".csv");
 
-      // CSV separator is comma unless the comma is the decimal separator, then is ;
+      // if enabled, CSV separator is comma unless the comma is the decimal separator, then is ;
       try (OutputStreamWriter fstream =
           new OutputStreamWriter(
               new FileOutputStream(tempFile), StandardCharsets.ISO_8859_1.name())) {
@@ -342,7 +342,8 @@ public class ExportPanel extends BasePanel {
         CSVWriter csvWriter =
             new CSVWriter(
                 fstream,
-                ".".equals(formattedText.getDecimalSeparator())
+                (!businessService.useSemicolonForCommaDecimalCsv()
+                        || ".".equals(formattedText.getDecimalSeparator()))
                     ? CSVWriter.DEFAULT_SEPARATOR
                     : CSV_SEMICOLON_SEPARATOR,
                 CSVWriter.DEFAULT_QUOTE_CHARACTER,

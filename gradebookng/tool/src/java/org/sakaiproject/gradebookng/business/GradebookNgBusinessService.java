@@ -3800,6 +3800,10 @@ public class GradebookNgBusinessService {
     return gradebookService.isValidNumericGrade(grade);
   }
 
+  public boolean useSemicolonForCommaDecimalCsv() {
+    return serverConfigService.getBoolean("gradebookng.useSemicolonForCommaDecimalCsv", true);
+  }
+
   /**
    * Helper to determine the icon class to use depending on the assignment external source
    *

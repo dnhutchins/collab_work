@@ -187,7 +187,8 @@ public class ImportGradesHelper {
 
     // manually parse method so we can support arbitrary columns
     CSVReader reader;
-    if (StringUtils.isEmpty(userDecimalSeparator)) {
+    if (!businessService.useSemicolonForCommaDecimalCsv()
+        || StringUtils.isEmpty(userDecimalSeparator)) {
       reader = new CSVReader(new InputStreamReader(is, "ISO-8859-1"));
     } else {
       CSVParser parser =
@@ -205,6 +206,7 @@ public class ImportGradesHelper {
               .withCSVParser(parser)
               .build();
     }
+
     String[] nextLine;
     int lineCount = 0;
     final List<ImportedRow> list = new ArrayList<>();
