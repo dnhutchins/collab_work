@@ -8,6 +8,7 @@
 	padding: 8px;
 	font-size: $footer-font-size;
 	color: $footer-color;
+	background-color: #0f2050;
 	
 	@media #{$tablet} {
 		@include flex-direction(column);
@@ -15,7 +16,7 @@
 	}
 	
 	#footer-links, ##{$namespace}footer--poweredBy {
-		margin: auto;
+		margin: 2px auto;
 		padding: 0;
 		list-style: none;
 		line-height: 2;
@@ -32,6 +33,9 @@
 			&:last-child {
 				border-right: 0 none;
 			}
+		}
+		a {
+			color: #fff;
 		}
 	}
 	
