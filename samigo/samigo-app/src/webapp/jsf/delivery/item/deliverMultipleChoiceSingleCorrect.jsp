@@ -84,7 +84,9 @@ should be included in file importing DeliveryMessages
    	   <!-- The above != 'null' is for SAK-5475. Once it gets fixed, we can remove this condition -->
        <f:verbatim><br /></f:verbatim>
        <h:outputText value="#{commonMessages.feedback}#{deliveryMessages.column} " />
-       <h:outputText value="#{selection.answer.generalAnswerFeedback}" escape="false" />
+       <f:verbatim><span class="feedbackText"></f:verbatim>
+         <h:outputText value="#{selection.answer.generalAnswerFeedback}" escape="false" />
+       <f:verbatim></span></f:verbatim>
     </h:panelGroup>
   </t:dataList>
 

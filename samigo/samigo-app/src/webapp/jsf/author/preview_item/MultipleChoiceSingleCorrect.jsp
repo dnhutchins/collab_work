@@ -44,13 +44,15 @@ should be included in file importing DeliveryMessages
  
           <h:panelGroup rendered="#{answer.text ne null && answer.text ne '' && author.isEditPendingAssessmentFlow && assessmentSettings.feedbackAuthoring ne '1' && answer.generalAnswerFbIsNotEmpty}">
           <h:outputLabel value="          #{commonMessages.feedback}:  "/>
-        
+          <f:verbatim><span class="feedbackText"></f:verbatim>  
           <h:outputText escape="false" value="#{answer.generalAnswerFeedback}" />
+	  <f:verbatim></span></f:verbatim>
 		  </h:panelGroup>
 	          <h:panelGroup rendered="#{answer.text ne null && answer.text ne '' && !author.isEditPendingAssessmentFlow && publishedSettings.feedbackAuthoring ne '1' && answer.generalAnswerFbIsNotEmpty}">
           <h:outputLabel value="          #{commonMessages.feedback}:  "/>
-        
+          <f:verbatim><span class="feedbackText"></f:verbatim>
           <h:outputText escape="false" value="#{answer.generalAnswerFeedback}" />
+	  <f:verbatim></span></f:verbatim>
 	      </h:panelGroup>
 
         </h:column>

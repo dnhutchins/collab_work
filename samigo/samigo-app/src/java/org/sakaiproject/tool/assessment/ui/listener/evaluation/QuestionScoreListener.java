@@ -715,7 +715,9 @@ public class QuestionScoreListener implements ActionListener, ValueChangeListene
                   "<span title=\"%s\" class=\"icon-sakai--delete feedBackCross\"></span>",
                   incorrect);
           if (gdataAnswer != null) {
-            answerText = ComponentManager.get(FormattedText.class).escapeHtml(answerText, true);
+            if (!(bean.getTypeId().equals("1") || bean.getTypeId().equals("5"))) {
+              answerText = ComponentManager.get(FormattedText.class).escapeHtml(answerText, true);
+            }
             if (bean.getTypeId().equals("8") || bean.getTypeId().equals("11")) {
               if (gdata.getIsCorrect() == null) {
                 boolean result = false;
