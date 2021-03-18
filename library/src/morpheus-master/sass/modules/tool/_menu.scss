@@ -31,6 +31,8 @@
 				text-decoration: none;
 				text-transform: $tool-tab-text-transform;
 				letter-spacing: $tool-tab-text-letter-spacing;
+				border-top-right-radius: 10px;
+				border-top-left-radius: 10px;
 
 				&:hover, &:focus {
 					color: $tool-tab-hover-text-color;
@@ -69,24 +71,24 @@
 				display: block;
 				margin-bottom: -1px;
 
-				&:before {
-					border-top: 4px solid $tool-tab-active-highlight-color;
-					content: "";
-					display: block;
-					position: absolute;
-					left: -1px;
-					right: -1px;
-					top: -1px;
-				}
-				&:after{
-					border-bottom: 1px solid $tool-tab-active-background-color;
-					content: '';
-					display: block;
-					position: absolute;
-					left: 0;
-					right: 0;
-					bottom: -1px;
-				}
+				//&:before {
+				//	border-top: 4px solid $tool-tab-active-highlight-color;
+				//	content: "";
+				//	display: block;
+				//	position: absolute;
+				//	left: -1px;
+				//	right: -1px;
+				//	top: -1px;
+				//}
+				//&:after{
+				//	border-bottom: 1px solid $tool-tab-active-background-color;
+				//	content: '';
+				//	display: block;
+				//	position: absolute;
+				//	left: 0;
+				//	right: 0;
+				//	bottom: -1px;
+				//}
 				a{
 				    border: 0px none;
 				    font-size: 1em;

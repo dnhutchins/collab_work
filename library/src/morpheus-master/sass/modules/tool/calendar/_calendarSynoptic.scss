@@ -21,8 +21,14 @@
 			@include display-flex;
 			@include align-items(center);
 		}
+
+		input[type="submit"] {
+			@include uva_secondary_button();
+			margin: 0 $standard-space;
+		}
 		
 		.todayButton {
+			@include uva_secondary_button();
 			margin: 0 $standard-space;
 		}
 	}

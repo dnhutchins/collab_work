@@ -9,19 +9,20 @@
 // -------------------------------------------------------------------------------------------------------------------
 //  Custom UVA Button mixins
 // -------------------------------------------------------------------------------------------------------------------
-@mixin uva_button( $uva-btn-text-color,
+@mixin uva_roundable_button( $uva-btn-text-color,
                    $uva-btn-icon-color,
                    $uva-btn-background-color,
                    $uva-btn-border-color,
                    $uva-btn-hover-text-color,
                    $uva-btn-hover-icon-color,
                    $uva-btn-hover-background-color,
-                   $uva-btn-hover-border-color) {
+                   $uva-btn-hover-border-color,
+		   $uva-btn-border-radius) {
 
   color: $uva-btn-text-color !important;
   background: $uva-btn-background-color !important;
   border: 1px solid $uva-btn-border-color !important;
-  border-radius: $uva-button-radius !important;
+  border-radius: $uva-btn-border-radius !important;
   box-shadow: none !important;
   text-decoration: none !important;
   text-transform: $uva-button-text-transform !important;
@@ -45,6 +46,26 @@
 
 }
 
+@mixin uva_button( $uva-btn-text-color,
+                   $uva-btn-icon-color,
+                   $uva-btn-background-color,
+                   $uva-btn-border-color,
+                   $uva-btn-hover-text-color,
+                   $uva-btn-hover-icon-color,
+                   $uva-btn-hover-background-color,
+                   $uva-btn-hover-border-color) {
+
+ @include uva_roundable_button($uva-btn-text-color,
+                   $uva-btn-icon-color,
+                   $uva-btn-background-color,
+                   $uva-btn-border-color,
+                   $uva-btn-hover-text-color,
+                   $uva-btn-hover-icon-color,
+                   $uva-btn-hover-background-color,
+                   $uva-btn-hover-border-color,
+                   $uva-button-radius);
+}
+
 @mixin uva_primary_button() {
   @include uva_button($uva-button-primary-text-color,
                       $uva-button-primary-text-color,
@@ -65,6 +86,18 @@
                       $uva-button-secondary-hover-icon-color,
                       $uva-button-secondary-hover-background-color,
                       $uva-button-secondary-hover-border-color);
+}
+
+@mixin uva_tertiary_button {
+  @include uva_roundable_button($uva-button-secondary-text-color,
+                      $uva-button-secondary-icon-color,
+                      $uva-button-secondary-background-color,
+                      $uva-button-secondary-border-color,
+                      $uva-button-secondary-hover-text-color,
+                      $uva-button-secondary-hover-icon-color,
+                      $uva-button-secondary-hover-background-color,
+                      $uva-button-secondary-hover-border-color,
+		      7px);
 }
 
 @mixin uva_link_button() {
@@ -203,7 +236,8 @@ body {
   @media #{$desktop} {
     .#{$namespace}toolTitleNav{
       .#{$namespace}toolTitleNav__link{
-        @include uva_secondary_button();
+        @include uva_tertiary_button();
+	border-radius: 7px !important;
         line-height: 18px !important;
 	padding: 0.4em 0.7em 0.3em 0.8em !important;
 //        padding: 0.4em 0.8em 0.45em 0.8em !important;

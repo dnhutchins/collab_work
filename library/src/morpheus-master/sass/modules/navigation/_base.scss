@@ -859,7 +859,7 @@ body.is-logged-out{
 	position: relative;
 	display: inline-block;
 	margin-left: $top-header-item-spacing;
-	padding-left: $top-header-item-spacing;
+	//padding-left: $top-header-item-spacing;
 	border-left: $top-header-separators-thickness solid $topNav-alt-color;
 
 	@media #{$phone}{
@@ -900,8 +900,10 @@ body.is-logged-out{
 	vertical-align: middle;
 }
 .all-sites-label {
-	display: $top-header-text-display;
+	//display: $top-header-text-display;
 	margin-left: $standard-space;
+	color: #FFF;
+	font-size: 16px;
 }
 .all-sites-icon
 {
@@ -1114,7 +1116,7 @@ body.is-logged-out{
 				}
 
 				.#{$namespace}sitesNav__favbtn {
-					color: #e57100;
+					color: #ffbf80;
 					&:hover {
 						background-color: #586a9a;
 					}
@@ -1397,10 +1399,10 @@ body.is-logged-out #linkNav .#{$namespace}sitesNav__menuitem .#{$namespace}sites
 }
 
 .#{$namespace}siteHierarchy .manage-overview-link {
-	@include sakai_secondary_button();
+	@include sakai_primary_button();
 	position: absolute;
 	right: $standard-spacing;
-	margin-top: -4px;
+	margin-top: 0px;
 	
 	> span {
 		margin-right: $standard-space;
