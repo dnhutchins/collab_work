@@ -60,6 +60,10 @@ public class MenuBuilder {
   private static final String SAK_PROP_SITE_SETUP_ALLOW_EDIT_ROSTER = "site.setup.allow.editRoster";
   private static final boolean SAK_PROP_SITE_SETUP_ALLOW_EDIT_ROSTER_DEFAULT = true;
 
+  private static final String SAK_PROP_SITEMANAGE_MANAGE_PARTICIPANTS_TAB =
+      "siteManage.manageParticipantsTab";
+  private static final boolean SAK_PROP_SITEMANAGE_MANAGE_PARTICIPANTS_TAB_DEFAULT = true;
+
   /** Enumerate the possible choices in the Site Info menu bar. */
   public enum SiteInfoActiveTab {
     SITE_INFO,
@@ -289,11 +293,15 @@ public class MenuBuilder {
 
     if (allowViewRoster && !isMyWorkspace) {
       // 'Manage Participants'
-      menu.add(
-          buildMenuEntry(
-              rl.getString("java.manageParticipants"),
-              "doMenu_siteInfo_manageParticipants",
-              activeTab.equals(SiteInfoActiveTab.MANAGE_PARTICIPANTS)));
+      if (ServerConfigurationService.getBoolean(
+          SAK_PROP_SITEMANAGE_MANAGE_PARTICIPANTS_TAB,
+          SAK_PROP_SITEMANAGE_MANAGE_PARTICIPANTS_TAB_DEFAULT)) {
+        menu.add(
+            buildMenuEntry(
+                rl.getString("java.manageParticipants"),
+                "doMenu_siteInfo_manageParticipants",
+                activeTab.equals(SiteInfoActiveTab.MANAGE_PARTICIPANTS)));
+      }
     }
 
     if (allowUpdateSiteMembership && !isMyWorkspace) {

@@ -6,7 +6,7 @@
 
 <div class="portletBody specialLink container-fluid">
 
-    #if($menu)#toolbar($menu)#end
+    #if($menu && $manageParticipantsTab)#toolbar($menu)#end
 
     ## header for manage participants page
     <div class="page-header">
@@ -19,7 +19,7 @@
 
         ## download link for print out participant list
         <div>
-            <a href="$downloadParticipantsPDF_URL" title="$!tlang.getString('print')" target="_blank" rel="noreferrer">$!tlang.getString('print')</a><i class="icon-sakai--pdf" title="PDF"><span class="skip">PDF</span></i>
+            <a href="$downloadParticipantsPDF_URL" title="$!tlang.getString('print')" target="_blank" rel="noreferrer">$!tlang.getString('print.participants')</a><i class="icon-sakai--pdf" title="PDF"><span class="skip">PDF</span></i>
         </div>
     </div>
 

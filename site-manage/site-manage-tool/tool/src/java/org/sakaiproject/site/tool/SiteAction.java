@@ -909,6 +909,9 @@ public class SiteAction extends PagedResourceActionII {
 
   private static final String VM_ADD_ROSTER_AUTH_REQUIRED = "authorizationRequired";
 
+  private static final boolean MANAGE_PARTICIPANTS_TAB_SAK_PROP =
+      ServerConfigurationService.getBoolean("siteManage.manageParticipantsTab", true);
+
   private String excludeTools = null;
 
   private SiteManageService siteManageService;
@@ -2116,99 +2119,8 @@ public class SiteAction extends PagedResourceActionII {
         /*
          * buildContextForTemplate chef_site-siteInfo-manageParticipants.vm
          */
-
-        // Put the link for downloading participant list PDF into the context
-        putDownloadParticipantPDFLinkIntoContext(context, data, site);
-
-        boolean allowUpdateSiteMembership = SiteService.allowUpdateSiteMembership(site.getId());
-        boolean allowUpdateSite = SiteService.allowUpdateSite(site.getId());
-        boolean allowViewRoster = SiteService.allowViewRoster(site.getId());
-        boolean isMyWorkspace = isSiteMyWorkspace(site);
-
-        // Add the menus to vm
-        MenuBuilder.buildMenuForSiteInfo(
-            portlet,
-            data,
-            state,
-            context,
-            site,
-            rb,
-            siteTypeProvider,
-            SiteInfoActiveTab.MANAGE_PARTICIPANTS);
-
-        context.put("userSearch", state.getAttribute(SITE_USER_SEARCH));
-
-        // Put the filter entries into the context
-        ParticipantFilterHandler.putFilterEntriesInContext(context, rb, site);
-
-        if (site.getProviderGroupId() != null) {
-          log.debug("site has provider");
-          context.put("hasProviderSet", Boolean.TRUE);
-        } else {
-          log.debug("site has no provider");
-          context.put("hasProviderSet", Boolean.FALSE);
-        }
-
-        if (isMyWorkspace) {
-          context.put("siteUserId", SiteService.getSiteUserId(site.getId()));
-        }
-
-        context.put("allowUpdateSiteMembership", allowUpdateSiteMembership);
-        context.put("isMyWorkspace", isMyWorkspace);
-        context.put("siteTitle", site.getTitle());
-        context.put("isCourseSite", SiteTypeUtil.isCourseSite(site.getType()));
-
-        // Set participant list
-        if (allowUpdateSite || allowViewRoster || allowUpdateSiteMembership) {
-          Collection<Participant> participantsCollection = getParticipantList(state);
-          sortedBy = (String) state.getAttribute(SORTED_BY);
-          sortedAsc = (String) state.getAttribute(SORTED_ASC);
-          if (sortedBy == null) {
-            state.setAttribute(SORTED_BY, SiteConstants.SORTED_BY_PARTICIPANT_NAME);
-            sortedBy = SiteConstants.SORTED_BY_PARTICIPANT_NAME;
-          }
-          if (sortedAsc == null) {
-            sortedAsc = Boolean.TRUE.toString();
-            state.setAttribute(SORTED_ASC, sortedAsc);
-          }
-
-          context.put("currentSortedBy", sortedBy);
-          context.put("currentSortAsc", sortedAsc);
-          context.put("participantListSize", participantsCollection.size());
-          context.put("participantList", prepPage(state));
-
-          boolean hasCredits =
-              participantsCollection.stream().anyMatch(p -> StringUtils.isNotEmpty(p.getCredits()));
-          context.put("hasCredits", hasCredits);
-
-          ParticipantFilterHandler.putSelectedFilterIntoContext(state, context);
-
-          pagingInfoToContext(state, context);
-        }
-
-        // SAK-23257 - add the allowed roles to the context for UI rendering
-        List<Role> allRoles = getRoles(state);
-        context.put(
-            VM_ALLOWED_ROLES_DROP_DOWN,
-            SiteParticipantHelper.getAllowedRoles(site.getType(), allRoles));
-        context.put("allRoles", allRoles);
-
-        // Will have the choice to active/inactive user or not
-        context.put(
-            "activeInactiveUser",
-            ServerConfigurationService.getBoolean("activeInactiveUser", false));
-
-        // Provide last modified time
-        realmId = SiteService.siteReference(site.getId());
-        try {
-          AuthzGroup realm = authzGroupService.getAuthzGroup(realmId);
-          context.put("realmModifiedTime", realm.getModifiedTime().toStringLocalFullZ());
-        } catch (GroupNotDefinedException e) {
-          log.warn("{} IdUnusedException {}", this, realmId);
-        }
-
-        return (String) getContext(data).get("template")
-            + TEMPLATE[STATE_TEMPLATE_INDEX_MANAGE_PARTICIPANTS_INT];
+        context.put("manageParticipantsTab", MANAGE_PARTICIPANTS_TAB_SAK_PROP);
+        return buildManageParticipantsContext(context, data, site, portlet, state);
       case 12:
         /*
          * buildContextForTemplate chef_site-siteInfo-list.vm
@@ -2287,10 +2199,10 @@ public class SiteAction extends PagedResourceActionII {
 
           ResourceProperties siteProperties = site.getProperties();
 
-          allowUpdateSite = SiteService.allowUpdateSite(site.getId());
-          isMyWorkspace = isSiteMyWorkspace(site);
+          boolean allowUpdateSite = SiteService.allowUpdateSite(site.getId());
+          boolean isMyWorkspace = isSiteMyWorkspace(site);
           boolean allowUpdateGroupMembership = SiteService.allowUpdateGroupMembership(site.getId());
-          allowViewRoster = SiteService.allowViewRoster(site.getId());
+          boolean allowViewRoster = SiteService.allowViewRoster(site.getId());
 
           context.put("allowUpdate", allowUpdateSite);
           context.put("additionalAccess", getAdditionRoles(site));
@@ -2502,6 +2414,12 @@ public class SiteAction extends PagedResourceActionII {
             }
           }
           context.put("joinableGroups", joinableGroups);
+
+          context.put("manageParticipantsTab", MANAGE_PARTICIPANTS_TAB_SAK_PROP);
+          // If we don't have manage participants in its own tab, then add it here
+          if (!MANAGE_PARTICIPANTS_TAB_SAK_PROP) {
+            buildManageParticipantsContext(context, data, site, portlet, state);
+          }
 
         } catch (Exception e) {
           log.error(this + " buildContextForTemplate chef_site-siteInfo-list.vm ", e);
@@ -4218,6 +4136,101 @@ public class SiteAction extends PagedResourceActionII {
     return (String) getContext(data).get("template") + TEMPLATE[0];
   }
 
+  public String buildManageParticipantsContext(
+      Context context, RunData data, Site site, VelocityPortlet portlet, SessionState state) {
+    // Put the link for downloading participant list PDF into the context
+    putDownloadParticipantPDFLinkIntoContext(context, data, site);
+
+    boolean allowUpdateSiteMembership = SiteService.allowUpdateSiteMembership(site.getId());
+    boolean allowUpdateSite = SiteService.allowUpdateSite(site.getId());
+    boolean allowViewRoster = SiteService.allowViewRoster(site.getId());
+    boolean isMyWorkspace = isSiteMyWorkspace(site);
+
+    // Add the menus to vm
+    MenuBuilder.buildMenuForSiteInfo(
+        portlet,
+        data,
+        state,
+        context,
+        site,
+        rb,
+        siteTypeProvider,
+        SiteInfoActiveTab.MANAGE_PARTICIPANTS);
+
+    context.put("userSearch", state.getAttribute(SITE_USER_SEARCH));
+
+    // Put the filter entries into the context
+    ParticipantFilterHandler.putFilterEntriesInContext(context, rb, site);
+
+    if (site.getProviderGroupId() != null) {
+      log.debug("site has provider");
+      context.put("hasProviderSet", Boolean.TRUE);
+    } else {
+      log.debug("site has no provider");
+      context.put("hasProviderSet", Boolean.FALSE);
+    }
+
+    if (isMyWorkspace) {
+      context.put("siteUserId", SiteService.getSiteUserId(site.getId()));
+    }
+
+    context.put("allowUpdateSiteMembership", allowUpdateSiteMembership);
+    context.put("isMyWorkspace", isMyWorkspace);
+    context.put("siteTitle", site.getTitle());
+    context.put("isCourseSite", SiteTypeUtil.isCourseSite(site.getType()));
+
+    // Set participant list
+    if (allowUpdateSite || allowViewRoster || allowUpdateSiteMembership) {
+      Collection<Participant> participantsCollection = getParticipantList(state);
+      String sortedBy = (String) state.getAttribute(SORTED_BY);
+      String sortedAsc = (String) state.getAttribute(SORTED_ASC);
+      if (sortedBy == null) {
+        state.setAttribute(SORTED_BY, SiteConstants.SORTED_BY_PARTICIPANT_NAME);
+        sortedBy = SiteConstants.SORTED_BY_PARTICIPANT_NAME;
+      }
+      if (sortedAsc == null) {
+        sortedAsc = Boolean.TRUE.toString();
+        state.setAttribute(SORTED_ASC, sortedAsc);
+      }
+
+      context.put("currentSortedBy", sortedBy);
+      context.put("currentSortAsc", sortedAsc);
+      context.put("participantListSize", participantsCollection.size());
+      context.put("participantList", prepPage(state));
+
+      boolean hasCredits =
+          participantsCollection.stream().anyMatch(p -> StringUtils.isNotEmpty(p.getCredits()));
+      context.put("hasCredits", hasCredits);
+
+      ParticipantFilterHandler.putSelectedFilterIntoContext(state, context);
+
+      pagingInfoToContext(state, context);
+    }
+
+    // SAK-23257 - add the allowed roles to the context for UI rendering
+    List<Role> allRoles = getRoles(state);
+    context.put(
+        VM_ALLOWED_ROLES_DROP_DOWN,
+        SiteParticipantHelper.getAllowedRoles(site.getType(), allRoles));
+    context.put("allRoles", allRoles);
+
+    // Will have the choice to active/inactive user or not
+    context.put(
+        "activeInactiveUser", ServerConfigurationService.getBoolean("activeInactiveUser", false));
+
+    // Provide last modified time
+    String realmId = SiteService.siteReference(site.getId());
+    try {
+      AuthzGroup realm = authzGroupService.getAuthzGroup(realmId);
+      context.put("realmModifiedTime", realm.getModifiedTime().toStringLocalFullZ());
+    } catch (GroupNotDefinedException e) {
+      log.warn("{} IdUnusedException {}", this, realmId);
+    }
+
+    return (String) getContext(data).get("template")
+        + TEMPLATE[STATE_TEMPLATE_INDEX_MANAGE_PARTICIPANTS_INT];
+  }
+
   public static boolean isSiteMyWorkspace(Site site) {
     return SiteService.isUserSite(site.getId())
         && SiteService.getSiteUserId(site.getId()).equals(SessionManager.getCurrentSessionUserId());
@@ -5530,9 +5543,12 @@ public class SiteAction extends PagedResourceActionII {
       }
     }
     // for SiteInfo list page
-    else if (state
-        .getAttribute(STATE_TEMPLATE_INDEX)
-        .equals(STATE_TEMPLATE_INDEX_MANAGE_PARTICIPANTS)) {
+    else if ((MANAGE_PARTICIPANTS_TAB_SAK_PROP
+            && state
+                .getAttribute(STATE_TEMPLATE_INDEX)
+                .equals(STATE_TEMPLATE_INDEX_MANAGE_PARTICIPANTS))
+        || !MANAGE_PARTICIPANTS_TAB_SAK_PROP
+            && state.getAttribute(STATE_TEMPLATE_INDEX).equals("12")) {
       Collection l = (Collection) state.getAttribute(STATE_PARTICIPANT_LIST);
       size = (l != null) ? l.size() : 0;
     }
@@ -5711,9 +5727,12 @@ public class SiteAction extends PagedResourceActionII {
       }
     }
     // if in Site Info list view
-    else if (state
-        .getAttribute(STATE_TEMPLATE_INDEX)
-        .equals(STATE_TEMPLATE_INDEX_MANAGE_PARTICIPANTS)) {
+    else if ((MANAGE_PARTICIPANTS_TAB_SAK_PROP
+            && state
+                .getAttribute(STATE_TEMPLATE_INDEX)
+                .equals(STATE_TEMPLATE_INDEX_MANAGE_PARTICIPANTS))
+        || !MANAGE_PARTICIPANTS_TAB_SAK_PROP
+            && state.getAttribute(STATE_TEMPLATE_INDEX).equals("12")) {
       List participants =
           (state.getAttribute(STATE_PARTICIPANT_LIST) != null)
               ? collectionToList((Collection) state.getAttribute(STATE_PARTICIPANT_LIST))
@@ -8624,9 +8643,11 @@ public class SiteAction extends PagedResourceActionII {
    * @param data
    */
   public void doMenu_siteInfo_manageParticipants(RunData data) {
-    SessionState state =
-        ((JetspeedRunData) data).getPortletSessionState(((JetspeedRunData) data).getJs_peid());
-    state.setAttribute(STATE_TEMPLATE_INDEX, STATE_TEMPLATE_INDEX_MANAGE_PARTICIPANTS);
+    if (MANAGE_PARTICIPANTS_TAB_SAK_PROP) {
+      SessionState state =
+          ((JetspeedRunData) data).getPortletSessionState(((JetspeedRunData) data).getJs_peid());
+      state.setAttribute(STATE_TEMPLATE_INDEX, STATE_TEMPLATE_INDEX_MANAGE_PARTICIPANTS);
+    }
   }
 
   /**
