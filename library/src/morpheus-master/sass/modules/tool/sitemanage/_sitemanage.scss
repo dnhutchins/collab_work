@@ -658,15 +658,14 @@
 
   div.participantsHeader {
     @include display-flex();
-    @include flex-direction(column);
+    @include flex-direction(row);
     @include align-items(flex-end);
+    @include justify-content(space-between);
+    margin-bottom: calc(#{$standard-spacing} * 2);
 
     @media #{$tablet} {
       @include flex-wrap(wrap);
-      @include flex-direction(row);
       @include align-items(center);
-      @include justify-content(space-between);
-      margin-bottom: calc(#{$standard-spacing} * 2);
 
       em {
         margin-right: $standard-spacing;

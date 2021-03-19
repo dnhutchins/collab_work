@@ -37,8 +37,10 @@
         <div class ="sakai-table-buttonContainer act">
             <input type="button" accesskey="s" class="active" value="$tlang.getString("sitegen.siteinfolist.update")" onclick="updateParticipants(this);"
                 #if($participantList.isEmpty()) disabled="disabled" #end />
-            <input type="button" accesskey="x" value="$tlang.getString("gen.cancel")" onclick="cancel('#toolLink("$action" "doCancel")', this);"
-                #if($participantList.isEmpty()) disabled="disabled" #end />
+            #if ($manageParticipantsTab)
+                <input type="button" accesskey="x" value="$tlang.getString("gen.cancel")" onclick="cancel('#toolLink("$action" "doCancel")', this);"
+                    #if($participantList.isEmpty()) disabled="disabled" #end />
+            #end
         </div>
         <div class="sakai-table-pagerContainer">
             #pagerPanel("pager1")
@@ -248,7 +250,9 @@
             </div>
             <div class ="sakai-table-buttonContainer act">
                 <input type="button" accesskey="s" class="active" value="$tlang.getString("sitegen.siteinfolist.update")" onclick="updateParticipants(this);" />
-                <input type="button" accesskey="x" value="$tlang.getString("gen.cancel")" onclick="cancel('#toolLink("$action" "doCancel")', this);" />
+                #if ($manageParticipantsTab)
+                    <input type="button" accesskey="x" value="$tlang.getString("gen.cancel")" onclick="cancel('#toolLink("$action" "doCancel")', this);" />
+                #end
             </div>
             <div class="sakai-table-pagerContainer">
                 #pagerPanel("pager2")
