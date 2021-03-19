@@ -787,7 +787,11 @@ public class BaseSite implements Site {
   }
 
   public Date getCreatedDate() {
-    return new Date(m_createdTime.getTime());
+    try {
+      return new Date(m_createdTime.getTime());
+    } catch (Exception e) {
+      return null;
+    }
   }
 
   /** {@inheritDoc} */
@@ -796,7 +800,11 @@ public class BaseSite implements Site {
   }
 
   public Date getModifiedDate() {
-    return new Date(m_lastModifiedTime.getTime());
+    try {
+      return new Date(m_lastModifiedTime.getTime());
+    } catch (Exception e) {
+      return null;
+    }
   }
   /** @inheritDoc */
   public String getTitle() {
