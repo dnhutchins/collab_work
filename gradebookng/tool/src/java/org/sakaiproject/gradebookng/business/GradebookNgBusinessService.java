@@ -990,9 +990,28 @@ public class GradebookNgBusinessService {
     }
 
     // get current grade
-    final String storedGrade =
+    String storedGrade =
         this.gradebookService.getAssignmentScoreString(
             gradebook.getUid(), assignmentId, studentUuid);
+
+    if (StringUtils.isNotBlank(storedGrade)) {
+      final GradingType gradingType = GradingType.valueOf(gradebook.getGrade_type());
+      final Double storedGradePoints = FormatHelper.validateDouble(storedGrade);
+
+      // for percent-entry books, convert stored points into percent before calling save
+      if (gradingType == GradingType.PERCENTAGE) {
+        final Assignment assignment = this.getAssignment(assignmentId);
+        final Double maxPoints = assignment.getPoints();
+
+        final Double storedGradePercent = (storedGradePoints / maxPoints) * 100;
+
+        storedGrade = FormatHelper.formatDoubleToDecimalForLocale(storedGradePercent);
+      } else {
+        // if book switches from percent to points, stored points can have 3+ decimals; need to
+        // round to 2 here or subsequent save will fail
+        storedGrade = FormatHelper.formatDoubleToDecimalForLocale(storedGradePoints);
+      }
+    }
 
     GradeSaveResponse rval = null;
 
