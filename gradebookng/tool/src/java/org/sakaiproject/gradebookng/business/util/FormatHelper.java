@@ -55,6 +55,14 @@ public class FormatHelper {
     }
   }
 
+  public static String formatDoubleToDecimalForLocale(final Double score) {
+    if (score == null) {
+      return "";
+    } else {
+      return formatDoubleToDecimalForLocale(score, 2);
+    }
+  }
+
   /**
    * The value is a double (ie 12.34542) that needs to be formatted as a percentage with 'n' decimal
    * places precision. And drop off any .0 if no decimal places.
@@ -65,6 +73,11 @@ public class FormatHelper {
    */
   private static String formatDoubleToDecimal(final Double score, final int n) {
     return formatGrade(convertDoubleToBigDecimal(score, n).toString());
+  }
+
+  private static String formatDoubleToDecimalForLocale(final Double score, final int n) {
+    final DecimalFormat dfFormat = (DecimalFormat) NumberFormat.getInstance(rl.getLocale());
+    return formatGradeFromUserLocale(dfFormat.format(convertDoubleToBigDecimal(score, n)));
   }
 
   private static BigDecimal convertDoubleToBigDecimal(final Double score, final int decimalPlaces) {

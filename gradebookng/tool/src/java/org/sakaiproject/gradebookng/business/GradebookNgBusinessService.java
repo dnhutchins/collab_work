@@ -812,9 +812,8 @@ public class GradebookNgBusinessService {
       if (StringUtils.isNotBlank(newGrade)) {
         newGradePercentage = FormatHelper.validateDouble(newGrade);
       }
-
       final Double newGradePointsFromPercentage = (newGradePercentage / 100) * maxPoints;
-      newGradeAdjusted = FormatHelper.formatDoubleToDecimal(newGradePointsFromPercentage);
+      newGradeAdjusted = FormatHelper.formatDoubleToDecimalForLocale(newGradePointsFromPercentage);
 
       // only convert if we had a previous value otherwise it will be out of sync
       if (StringUtils.isNotBlank(oldGradeAdjusted)) {
