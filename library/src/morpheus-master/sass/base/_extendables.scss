@@ -176,8 +176,9 @@
 	padding: 0.3em 2.2em 0.3em 0.5em;
 	text-align: left;
 	max-width: 100%;
+	min-height: 33px;
 	@include appearance(none);
-	@include border-radius(3px);
+	@include border-radius(10px);
 	&::-ms-expand {
 	    display: none;
 	}
@@ -188,6 +189,7 @@
 	
 	&:focus {
 		box-shadow: 0px 0px $focus-outline-width $focus-outline-width $focus-outline-color;
+		outline: 0;
 	}
 	
 	&[disabled="disabled"],&[disabled],&[disabled="true"] {

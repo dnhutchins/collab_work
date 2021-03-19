@@ -87,6 +87,14 @@ table{
 			margin-right: 4px;
 			width: 200px;
 			@include flex-grow(1);
+			border-radius: 10px;
+			border: 1px solid #767676;
+			height: 33px;
+			padding-left: 6px;
+			&:focus {
+				outline: 0;
+				box-shadow: 0px 0px 3px 3px #5b9dd9;
+			}
 		}
 
 		input[type=button], input[type=submit],
