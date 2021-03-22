@@ -2386,4 +2386,12 @@ public class UserPrefsTool {
   public String getServiceName() {
     return ServerConfigurationService.getString("ui.name", "Sakai");
   }
+
+  public boolean isEditorToolTip() {
+    return !StringUtils.isBlank(ServerConfigurationService.getString("prefs.editor.toolTip", ""));
+  }
+
+  public String getEditorToolTipString() {
+    return ServerConfigurationService.getString("prefs.editor.toolTip", "");
+  }
 }
