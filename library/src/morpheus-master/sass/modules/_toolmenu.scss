@@ -751,7 +751,7 @@ body {
 			}
 
 			&.expanded {
-				background-color: $tool-lessons-toplevel-menu-expanded-background-color;
+				//background-color: $tool-lessons-toplevel-menu-expanded-background-color;
 				&.is-current {
 					> .Mrphs-toolsNav__menuitem--link {
 						background-color: $tool-lessons-toplevel-menu-expanded-selected-background-color;
@@ -857,7 +857,7 @@ body {
 					max-height: 100px;
 					text-overflow: ellipsis;
 					overflow:hidden;
-					background-color: #FFFFFF;
+					//background-color: #FFFFFF;
 
 					a {
 						@include display-flex();
@@ -940,10 +940,10 @@ body {
 						}
 					}
 					&.is-current {
-						margin-right: $tool-menu-item-margin-right;
 
 						a {
 							font-weight: bold !important;
+							margin-right: $tool-menu-item-margin-right !important;
 							color: $tool-menu-item-selected-text-color !important;
 							border-left: $tool-menu-item-selected-border-left !important;
 							margin-right: 0;

@@ -193,7 +193,7 @@ $warn-color:                  darken($warn-background-color, 45%);
 $error-background-color:    #f2dede !default;
 $error-color:               darken($error-background-color, 30%) !default;
 $instruction-size:          $default-font-size-small;
-$instruction-color:         #555;
+$instruction-color:         #000;
 
 $swapped-view-primary: 		 #57068C;
 $swapped-view-text-color:	 $text-color;

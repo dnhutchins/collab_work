@@ -1197,4 +1197,25 @@ body {
   select.form-control{
     @extend .select;
   }
+  input[type="checkbox"]:checked {
+	  background-repeat: no-repeat;
+  }
+  input#su\:username {
+	  @include uva_base_textarea();
+  }
 }
+
+body {
+	.#{$namespace}sakai-announcements {
+		input#rssAlias {
+			@include uva_base_textarea();
+		}
+		input#itemsEntryField {
+			@include uva_base_textarea();
+		}
+		input#daysEntryField {
+			@include uva_base_textarea();
+		}
+	}
+}
+

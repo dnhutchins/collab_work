@@ -222,7 +222,7 @@ ul.attachList li{
 .navPanel{
 	clear: both;
 	margin: 5px 0 0 0;
-	overflow: hidden;
+	/*overflow: hidden;*/
 	height: 100%;
 }
 

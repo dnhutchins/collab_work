@@ -47,7 +47,7 @@ public class InputColorRenderer extends Renderer {
   private static final String WIDTH = "15";
 
   // later we may want to support hidden
-  private static final String TYPE = "text";
+  private static final String TYPE = "color";
 
   private static final String CURSORSTYLE;
   private static final String CLICKALT;

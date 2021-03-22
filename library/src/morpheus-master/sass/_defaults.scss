@@ -32,7 +32,7 @@ $font-family-url: "https://fonts.googleapis.com/css?family=Open+Sans:400,600,700
 //Typography variables
 $font-family: "Open Sans",sans-serif;
 $default-font-size: 14px !default;
-$default-font-size-small: 12px;
+$default-font-size-small: 14px;
 $default-font-weight: 400 !default;										// 400 or 700 as you wish
 $default-line-height: 1.42857;											// 20px / 14px = 1.42857
 $header-font-family: $font-family;
@@ -168,7 +168,7 @@ $warn-color:                darken($warn-background-color, 35%) !default;
 $error-background-color:    #f2dede !default;
 $error-color:               darken($error-background-color, 30%) !default;
 $instruction-size:          $default-font-size-small;
-$instruction-color:         #555;
+$instruction-color:         #000;
 
 /* Sakai Banners */
 // Information (info) banner
@@ -499,7 +499,7 @@ $overview-portlet-border-radius: 0px !default;
 $overview-portlet-shadow: 1px 1px 5px rgba(0,0,0,0.2) !default;
 $overview-portlet-title-background-color: $tool-tab-background-color !default;
 
-$instruction-color: #5c5c5c !default;
+$instruction-color: #000 !default;
 $instruction-background-color: #fff !default;
 
 /* focus styles for all control elements (e.g. buttons, form controls, links, etc) */
