@@ -780,9 +780,13 @@ public class SiteAddParticipantHandler {
       // time to reset user inputs
       reset();
 
-      // After succesfully adding participants, return to the 'Manage Participants' UI rather than
-      // whatever the previously selected tab was
-      setNextPage(SiteConstants.MANAGE_PARTICIPANTS_TEMPLATE_INDEX);
+      boolean manageParticipantsTab =
+          serverConfigurationService.getBoolean("siteManage.manageParticipantsTab", true);
+      if (manageParticipantsTab) {
+        setNextPage(SiteConstants.MANAGE_PARTICIPANTS_TEMPLATE_INDEX);
+      } else {
+        setNextPage(SiteConstants.SITE_INFO_TEMPLATE_INDEX);
+      }
 
       return "done";
     } else {
