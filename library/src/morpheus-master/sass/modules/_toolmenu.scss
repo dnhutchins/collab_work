@@ -322,7 +322,7 @@ nav#subSites{
 		
 		li{
 			//border-bottom: 1px solid $tool-menu-item-separator-color;
-			margin-bottom: 3px;
+			margin-bottom: 2px;
 
 			&.#{$namespace}collapseTools
 			{
@@ -726,24 +726,24 @@ body {
 							.Mrphs-toolsNav__menuitem--title {
 								text-overflow: clip;
 								width: calc(#{$tool-menu-width} - #{$tool-menu-width-collapsed} - calc(#{$standard-spacing} * 1.5));
-								&:after {
-									font-family: 'FontAwesome';
-									content: '\f0a9';
-									padding-left: 4px;
-									position: absolute;
-									left: calc(#{$tool-menu-width} - (#{$standard-spacing} * 1.5))
-								}
+								//&:after {
+								//	font-family: 'FontAwesome';
+								//	content: '\f0a9';
+								//	padding-left: 4px;
+								//	position: absolute;
+								//	left: calc(#{$tool-menu-width} - (#{$standard-spacing} * 1.5))
+								//}
 							}
 						}
 					}
 					.lessons-goto-top-page {
 						&:focus {
 							.Mrphs-toolsNav__menuitem--title {
-								&:after {
-									font-family: 'FontAwesome';
-									content: '\f0a9';
-									padding-left: 4px;
-								}
+								//&:after {
+								//	font-family: 'FontAwesome';
+								//	content: '\f0a9';
+								//	padding-left: 4px;
+								//}
 							}
 						}
 					}
@@ -857,16 +857,29 @@ body {
 					max-height: 100px;
 					text-overflow: ellipsis;
 					overflow:hidden;
+					margin-bottom: 0;
+					border-left: 9px solid #BBB;
 					//background-color: #FFFFFF;
 
+					&.is-current {
+						border-left: 9px solid #4069a2;
+					}
+
+					&:hover {
+						border-left: 9px solid #000;
+					}
+
 					a {
-						@include display-flex();
+						display: block; //@include display-flex();
 						@include align-items (center);
+						background-color: #FAFAFA;
+						border: 1px solid #BBB;
 						min-height: 28px;
 						max-height: 100px;
 						overflow:hidden;
 						border-left: $tool-menu-item-border-left !important;
 						line-height: 1.5;
+						width: 93%;
 						@if $tool-menu-icon-on-left {
 							padding: $tool-lessons-subpage-menu-text-padding;
 							text-align: left;
@@ -883,6 +896,10 @@ body {
 						white-space: nowrap;
 						color: $tool-menu-item-text-color !important;
 						text-decoration: none;
+
+						&:focus {
+							outline-offset: -3px;
+						}
 
 						&:hover {
 							border-left: $tool-menu-item-hover-border-left !important;
@@ -948,6 +965,7 @@ body {
 							border-left: $tool-menu-item-selected-border-left !important;
 							margin-right: 0;
 							background: $tool-lessons-subpage-menu-selected-background-color;
+							//width: 90%;
 							&:hover {
 								color: $tool-menu-item-selected-hover-text-color !important;
 								border-left: $tool-menu-item-selected-hover-border-left !important;
