@@ -78,7 +78,9 @@
 			border: $lessons-column-border;
 		}
 		.mainList {
-			div:hover {
+			div:hover,
+		        div:focus,
+			div:focus-within {
 				&.canEdit {
 					background-color: $lessons-item-hover-background;
 					box-shadow: $lessons-item-hover-shadow;
@@ -100,7 +102,8 @@
 			}
 			div.item:hover,
 			div.item:focus,
-			div.item:active {
+			div.item:active,
+		        div.item:focus-within	{
 				.edit-col {
 					display: $lessons-item-edit-hover-display;
 				}	
