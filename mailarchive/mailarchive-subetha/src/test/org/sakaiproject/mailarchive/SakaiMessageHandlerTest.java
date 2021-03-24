@@ -30,6 +30,7 @@ import org.mockito.runners.MockitoJUnitRunner;
 import org.sakaiproject.alias.api.AliasService;
 import org.sakaiproject.component.api.ServerConfigurationService;
 import org.sakaiproject.content.api.ContentHostingService;
+import org.sakaiproject.email.api.EmailService;
 import org.sakaiproject.entity.api.EntityManager;
 import org.sakaiproject.exception.IdUnusedException;
 import org.sakaiproject.exception.PermissionException;
@@ -54,6 +55,8 @@ public class SakaiMessageHandlerTest {
   @Mock private InternationalizedMessages rb;
 
   @Mock private ServerConfigurationService serverConfigurationService;
+
+  @Mock private EmailService emailService;
 
   @Mock private EntityManager entityManager;
 
@@ -80,6 +83,7 @@ public class SakaiMessageHandlerTest {
     messageHandlerFactory = new SakaiMessageHandlerFactory();
     messageHandlerFactory.setInternationalizedMessages(rb);
     messageHandlerFactory.setServerConfigurationService(serverConfigurationService);
+    messageHandlerFactory.setEmailService(emailService);
     messageHandlerFactory.setEntityManager(entityManager);
     messageHandlerFactory.setAliasService(aliasService);
     messageHandlerFactory.setUserDirectoryService(userDirectoryService);
@@ -121,7 +125,8 @@ public class SakaiMessageHandlerTest {
   @Test(expected = SMTPException.class)
   public void testRejectedAddress() throws Exception {
     when(aliasService.getTarget("user")).thenThrow(IdUnusedException.class);
-    when(rb.getString("err_addr_unknown")).thenReturn("err_addr_unknown");
+    // COL-7494 following is deemed an "unnecessary stubbing" after applying uva-custom reply code
+    // when(rb.getString("err_addr_unknown")).thenReturn("err_addr_unknown");
     SmartClient client = createClient();
     client.from("sender@example.com");
     client.to("user@sakai.example.com");
