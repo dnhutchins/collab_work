@@ -86,7 +86,7 @@
                             <f:facet name="header">
                                 <h:outputText value="#{authorFrontDoorMessages.assessment_title}" />
                             </f:facet>
-                            <h:outputText value="#{authorFrontDoorMessages.assessment_draft} - " styleClass="highlight" rendered="#{deletedAssessment.draft}" />
+                            <h:outputText value="#{authorFrontDoorMessages.assessment_pub} - " styleClass="highlight" rendered="#{!deletedAssessment.draft}" />
                             <h:outputText value="#{deletedAssessment.title}" />
                         </h:column>
                         <h:column>
