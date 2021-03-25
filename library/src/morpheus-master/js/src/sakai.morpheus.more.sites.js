@@ -550,11 +550,22 @@ $PBJQ(document).ready(function($){
     
     var thisFavButton = $PBJQ(event.target);
     var newFavId = thisFavButton.data("site-id");
-    
+
+    // Toggle the classes, so the opposite star appears
+    thisFavButton.toggleClass("non-fav");
+    thisFavButton.toggleClass("fav");
+    currentFavList = [];
+
+    // Get the current site order from the data in the dropdowns
+    currentFavs = $PBJQ(".Mrphs-sitesNav__dropdown");
+    currentFavs.each(function() {
+	    currentFavList.push($(this).data("site-id"));
+    });
+    finalList = [];
+
     getUserFavorites(function(list){
       var favs = list; 
       var ind = favs.indexOf(newFavId); 
-
       if(ind === -1) {
         // Add Fav
         var favIdIndex = initialTopBarSiteDisplayOrder.indexOf(newFavId);
@@ -572,9 +583,21 @@ $PBJQ(document).ready(function($){
         favs.splice(ind,1)
       }
 
-      // Toggle the classes, so the opposite star appears
-      thisFavButton.toggleClass("non-fav");
-      thisFavButton.toggleClass("fav");
+
+      // Re-sort the favs using the current UI site order
+      currentFavList.forEach(function(favitem) {
+	if (favs.includes(favitem)) {
+	  finalList.push(favitem);
+          favs.splice(favs.indexOf(favitem),1);
+	}
+      });
+
+      favs.forEach(function(favitem) {
+	      finalList.push(favitem);
+      });
+
+      favs = finalList;
+
       
       // Use plain JS to toggle the value of the aria-checked attribute
       var thisFavButtonForJS = thisFavButton[0];
