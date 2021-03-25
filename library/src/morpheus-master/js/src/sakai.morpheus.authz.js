@@ -48,5 +48,10 @@
         $(".permissions-table input").not('[disabled]').prop("checked", false).change();
         e.preventDefault();
     });
+
+    if ($(".instruction").text().indexOf("Set permissions for resources in worksite") > -1) {
+        $("div.Mrphs-sakai-resources>div.portletBody>h3").before('<div class="alert alert-warning" id="call-results"><span rsf:id="msg=warning"><strong>Warning:</strong> Removing the <em>Read resources</em> permission for any role below blocks their access to <em>all</em> file attachments in any tool in the site, including files attached to site emails. In addition, anyone without this permission is unable to upload files to Assignments or Tests & Quizzes.</span></div>');
+    }
+  
   });
 }) ($PBJQ);
