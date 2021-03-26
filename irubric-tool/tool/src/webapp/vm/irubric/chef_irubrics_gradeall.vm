@@ -10,6 +10,11 @@
 	<!--paging -->
 	<div class="listNav">
 			<span style="margin: 1em;">
+				#if (!$allMsgNumber)
+					#set($topMsgPos = 0)
+					#set($btmMsgPos = 0)
+					#set($allMsgNumber = 0)
+				#end
 				$tlang.getString("gen.viewing") $topMsgPos - $btmMsgPos $tlang.getString("gen.of") $allMsgNumber $tlang.getString("gen.items")
 			</span>
 			#if ($pagesize != 0)
