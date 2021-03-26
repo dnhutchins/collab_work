@@ -56,7 +56,7 @@ Headings for delivery pages, needs to have msg=DeliveryMessages.properties, etc.
 <!-- TABLE OF CONTENT LINK FOR TAKE ASSESSMENT AND TAKE ASSESSMENT VIA URL -->
   <li role="menuitem"><span>
   <h:commandLink title="#{deliveryMessages.t_tableOfContents}" action="#{delivery.getOutcome}" 
-     id="showTOC" onmouseup="saveTime(); serializeImagePoints();"
+     id="showTOC" onclick="clearAutosave();" onmouseup="saveTime(); serializeImagePoints();"
      rendered="#{(delivery.actionString=='takeAssessment'
                    || delivery.actionString=='takeAssessmentViaUrl')
                && delivery.navigation ne '1'}">

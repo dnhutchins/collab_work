@@ -181,6 +181,19 @@ for (i=0; i<document.links.length; i++) {
 }
 document.links[newindex].onclick();
 }
+
+function clearAutosave() {
+  // We have to manually clear autosave when using question progress because the
+  // command link onclick will get called/resolved without calling jquery clicks
+  // which is what the ckeditor autosave plugin relies on.
+  // The autosave id comes from ckeditor.launch.js
+  var ckAutoSaveId = (typeof portal != 'undefined' && portal != null && portal.user != null) ? (window.location.hostname + "_" + portal.user.id + "_" + portal.siteId) : window.location;
+  // The .simple_text_area class gets set in RichTextEditArea.java
+  $('.simple_text_area').each(function () {
+    var saveKey = "autosave_" + ckAutoSaveId + "_" + this.id;
+    localStorage.removeItem(saveKey);
+  });
+}
 </script>
 
 
