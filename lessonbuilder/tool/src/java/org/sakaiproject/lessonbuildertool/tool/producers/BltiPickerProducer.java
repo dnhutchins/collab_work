@@ -24,6 +24,7 @@ import java.util.ArrayList;
 import java.util.List;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
+import org.sakaiproject.component.cover.ServerConfigurationService;
 import org.sakaiproject.lessonbuildertool.SimplePage;
 import org.sakaiproject.lessonbuildertool.SimplePageItem;
 import org.sakaiproject.lessonbuildertool.model.SimplePageToolDao;
@@ -101,7 +102,10 @@ public class BltiPickerProducer
       }
     }
 
-    boolean appStoresOnly = ((GeneralViewParameters) viewparams).bltiAppStores;
+    boolean appStoresOnly =
+        ((GeneralViewParameters) viewparams).bltiAppStores
+            && ServerConfigurationService.getBoolean(
+                "lessonbuilder.showSeparateLearningApps", true);
 
     Integer bltiToolId = ((GeneralViewParameters) viewparams).addTool;
     BltiTool bltiTool = null;

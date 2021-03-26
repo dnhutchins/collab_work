@@ -373,14 +373,18 @@ public class BltiEntity implements LessonEntity, BltiInterface {
     if (ltiService == null || toolId == null || returnUrl == null) return list;
 
     // Retrieve all tools
+    Boolean separateApps =
+        ServerConfigurationService.getBoolean("lessonbuilder.showSeparateLearningApps", true);
     String search = null;
     if (bltiToolId != null) {
       search = "lti_tools.id=" + bltiToolId;
-    } else if (appStoresOnly) {
+    } else if (appStoresOnly && separateApps) {
       search = LTIService.LTI_PL_LINKSELECTION + "=1";
-    } else {
+    } else if (separateApps) {
       search =
           LTIService.LTI_PL_LINKSELECTION + "=0 OR " + LTIService.LTI_PL_LINKSELECTION + " IS NULL";
+    } else {
+      search = null;
     }
     List<Map<String, Object>> tools =
         ltiService.getTools(search, null, 0, 0, bean.getCurrentSiteId());
@@ -395,7 +399,7 @@ public class BltiEntity implements LessonEntity, BltiInterface {
               + URLEncoder.encode(returnUrl);
       String fa_icon = (String) tool.get(LTIService.LTI_FA_ICON);
       Long ls = getLong(tool.get(LTIService.LTI_PL_LINKSELECTION));
-      Boolean selector = (new Long(1)).equals(ls);
+      Boolean selector = ((new Long(1)).equals(ls) && separateApps);
 
       list.add(
           new UrlItem(

@@ -5336,7 +5336,10 @@ public class ShowPageProducer
             "simplepage.blti.tooltip");
       }
       // App Store Only BLTI Link
-      if (bltiEntity != null && ((BltiInterface) bltiEntity).servicePresent()) {
+      if (bltiEntity != null
+          && ((BltiInterface) bltiEntity).servicePresent()
+          && ServerConfigurationService.getBoolean(
+              "lessonbuilder.showSeparateLearningApps", true)) {
         UIOutput.make(tofill, "blti-app-li");
         createAppStoreToolBarLink(
             BltiPickerProducer.VIEW_ID,
