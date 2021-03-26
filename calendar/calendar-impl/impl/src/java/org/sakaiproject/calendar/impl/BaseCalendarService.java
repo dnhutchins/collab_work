@@ -4464,15 +4464,15 @@ public abstract class BaseCalendarService
     while (itEvent.hasNext()) {
       CalendarEvent event = (CalendarEvent) itEvent.next();
 
+      TimeZoneRegistry registry = TimeZoneRegistryFactory.getInstance().createRegistry();
+
       DateTime icalStartDate = new DateTime(event.getRange().firstTime().getTime());
+      icalStartDate.setTimeZone(registry.getTimeZone(m_timeService.getLocalTimeZone().getID()));
 
       long seconds = event.getRange().duration() / 1000;
       VEvent icalEvent =
           new VEvent(icalStartDate, Duration.ofSeconds(seconds), event.getDisplayName());
 
-      net.fortuna.ical4j.model.parameter.TzId tzId =
-          new net.fortuna.ical4j.model.parameter.TzId(m_timeService.getLocalTimeZone().getID());
-      icalEvent.getProperty(Property.DTSTART).getParameters().add(tzId);
       icalEvent.getProperty(Property.DTSTART).getParameters().add(Value.DATE_TIME);
       icalEvent.getProperties().add(new Uid(event.getId()));
       // build the description, adding links to attachments if necessary
