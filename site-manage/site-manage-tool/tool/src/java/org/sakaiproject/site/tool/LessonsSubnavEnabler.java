@@ -122,8 +122,8 @@ public class LessonsSubnavEnabler {
     if (state.getAttribute(STATE_KEY) != null) {
       final boolean isEnabled = (Boolean) state.getAttribute(STATE_KEY);
       final ResourcePropertiesEdit props = site.getPropertiesEdit();
-      if (isEnabled) {
-        props.addProperty(SITE_PROPERTY, Boolean.TRUE.toString());
+      if (!isEnabled) {
+        props.addProperty(SITE_PROPERTY, Boolean.FALSE.toString());
       } else {
         props.removeProperty(SITE_PROPERTY);
       }
@@ -154,6 +154,7 @@ public class LessonsSubnavEnabler {
    * @return true if the lessons subnav is enabled for the site
    */
   private static boolean isEnabledForSite(Site site) {
-    return Boolean.parseBoolean(site.getProperties().getProperty(SITE_PROPERTY));
+    String propval = site.getProperties().getProperty(SITE_PROPERTY);
+    return (propval == null) ? true : Boolean.parseBoolean(propval);
   }
 }
