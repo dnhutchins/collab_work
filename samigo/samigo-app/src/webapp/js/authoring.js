@@ -333,6 +333,39 @@ $( document ).ready( function() {
             $("input", this).click();
         }
     });
+
+    // Setup extended time radios
+    $('input[name="assessmentSettingsAction\\:userOrGroup"]').change(function () {
+        var $t = $(this);
+        var $thisSelect;
+        var $otherSelect;
+
+        if($t.attr('id') === 'assessmentSettingsAction:extendedEnableUser') {
+            $thisSelect = $('#assessmentSettingsAction\\:newEntry-user');
+            $otherSelect = $('#assessmentSettingsAction\\:newEntry-group');
+        } else {
+            $thisSelect = $('#assessmentSettingsAction\\:newEntry-group');
+            $otherSelect = $('#assessmentSettingsAction\\:newEntry-user');
+        }
+
+        $thisSelect.prop('disabled', false);
+        $otherSelect.prop('disabled', true);
+        $otherSelect.val('');
+    });
+
+    if($('#assessmentSettingsAction\\:newEntry-user').val() === '') {
+        $('#assessmentSettingsAction\\:newEntry-user').prop('disabled', 'disabled');
+        $('#assessmentSettingsAction\\:extendedEnableUser').prop('checked', false);
+    } else {
+        $('#assessmentSettingsAction\\:extendedEnableUser').prop('checked', true);
+    }
+
+    if($('#assessmentSettingsAction\\:newEntry-group').val() === '') {
+        $('#assessmentSettingsAction\\:newEntry-group').prop('disabled', 'disabled');
+        $('#assessmentSettingsAction\\:extendedEnableGroup').prop('checked', false);
+    } else {
+        $('#assessmentSettingsAction\\:extendedEnableGroup').prop('checked', true);
+    }
 });
 
 function validationWarningSetDefault(element, value) {
