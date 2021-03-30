@@ -134,7 +134,7 @@ public class SamSiteVolumeFactory implements SiteVolumeFactory {
     public String getName(FsItem fsi) {
       if (this.getRoot().equals(fsi)) {
         // TO DO: I18n
-        return "Test & Quizzes";
+        return "Tests & Quizzes";
       } else if (fsi instanceof SamFsItem) {
         SamFsItem samFsItem1 = (SamFsItem) fsi;
         PublishedAssessmentFacade assessment =

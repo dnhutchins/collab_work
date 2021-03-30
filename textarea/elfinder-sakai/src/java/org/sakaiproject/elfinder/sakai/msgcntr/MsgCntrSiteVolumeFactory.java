@@ -162,7 +162,7 @@ public class MsgCntrSiteVolumeFactory implements SiteVolumeFactory {
 
     public String getName(FsItem fsi) {
       if (this.getRoot().equals(fsi)) {
-        return "Forums";
+        return "Discussions";
       } else if (fsi instanceof ForumMsgCntrFsItem) {
         return ((ForumMsgCntrFsItem) fsi).getForum().getTitle();
       } else if (fsi instanceof TopicMsgCntrFsItem) {
