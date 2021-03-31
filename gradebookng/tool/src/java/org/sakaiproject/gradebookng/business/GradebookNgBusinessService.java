@@ -1074,7 +1074,8 @@ public class GradebookNgBusinessService {
     HashMap<String, Boolean> map = new HashMap<String, Boolean>();
     for (Assignment assignment : assignments) {
       String externalAppName = assignment.getExternalAppName();
-      if (externalAppName != null) {
+      boolean externallyMaintained = assignment.isExternallyMaintained();
+      if (externallyMaintained && externalAppName != null) {
         boolean hasAssociatedRubric =
             StringUtils.equals(
                     externalAppName,
