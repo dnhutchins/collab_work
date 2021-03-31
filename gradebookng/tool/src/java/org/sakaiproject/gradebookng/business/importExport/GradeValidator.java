@@ -25,6 +25,7 @@ import org.sakaiproject.gradebookng.business.model.ImportedColumn;
 import org.sakaiproject.gradebookng.business.model.ImportedColumn.Type;
 import org.sakaiproject.gradebookng.business.model.ImportedRow;
 import org.sakaiproject.gradebookng.business.util.FormatHelper;
+import org.sakaiproject.util.NumberUtil;
 import org.sakaiproject.util.ResourceLoader;
 
 /**
@@ -94,7 +95,12 @@ public class GradeValidator {
     String roundedGradeForUserLocale = cell.getRawScore();
     String roundedGradeForSystemLocale = cell.getScore();
     Double gradeAsDouble = dv.validate(roundedGradeForUserLocale, r1.getLocale());
-    if (gradeAsDouble != null) {
+    if (!NumberUtil.isValidLocaleDouble(roundedGradeForUserLocale) || gradeAsDouble == null) {
+      // parse to double failed, invalid number value
+      report.addInvalidNumericGrade(columnTitle, userID, cell.getRawScore());
+      cell.setScore(null);
+      return;
+    } else {
       // round to 2 decimals
       final Double roundedGradeAsDouble =
           new BigDecimal(gradeAsDouble)
@@ -102,14 +108,15 @@ public class GradeValidator {
               .setScale(2, RoundingMode.HALF_UP)
               .doubleValue();
 
+      // using the FormatHelper methods strip grouping separators
+      // that DoubleValidator.format inserts
+      roundedGradeForUserLocale =
+          FormatHelper.formatGradeFromUserLocale(dv.format(roundedGradeAsDouble, r1.getLocale()));
+      roundedGradeForSystemLocale = FormatHelper.formatGrade(dv.format(roundedGradeAsDouble));
+
       if (Double.compare(gradeAsDouble, roundedGradeAsDouble) != 0) {
         // if value changed, flag for user warning in report
         gradeChangedByRounding = true;
-        // using the FormatHelper methods strip grouping separators
-        // that DoubleValidator.format inserts
-        roundedGradeForUserLocale =
-            FormatHelper.formatGradeFromUserLocale(dv.format(roundedGradeAsDouble, r1.getLocale()));
-        roundedGradeForSystemLocale = FormatHelper.formatGrade(dv.format(roundedGradeAsDouble));
       }
     }
 

@@ -365,21 +365,18 @@ public class ImportGradesHelper {
           }
 
           if (StringUtils.isNotBlank(lineVal)) {
-            // strip grouping (thousands) separators
-            if (",".equals(decSeparator)) {
-              lineVal = lineVal.replace(".", "");
-            } else {
-              lineVal = lineVal.replace(",", "");
-            }
-          }
-
-          if (StringUtils.isNotBlank(lineVal)) {
             cell.setRawScore(lineVal);
 
+            // tweaks for system-locale-formatted grade
+            //  - ensure period decimal
+            //  - ensure no grouping separators
+            String grpSeparator =
+                ((DecimalFormat) nbFormat).getDecimalFormatSymbols().getGroupingSeparator() + "";
+            String adjustedScore = lineVal.replace(grpSeparator, "");
             cell.setScore(
                 ",".equals(userDecimalSeparator)
-                    ? lineVal.replace(userDecimalSeparator, ".")
-                    : lineVal);
+                    ? adjustedScore.replace(userDecimalSeparator, ".")
+                    : adjustedScore);
           }
           row.getCellMap().put(columnTitle, cell);
           break;
