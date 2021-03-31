@@ -26,7 +26,6 @@ import org.apache.commons.lang3.StringUtils;
 import org.apache.wicket.ajax.AjaxRequestTarget;
 import org.apache.wicket.markup.html.panel.FeedbackPanel;
 import org.apache.wicket.spring.injection.annot.SpringBean;
-import org.sakaiproject.component.cover.ComponentManager;
 import org.sakaiproject.gradebookng.business.GradeSaveResponse;
 import org.sakaiproject.gradebookng.business.GradebookNgBusinessService;
 import org.sakaiproject.gradebookng.business.model.GbCourseGrade;
@@ -39,7 +38,6 @@ import org.sakaiproject.service.gradebook.shared.CourseGrade;
 import org.sakaiproject.tool.gradebook.GradeMapping;
 import org.sakaiproject.tool.gradebook.Gradebook;
 import org.sakaiproject.util.NumberUtil;
-import org.sakaiproject.util.api.FormattedText;
 
 public class GradeUpdateAction extends InjectableAction implements Serializable {
 
@@ -129,12 +127,24 @@ public class GradeUpdateAction extends InjectableAction implements Serializable 
     // clear the feedback message at the top of the page
     target.addChildren(page, FeedbackPanel.class);
 
-    final String rawOldGrade = params.get("oldScore").textValue();
+    String rawOldGrade = params.get("oldScore").textValue();
     String rawNewGrade = StringUtils.trimToEmpty(params.get("newScore").textValue());
-    final String decimal = ComponentManager.get(FormattedText.class).getDecimalSeparator();
+
+    final String decimal = FormatHelper.getLocaleDecimalSeparator();
     if (rawNewGrade.startsWith(decimal)) {
       rawNewGrade =
           "0" + rawNewGrade; // prepend a 0 so this passes validation (ie. ".1 " becomes "0.1")
+    }
+
+    if (FormatHelper.isWhitespaceGroupingSeparator()) {
+      /**
+       * COL-7924 french uses a special group separator, \u00a0, which is a non-breaking space. Java
+       * double validation/formatting uses that, but the user may not be. Also, the "rawOldGrade"
+       * somehow ends up with \u202f here, a -different- nbsp! so, replace any whitespace w/
+       * expected grouping separator to prevent unnecessary parsing errors
+       */
+      rawOldGrade = FormatHelper.fixWhitespaceGroupingSeparators(rawOldGrade);
+      rawNewGrade = FormatHelper.fixWhitespaceGroupingSeparators(rawNewGrade);
     }
 
     if (StringUtils.isNotBlank(rawNewGrade)

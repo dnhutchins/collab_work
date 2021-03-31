@@ -434,4 +434,56 @@ public class FormatHelper {
   public static String htmlUnescape(String input) {
     return HtmlUtils.htmlUnescape(input);
   }
+
+  public static String getLocaleDecimalSeparator() {
+    return ((DecimalFormat) NumberFormat.getInstance(rl.getLocale()))
+            .getDecimalFormatSymbols()
+            .getDecimalSeparator()
+        + "";
+  }
+
+  public static String getLocaleGroupingSeparator() {
+    return ((DecimalFormat) NumberFormat.getInstance(rl.getLocale()))
+            .getDecimalFormatSymbols()
+            .getGroupingSeparator()
+        + "";
+  }
+
+  /**
+   * COL-7924 French grouping separators (nbsp) fix: Java uses/expects an nbsp (\u00a0) as the
+   * grouping/thousands separator for French. However, users will likely use standard breaking space
+   * if entering numbers from a non-French keyboard/application. Also, this nbsp gets changed
+   * somehow when displayed in the main grades table to a different nbsp (\u202f). So, for
+   * gradebooks using a whitespace separator, the following methods will replace any whitespace
+   * (breaking or not) with grouping separator expected by java, so that they can be correctly
+   * validated/parsed by Java.
+   */
+  public static boolean isWhitespaceGroupingSeparator() {
+    final String grouping = getLocaleGroupingSeparator();
+    if (StringUtils.isEmpty(grouping.replaceAll("\\h|\\s", ""))) {
+      return true;
+    }
+    return false;
+  }
+
+  public static String fixWhitespaceGroupingSeparators(String input) {
+    if (StringUtils.isBlank(input)) return input;
+
+    final String decimal = getLocaleDecimalSeparator();
+    final String grouping = getLocaleGroupingSeparator();
+    String whole = "";
+    String part = "";
+    if (input.contains(decimal)) {
+      whole = input.replaceAll("\\" + decimal + ".*$", "");
+      part = input.replaceAll("^.*\\" + decimal, "");
+    } else {
+      whole = input;
+    }
+
+    // convert all potential grouping separators to the actual separator
+    String rval = whole.replaceAll("\\h|\\s", grouping);
+    if (StringUtils.isNotEmpty(part)) rval += decimal + part;
+
+    return rval;
+  }
 }

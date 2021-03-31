@@ -85,8 +85,13 @@ public class ImportGradesHelper {
   public static final int USER_ID_POS = 0;
 
   // patterns for detecting column headers and their types
-  static final Pattern ASSIGNMENT_PATTERN =
-      Pattern.compile("^([^\\*\\#\\^\\[].*?)(\\[([\\d\\.,]+)\\])?$");
+  private static final String titlePattern = "^([^\\*\\#\\^\\[].*?)";
+  private static final String pointsPattern = "(\\[([\\d\\.,]+)\\])?$";
+  static final Pattern ASSIGNMENT_PATTERN = Pattern.compile(titlePattern + pointsPattern);
+  // COL-7924 french uses an nbsp as thousands separator, allow user to use any space for input
+  private static final String pointsPatternFr = "(\\[([\\d\\h\\s,]+)\\])?$";
+  static final Pattern ASSIGNMENT_PATTERN_FR = Pattern.compile(titlePattern + pointsPatternFr);
+
   static final Pattern COMMENT_PATTERN = Pattern.compile("\\* (.+)");
   static final Pattern IGNORE_PATTERN = Pattern.compile("(\\#.+)");
   static final Pattern GRADE_OVERRIDE_PATTERN = Pattern.compile("(\\^ *(.*))");
@@ -214,16 +219,19 @@ public class ImportGradesHelper {
     Map<String, GbUser> userEidMap = businessService.getUserEidMap();
     final ImportedSpreadsheetWrapper importedGradeWrapper = new ImportedSpreadsheetWrapper();
 
+    final boolean isWhitespaceGrouping = FormatHelper.isWhitespaceGroupingSeparator();
+
     try {
       while ((nextLine = reader.readNext()) != null) {
 
         if (lineCount == 0) {
           // header row, capture it
-          mapping = mapHeaderRow(nextLine, importedGradeWrapper.getHeadingReport());
+          mapping =
+              mapHeaderRow(nextLine, importedGradeWrapper.getHeadingReport(), isWhitespaceGrouping);
         } else {
           // map the fields into the object
           final ImportedRow importedRow =
-              mapLine(nextLine, mapping, userEidMap, userDecimalSeparator);
+              mapLine(nextLine, mapping, userEidMap, userDecimalSeparator, isWhitespaceGrouping);
           if (importedRow != null) {
             list.add(importedRow);
           }
@@ -267,6 +275,7 @@ public class ImportGradesHelper {
     Map<Integer, ImportedColumn> mapping = new LinkedHashMap<>();
     Map<String, GbUser> userEidMap = businessService.getUserEidMap();
     final ImportedSpreadsheetWrapper importedGradeWrapper = new ImportedSpreadsheetWrapper();
+    final boolean isWhitespaceGrouping = FormatHelper.isWhitespaceGroupingSeparator();
 
     final Workbook wb = WorkbookFactory.create(is);
     final Sheet sheet = wb.getSheetAt(0);
@@ -277,11 +286,12 @@ public class ImportGradesHelper {
         numCells = row.getPhysicalNumberOfCells();
         final String[] r = convertRow(row, numCells);
         // header row, capture it
-        mapping = mapHeaderRow(r, importedGradeWrapper.getHeadingReport());
+        mapping = mapHeaderRow(r, importedGradeWrapper.getHeadingReport(), isWhitespaceGrouping);
       } else {
         final String[] r = convertRow(row, numCells);
         // map the fields into the object
-        final ImportedRow importedRow = mapLine(r, mapping, userEidMap, userDecimalSeparator);
+        final ImportedRow importedRow =
+            mapLine(r, mapping, userEidMap, userDecimalSeparator, isWhitespaceGrouping);
         if (importedRow != null) {
           list.add(importedRow);
         }
@@ -306,7 +316,8 @@ public class ImportGradesHelper {
       final String[] line,
       final Map<Integer, ImportedColumn> mapping,
       final Map<String, GbUser> userMap,
-      String userDecimalSeparator) {
+      String userDecimalSeparator,
+      final boolean isWhitespaceGrouping) {
 
     final ImportedRow row = new ImportedRow();
     NumberFormat nbFormat = NumberFormat.getInstance(new ResourceLoader().getLocale());
@@ -365,6 +376,12 @@ public class ImportGradesHelper {
           }
 
           if (StringUtils.isNotBlank(lineVal)) {
+            if (isWhitespaceGrouping) {
+              // for languages that use whitespace (nbsp) separators, convert potential alternatives
+              // from users so subsequent parsing succeeds
+              lineVal = FormatHelper.fixWhitespaceGroupingSeparators(lineVal);
+            }
+
             cell.setRawScore(lineVal);
 
             // tweaks for system-locale-formatted grade
@@ -1036,7 +1053,9 @@ public class ImportGradesHelper {
    * @return LinkedHashMap to retain order
    */
   private static Map<Integer, ImportedColumn> mapHeaderRow(
-      final String[] line, HeadingValidationReport headingReport) {
+      final String[] line,
+      HeadingValidationReport headingReport,
+      final boolean isWhitespaceGrouping) {
 
     // retain order
     final Map<Integer, ImportedColumn> mapping = new LinkedHashMap<>();
@@ -1052,7 +1071,9 @@ public class ImportGradesHelper {
         column = new ImportedColumn();
         column.setType(ImportedColumn.Type.USER_ID);
       } else {
-        column = parseHeaderToColumn(StringUtils.trimToNull(line[i]), headingReport);
+        column =
+            parseHeaderToColumn(
+                StringUtils.trimToNull(line[i]), headingReport, isWhitespaceGrouping);
       }
 
       // check for duplicates
@@ -1079,7 +1100,9 @@ public class ImportGradesHelper {
    * @return the mapped column or null if ignoring.
    */
   private static ImportedColumn parseHeaderToColumn(
-      final String headerValue, HeadingValidationReport headingReport) {
+      final String headerValue,
+      HeadingValidationReport headingReport,
+      final boolean isWhitespaceGrouping) {
 
     if (StringUtils.isBlank(headerValue)) {
       headingReport.incrementBlankHeaderTitleCount();
@@ -1110,13 +1133,20 @@ public class ImportGradesHelper {
       return column;
     }
 
-    m = ASSIGNMENT_PATTERN.matcher(headerValue);
+    // check for potential space-grouping separators
+    final Pattern assignmentPatternToUse =
+        isWhitespaceGrouping ? ASSIGNMENT_PATTERN_FR : ASSIGNMENT_PATTERN;
+    m = assignmentPatternToUse.matcher(headerValue);
     if (m.matches()) {
       column.setColumnTitle(StringUtils.trimToNull(m.group(1)));
       String points = m.group(3);
 
       // adjust points value to prevent saving errors
       // (format for system locale, round to 2 places, remove grouping separators)
+      if (isWhitespaceGrouping) {
+        // for languages that use whitespace (nbsp) separators, convert potentials from users
+        points = FormatHelper.fixWhitespaceGroupingSeparators(points);
+      }
       final String pointsForSystemLocale =
           FormatHelper.formatDoubleToDecimal(FormatHelper.validateDouble(points));
       if (StringUtils.isNotBlank(pointsForSystemLocale)) {
