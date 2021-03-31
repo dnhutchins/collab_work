@@ -38,6 +38,7 @@ import javax.faces.event.ActionListener;
 import javax.faces.model.SelectItem;
 import javax.servlet.http.HttpServletRequest;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.StringEscapeUtils;
 import org.apache.commons.math3.util.Precision;
 import org.sakaiproject.component.cover.ComponentManager;
 import org.sakaiproject.event.api.Event;
@@ -2040,9 +2041,11 @@ public class DeliveryActionListener implements ActionListener {
       ItemDataIfc item, ItemContentsBean bean, Map<Long, AnswerIfc> publishedAnswerHash) {
     // Only one text in FIB
     ItemTextIfc text = (ItemTextIfc) item.getItemTextArraySorted().toArray()[0];
+    String markers_pair =
+        StringEscapeUtils.unescapeHtml4(item.getItemMetaDataByLabel("MARKERS_PAIR"));
     List fibs = new ArrayList();
     String alltext = text.getText();
-    List texts = extractFIBFINTextArray(alltext);
+    List texts = extractFIBFINTextArray(alltext, markers_pair);
     int i = 0;
     Iterator iter = text.getAnswerArraySorted().iterator();
     while (iter.hasNext()) {
@@ -2097,15 +2100,16 @@ public class DeliveryActionListener implements ActionListener {
     bean.setFibArray(fibs);
   }
 
-  private static List extractFIBFINTextArray(String alltext) {
-    List texts = new ArrayList();
+  private static List extractFIBFINTextArray(String alltext, String markers_pair) {
+    ArrayList texts = new ArrayList();
+    String alltextTmp = alltext;
 
-    while (alltext.indexOf("{}") > -1) {
-      int alltextLeftIndex = alltext.indexOf("{}");
+    while (alltextTmp.indexOf(markers_pair) > -1) {
+      int alltextLeftIndex = alltextTmp.indexOf(markers_pair);
       // int alltextRightIndex = alltext.indexOf("}");
 
-      String tmp = alltext.substring(0, alltextLeftIndex);
-      alltext = alltext.substring(alltextLeftIndex + 2);
+      String tmp = alltextTmp.substring(0, alltextLeftIndex);
+      alltextTmp = alltextTmp.substring(alltextLeftIndex + 2);
       texts.add(tmp);
       // there are no more "{}", exit loop.
       // why do we this check? will it ever come to here?
@@ -2113,7 +2117,7 @@ public class DeliveryActionListener implements ActionListener {
         break;
       }
     }
-    texts.add(alltext);
+    texts.add(alltextTmp);
     return texts;
   }
 
@@ -2180,7 +2184,7 @@ public class DeliveryActionListener implements ActionListener {
     ItemTextIfc text = (ItemTextIfc) item.getItemTextArraySorted().toArray()[0];
     List fins = new ArrayList();
     String alltext = text.getText();
-    List texts = extractFIBFINTextArray(alltext);
+    List texts = extractFIBFINTextArray(alltext, "{}");
     int i = 0;
     Iterator iter = text.getAnswerArraySorted().iterator();
     while (iter.hasNext()) {
