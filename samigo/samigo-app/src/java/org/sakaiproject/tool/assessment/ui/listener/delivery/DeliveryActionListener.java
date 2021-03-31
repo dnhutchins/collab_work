@@ -2043,6 +2043,7 @@ public class DeliveryActionListener implements ActionListener {
     ItemTextIfc text = (ItemTextIfc) item.getItemTextArraySorted().toArray()[0];
     String markers_pair =
         StringEscapeUtils.unescapeHtml4(item.getItemMetaDataByLabel("MARKERS_PAIR"));
+    markers_pair = markers_pair == null ? "{}" : markers_pair;
     List fibs = new ArrayList();
     String alltext = text.getText();
     List texts = extractFIBFINTextArray(alltext, markers_pair);
