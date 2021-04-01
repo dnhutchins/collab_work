@@ -1326,6 +1326,20 @@ public class DeliveryBean implements Serializable {
         return results;
       }
 
+      // check expired or not with time elapse issue no: SAM-2225
+      TimedAssessmentGradingModel timedAG = null;
+      TimedAssessmentQueue queue = null;
+      if (adata != null) {
+        queue = TimedAssessmentQueue.getInstance();
+      }
+      if (queue != null) {
+        timedAG = (TimedAssessmentGradingModel) queue.get(adata.getAssessmentGradingId());
+      }
+      if (timedAG != null && Integer.parseInt(getTimeElapse()) >= timedAG.getTimeLimit()) {
+        submitForGradeFromTimer();
+        return "timeExpired";
+      }
+
       // check before proceed
       String nextAction = checkBeforeProceed();
       log.debug("***** next Action={}", nextAction);
