@@ -28,6 +28,7 @@ import javax.faces.context.FacesContext;
 import javax.faces.context.ResponseWriter;
 import javax.faces.render.Renderer;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.StringUtils;
 import org.sakaiproject.component.cover.ComponentManager;
 import org.sakaiproject.component.cover.ServerConfigurationService;
 import org.sakaiproject.tool.assessment.util.TextFormat;
@@ -172,6 +173,12 @@ public class RichTextEditArea extends Renderer {
       boolean columnsNotDefined,
       String mode)
       throws IOException {
+    String componentId =
+        StringUtils.isBlank(identity)
+            ? clientId
+            : clientId.contains(":")
+                ? clientId.substring(0, clientId.indexOf(":") + 1) + identity
+                : identity;
     // If no specific mode is set, it's delivery by default
     boolean disableWysiwyg = false;
     if (mode == null) {
@@ -217,9 +224,9 @@ public class RichTextEditArea extends Renderer {
       String show_editor = rb.getString("show_editor");
       writer.write(
           "<div class=\"toggle_link_container\"><a class=\"toggle_link\" id=\""
-              + clientId
+              + componentId
               + "_toggle\" href=\"javascript:show_editor('"
-              + clientId
+              + componentId
               + "', '"
               + samigoFrameId
               + "');\">"
@@ -229,18 +236,15 @@ public class RichTextEditArea extends Renderer {
       value = ComponentManager.get(FormattedText.class).escapeHtmlFormattedTextarea((String) value);
     }
 
+    String inputTextArea = "<textarea name='%s' id='%s' rows='%d' cols='%d' class='%s'>";
     writer.write(
-        "<textarea name=\""
-            + clientId
-            + "_textinput\" id=\""
-            + clientId
-            + "_textinput\" "
-            + getIdentityAttribute(identity)
-            + " rows=\""
-            + textBoxRows
-            + "\" cols=\""
-            + textBoxCols
-            + "\" class=\"simple_text_area\">");
+        String.format(
+            inputTextArea,
+            clientId + "_textinput",
+            componentId + "_textinput",
+            textBoxRows,
+            textBoxCols,
+            "simple_text_area"));
     writer.write((String) value);
     writer.write("</textarea>");
     if (!disableWysiwyg)
@@ -249,16 +253,16 @@ public class RichTextEditArea extends Renderer {
             "<input type=\"hidden\" name=\""
                 + clientId
                 + "_textinput_current_status\" id=\""
-                + clientId
+                + componentId
                 + "_textinput_current_status\" value=\"firsttime\">");
       } else if (hasToggle.equals("plain") && !valueHasRichText) {
         writer.write(
             "<input type=\"hidden\" name=\""
                 + clientId
                 + "_textinput_current_status\" id=\""
-                + clientId
+                + componentId
                 + "_textinput_current_status\" value=\"fckonly\" data-first=\""
-                + clientId
+                + componentId
                 + "\" data-second=\""
                 + samigoFrameId
                 + "\">");
@@ -267,7 +271,7 @@ public class RichTextEditArea extends Renderer {
             "<input type=\"hidden\" name=\""
                 + clientId
                 + "_textinput_current_status\" id=\""
-                + clientId
+                + componentId
                 + "_textinput_current_status\" value=\"fckonly\">");
       }
     // if toggling is off or the content is already rich, make the editor show up immediately if
@@ -275,7 +279,7 @@ public class RichTextEditArea extends Renderer {
     if (!shouldToggle && (!hasToggle.equals("plain") || valueHasRichText)) {
       writer.write(
           "<script type=\"text/javascript\" defer=\"1\">chef_setupformattedtextarea('"
-              + clientId
+              + componentId
               + "', false, '"
               + samigoFrameId
               + "');</script>");
@@ -316,16 +320,5 @@ public class RichTextEditArea extends Renderer {
     org.sakaiproject.jsf.component.RichTextEditArea comp =
         (org.sakaiproject.jsf.component.RichTextEditArea) component;
     comp.setSubmittedValue(finalValue);
-  }
-
-  private String getIdentityAttribute(String identity) {
-    if (identity != null) {
-      StringBuilder buf = new StringBuilder(" identity=\"");
-      buf.append(identity);
-      buf.append("\" ");
-      return buf.toString();
-    } else {
-      return " ";
-    }
   }
 }
