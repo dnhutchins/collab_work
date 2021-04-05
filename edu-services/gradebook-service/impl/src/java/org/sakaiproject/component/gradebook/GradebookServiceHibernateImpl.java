@@ -2397,7 +2397,15 @@ public class GradebookServiceHibernateImpl extends BaseHibernateManager
             gradeRecordsToUpdate.add(gradeRec);
 
             // Add a GradingEvent, which stores the actual input grade rather than the converted one
-            String gradeForLog = StringUtils.isNotBlank(newGrade) ? newGrade : "null";
+            String gradeForLog = "null";
+            if (StringUtils.isNotBlank(newGrade)) {
+              gradeForLog = newGrade;
+              if (gradebook.getGrade_type() == GradebookService.GRADE_TYPE_PERCENTAGE) {
+                gradeForLog += "%";
+              } else if (gradebook.getGrade_type() == GradebookService.GRADE_TYPE_POINTS) {
+                gradeForLog += " points";
+              }
+            }
             if (excuse) gradeForLog += " (excused)";
             final GradingEvent event =
                 new GradingEvent(assignment, graderId, studentId, gradeForLog);
@@ -2414,7 +2422,15 @@ public class GradebookServiceHibernateImpl extends BaseHibernateManager
             gradeRec.setExcludedFromGrade(excuse);
 
             // Add a GradingEvent, which stores the actual input grade rather than the converted one
-            String gradeForLog = StringUtils.isNotBlank(newGrade) ? newGrade : "null";
+            String gradeForLog = "null";
+            if (StringUtils.isNotBlank(newGrade)) {
+              gradeForLog = newGrade;
+              if (gradebook.getGrade_type() == GradebookService.GRADE_TYPE_PERCENTAGE) {
+                gradeForLog += "%";
+              } else if (gradebook.getGrade_type() == GradebookService.GRADE_TYPE_POINTS) {
+                gradeForLog += " points";
+              }
+            }
             if (excuse) gradeForLog += " (excused)";
             final GradingEvent event =
                 new GradingEvent(assignment, graderId, studentId, gradeForLog);
