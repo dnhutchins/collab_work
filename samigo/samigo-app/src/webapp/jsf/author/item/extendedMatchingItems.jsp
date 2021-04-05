@@ -216,7 +216,7 @@
 					</h:dataTable>
 
                     <h:outputLink id="addEmiAnswerOptionsLink" value="#" styleClass="iconAdd" rendered="#{author.isEditPendingAssessmentFlow}">
-						<h:outputLabel foraddEmiAnswerOptionsSelect value="#{authorMessages.add_more_options}" />
+						<h:outputLabel for="addEmiAnswerOptionsSelect" value="#{authorMessages.add_more_options}" />
 					</h:outputLink>
 					<h:selectOneMenu id="addEmiAnswerOptionsSelect" value="1" rendered="#{author.isEditPendingAssessmentFlow}">
 						<f:selectItem itemLabel="1" itemValue="1" />

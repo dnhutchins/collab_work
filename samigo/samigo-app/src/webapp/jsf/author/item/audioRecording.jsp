@@ -119,7 +119,7 @@
         <div class="col-md-8">
             <!-- WYSIWYG -->
             <h:panelGrid>
-                <samigo:wysiwyg identity="questionItemText_textinput" rows="140" value="#{itemauthor.currentItem.itemText}" hasToggle="no" mode="author">
+                <samigo:wysiwyg identity="questionItemText" rows="140" value="#{itemauthor.currentItem.itemText}" hasToggle="no" mode="author">
                     <f:validateLength maximum="60000"/>
                 </samigo:wysiwyg>
             </h:panelGrid>
