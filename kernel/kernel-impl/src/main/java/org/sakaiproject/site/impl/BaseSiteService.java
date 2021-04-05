@@ -815,9 +815,9 @@ public abstract class BaseSiteService implements SiteService, Observer {
     addLiveUpdateProperties(site);
 
     // Give the site advisors, if any, a chance to make last minute changes to the site
-    for (Iterator<SiteAdvisor> iter = siteAdvisors.iterator(); iter.hasNext(); ) {
+    for (SiteAdvisor siteAdvisor : siteAdvisors) {
       try {
-        iter.next().update(site);
+        siteAdvisor.update(site);
       } catch (Exception e) {
         log.error("Advisor error in doSave()", e);
       }

@@ -1041,6 +1041,7 @@ public class SiteManageApiServiceImpl implements SiteManageApiService {
 
     // this has to be done after the site is created because the site has to exist
     updateSiteRosters(id, site.getRosters());
+    this.siteService.save(newSakaiSite);
     newSakaiSite = rehydrateSite(id);
 
     // also has to be done after site is created because the LTI service commits the site
