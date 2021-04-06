@@ -424,7 +424,7 @@ public class ExportPanel extends BasePanel {
         assignments.forEach(
             assignment -> {
               final String assignmentPoints =
-                  FormatHelper.formatGradeForDisplay(assignment.getPoints().toString());
+                  FormatHelper.formatGradeForSaving(assignment.getPoints().toString());
               if (!isCustomExport || this.includeGradeItemScores) {
                 header.add(
                     assignment.getName()
@@ -531,7 +531,7 @@ public class ExportPanel extends BasePanel {
                             studentGradeInfo.getGrades().get(assignment.getId());
                         if (gradeInfo != null) {
                           if (!isCustomExport || this.includeGradeItemScores) {
-                            String grade = FormatHelper.formatGradeForDisplay(gradeInfo.getGrade());
+                            String grade = FormatHelper.formatGradeForSaving(gradeInfo.getGrade());
                             grade =
                                 StringUtils.removeEnd(
                                     grade, formattedText.getDecimalSeparator() + "0");
@@ -565,11 +565,11 @@ public class ExportPanel extends BasePanel {
 
               if (isCustomExport && this.includePoints) {
                 line.add(
-                    FormatHelper.formatGradeForDisplay(
+                    FormatHelper.formatGradeForSaving(
                         FormatHelper.formatDoubleToDecimal(courseGrade.getPointsEarned())));
               }
               if (isCustomExport && this.includeCalculatedGrade) {
-                line.add(FormatHelper.formatGradeForDisplay(calculatedGrade));
+                line.add(FormatHelper.formatGradeForSaving(calculatedGrade));
               }
               if (isCustomExport && this.includeStudentSchemas) {
                 line.add(StringUtils.join(studentSchemes, ", "));
