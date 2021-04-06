@@ -42,6 +42,7 @@ import org.sakaiproject.tool.assessment.services.assessment.EventLogService;
 import org.sakaiproject.tool.assessment.services.assessment.PublishedAssessmentService;
 import org.sakaiproject.tool.assessment.ui.model.delivery.TimedAssessmentGradingModel;
 import org.sakaiproject.user.cover.UserDirectoryService;
+import org.sakaiproject.util.api.FormattedText;
 import org.slf4j.MDC;
 
 /**
@@ -97,11 +98,33 @@ public class TimedAssessmentRunnable implements Runnable {
           // set all the properties right and persist status to DB
           GradingService service = new GradingService();
           AssessmentGradingData ag = service.load(String.valueOf(this.timedAGId), false);
+          PublishedAssessmentService publishedAssessmentService = new PublishedAssessmentService();
+          String siteId =
+              publishedAssessmentService.getPublishedAssessmentOwner(ag.getPublishedAssessmentId());
+          PublishedAssessmentFacade publishedAssessment =
+              publishedAssessmentService.getPublishedAssessment(
+                  ag.getPublishedAssessmentId().toString());
+
           EventLogService eventService = new EventLogService();
           EventLogFacade eventLogFacade = new EventLogFacade();
+          EventLogData eventLogData;
+          // There should already be data for this attempt in the db but there are edge cases
+          // where it could be missing
           List<EventLogData> eventLogDataList =
               eventService.getEventLogData(ag.getAssessmentGradingId());
-          EventLogData eventLogData = eventLogDataList.get(0);
+          if (eventLogDataList != null && !eventLogDataList.isEmpty()) {
+            eventLogData = eventLogDataList.get(0);
+          } else {
+            eventLogData = new EventLogData();
+            eventLogData.setAssessmentId(ag.getPublishedAssessmentId());
+            eventLogData.setProcessId(ag.getAssessmentGradingId());
+            eventLogData.setStartDate(null);
+            eventLogData.setTitle(
+                ComponentManager.get(FormattedText.class)
+                    .convertFormattedTextToPlaintext(publishedAssessment.getTitle()));
+            eventLogData.setUserEid(UserDirectoryService.getUserEid(ag.getAgentId()));
+            eventLogData.setSiteId(siteId);
+          }
 
           // Change user id for the Gradebook update (if required) and so the event is associated
           // with the correct userid
@@ -179,21 +202,12 @@ public class TimedAssessmentRunnable implements Runnable {
             }
             eventLogFacade.setData(eventLogData);
             eventService.saveOrUpdateEventLog(eventLogFacade);
-            PublishedAssessmentService publishedAssessmentService =
-                new PublishedAssessmentService();
-            String siteId =
-                publishedAssessmentService.getPublishedAssessmentOwner(
-                    ag.getPublishedAssessmentId());
 
             Map<String, Object> notiValues = new HashMap<>();
             notiValues.put("assessmentGradingID", ag.getAssessmentGradingId());
             notiValues.put("userID", ag.getAgentId());
             notiValues.put("submissionDate", submitDate.toString());
             notiValues.put("publishedAssessmentID", ag.getPublishedAssessmentId());
-
-            PublishedAssessmentFacade publishedAssessment =
-                publishedAssessmentService.getPublishedAssessment(
-                    ag.getPublishedAssessmentId().toString());
 
             String confirmationNumber =
                 ag.getAssessmentGradingId()

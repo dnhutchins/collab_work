@@ -224,7 +224,7 @@ public class ProfileConstants {
   public static final boolean SAKAI_PROP_PROFILE2_PROFILE_INTERESTS_ENABLED =
       true; // profile2.profile.interests.enabled
   public static final boolean SAKAI_PROP_PROFILE2_PROFILE_PRONUNCIATION_ENABLED =
-      false; // profile2.profile.name.pronunciation.enabled
+      true; // profile2.profile.name.pronunciation.enabled
   public static final boolean SAKAI_PROP_PROFILE2_OFFICIAL_IMAGE_ENABLED =
       false; // profile2.official.image.enabled
   public static final boolean SAKAI_PROP_PROFILE2_GRAVATAR_IMAGE_ENABLED =

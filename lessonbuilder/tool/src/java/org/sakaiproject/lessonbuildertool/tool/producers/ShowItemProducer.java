@@ -22,6 +22,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import javax.servlet.http.HttpServletRequest;
+import org.apache.commons.lang3.StringUtils;
 import org.sakaiproject.component.cover.ServerConfigurationService;
 import org.sakaiproject.lessonbuildertool.SimplePageItem;
 import org.sakaiproject.lessonbuildertool.model.SimplePageToolDao;
@@ -151,7 +152,12 @@ public class ShowItemProducer
     ToolConfiguration toolConfiguration = SiteService.findTool(toolSession.getPlacementId());
     SitePage sitePage = toolConfiguration.getContainingPage();
     String clearAttr = params.getClearAttr();
-    if (clearAttr != null && !clearAttr.equals("")) {
+    if (StringUtils.isBlank(clearAttr)) {
+      // TODO RSF is not populating viewParams correctly so we get it off the request
+      clearAttr = httpServletRequest.getParameter("clearAttr");
+      params.setClearAttr(clearAttr);
+    }
+    if (StringUtils.isNotBlank(clearAttr)) {
       // don't let users clear random attributes
       if (clearAttr.startsWith("LESSONBUILDER_RETURNURL")) {
         String toolUrl =
@@ -373,6 +379,7 @@ public class ShowItemProducer
           GeneralViewParameters view = new GeneralViewParameters(ShowPageProducer.VIEW_ID);
           view.setSendingPage(entry.pageId);
           view.setItemId(entry.pageItemId);
+          view.setClearAttr(clearAttr);
           // path defaults to null, which is next
           String currentToolTitle = simplePageBean.getPageTitle();
           String returnText =
@@ -405,6 +412,7 @@ public class ShowItemProducer
           ;
           view.setItemId(new Long(((GeneralViewParameters) params).getId()));
           view.setAddBefore(((GeneralViewParameters) params).getAddBefore());
+          view.setClearAttr(clearAttr);
           UIInternalLink.make(tofill, "return", ((GeneralViewParameters) params).getTitle(), view);
           UIOutput.make(
               tofill, "returnwarning", messageLocator.getMessage("simplepage.return.warning"));
@@ -512,6 +520,9 @@ public class ShowItemProducer
                 (lessonEntity == null) ? "dummy" : lessonEntity.editItemSettingsUrl(simplePageBean);
           else if ("SETTINGS".equals(source)) ;
           else source = (lessonEntity == null) ? "dummy" : lessonEntity.getUrl();
+
+          // Notify the Entity they are about to be launched from an item
+          lessonEntity.preShowItem(item);
       }
 
     UIComponent iframe =

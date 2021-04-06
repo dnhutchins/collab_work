@@ -467,6 +467,7 @@ public class AssignmentEntityProvider extends AbstractEntityProvider
   public class GraderUser {
 
     private String displayName;
+    private String sortName;
     private String id;
 
     public GraderUser(User sakaiUser) {
@@ -474,6 +475,7 @@ public class AssignmentEntityProvider extends AbstractEntityProvider
       super();
 
       this.displayName = sakaiUser.getDisplayName();
+      this.sortName = sakaiUser.getSortName();
       this.id = sakaiUser.getId();
     }
   }
@@ -522,7 +524,7 @@ public class AssignmentEntityProvider extends AbstractEntityProvider
         assignment
             .getSubmissions()
             .stream()
-            .map(as -> new SimpleSubmission(as, simpleAssignment.isAnonymousGrading()))
+            .map(as -> new SimpleSubmission(as, simpleAssignment))
             .collect(Collectors.toList());
 
     Map<String, Object> data = new HashMap<>();
@@ -755,10 +757,9 @@ public class AssignmentEntityProvider extends AbstractEntityProvider
 
     submission = assignmentToolUtils.gradeSubmission(submission, gradeOption, options, alerts);
 
-    boolean anonymousGrading = assignmentService.assignmentUsesAnonymousGrading(assignment);
-
     if (submission != null) {
-      return new ActionReturn(new SimpleSubmission(submission, anonymousGrading));
+      boolean anonymousGrading = assignmentService.assignmentUsesAnonymousGrading(assignment);
+      return new ActionReturn(new SimpleSubmission(submission, new SimpleAssignment(assignment)));
     } else {
       throw new EntityException(
           "Failed to set grade on " + submissionId,
@@ -1310,6 +1311,7 @@ public class AssignmentEntityProvider extends AbstractEntityProvider
 
     private String id;
     private String displayName;
+    private String sortName;
 
     public SimpleSubmitter(AssignmentSubmissionSubmitter ass, boolean anonymousGrading) {
 
@@ -1318,7 +1320,9 @@ public class AssignmentEntityProvider extends AbstractEntityProvider
       this.id = ass.getSubmitter();
       try {
         if (!anonymousGrading) {
-          this.displayName = userDirectoryService.getUser(this.id).getDisplayName();
+          User user = userDirectoryService.getUser(this.id);
+          this.displayName = user.getDisplayName();
+          this.sortName = user.getSortName();
         } else {
           this.displayName =
               ass.getSubmission().getId() + " " + rb.getString("grading.anonymous.title");
@@ -1349,13 +1353,15 @@ public class AssignmentEntityProvider extends AbstractEntityProvider
     private String groupId;
     private Set<String> feedbackAttachments;
     private Map<String, String> properties = new HashMap<>();
+    private Instant assignmentCloseTime;
 
-    public SimpleSubmission(AssignmentSubmission as, boolean anonymousGrading) {
+    public SimpleSubmission(AssignmentSubmission as, SimpleAssignment sa) {
 
       super();
 
       this.id = as.getId();
       this.gradableId = as.getAssignment().getId();
+      this.assignmentCloseTime = sa.getCloseTime();
       this.submitted = as.getSubmitted();
       if (this.submitted) {
         this.submittedText = as.getSubmittedText();
@@ -1368,7 +1374,7 @@ public class AssignmentEntityProvider extends AbstractEntityProvider
       this.submitters =
           as.getSubmitters()
               .stream()
-              .map(ass -> new SimpleSubmitter(ass, anonymousGrading))
+              .map(ass -> new SimpleSubmitter(ass, sa.isAnonymousGrading()))
               .collect(Collectors.toList());
       this.groupId = as.getGroupId();
       this.userSubmission = as.getUserSubmission();

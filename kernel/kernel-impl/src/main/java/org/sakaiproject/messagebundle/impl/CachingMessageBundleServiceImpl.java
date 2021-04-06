@@ -13,15 +13,16 @@
  */
 package org.sakaiproject.messagebundle.impl;
 
-import java.util.Collections;
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.ResourceBundle;
+import lombok.Setter;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.commons.lang3.StringUtils;
 import org.sakaiproject.memory.api.Cache;
 import org.sakaiproject.memory.api.MemoryService;
 import org.sakaiproject.messagebundle.api.MessageBundleProperty;
-import org.springframework.transaction.annotation.Transactional;
+import org.sakaiproject.messagebundle.api.MessageBundleService;
 
 /**
  * CachingMessageBundleServiceImpl
@@ -33,84 +34,145 @@ import org.springframework.transaction.annotation.Transactional;
  * @author Earle Nietzel Created on Aug 29, 2013
  */
 @Slf4j
-public class CachingMessageBundleServiceImpl extends MessageBundleServiceImpl {
+public class CachingMessageBundleServiceImpl implements MessageBundleService {
+
   private static String CACHE_NAME = "org.sakaiproject.messagebundle.cache.bundles";
 
-  private MemoryService memoryService;
-  private Cache<String, Map<String, String>> cache;
+  @Setter private MessageBundleService dbMessageBundleService;
+  @Setter private MemoryService memoryService;
 
-  public CachingMessageBundleServiceImpl() {
-    super();
-  }
+  private Cache<String, Map<String, String>> cache;
 
   public void init() {
     cache = memoryService.getCache(CACHE_NAME);
-    super.init();
   }
 
   public void destroy() {
-    super.destroy();
     cache.close();
     cache = null;
   }
 
   @Override
-  @Transactional(readOnly = true)
-  public Map<String, String> getBundle(String baseName, String moduleName, Locale loc) {
-    if (StringUtils.isBlank(baseName) || StringUtils.isBlank(moduleName) || loc == null) {
-      return Collections.emptyMap();
-    }
+  public Map<String, String> getBundle(String baseName, String moduleName, Locale locale) {
+    String key =
+        MessageBundleServiceImpl.getIndexKeyName(
+            baseName, moduleName, locale != null ? locale.toString() : null);
+    log.debug("Retrieve bundle from cache with key = {}", key);
 
-    Map<String, String> bundle = null;
-    String key = super.getIndexKeyName(baseName, moduleName, loc.toString());
-    if (log.isDebugEnabled()) {
-      log.debug("Retrieve bundle from cache with key=" + key);
-    }
-
-    bundle = cache.get(key);
+    Map<String, String> bundle = cache.get(key);
     if (bundle == null) {
-      // bundle not in cache or expired
-      bundle = super.getBundle(baseName, moduleName, loc);
+      // bundle not in cache or expired, never returns null
+      bundle = dbMessageBundleService.getBundle(baseName, moduleName, locale);
+      log.debug("Add bundle to cache with key = {}", key);
       cache.put(key, bundle);
-      if (log.isDebugEnabled()) {
-        log.debug("Add bundle to cache with key=" + key);
-      }
     }
 
     return bundle;
   }
 
   @Override
-  @Transactional
+  public boolean isEnabled() {
+    return dbMessageBundleService.isEnabled();
+  }
+
+  @Override
+  public List<MessageBundleProperty> search(
+      String search, String module, String baseName, String locale) {
+    return dbMessageBundleService.search(search, module, baseName, locale);
+  }
+
+  @Override
+  public MessageBundleProperty getMessageBundleProperty(long id) {
+    return dbMessageBundleService.getMessageBundleProperty(id);
+  }
+
+  @Override
   public void updateMessageBundleProperty(MessageBundleProperty mbp) {
-    String key = super.getIndexKeyName(mbp.getBaseName(), mbp.getModuleName(), mbp.getLocale());
-
-    super.updateMessageBundleProperty(mbp);
-
+    String key =
+        MessageBundleServiceImpl.getIndexKeyName(
+            mbp.getBaseName(), mbp.getModuleName(), mbp.getLocale());
+    dbMessageBundleService.updateMessageBundleProperty(mbp);
     cache.remove(key);
   }
 
   @Override
-  @Transactional
+  public List<MessageBundleProperty> getModifiedProperties(
+      int sortOrder, int sortField, int startingIndex, int pageSize) {
+    return dbMessageBundleService.getModifiedProperties(
+        sortOrder, sortField, startingIndex, pageSize);
+  }
+
+  @Override
+  public List<String> getLocales() {
+    return dbMessageBundleService.getLocales();
+  }
+
+  @Override
+  public int getModifiedPropertiesCount() {
+    return dbMessageBundleService.getModifiedPropertiesCount();
+  }
+
+  @Override
+  public int getAllPropertiesCount() {
+    return dbMessageBundleService.getAllPropertiesCount();
+  }
+
+  @Override
+  public List<MessageBundleProperty> getAllProperties(
+      String locale, String basename, String modulename) {
+    return dbMessageBundleService.getAllProperties(locale, basename, modulename);
+  }
+
+  @Override
+  public int revertAll(String locale) {
+    int count = dbMessageBundleService.revertAll(locale);
+    cache.clear();
+    return count;
+  }
+
+  @Override
+  public int importProperties(List<MessageBundleProperty> properties) {
+    return dbMessageBundleService.importProperties(properties);
+  }
+
+  @Override
+  public List<String> getAllModuleNames() {
+    return dbMessageBundleService.getAllModuleNames();
+  }
+
+  @Override
+  public List<String> getAllBaseNames() {
+    return dbMessageBundleService.getAllBaseNames();
+  }
+
+  @Override
   public void deleteMessageBundleProperty(MessageBundleProperty mbp) {
-    String key = super.getIndexKeyName(mbp.getBaseName(), mbp.getModuleName(), mbp.getLocale());
-
-    super.deleteMessageBundleProperty(mbp);
-
+    String key =
+        MessageBundleServiceImpl.getIndexKeyName(
+            mbp.getBaseName(), mbp.getModuleName(), mbp.getLocale());
+    dbMessageBundleService.deleteMessageBundleProperty(mbp);
     cache.remove(key);
   }
 
   @Override
-  @Transactional
   public void revert(MessageBundleProperty mbp) {
-    String key = super.getIndexKeyName(mbp.getBaseName(), mbp.getModuleName(), mbp.getLocale());
-
-    super.revert(mbp);
-
+    String key =
+        MessageBundleServiceImpl.getIndexKeyName(
+            mbp.getBaseName(), mbp.getModuleName(), mbp.getLocale());
+    dbMessageBundleService.revert(mbp);
     cache.remove(key);
   }
 
-  public void setMemoryService(MemoryService memoryService) {
-    this.memoryService = memoryService;
+  @Override
+  public int getSearchCount(String searchQuery, String module, String baseName, String locale) {
+    return dbMessageBundleService.getSearchCount(searchQuery, module, baseName, locale);
+  }
+
+  @Override
+  public void saveOrUpdate(
+      String baseName, String moduleName, ResourceBundle newBundle, Locale locale) {
+    // We avoid doing invalidation here as were unable to detect where bundles were already loaded
+    // specifically when calling new ResourceLoader()
+    dbMessageBundleService.saveOrUpdate(baseName, moduleName, newBundle, locale);
   }
 }

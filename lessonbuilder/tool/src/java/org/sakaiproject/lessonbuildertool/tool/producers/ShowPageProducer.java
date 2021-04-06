@@ -30,7 +30,6 @@
 package org.sakaiproject.lessonbuildertool.tool.producers;
 
 import java.io.IOException;
-import java.lang.reflect.Method;
 import java.net.HttpURLConnection;
 import java.net.ProtocolException;
 import java.net.URL;
@@ -66,12 +65,15 @@ import org.sakaiproject.authz.api.Member;
 import org.sakaiproject.authz.api.SecurityService;
 import org.sakaiproject.component.cover.ComponentManager;
 import org.sakaiproject.component.cover.ServerConfigurationService;
+import org.sakaiproject.content.api.ContentCollection;
 import org.sakaiproject.content.api.ContentHostingService;
 import org.sakaiproject.content.api.ContentResource;
 import org.sakaiproject.entity.api.ResourceProperties;
 import org.sakaiproject.event.api.UsageSession;
 import org.sakaiproject.event.cover.UsageSessionService;
 import org.sakaiproject.exception.IdUnusedException;
+import org.sakaiproject.exception.PermissionException;
+import org.sakaiproject.exception.TypeException;
 import org.sakaiproject.lessonbuildertool.ChecklistItemStatus;
 import org.sakaiproject.lessonbuildertool.ChecklistItemStatusImpl;
 import org.sakaiproject.lessonbuildertool.SimpleChecklistItem;
@@ -168,6 +170,7 @@ public class ShowPageProducer
   private AuthzGroupService authzGroupService;
   private SecurityService securityService;
   private SiteService siteService;
+  @Setter ContentHostingService contentHostingService;
   private FormatAwareDateInputEvolver dateevolver;
   @Setter private UserTimeService userTimeService;
   private HttpServletRequest httpServletRequest;
@@ -529,12 +532,17 @@ public class ShowPageProducer
 
     // clear session attribute if necessary, after calling Samigo
     String clearAttr = params.getClearAttr();
+    if (StringUtils.isBlank(clearAttr)) {
+      // TODO RSF is not populating viewParams correctly so we get it off the request
+      clearAttr = httpServletRequest.getParameter("clearAttr");
+    }
 
-    if (clearAttr != null && !clearAttr.equals("")) {
+    if (StringUtils.isNotBlank(clearAttr)) {
       Session session = SessionManager.getCurrentSession();
       // don't let users clear random attributes
       if (clearAttr.startsWith("LESSONBUILDER_RETURNURL")) {
         session.setAttribute(clearAttr, null);
+        params.setClearAttr(null);
       }
     }
 
@@ -1474,6 +1482,14 @@ public class ShowPageProducer
 
     for (SimplePageItem i : itemList) {
 
+      // If the content is MULTIMEDIA (type 7) and the sakaiId is populated, then this is
+      // a Sakai content reference. We can then check if it's available to the current user
+      if (i.getType() == SimplePageItem.MULTIMEDIA && StringUtils.isNotBlank(i.getSakaiId())) {
+        if (!contentHostingService.isAvailable(String.valueOf(i.getSakaiId()))) {
+          continue;
+        }
+      }
+
       // break is not a normal item. handle it first
       // this will work whether first item is break or not. Might be a section
       // break or a normal item
@@ -2204,15 +2220,15 @@ public class ShowPageProducer
 
           if (mmDisplayType == null && simplePageBean.isImageType(i)) {
             // a wide default for images would produce completely wrong effect
-            if (widthSt != null && !widthSt.equals("")) width = new Length(widthSt);
-          } else if (widthSt == null || widthSt.equals("")) {
+            if (StringUtils.isNotBlank(widthSt)) width = new Length(widthSt);
+          } else if (StringUtils.isBlank(widthSt)) {
             width = new Length(DEFAULT_WIDTH);
           } else {
             width = new Length(widthSt);
           }
 
           Length height = null;
-          if (i.getHeight() != null) {
+          if (StringUtils.isNotBlank(i.getHeight())) {
             height = new Length(i.getHeight());
           }
 
@@ -3731,9 +3747,19 @@ public class ShowPageProducer
             // get directory path from item's attribute
             String dataDirectory =
                 i.getAttribute("dataDirectory") != null ? i.getAttribute("dataDirectory") : "";
-            String[] folderPath = dataDirectory.split("/");
+            String collectionId = dataDirectory.replace("//", "/");
+            String[] folderPath = collectionId.split("/");
             String folderName = folderPath[folderPath.length - 1];
-            if (dataDirectory.endsWith("//")) {
+            try {
+              // collection name should always be preferred
+              ContentCollection collection = contentHostingService.getCollection(collectionId);
+              folderName =
+                  collection.getProperties().getProperty(ResourceProperties.PROP_DISPLAY_NAME);
+            } catch (PermissionException | IdUnusedException | TypeException e) {
+              log.debug("Could not discern folder name from collection {}", collectionId, e);
+            }
+            if (StringUtils.isBlank(folderName)) {
+              // if by chance it is still empty use the sites title
               folderName = simplePageBean.getCurrentSite().getTitle();
             }
             String html =
@@ -3840,6 +3866,11 @@ public class ShowPageProducer
           UIOutput.make(tableRow, "questionDiv");
 
           UIOutput.make(tableRow, "questionText", i.getAttribute("questionText"));
+          UIInput.make(
+              tableRow,
+              "raw-question-text",
+              "#{simplePageBean.questionText}",
+              i.getAttribute("questionText"));
 
           List<SimplePageQuestionAnswer> answers = new ArrayList<SimplePageQuestionAnswer>();
           if ("multipleChoice".equals(i.getAttribute("questionType"))) {
@@ -5183,30 +5214,19 @@ public class ShowPageProducer
 
       // add website.
       // Are we running a kernel with KNL-273?
-      Class contentHostingInterface = ContentHostingService.class;
-      try {
-        Method expandMethod =
-            contentHostingInterface.getMethod("expandZippedResource", new Class[] {String.class});
-
-        if (!this.getViewFlag(
-            localPropertyMap, globalPropertyMap, "lessonbuilder.hideAddWebsite")) {
-          UIOutput.make(tofill, "addwebsite-li");
-          createFilePickerToolBarLink(
-              ResourcePickerProducer.VIEW_ID,
-              tofill,
-              "add-website",
-              "simplepage.website",
-              false,
-              true,
-              currentPage,
-              "simplepage.website.tooltip");
-        }
-      } catch (NoSuchMethodException nsme) {
-        // A: No
-      } catch (Exception e) {
-        // A: Not sure
-        log.warn("SecurityException thrown by expandZippedResource method lookup", e);
+      if (!this.getViewFlag(localPropertyMap, globalPropertyMap, "lessonbuilder.hideAddWebsite")) {
+        UIOutput.make(tofill, "addwebsite-li");
+        createFilePickerToolBarLink(
+            ResourcePickerProducer.VIEW_ID,
+            tofill,
+            "add-website",
+            "simplepage.website",
+            false,
+            true,
+            currentPage,
+            "simplepage.website.tooltip");
       }
+
       // Adding 'Embed Announcements' component
       UIOutput.make(tofill, "announcements-li");
       UILink announcementsLink = UIInternalLink.makeURL(tofill, "announcements-link", "#");
@@ -6479,6 +6499,11 @@ public class ShowPageProducer
     UIInput.make(form, "commentsEditId", "#{simplePageBean.itemId}");
 
     UIBoundBoolean.make(form, "comments-anonymous", "#{simplePageBean.anonymous}");
+
+    UIOutput gradeBook = UIOutput.make(form, "gradeBookCommentsDiv");
+    if (simplePageBean.getCurrentTool(simplePageBean.GRADEBOOK_TOOL_ID) == null) {
+      gradeBook.decorate(new UIStyleDecorator("noDisplay"));
+    }
     UIBoundBoolean.make(form, "comments-graded", "#{simplePageBean.graded}");
     UIInput.make(form, "comments-max", "#{simplePageBean.maxPoints}");
 
@@ -6545,6 +6570,12 @@ public class ShowPageProducer
     UIBoundBoolean.make(form, "student-graded", "#{simplePageBean.graded}");
     UIInput.make(form, "student-max", "#{simplePageBean.maxPoints}");
 
+    UIOutput gradeBook = UIOutput.make(form, "gradeBookStudentsDiv");
+    UIOutput gradeBook2 = UIOutput.make(form, "gradeBookStudentCommentsDiv");
+    if (simplePageBean.getCurrentTool(simplePageBean.GRADEBOOK_TOOL_ID) == null) {
+      gradeBook.decorate(new UIStyleDecorator("noDisplay"));
+      gradeBook2.decorate(new UIStyleDecorator("noDisplay"));
+    }
     UIBoundBoolean.make(form, "student-comments-graded", "#{simplePageBean.sGraded}");
     UIInput.make(form, "student-comments-max", "#{simplePageBean.sMaxPoints}");
 
@@ -6606,6 +6637,10 @@ public class ShowPageProducer
     UIInput.make(form, "question-text-input", "#{simplePageBean.questionText}");
     UIInput.make(form, "question-answer-full-shortanswer", "#{simplePageBean.questionAnswer}");
 
+    UIOutput gradeBook = UIOutput.make(form, "gradeBookQuestionsDiv");
+    if (simplePageBean.getCurrentTool(simplePageBean.GRADEBOOK_TOOL_ID) == null) {
+      gradeBook.decorate(new UIStyleDecorator("noDisplay"));
+    }
     UIBoundBoolean.make(form, "question-graded", "#{simplePageBean.graded}");
     UIInput.make(form, "question-gradebook-title", "#{simplePageBean.gradebookTitle}");
     UIInput.make(form, "question-max", "#{simplePageBean.maxPoints}");

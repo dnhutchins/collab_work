@@ -60,7 +60,7 @@ public interface SakaiProxy {
   public static final Boolean DEFAULT_VIEW_CONNECTIONS = true;
   public static final Boolean DEFAULT_VIEW_USER_DISPLAY_ID = true;
   public static final Boolean DEFAULT_VIEW_USER_PROPERTIES = true;
-  public static final Boolean DEFAULT_VIEW_USER_NAME_PRONUNCIATION = false;
+  public static final Boolean DEFAULT_VIEW_USER_NAME_PRONUNCIATION = true;
   public static final Integer DEFAULT_ROSTER_STATE = 0;
 
   /**

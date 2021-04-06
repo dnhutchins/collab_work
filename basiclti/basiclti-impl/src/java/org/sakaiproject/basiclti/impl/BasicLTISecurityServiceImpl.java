@@ -27,11 +27,13 @@ import java.util.Set;
 import java.util.Stack;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
+import lombok.Setter;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.codec.binary.Base64;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.http.client.utils.URIBuilder;
-import org.sakaiproject.authz.cover.SecurityService;
+import org.json.simple.JSONObject;
+import org.sakaiproject.authz.api.SecurityService;
 import org.sakaiproject.basiclti.LocalEventTrackingService;
 import org.sakaiproject.basiclti.util.SakaiBLTIUtil;
 import org.sakaiproject.component.cover.ComponentManager;
@@ -39,13 +41,13 @@ import org.sakaiproject.component.cover.ServerConfigurationService;
 import org.sakaiproject.entity.api.Entity;
 import org.sakaiproject.entity.api.EntityAccessOverloadException;
 import org.sakaiproject.entity.api.EntityCopyrightException;
+import org.sakaiproject.entity.api.EntityManager;
 import org.sakaiproject.entity.api.EntityNotDefinedException;
 import org.sakaiproject.entity.api.EntityPermissionException;
 import org.sakaiproject.entity.api.EntityProducer;
 import org.sakaiproject.entity.api.HttpAccess;
 import org.sakaiproject.entity.api.Reference;
 import org.sakaiproject.entity.api.ResourceProperties;
-import org.sakaiproject.entity.cover.EntityManager;
 import org.sakaiproject.event.api.Event;
 import org.sakaiproject.event.api.NotificationService;
 import org.sakaiproject.exception.IdUnusedException;
@@ -55,14 +57,14 @@ import org.sakaiproject.lti.api.LTIExportService.ExportType;
 import org.sakaiproject.lti.api.LTIService;
 import org.sakaiproject.site.api.Site;
 import org.sakaiproject.site.api.SitePage;
+import org.sakaiproject.site.api.SiteService;
 import org.sakaiproject.site.api.ToolConfiguration;
-import org.sakaiproject.site.cover.SiteService;
 import org.sakaiproject.tool.api.Session;
-import org.sakaiproject.tool.cover.SessionManager;
-import org.sakaiproject.tool.cover.ToolManager;
-import org.sakaiproject.util.FormattedText;
+import org.sakaiproject.tool.api.SessionManager;
+import org.sakaiproject.tool.api.ToolManager;
 import org.sakaiproject.util.ResourceLoader;
 import org.sakaiproject.util.StringUtil;
+import org.sakaiproject.util.api.FormattedText;
 import org.w3c.dom.Document;
 import org.w3c.dom.Element;
 import org.w3c.dom.Node;
@@ -73,6 +75,13 @@ public class BasicLTISecurityServiceImpl implements EntityProducer {
   public static final String SERVICE_NAME = BasicLTISecurityServiceImpl.class.getName();
 
   private static ResourceLoader rb = new ResourceLoader("basicltisvc");
+
+  @Setter private FormattedText formattedText;
+  @Setter private SiteService siteService;
+  @Setter private ToolManager toolManager;
+  @Setter private SessionManager sessionManager;
+  @Setter private EntityManager entityManager;
+  @Setter private SecurityService securityService;
 
   public static final String MIME_TYPE_BLTI = "ims/basiclti";
   public static final String REFERENCE_ROOT = "/basiclti";
@@ -97,7 +106,7 @@ public class BasicLTISecurityServiceImpl implements EntityProducer {
   protected boolean checkSecurity(Reference ref) {
     String contextId = ref.getContext();
     try {
-      Site site = SiteService.getSiteVisit(contextId);
+      Site site = siteService.getSiteVisit(contextId);
       if (site != null) return true;
     } catch (IdUnusedException ex) {
       return false;
@@ -131,7 +140,7 @@ public class BasicLTISecurityServiceImpl implements EntityProducer {
     }
     try {
       // register as an entity producer
-      EntityManager.registerEntityProducer(this, REFERENCE_ROOT);
+      entityManager.registerEntityProducer(this, REFERENCE_ROOT);
     } catch (Throwable t) {
       log.warn("init(): {}", t.getMessage());
     }
@@ -153,7 +162,7 @@ public class BasicLTISecurityServiceImpl implements EntityProducer {
   }
 
   public boolean isSuperUser(String userId) {
-    return SecurityService.isSuperUser(userId);
+    return securityService.isSuperUser(userId);
   }
 
   /**
@@ -349,7 +358,7 @@ public class BasicLTISecurityServiceImpl implements EntityProducer {
         // decide on security
         if (!checkSecurity(ref)) {
           throw new EntityPermissionException(
-              SessionManager.getCurrentSessionUserId(), "basiclti", ref.getReference());
+              sessionManager.getCurrentSessionUserId(), "basiclti", ref.getReference());
         }
 
         String refId = ref.getId();
@@ -423,6 +432,30 @@ public class BasicLTISecurityServiceImpl implements EntityProducer {
             throw new EntityNotDefinedException("Could not load content item");
           }
 
+          // Check to see if we need launch protection
+          int protect = SakaiBLTIUtil.getInt(content.get(LTIService.LTI_PROTECT));
+          String launch_code_key = SakaiBLTIUtil.getLaunchCodeKey(content);
+          Session session = sessionManager.getCurrentSession();
+
+          // SAK-43709 - Prior to Sakai-21 there is no protect field in Content
+          // If there is no protect value, we fall back to the pre-21 description in JSON
+          if (protect < 0) {
+            String content_settings = (String) content.get(LTIService.LTI_SETTINGS);
+            JSONObject content_json =
+                org.tsugi.basiclti.BasicLTIUtil.parseJSONObject(content_settings);
+            protect = SakaiBLTIUtil.getInt(content_json.get(LTIService.LTI_PROTECT));
+          }
+
+          if (protect > 0) {
+            String launch_code = (String) session.getAttribute(launch_code_key);
+
+            // We don't remove the token until later because LTI 1.3 pass through this twice
+            if (launch_code == null || !SakaiBLTIUtil.checkLaunchCode(content, launch_code)) {
+              throw new EntityPermissionException(
+                  sessionManager.getCurrentSessionUserId(), "basiclti", ref.getReference());
+            }
+          }
+
           String siteId = (String) content.get(LTIService.LTI_SITE_ID);
           if (siteId == null || !siteId.equals(ref.getContext())) {
             throw new EntityNotDefinedException("Incorrect site");
@@ -447,7 +480,7 @@ public class BasicLTISecurityServiceImpl implements EntityProducer {
           if (tool != null) siteId = (String) tool.get(LTIService.LTI_SITE_ID);
           if (splashParm == null && splash != null && splash.trim().length() > 1) {
             // XSS Note: Administrator-created tools can put HTML in the splash.
-            if (siteId != null) splash = FormattedText.escapeHtml(splash, false);
+            if (siteId != null) splash = formattedText.escapeHtml(splash, false);
             doSplash(req, res, splash, rb);
             return;
           }
@@ -472,6 +505,9 @@ public class BasicLTISecurityServiceImpl implements EntityProducer {
           if (tool != null) handleLTI112(req, res, tool);
 
           retval = SakaiBLTIUtil.postLaunchHTML(content, tool, state, nonce, ltiService, rb);
+
+          // Once we are ready to do the actual launch, remove the assignments protection key
+          session.removeAttribute(launch_code_key); // You get one try
         } else if (refId.startsWith("export:") && refId.length() > 7) {
           final String[] tokens = refId.split(":");
           try {
@@ -511,7 +547,7 @@ public class BasicLTISecurityServiceImpl implements EntityProducer {
         } else {
           String splashParm = req.getParameter("splash");
           if (splashParm == null) {
-            ToolConfiguration placement = SiteService.findTool(refId);
+            ToolConfiguration placement = siteService.findTool(refId);
             Properties config = placement == null ? null : placement.getConfig();
 
             if (placement != null) {
@@ -526,7 +562,7 @@ public class BasicLTISecurityServiceImpl implements EntityProducer {
               if (splash == null
                   && send_session != null
                   && send_session.equals("true")
-                  && !SecurityService.isSuperUser()) {
+                  && !securityService.isSuperUser()) {
                 splash =
                     rb.getString(
                         "session.warning",
@@ -537,7 +573,7 @@ public class BasicLTISecurityServiceImpl implements EntityProducer {
                 splash =
                     SakaiBLTIUtil.toNull(
                         SakaiBLTIUtil.getCorrectProperty(config, "splash", placement));
-                if (splash != null) splash = FormattedText.escapeHtml(splash, false);
+                if (splash != null) splash = formattedText.escapeHtml(splash, false);
               }
 
               // XSS Note: Only the Administrator can set defaultsplash - so we allow HTML
@@ -572,7 +608,7 @@ public class BasicLTISecurityServiceImpl implements EntityProducer {
                   false,
                   NotificationService.NOTI_OPTIONAL);
           // SAK-24069 - Extend Sakai session lifetime on LTI tool launch
-          Session session = SessionManager.getCurrentSession();
+          Session session = sessionManager.getCurrentSession();
           if (session != null) {
             int seconds =
                 ServerConfigurationService.getInt(
@@ -636,7 +672,7 @@ public class BasicLTISecurityServiceImpl implements EntityProducer {
     org.w3c.dom.NodeList nodeList = root.getElementsByTagName("basicLTI");
 
     try {
-      Site site = SiteService.getSite(siteId);
+      Site site = siteService.getSite(siteId);
 
       for (int i = 0; i < nodeList.getLength(); i++) {
         BasicLTIArchiveBean basicLTI = new BasicLTIArchiveBean(nodeList.item(i));
@@ -649,7 +685,7 @@ public class BasicLTISecurityServiceImpl implements EntityProducer {
         sitePage.setTitleCustom(true);
 
         ToolConfiguration toolConfiguration = sitePage.addTool();
-        toolConfiguration.setTool(TOOL_REGISTRATION, ToolManager.getTool(TOOL_REGISTRATION));
+        toolConfiguration.setTool(TOOL_REGISTRATION, toolManager.getTool(TOOL_REGISTRATION));
         toolConfiguration.setTitle(basicLTI.getToolTitle());
 
         for (Object key : basicLTI.getSiteToolProperties().keySet()) {
@@ -658,7 +694,7 @@ public class BasicLTISecurityServiceImpl implements EntityProducer {
               .setProperty((String) key, (String) basicLTI.getSiteToolProperties().get(key));
         }
 
-        SiteService.save(site);
+        siteService.save(site);
       }
     } catch (Exception e) {
       log.warn("Failed to merge site: {}, error: {}", siteId, e);
@@ -679,7 +715,7 @@ public class BasicLTISecurityServiceImpl implements EntityProducer {
 
     int count = 0;
     try {
-      Site site = SiteService.getSite(siteId);
+      Site site = siteService.getSite(siteId);
       log.info("SITE: {} : {}", site.getId(), site.getTitle());
       Element basicLtiList =
           doc.createElement("org.sakaiproject.basiclti.service.BasicLTISecurityService");

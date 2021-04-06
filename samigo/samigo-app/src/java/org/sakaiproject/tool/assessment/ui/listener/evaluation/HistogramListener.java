@@ -89,9 +89,11 @@ import org.sakaiproject.util.ResourceLoader;
  */
 @Slf4j
 public class HistogramListener implements ActionListener, ValueChangeListener {
-  // private static BeanSort bs;
-  // private static ContextUtil cu;
-  // private static EvaluationListenerUtil util;
+  private static final ResourceLoader rb =
+      new ResourceLoader("org.sakaiproject.tool.assessment.bundle.EvaluationMessages");
+  private static final ResourceLoader rc =
+      new ResourceLoader("org.sakaiproject.tool.assessment.bundle.CommonMessages");
+
   private GradingService delegate;
 
   /**
@@ -196,10 +198,6 @@ public class HistogramListener implements ActionListener, ValueChangeListener {
               + AgentFacade.getAgentString());
     }
 
-    ResourceLoader rb =
-        new ResourceLoader("org.sakaiproject.tool.assessment.bundle.EvaluationMessages");
-    ResourceLoader rbEval =
-        new ResourceLoader("org.sakaiproject.tool.assessment.bundle.EvaluationMessages");
     String assessmentName = "";
 
     histogramScores.clearLowerQuartileStudents();
@@ -547,9 +545,9 @@ public class HistogramListener implements ActionListener, ValueChangeListener {
                 questionScores.setDiscrimination(Double.toString(discrimination));
               }
             } else {
-              questionScores.setPercentCorrectFromUpperQuartileStudents(rbEval.getString("na"));
-              questionScores.setPercentCorrectFromLowerQuartileStudents(rbEval.getString("na"));
-              questionScores.setDiscrimination(rbEval.getString("na"));
+              questionScores.setPercentCorrectFromUpperQuartileStudents(rb.getString("na"));
+              questionScores.setPercentCorrectFromLowerQuartileStudents(rb.getString("na"));
+              questionScores.setDiscrimination(rb.getString("na"));
             }
           }
 
@@ -954,8 +952,6 @@ public class HistogramListener implements ActionListener, ValueChangeListener {
       List scores,
       HistogramQuestionScoresBean qbean,
       List answers) {
-    ResourceLoader rb =
-        new ResourceLoader("org.sakaiproject.tool.assessment.bundle.EvaluationMessages");
 
     // Answers keyed by answer-id
     Map answersById = new HashMap();
@@ -1597,8 +1593,6 @@ public class HistogramListener implements ActionListener, ValueChangeListener {
 
   private void getTFMCScores(
       Map publishedAnswerHash, List scores, HistogramQuestionScoresBean qbean, List answers) {
-    ResourceLoader rb =
-        new ResourceLoader("org.sakaiproject.tool.assessment.bundle.EvaluationMessages");
     Map texts = new HashMap();
     Iterator iter = answers.iterator();
     Map results = new HashMap();
@@ -1732,11 +1726,6 @@ public class HistogramListener implements ActionListener, ValueChangeListener {
     final String INCORRECT = "Incorrect";
     final int COLUMN_MAX_HEIGHT = 100;
 
-    ResourceLoader rb =
-        new ResourceLoader("org.sakaiproject.tool.assessment.bundle.EvaluationMessages");
-    ResourceLoader rc =
-        new ResourceLoader("org.sakaiproject.tool.assessment.bundle.CommonMessages");
-
     // count incorrect and correct to support column height calculation
     Map<String, Integer> results = new HashMap<String, Integer>();
     results.put(CORRECT, Integer.valueOf(0));
@@ -1801,10 +1790,6 @@ public class HistogramListener implements ActionListener, ValueChangeListener {
       List scores,
       HistogramQuestionScoresBean qbean,
       List labels) {
-    ResourceLoader rb =
-        new ResourceLoader("org.sakaiproject.tool.assessment.bundle.EvaluationMessages");
-    ResourceLoader rc =
-        new ResourceLoader("org.sakaiproject.tool.assessment.bundle.CommonMessages");
     Map texts = new HashMap();
     Iterator iter = labels.iterator();
     Map results = new HashMap();
@@ -1932,8 +1917,6 @@ public class HistogramListener implements ActionListener, ValueChangeListener {
       List scores,
       HistogramQuestionScoresBean qbean,
       List labels) {
-    ResourceLoader rb =
-        new ResourceLoader("org.sakaiproject.tool.assessment.bundle.EvaluationMessages");
     Map texts = new HashMap();
     Iterator iter = labels.iterator();
     Map results = new HashMap();
@@ -2713,10 +2696,6 @@ public class HistogramListener implements ActionListener, ValueChangeListener {
   }
 
   private String getType(int typeId) {
-    ResourceLoader rb =
-        new ResourceLoader("org.sakaiproject.tool.assessment.bundle.EvaluationMessages");
-    ResourceLoader rc =
-        new ResourceLoader("org.sakaiproject.tool.assessment.bundle.CommonMessages");
     if (typeId == TypeIfc.MULTIPLE_CHOICE.intValue()) {
       return rc.getString("multiple_choice_sin");
     }
@@ -2805,9 +2784,6 @@ public class HistogramListener implements ActionListener, ValueChangeListener {
     if (detailedStatistics == null || detailedStatistics.size() == 0) {
       return spreadsheetRows;
     }
-
-    ResourceLoader rb =
-        new ResourceLoader("org.sakaiproject.tool.assessment.bundle.EvaluationMessages");
 
     List<Object> headerList = new ArrayList<Object>();
 

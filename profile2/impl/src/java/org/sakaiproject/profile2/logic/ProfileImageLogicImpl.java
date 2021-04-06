@@ -1131,7 +1131,7 @@ public class ProfileImageLogicImpl implements ProfileImageLogic {
               BufferedImage.TYPE_INT_ARGB);
 
       String displayName = sakaiProxy.getUserDisplayName(userUuid);
-      String[] names = displayName.split(" ");
+      String[] names = displayName.trim().split("\\s+");
       String initials = "";
       int fontSize;
       int profileInitialsSize =

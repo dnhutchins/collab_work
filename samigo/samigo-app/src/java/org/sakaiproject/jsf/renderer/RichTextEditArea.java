@@ -47,6 +47,8 @@ import org.sakaiproject.util.api.FormattedText;
  */
 @Slf4j
 public class RichTextEditArea extends Renderer {
+  private static final ResourceLoader rb =
+      new ResourceLoader("org.sakaiproject.tool.assessment.bundle.AuthorMessages");
 
   String editor = ServerConfigurationService.getString("wysiwyg.editor");
 
@@ -210,8 +212,6 @@ public class RichTextEditArea extends Renderer {
       textBoxCols = (new Integer(outCol).intValue() / 4);
     }
 
-    ResourceLoader rb =
-        new ResourceLoader("org.sakaiproject.tool.assessment.bundle.AuthorMessages");
     // fck's tool bar can get pretty big
     if (new Integer(outRow).intValue() < 300) {
       outRow = (new Integer(outRow).intValue() + 100) + "";

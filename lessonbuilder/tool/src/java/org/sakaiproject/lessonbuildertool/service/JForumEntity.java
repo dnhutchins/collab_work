@@ -764,4 +764,9 @@ public class JForumEntity implements LessonEntity, ForumInterface {
   public void setSimplePageBean(SimplePageBean simplePageBean) {
     this.simplePageBean = simplePageBean;
   }
+
+  @Override
+  public void preShowItem(SimplePageItem simplePageItem) {
+    // Not yet used
+  }
 }

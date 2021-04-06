@@ -48,7 +48,6 @@ import org.sakaiproject.tool.assessment.data.dao.grading.ItemGradingData;
 import org.sakaiproject.tool.assessment.data.dao.grading.MediaData;
 import org.sakaiproject.tool.assessment.services.GradingService;
 import org.sakaiproject.tool.assessment.services.assessment.PublishedAssessmentService;
-import org.sakaiproject.util.ResourceLoader;
 
 /**
  * Title: Samigo
@@ -63,9 +62,6 @@ import org.sakaiproject.util.ResourceLoader;
 public class UploadAudioMediaServlet extends HttpServlet {
   /** */
   private static final long serialVersionUID = 8389831837152012411L;
-
-  ResourceLoader rb =
-      new ResourceLoader("org.sakaiproject.tool.assessment.bundle.DeliveryMessages");
 
   public UploadAudioMediaServlet() {}
 

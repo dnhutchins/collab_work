@@ -5,13 +5,13 @@
   <parent>
     <groupId>org.sakaiproject</groupId>
     <artifactId>master</artifactId>
-    <version>20.1</version>
+    <version>20.2</version>
   </parent>
 
   <name>Kaltura LTI Tool</name>
   <groupId>org.sakaiproject.kaltura</groupId>
   <artifactId>kaltura</artifactId>
-  <version>20.1</version>
+  <version>20.2</version>
   <packaging>pom</packaging>
 
   <modules>

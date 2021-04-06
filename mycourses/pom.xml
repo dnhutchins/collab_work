@@ -17,7 +17,7 @@
 
     <!-- Sakai master pom is the parent -->
     <parent>
-	<version>20.1</version>
+	<version>20.2</version>
         <artifactId>master</artifactId>
         <groupId>org.sakaiproject</groupId>
         <relativePath>../master/pom.xml</relativePath>

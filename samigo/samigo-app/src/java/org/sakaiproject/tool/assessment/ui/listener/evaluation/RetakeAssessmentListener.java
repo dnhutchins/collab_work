@@ -25,6 +25,7 @@ import javax.faces.event.ActionListener;
 import org.sakaiproject.tool.assessment.data.dao.grading.StudentGradingSummaryData;
 import org.sakaiproject.tool.assessment.facade.AgentFacade;
 import org.sakaiproject.tool.assessment.services.GradingService;
+import org.sakaiproject.tool.assessment.ui.bean.author.AuthorBean;
 import org.sakaiproject.tool.assessment.ui.bean.evaluation.RetakeAssessmentBean;
 import org.sakaiproject.tool.assessment.ui.listener.util.ContextUtil;
 
@@ -43,6 +44,8 @@ public class RetakeAssessmentListener implements ActionListener {
   public void processAction(ActionEvent ae) throws AbortProcessingException {
     RetakeAssessmentBean retakeAssessment =
         (RetakeAssessmentBean) ContextUtil.lookupBean("retakeAssessment");
+    AuthorBean authorBean = (AuthorBean) ContextUtil.lookupBean("author");
+    authorBean.setOutcome("retakeConfirm");
     GradingService gradingService = new GradingService();
     StudentGradingSummaryData studentGradingSummaryData =
         (StudentGradingSummaryData)

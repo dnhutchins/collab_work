@@ -35,7 +35,7 @@ import org.sakaiproject.util.ResourceLoader;
 public class Export {
 
   /** Resource bundle */
-  private static transient ResourceLoader msgs =
+  private static final ResourceLoader msgs =
       new ResourceLoader("org.sakaiproject.umem.tool.bundle.Messages");
 
   /**

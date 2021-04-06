@@ -119,7 +119,6 @@ public class BaseGroup implements Group, Identifiable {
 
     if (exact) {
       m_id = bOther.m_id;
-      bOther.getRealmLocks().forEach(a -> setLockForReference(a[0], RealmLockMode.valueOf(a[1])));
     } else {
       m_id = siteService.idManager().createUuid();
     }
@@ -322,16 +321,16 @@ public class BaseGroup implements Group, Identifiable {
   public void addMember(String userId, String roleId, boolean active, boolean provided) {
     try {
       insertMember(userId, roleId, active, provided);
-    } catch (IllegalStateException ise) {
-      log.warn(ise.getMessage());
+    } catch (AuthzRealmLockException | IllegalStateException e) {
+      log.warn(e.toString());
     }
   }
 
   public void insertMember(String userId, String roleId, boolean active, boolean provided)
-      throws IllegalStateException {
+      throws AuthzRealmLockException, IllegalStateException {
     RealmLockMode lockMode = getRealmLock();
     if (RealmLockMode.ALL.equals(lockMode) || RealmLockMode.MODIFY.equals(lockMode)) {
-      throw new IllegalStateException(
+      throw new AuthzRealmLockException(
           "Can't add member " + userId + " with role " + roleId + " to a locked group");
     }
     m_azgChanged = true;

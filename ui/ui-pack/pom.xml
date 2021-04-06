@@ -4,7 +4,7 @@
   <parent>
     <artifactId>vueui</artifactId>
     <groupId>org.sakaiproject</groupId>
-    <version>20.1</version>
+    <version>20.2</version>
     <relativePath>../pom.xml</relativePath>
   </parent>
 
@@ -20,7 +20,7 @@
     <dependency>
         <groupId>org.sakaiproject</groupId>
         <artifactId>sakai-ui-job</artifactId>
-        <version>20.1</version>
+        <version>20.2</version>
     </dependency>
   </dependencies>
 

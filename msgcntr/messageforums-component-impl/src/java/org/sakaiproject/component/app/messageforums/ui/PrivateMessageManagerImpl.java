@@ -89,7 +89,6 @@ public class PrivateMessageManagerImpl extends HibernateDaoSupport
 
   private static final String MESSAGECENTER_BUNDLE =
       "org.sakaiproject.api.app.messagecenter.bundle.Messages";
-
   private AreaManager areaManager;
   private MessageForumsMessageManager messageManager;
   private MessageForumsForumManager forumManager;
@@ -103,7 +102,6 @@ public class PrivateMessageManagerImpl extends HibernateDaoSupport
   private SiteService siteService;
   private ToolManager toolManager;
   private UserDirectoryService userDirectoryService;
-
   private static final String MESSAGES_TITLE =
       "pvt_message_nav"; // Mensajes-->Messages/need to be modified to support internationalization
 
@@ -122,9 +120,11 @@ public class PrivateMessageManagerImpl extends HibernateDaoSupport
   private static final String EMAIL_FOOTER3 = "pvt_email_footer3";
   private static final String EMAIL_FOOTER4 = "pvt_email_footer4";
 
+  private ResourceLoader rb;
+
   public void init() {
     log.info("init()");
-    ;
+    rb = new ResourceLoader(MESSAGECENTER_BUNDLE);
   }
 
   public void setSecurityService(SecurityService securityService) {
@@ -1782,7 +1782,6 @@ public class PrivateMessageManagerImpl extends HibernateDaoSupport
   }
 
   private String getResourceBundleString(String key, Object[] replacementValues) {
-    final ResourceLoader rb = new ResourceLoader(MESSAGECENTER_BUNDLE);
     return rb.getFormattedMessage(key, replacementValues);
   }
 

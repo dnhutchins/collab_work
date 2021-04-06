@@ -49,7 +49,6 @@ import org.sakaiproject.user.api.Preferences;
 import org.sakaiproject.user.api.PreferencesEdit;
 import org.sakaiproject.user.api.PreferencesService;
 import org.sakaiproject.user.tool.UserPrefsTool;
-import org.sakaiproject.util.ResourceLoader;
 
 @Slf4j
 @Setter
@@ -60,8 +59,6 @@ public class UserPrefsEntityProvider extends AbstractEntityProvider
   private PreferencesService preferencesService;
   private SessionManager sessionManager;
   private RequestStorage requestStorage;
-  /** * Resource bundle messages */
-  ResourceLoader msgs = new ResourceLoader("user-tool-prefs");
 
   public String getEntityPrefix() {
     return PREFIX;

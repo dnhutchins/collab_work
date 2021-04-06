@@ -25,6 +25,7 @@ import java.util.Collection;
 import java.util.Date;
 import java.util.List;
 import java.util.Map;
+import org.sakaiproject.lessonbuildertool.SimplePageItem;
 import org.sakaiproject.lessonbuildertool.tool.beans.SimplePageBean;
 
 /**
@@ -197,4 +198,7 @@ public interface LessonEntity {
   public String getSiteId();
 
   public void setSimplePageBean(SimplePageBean simplePageBean);
+
+  // Let an entity know that it is about to be shown - optional
+  public void preShowItem(SimplePageItem simplePageItem);
 }

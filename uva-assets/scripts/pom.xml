@@ -4,7 +4,7 @@
    <parent>
       <groupId>edu.virginia.sakai</groupId>
       <artifactId>uva-base</artifactId>
-      <version>20.1</version>
+      <version>20.2</version>
       <relativePath>../pom.xml</relativePath>
    </parent>
    <name>UVA Scripts</name>

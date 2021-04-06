@@ -19,8 +19,8 @@ import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.net.URI;
+import org.apache.commons.io.IOUtils;
 import org.sakaiproject.content.api.FileSystemHandler;
-import org.springframework.util.FileCopyUtils;
 
 /**
  * The default implementation of FileSystemHandler, targeting local disk.
@@ -84,7 +84,7 @@ public class DefaultFileSystemHandler implements FileSystemHandler {
     }
 
     // write the file
-    return FileCopyUtils.copy(stream, new FileOutputStream(file));
+    return IOUtils.copyLarge(stream, new FileOutputStream(file));
   }
 
   @Override

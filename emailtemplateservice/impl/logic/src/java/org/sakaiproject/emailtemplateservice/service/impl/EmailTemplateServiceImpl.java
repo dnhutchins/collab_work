@@ -217,7 +217,7 @@ public class EmailTemplateServiceImpl implements EmailTemplateService {
       String key, String userReference, Map<String, String> replacementValues) {
     log.debug("getRenderedTemplateForUser(" + key + ", " + userReference);
     String userId = developerHelperService.getUserIdFromRef(userReference);
-    Locale loc = getUserLocale(userId);
+    Locale loc = preferencesService.getLocale(userId);
     return getRenderedTemplate(key, loc, replacementValues);
   }
 
@@ -271,17 +271,6 @@ public class EmailTemplateServiceImpl implements EmailTemplateService {
     log.info("updated template: " + template.getId());
   }
 
-  protected Locale getUserLocale(String userId) {
-    Locale loc = preferencesService.getLocale(userId);
-
-    // the user has no preference set - get the system default
-    if (loc == null) {
-      loc = Locale.getDefault();
-    }
-
-    return loc;
-  }
-
   protected String processText(String text, Map<String, String> values, String templateName) {
     return TextTemplateLogicUtils.processTextTemplate(text, values, templateName);
   }
@@ -330,7 +319,7 @@ public class EmailTemplateServiceImpl implements EmailTemplateService {
     for (int i = 0; i < userReferences.size(); i++) {
       String userReference = userReferences.get(i);
       String userId = developerHelperService.getUserIdFromRef(userReference);
-      Locale loc = getUserLocale(userId);
+      Locale loc = preferencesService.getLocale(userId);
       // have we found this locale?
       if (!foundLocales.contains(loc)) {
         // create a new EmailTemplateLocalUser

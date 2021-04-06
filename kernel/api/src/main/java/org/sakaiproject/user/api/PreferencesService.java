@@ -121,7 +121,7 @@ public interface PreferencesService extends EntityProducer {
   void remove(PreferencesEdit edit);
 
   /**
-   * Get user's preferred locale (or null if not set)
+   * Get user's preferred locale (or the default locale if not set)
    *
    * @param userId
    * @return

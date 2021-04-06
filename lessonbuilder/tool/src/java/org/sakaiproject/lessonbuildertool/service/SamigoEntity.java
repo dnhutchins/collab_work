@@ -889,4 +889,9 @@ public class SamigoEntity implements LessonEntity, QuizEntity {
   public String getSiteId() {
     return publishedAssessmentFacadeQueries.getPublishedAssessmentSiteId(Long.toString(id));
   }
+
+  @Override
+  public void preShowItem(SimplePageItem simplePageItem) {
+    // Not yet used
+  }
 }

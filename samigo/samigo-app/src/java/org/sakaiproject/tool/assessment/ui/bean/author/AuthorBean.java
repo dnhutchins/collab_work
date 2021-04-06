@@ -59,6 +59,8 @@ public class AuthorBean implements Serializable {
   /** Use serialVersionUID for interoperability. */
   private static final long serialVersionUID = 4216587136245498157L;
 
+  private static final ResourceLoader com =
+      new ResourceLoader("org.sakaiproject.tool.assessment.bundle.CommonMessages");
   private String assessTitle;
   private String assessmentTemplateId; // added by daisyf - 11/1/04
   private String assessmentTypeId;
@@ -673,8 +675,6 @@ public class AuthorBean implements Serializable {
     }
 
     pendingActionList1 = new ArrayList<SelectItem>();
-    ResourceLoader com =
-        new ResourceLoader("org.sakaiproject.tool.assessment.bundle.CommonMessages");
     AuthorizationBean authorizationBean =
         (AuthorizationBean) ContextUtil.lookupBean("authorization");
 
@@ -701,8 +701,6 @@ public class AuthorBean implements Serializable {
     }
 
     pendingActionList2 = new ArrayList<SelectItem>();
-    ResourceLoader com =
-        new ResourceLoader("org.sakaiproject.tool.assessment.bundle.CommonMessages");
     AuthorizationBean authorizationBean =
         (AuthorizationBean) ContextUtil.lookupBean("authorization");
 
@@ -776,8 +774,6 @@ public class AuthorBean implements Serializable {
       return publishedActionList;
     }
 
-    ResourceLoader com =
-        new ResourceLoader("org.sakaiproject.tool.assessment.bundle.CommonMessages");
     AuthorizationBean authorizationBean =
         (AuthorizationBean) ContextUtil.lookupBean("authorization");
 

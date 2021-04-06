@@ -103,6 +103,8 @@ public class ItemAuthorBean implements Serializable {
   /** Use serialVersionUID for interoperability. */
   private static final long serialVersionUID = 8266438770394956874L;
 
+  private static final ResourceLoader rb =
+      new ResourceLoader("org.sakaiproject.tool.assessment.bundle.AuthorMessages");
   private static final int MAX_DECIMAL_PLACES = 10;
   public static final String FROM_QUESTIONPOOL = "questionpool";
   public static final String FROM_ASSESSMENT = "assessment";
@@ -635,8 +637,6 @@ public class ItemAuthorBean implements Serializable {
   public List getSectionSelectList() {
     List list = new ArrayList();
 
-    ResourceLoader rb =
-        new ResourceLoader("org.sakaiproject.tool.assessment.bundle.AuthorMessages");
     AssessmentBean assessbean = (AssessmentBean) ContextUtil.lookupBean("assessmentBean");
     List<SectionContentsBean> sectionSet = assessbean.getSections();
     Iterator<SectionContentsBean> iter = sectionSet.iterator();
@@ -683,8 +683,6 @@ public class ItemAuthorBean implements Serializable {
 
   public List getSelectRelativeWidthList() {
     List<SelectItem> list = new ArrayList();
-    ResourceLoader rb =
-        new ResourceLoader("org.sakaiproject.tool.assessment.bundle.AuthorMessages");
 
     final String[] widthLists = {
       rb.getString("matrix_width_list_default"),
@@ -715,8 +713,6 @@ public class ItemAuthorBean implements Serializable {
   public Map getSectionList() {
     Map items = new Hashtable();
 
-    ResourceLoader rb =
-        new ResourceLoader("org.sakaiproject.tool.assessment.bundle.AuthorMessages");
     AssessmentBean assessbean = (AssessmentBean) ContextUtil.lookupBean("assessmentBean");
     List<SectionContentsBean> sectionSet = assessbean.getSections();
     Iterator<SectionContentsBean> iter = sectionSet.iterator();

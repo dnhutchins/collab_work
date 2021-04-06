@@ -66,8 +66,8 @@ import org.sakaiproject.tool.cover.SessionManager;
 import org.sakaiproject.tool.cover.ToolManager;
 import org.sakaiproject.user.api.User;
 import org.sakaiproject.user.cover.UserDirectoryService;
-import org.sakaiproject.util.FormattedText;
 import org.sakaiproject.util.ResourceLoader;
+import org.sakaiproject.util.api.FormattedText;
 import org.springframework.context.ApplicationContext;
 import org.springframework.web.context.support.WebApplicationContextUtils;
 import org.tsugi.basiclti.BasicLTIConstants;
@@ -789,7 +789,8 @@ public class ProviderServlet extends HttpServlet {
 
     // Site title is editable; cannot but null/empty after HTML stripping, and cannot exceed max
     // length
-    String context_title = FormattedText.stripHtmlFromText(context_title_orig, true, true);
+    String context_title =
+        ComponentManager.get(FormattedText.class).stripHtmlFromText(context_title_orig, true, true);
     SiteTitleValidationStatus status =
         SiteService.validateSiteTitle(context_title_orig, context_title);
 

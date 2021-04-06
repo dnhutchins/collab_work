@@ -26,6 +26,7 @@ import org.jmock.Mock;
 import org.jmock.cglib.MockObjectTestCase;
 import org.jmock.core.Invocation;
 import org.jmock.core.Stub;
+import org.sakaiproject.memory.mock.MemoryService;
 import org.sakaiproject.user.api.UserEdit;
 
 /** @author dmccallum@unicon.net */
@@ -72,6 +73,7 @@ public class JLDAPDirectoryProviderTest extends MockObjectTestCase {
     searchResults = (LDAPSearchResults) mockSearchResults.proxy();
     mockEntry = mock(LDAPEntry.class);
     entry = (LDAPEntry) mockEntry.proxy();
+    provider.setMemoryService(new MemoryService());
 
     mockConnManager.expects(once()).method("setConfig").with(same(provider));
     mockConnManager.expects(once()).method("init");

@@ -234,6 +234,7 @@ public class AssignmentServiceImpl
 
   private boolean allowSubmitByInstructor;
   private boolean exposeContentReviewErrorsToUI;
+  private boolean createGroupsOnImport;
 
   private static ResourceLoader rb = new ResourceLoader("assignment");
 
@@ -249,6 +250,8 @@ public class AssignmentServiceImpl
 
     exposeContentReviewErrorsToUI =
         serverConfigurationService.getBoolean("contentreview.expose.errors.to.ui", true);
+    createGroupsOnImport =
+        serverConfigurationService.getBoolean("assignment.create.groups.on.import", true);
 
     // register as an entity producer
     entityManager.registerEntityProducer(this, REFERENCE_ROOT);
@@ -512,6 +515,19 @@ public class AssignmentServiceImpl
   @Override
   public String getEntityUrl(Reference reference) {
     return getEntity(reference).getUrl();
+  }
+
+  @Override
+  public Optional<String> getEntityUrl(Reference ref, Entity.UrlType urlType) {
+
+    try {
+      Assignment a = getAssignment(ref);
+      return Optional.of(
+          this.getDeepLink(
+              a.getContext(), a.getId(), userDirectoryService.getCurrentUser().getId()));
+    } catch (Exception e) {
+      return Optional.empty();
+    }
   }
 
   @Override
@@ -4570,39 +4586,43 @@ public class AssignmentServiceImpl
           nAssignment.setScaleFactor(oAssignment.getScaleFactor());
           nAssignment.setReleaseGrades(oAssignment.getReleaseGrades());
 
-          // group assignment
-          if (oAssignment.getTypeOfAccess() == GROUP) {
-            nAssignment.setTypeOfAccess(GROUP);
-            Site oSite = siteService.getSite(oAssignment.getContext());
-            Site nSite = siteService.getSite(nAssignment.getContext());
+          if (!createGroupsOnImport) {
+            nAssignment.setTypeOfAccess(SITE);
+          } else {
+            // group assignment
+            if (oAssignment.getTypeOfAccess() == GROUP) {
+              nAssignment.setTypeOfAccess(GROUP);
+              Site oSite = siteService.getSite(oAssignment.getContext());
+              Site nSite = siteService.getSite(nAssignment.getContext());
 
-            boolean siteChanged = false;
-            Collection<Group> nGroups = nSite.getGroups();
-            for (String groupId : oAssignment.getGroups()) {
-              Group oGroup = oSite.getGroup(groupId);
-              Optional<Group> existingGroup =
-                  nGroups
-                      .stream()
-                      .filter(g -> StringUtils.equals(g.getTitle(), oGroup.getTitle()))
-                      .findAny();
-              Group nGroup;
-              if (existingGroup.isPresent()) {
-                // found a matching group
-                nGroup = existingGroup.get();
-              } else {
-                // create group
-                nGroup = nSite.addGroup();
-                nGroup.setTitle(oGroup.getTitle());
-                nGroup.setDescription(oGroup.getDescription());
-                nGroup
-                    .getProperties()
-                    .addProperty("group_prop_wsetup_created", Boolean.TRUE.toString());
-                siteChanged = true;
+              boolean siteChanged = false;
+              Collection<Group> nGroups = nSite.getGroups();
+              for (String groupId : oAssignment.getGroups()) {
+                Group oGroup = oSite.getGroup(groupId);
+                Optional<Group> existingGroup =
+                    nGroups
+                        .stream()
+                        .filter(g -> StringUtils.equals(g.getTitle(), oGroup.getTitle()))
+                        .findAny();
+                Group nGroup;
+                if (existingGroup.isPresent()) {
+                  // found a matching group
+                  nGroup = existingGroup.get();
+                } else {
+                  // create group
+                  nGroup = nSite.addGroup();
+                  nGroup.setTitle(oGroup.getTitle());
+                  nGroup.setDescription(oGroup.getDescription());
+                  nGroup
+                      .getProperties()
+                      .addProperty("group_prop_wsetup_created", Boolean.TRUE.toString());
+                  siteChanged = true;
+                }
+                nAssignment.getGroups().add(nGroup.getReference());
               }
-              nAssignment.getGroups().add(nGroup.getReference());
+              if (siteChanged) siteService.save(nSite);
+              nAssignment.setIsGroup(oAssignment.getIsGroup());
             }
-            if (siteChanged) siteService.save(nSite);
-            nAssignment.setIsGroup(oAssignment.getIsGroup());
           }
 
           // review service
@@ -4610,7 +4630,6 @@ public class AssignmentServiceImpl
 
           // attachments
           Set<String> oAttachments = oAssignment.getAttachments();
-          List<Reference> nAttachments = entityManager.newReferenceList();
           for (String oAttachment : oAttachments) {
             Reference oReference = entityManager.newReference(oAttachment);
             String oAttachmentId = oReference.getId();

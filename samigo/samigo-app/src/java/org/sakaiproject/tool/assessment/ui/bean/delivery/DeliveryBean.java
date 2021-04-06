@@ -29,6 +29,7 @@ import java.util.HashMap;
 import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.ResourceBundle;
 import java.util.Set;
@@ -103,7 +104,7 @@ import org.sakaiproject.tool.assessment.util.ExtendedTimeDeliveryService;
 import org.sakaiproject.tool.assessment.util.MimeTypesLocator;
 import org.sakaiproject.tool.cover.SessionManager;
 import org.sakaiproject.tool.cover.ToolManager;
-import org.sakaiproject.util.ResourceLoader;
+import org.sakaiproject.user.api.PreferencesService;
 import org.sakaiproject.util.api.FormattedText;
 
 /* For delivery: Delivery backing bean */
@@ -114,6 +115,7 @@ public class DeliveryBean implements Serializable {
 
   // SAM-2517
   private UserTimeService userTimeService = ComponentManager.get(UserTimeService.class);
+  private PreferencesService preferencesService = ComponentManager.get(PreferencesService.class);
 
   private static final String MATHJAX_SRC_PATH_SAKAI_PROP = "portal.mathjax.src.path";
   private static final String MATHJAX_SRC_PATH =
@@ -122,6 +124,8 @@ public class DeliveryBean implements Serializable {
   @Getter @Setter private String assessmentId;
   @Getter @Setter private String assessmentTitle;
   @Getter @Setter private boolean honorPledge;
+  private Locale locale;
+  @Getter private String localeString;
   @Getter @Setter private List markedForReview;
   @Getter @Setter private List blankItems;
   @Getter @Setter private List markedForReviewIdents;
@@ -221,9 +225,6 @@ public class DeliveryBean implements Serializable {
   private boolean lastSave;
   @Getter @Setter private int actualNumberRetake;
   @Getter @Setter private Map itemContentsMap;
-
-  @Getter @Setter private String minutesLeft;
-  @Getter @Setter private String secondsLeft;
 
   // For paging
   @Getter @Setter private int partIndex;
@@ -367,6 +368,8 @@ public class DeliveryBean implements Serializable {
   /** Creates a new DeliveryBean object. */
   public DeliveryBean() {
     deliveryAgent = new AgentFacade();
+    locale = preferencesService.getLocale(deliveryAgent.getAgentString());
+    localeString = PortalUtils.getLocaleString(locale);
   }
 
   public TimeZone getUserTimeZone() {
@@ -378,8 +381,7 @@ public class DeliveryBean implements Serializable {
       return "";
     }
 
-    return userTimeService.dateTimeFormat(
-        beginTime, new ResourceLoader().getLocale(), DateFormat.MEDIUM);
+    return userTimeService.dateTimeFormat(beginTime, locale, DateFormat.MEDIUM);
   }
 
   public String getCurrentTimeElapse() {
@@ -488,8 +490,7 @@ public class DeliveryBean implements Serializable {
       return "";
     }
 
-    return userTimeService.dateTimeFormat(
-        adjustedTimedAssesmentDueDate, new ResourceLoader().getLocale(), DateFormat.MEDIUM);
+    return userTimeService.dateTimeFormat(adjustedTimedAssesmentDueDate, locale, DateFormat.MEDIUM);
   }
 
   public Date getRetractDate() {
@@ -544,6 +545,9 @@ public class DeliveryBean implements Serializable {
         int submissionsRemaining = control.getSubmissionsAllowed().intValue() - totalSubmissions;
         setNumberRetake(
             gradingService.getNumberRetake(publishedAssessmentId, AgentFacade.getAgentString()));
+
+        // dont return a negative value in case of retakes
+        if (submissionsRemaining < 0) submissionsRemaining = 0;
         setSubmissionsRemaining(submissionsRemaining);
       }
     }
@@ -705,12 +709,7 @@ public class DeliveryBean implements Serializable {
                   moduleId, Phase.ASSESSMENT_FINISH, publishedAssessment, request);
           setSecureDeliveryHTMLFragment(
               secureDelivery.getHTMLFragment(
-                  moduleId,
-                  publishedAssessment,
-                  request,
-                  Phase.ASSESSMENT_FINISH,
-                  status,
-                  new ResourceLoader().getLocale()));
+                  moduleId, publishedAssessment, request, Phase.ASSESSMENT_FINISH, status, locale));
         }
       }
 
@@ -1114,7 +1113,8 @@ public class DeliveryBean implements Serializable {
       SubmitToGradingActionListener listener = new SubmitToGradingActionListener();
       TimedAssessmentQueue queue = TimedAssessmentQueue.getInstance();
       TimedAssessmentGradingModel timedAG = queue.get(adata.getAssessmentGradingId());
-      if (timedAG != null && Integer.parseInt(timeElapse) >= timedAG.getTimeLimit()) {
+      long effectiveTimeLimit = getEffectiveTimeLimit(timedAG);
+      if (timedAG != null && Integer.parseInt(timeElapse) >= effectiveTimeLimit) {
         // This is a final save after thread timer expiration
         // remove the buffers to speed up the submit.
         // setup the confirmation for AJAX request
@@ -1148,6 +1148,27 @@ public class DeliveryBean implements Serializable {
     l2.processAction(null);
     reload = false;
     return "takeAssessment";
+  }
+
+  /**
+   * For a timed assessment returns the smaller of these two: -The duration from the attempt's start
+   * time until the retract date -The time limit
+   *
+   * @param timedAG the TimedAssessmentGradingModel - accepts null if assessment isn't timed
+   * @return the duration in seconds, or 0 if a retract date / time limit is not set
+   */
+  private long getEffectiveTimeLimit(TimedAssessmentGradingModel timedAG) {
+    long startToRetract = 0;
+    if (adata != null) {
+      long attemptStart = adata.getAttemptDate().getTime();
+      Date retractDate = getRetractOrExtendedDate();
+      if (retractDate != null) {
+        long retractTime = retractDate.getTime();
+        startToRetract = (retractTime - attemptStart) / 1000;
+      }
+      return timedAG == null ? startToRetract : Math.min(startToRetract, timedAG.getTimeLimit());
+    }
+    return startToRetract;
   }
 
   public String previous() {
@@ -1285,12 +1306,7 @@ public class DeliveryBean implements Serializable {
                   moduleId, Phase.ASSESSMENT_START, publishedAssessment, request);
           setSecureDeliveryHTMLFragment(
               secureDelivery.getHTMLFragment(
-                  moduleId,
-                  publishedAssessment,
-                  request,
-                  Phase.ASSESSMENT_START,
-                  status,
-                  new ResourceLoader().getLocale()));
+                  moduleId, publishedAssessment, request, Phase.ASSESSMENT_START, status, locale));
           setBlockDelivery(PhaseStatus.FAILURE == status);
           if (PhaseStatus.SUCCESS == status) {
             results = "takeAssessment";
@@ -2014,7 +2030,35 @@ public class DeliveryBean implements Serializable {
       if (assessmentGrading != null && getAssessmentHasBeenSubmitted(assessmentGrading)) {
         return "assessmentHasBeenSubmitted";
       }
-      // If it is only retracted
+      // Assessment is retracted. If the attempt started at such a time that retraction time elapsed
+      // before the timer, we should lead the user to the submission confirmation screen.
+      // Otherwise, show them that the assessment is retracted.
+      if (adata != null) {
+        long attemptStart = adata.getAttemptDate().getTime();
+        Date retractDate = getRetractOrExtendedDate();
+        if (retractDate != null) {
+          long retractTime = retractDate.getTime();
+
+          TimedAssessmentQueue queue = TimedAssessmentQueue.getInstance();
+          TimedAssessmentGradingModel timedAG = queue.get(adata.getAssessmentGradingId());
+          // timedAG might no longer be in the queue; fall back to assessment access control as
+          // necessary
+          int timeLimit =
+              timedAG == null
+                  ? getPublishedAssessment().getAssessmentAccessControl().getTimeLimit()
+                  : timedAG.getTimeLimit();
+          // Convert to milliseconds; value is and remains 0 if no time limit is present
+          timeLimit *= 1000;
+
+          if (timeLimit != 0
+              && retractTime - attemptStart <= timeLimit
+              && attemptStart <= retractTime) {
+            // leads to js callback; saves user's response to the current question and sends them to
+            // "submitAssessment" face.
+            return "safeToProceed";
+          }
+        }
+      }
       return "isRetracted";
     }
 
@@ -2155,6 +2199,9 @@ public class DeliveryBean implements Serializable {
     int numberRetake =
         service.getNumberRetake(
             getPublishedAssessment().getPublishedAssessmentId(), AgentFacade.getAgentString());
+    int actualNumberRetake =
+        service.getActualNumberRetake(
+            publishedAssessment.getPublishedAssessmentId(), AgentFacade.getAgentString());
     boolean hasSubmissionLeft = false;
     int maxSubmissionsAllowed = 9999;
     if ((Boolean.FALSE)
@@ -2186,6 +2233,12 @@ public class DeliveryBean implements Serializable {
       setSubmissionsRemaining(updatedSubmissionsRemaining);
     }
 
+    log.debug(
+        "getHasSubmissionLeft: totalSubmissions={}, maxSubmissionsAllowed={}, actualNumberTakes={}, numberRetakeAllowed={}",
+        totalSubmissions,
+        maxSubmissionsAllowed,
+        actualNumberRetake,
+        numberRetake);
     if (totalSubmissions < maxSubmissionsAllowed + numberRetake) {
       hasSubmissionLeft = true;
     }
@@ -2213,7 +2266,7 @@ public class DeliveryBean implements Serializable {
     return hasSubmissionLeft;
   }
 
-  private boolean isAvailable() {
+  public boolean isAvailable() {
     boolean isAvailable = true;
     Date currentDate = new Date();
     Date startDate;
@@ -2268,8 +2321,16 @@ public class DeliveryBean implements Serializable {
   }
 
   public boolean isRetracted(boolean isSubmitForGrade) {
-    boolean isRetracted = true;
     Date currentDate = new Date();
+    Date retractDate = getRetractOrExtendedDate();
+    return retractDate != null && retractDate.before(currentDate);
+  }
+
+  /**
+   * Gets the retract date. Returns the retract date provided by the ExtendedTimeDeliveryService
+   * when applicable
+   */
+  public Date getRetractOrExtendedDate() {
     Date retractDate = null;
     boolean acceptLateSubmission =
         AssessmentAccessControlIfc.ACCEPT_LATE_SUBMISSION.equals(
@@ -2279,10 +2340,7 @@ public class DeliveryBean implements Serializable {
     } else if (acceptLateSubmission) {
       retractDate = publishedAssessment.getAssessmentAccessControl().getRetractDate();
     }
-    if (retractDate == null || retractDate.after(currentDate)) {
-      isRetracted = false;
-    }
-    return isRetracted;
+    return retractDate;
   }
 
   private boolean canAccess(boolean fromUrl) {
@@ -2466,8 +2524,7 @@ public class DeliveryBean implements Serializable {
       return "";
     }
 
-    return userTimeService.dateTimeFormat(
-        deadline, new ResourceLoader().getLocale(), DateFormat.MEDIUM);
+    return userTimeService.dateTimeFormat(deadline, locale, DateFormat.MEDIUM);
   }
 
   public void setDeadline() {
@@ -2751,16 +2808,13 @@ public class DeliveryBean implements Serializable {
     return ServerConfigurationService.getString("samigo.ajaxTimerMinReqScale", "5000");
   }
 
-  public void calculateMinutesAndSecondsLeft() {
-    int milliseconds = getAutoSaveRepeatMilliseconds();
-    if (milliseconds > 0) {
-      Date d = new Date(milliseconds);
-      this.setMinutesLeft(String.valueOf(d.getMinutes()));
-      this.setSecondsLeft(String.valueOf(d.getSeconds()));
-    }
-  }
-
   public String getCDNQuery() {
     return PortalUtils.getCDNQuery();
+  }
+
+  public String getPublishedURL() {
+    PublishedAssessmentSettingsBean pasBean =
+        (PublishedAssessmentSettingsBean) ContextUtil.lookupBean("publishedSettings");
+    return pasBean.generatePublishedURL(publishedAssessment);
   }
 }

@@ -82,6 +82,7 @@ import org.sakaiproject.rubrics.logic.RubricsConstants;
 import org.sakaiproject.rubrics.logic.RubricsService;
 import org.sakaiproject.section.api.SectionManager;
 import org.sakaiproject.section.api.coursemanagement.CourseSection;
+import org.sakaiproject.section.api.coursemanagement.EnrollmentRecord;
 import org.sakaiproject.section.api.facade.Role;
 import org.sakaiproject.service.gradebook.shared.AssessmentNotFoundException;
 import org.sakaiproject.service.gradebook.shared.Assignment;
@@ -1074,8 +1075,7 @@ public class GradebookNgBusinessService {
     HashMap<String, Boolean> map = new HashMap<String, Boolean>();
     for (Assignment assignment : assignments) {
       String externalAppName = assignment.getExternalAppName();
-      boolean externallyMaintained = assignment.isExternallyMaintained();
-      if (externallyMaintained && externalAppName != null) {
+      if (assignment.isExternallyMaintained()) {
         boolean hasAssociatedRubric =
             StringUtils.equals(
                     externalAppName,
@@ -1223,11 +1223,12 @@ public class GradebookNgBusinessService {
         "buildGradeMatrixForImportExport", "putCourseGradesInMatrix", stopwatch.getTime());
 
     // ------------- Assignments -------------
-    // putAssignmentsInMatrixForExport(
     putAssignmentsAndCategoryItemsInMatrix(
         matrix, gbStudents, studentUUIDs, assignments, gradebook, currentUserUuid, role, settings);
     stopwatch.timeWithContext(
-        "buildGradeMatrixForImportExport", "putAssignmentsInMatrix", stopwatch.getTime());
+        "buildGradeMatrixForImportExport",
+        "putAssignmentsAndCategoryItemsInMatrix",
+        stopwatch.getTime());
 
     // ------------- Sorting -------------
     List<GbStudentGradeInfo> items = sortGradeMatrix(matrix, settings);
@@ -1240,6 +1241,22 @@ public class GradebookNgBusinessService {
   private Map<String, List<String>> getUserSections(String siteId) {
 
     final Map<String, List<String>> userSections = new HashMap<>();
+
+    // First off, add the locally authored sections, ie: the sections internal to Sakai.
+
+    for (CourseSection cs : sectionManager.getSections(siteId)) {
+      for (EnrollmentRecord er : sectionManager.getSectionEnrollments(cs.getUuid())) {
+        String userId = er.getUser().getUserUid();
+        List<String> sections = userSections.get(userId);
+        if (sections == null) {
+          userSections.put(userId, new ArrayList<>(Arrays.asList(cs.getTitle())));
+        } else {
+          sections.add(cs.getTitle());
+        }
+      }
+    }
+
+    // Now add the sections coming in from external providers, ie: course management
 
     String[] sectionIds = null;
 
@@ -1344,7 +1361,7 @@ public class GradebookNgBusinessService {
     for (User u : users) {
       gbUsers.add(
           new GbUser(u, getStudentNumber(u, site))
-              .setSections(userSections.getOrDefault(u.getEid(), Collections.emptyList())));
+              .setSections(userSections.getOrDefault(u.getId(), Collections.emptyList())));
     }
 
     return gbUsers;
@@ -2426,31 +2443,23 @@ public class GradebookNgBusinessService {
    * @param assignment
    * @return
    */
-  public boolean updateAssignment(final Assignment assignment) {
+  public void updateAssignment(final Assignment assignment) {
     final String siteId = getCurrentSiteId();
     final Gradebook gradebook = getGradebook(siteId);
 
     // need the original name as the service needs that as the key...
     final Assignment original = this.getAssignment(assignment.getId());
 
-    try {
-      this.gradebookService.updateAssignment(gradebook.getUid(), original.getId(), assignment);
+    this.gradebookService.updateAssignment(gradebook.getUid(), original.getId(), assignment);
 
-      EventHelper.postUpdateAssignmentEvent(gradebook, assignment, getUserRoleOrNone());
+    EventHelper.postUpdateAssignmentEvent(gradebook, assignment, getUserRoleOrNone());
 
-      if (original.getCategoryId() != null
-          && assignment.getCategoryId() != null
-          && original.getCategoryId().longValue() != assignment.getCategoryId().longValue()) {
-        updateAssignmentCategorizedOrder(
-            gradebook.getUid(), assignment.getCategoryId(), assignment.getId(), Integer.MAX_VALUE);
-      }
-
-      return true;
-    } catch (final Exception e) {
-      log.error("An error occurred updating the assignment", e);
+    if (original.getCategoryId() != null
+        && assignment.getCategoryId() != null
+        && original.getCategoryId().longValue() != assignment.getCategoryId().longValue()) {
+      updateAssignmentCategorizedOrder(
+          gradebook.getUid(), assignment.getCategoryId(), assignment.getId(), Integer.MAX_VALUE);
     }
-
-    return false;
   }
 
   /**

@@ -788,11 +788,11 @@ public class TemplateBean implements Serializable {
 
   public Date getModifiedDate() {
 
-    DateFormat dateFm = new SimpleDateFormat("yyyy-MM-dd hh:ss:mm.SSS");
+    DateFormat dateFm = new SimpleDateFormat("yyyy-MM-dd hh:mm:ss.SSS");
     try {
       modifiedDate = dateFm.parse(getLastModified());
     } catch (ParseException e) {
-      log.error(e.getMessage(), e);
+      log.error("Could not parse modified date", e);
     }
     return modifiedDate;
   }

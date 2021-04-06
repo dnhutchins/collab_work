@@ -63,7 +63,6 @@ import org.sakaiproject.section.api.coursemanagement.User;
 import org.sakaiproject.section.api.facade.Role;
 import org.sakaiproject.service.gradebook.shared.AssessmentNotFoundException;
 import org.sakaiproject.service.gradebook.shared.Assignment;
-import org.sakaiproject.service.gradebook.shared.AssignmentHasIllegalPointsException;
 import org.sakaiproject.service.gradebook.shared.CategoryDefinition;
 import org.sakaiproject.service.gradebook.shared.CategoryScoreData;
 import org.sakaiproject.service.gradebook.shared.CommentDefinition;
@@ -764,11 +763,8 @@ public class GradebookServiceHibernateImpl extends BaseHibernateManager
       throw new GradebookSecurityException();
     }
 
-    // Ensure that points is > zero.
-    final Double points = assignmentDefinition.getPoints();
-    if ((points == null) || (points <= 0)) {
-      throw new AssignmentHasIllegalPointsException("Points must be > 0");
-    }
+    final String validatedName =
+        GradebookHelper.validateAssignmentNameAndPoints(assignmentDefinition);
 
     final Gradebook gradebook = getGradebook(gradebookUid);
 
@@ -777,8 +773,8 @@ public class GradebookServiceHibernateImpl extends BaseHibernateManager
       return createAssignmentForCategory(
           gradebook.getId(),
           assignmentDefinition.getCategoryId(),
-          assignmentDefinition.getName(),
-          points,
+          validatedName,
+          assignmentDefinition.getPoints(),
           assignmentDefinition.getDueDate(),
           !assignmentDefinition.isCounted(),
           assignmentDefinition.isReleased(),
@@ -788,8 +784,8 @@ public class GradebookServiceHibernateImpl extends BaseHibernateManager
 
     return createAssignment(
         gradebook.getId(),
-        assignmentDefinition.getName(),
-        points,
+        validatedName,
+        assignmentDefinition.getPoints(),
         assignmentDefinition.getDueDate(),
         !assignmentDefinition.isCounted(),
         assignmentDefinition.isReleased(),
@@ -812,14 +808,8 @@ public class GradebookServiceHibernateImpl extends BaseHibernateManager
       throw new GradebookSecurityException();
     }
 
-    // validate the name
-    final String validatedName = StringUtils.trimToNull(assignmentDefinition.getName());
-    if (validatedName == null) {
-      throw new ConflictingAssignmentNameException("You cannot save an assignment without a name");
-    }
-
-    // name cannot contain these chars as they are reserved for special columns in import/export
-    GradebookHelper.validateGradeItemName(validatedName);
+    final String validatedName =
+        GradebookHelper.validateAssignmentNameAndPoints(assignmentDefinition);
 
     final Gradebook gradebook = this.getGradebook(gradebookUid);
 

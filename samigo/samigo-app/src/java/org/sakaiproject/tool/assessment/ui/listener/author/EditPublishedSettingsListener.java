@@ -60,12 +60,19 @@ public class EditPublishedSettingsListener implements ActionListener {
     AuthorBean author = (AuthorBean) ContextUtil.lookupBean("author");
 
     // #1a - load the assessment
-    String assessmentId =
-        (String)
-            FacesContext.getCurrentInstance()
-                .getExternalContext()
-                .getRequestParameterMap()
-                .get("publishedId");
+    String assessmentId;
+    boolean fromRetakeConfirm = "retakeConfirm".equals(author.getOutcome());
+    if (fromRetakeConfirm) {
+      assessmentId =
+          (String)
+              context
+                  .getExternalContext()
+                  .getRequestParameterMap()
+                  .get("retractAssessmentForm:publishedId");
+    } else {
+      assessmentId =
+          (String) context.getExternalContext().getRequestParameterMap().get("publishedId");
+    }
     PublishedAssessmentService assessmentService = new PublishedAssessmentService();
     PublishedAssessmentFacade assessment =
         assessmentService.getSettingsOfPublishedAssessment(assessmentId);
@@ -134,7 +141,7 @@ public class EditPublishedSettingsListener implements ActionListener {
     AssessmentBean assessmentBean = (AssessmentBean) ContextUtil.lookupBean("assessmentBean");
     assessmentBean.setAssessmentId(assessmentId);
 
-    if (ae == null) {
+    if (ae == null || fromRetakeConfirm) {
       // From authorIndex
       author.setFromPage("author");
     } else {

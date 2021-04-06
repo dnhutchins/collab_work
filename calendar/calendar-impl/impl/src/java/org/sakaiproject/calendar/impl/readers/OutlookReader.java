@@ -37,7 +37,7 @@ import org.sakaiproject.util.ResourceLoader;
 
 /** This class parses a comma (or other separator other than a double-quote) delimited file. */
 public class OutlookReader extends CSVReader {
-  private static ResourceLoader rb = new ResourceLoader("calendar");
+  private static final ResourceLoader rb = new ResourceLoader("calendar");
 
   private Map<String, String> defaultHeaderMap = getDefaultColumnMap();
 

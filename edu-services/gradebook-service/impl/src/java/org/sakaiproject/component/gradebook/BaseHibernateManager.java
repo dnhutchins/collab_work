@@ -391,14 +391,9 @@ public abstract class BaseHibernateManager extends HibernateDaoSupport {
       final Boolean isExtraCredit,
       final Integer sortOrder,
       final Integer categorizedSortOrder) {
-    final String validatedName = StringUtils.trimToNull(name);
-    if (validatedName == null) {
-      throw new ConflictingAssignmentNameException("You cannot save an assignment without a name");
-    }
-
     // name cannot contain these special chars as they are reserved for special columns in
     // import/export
-    GradebookHelper.validateGradeItemName(validatedName);
+    final String validatedName = GradebookHelper.validateGradeItemName(name);
 
     final GradebookAssignment asn = new GradebookAssignment();
     asn.setName(validatedName);

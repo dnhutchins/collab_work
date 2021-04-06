@@ -70,6 +70,8 @@ public class SectionBean implements Serializable {
   /** Use serialVersionUID for interoperability. */
   private static final long serialVersionUID = 4216587136245498157L;
 
+  private static final ResourceLoader rb =
+      new ResourceLoader("org.sakaiproject.tool.assessment.bundle.AuthorMessages");
   private String assessmentTitle;
   private String assessmentId;
   private String showMetadata;
@@ -230,9 +232,6 @@ public class SectionBean implements Serializable {
 
     List<SelectItem> list = new ArrayList<SelectItem>();
     // cannot disable only one radio button in a list, so am generating the list again
-
-    ResourceLoader rb =
-        new ResourceLoader("org.sakaiproject.tool.assessment.bundle.AuthorMessages");
 
     SelectItem selection = new SelectItem();
     selection.setLabel(rb.getString("type_onebyone"));
@@ -411,8 +410,6 @@ public class SectionBean implements Serializable {
   }
 
   private String formatPoolDisplayName(String poolName, int poolCount) {
-    ResourceLoader rb =
-        new ResourceLoader("org.sakaiproject.tool.assessment.bundle.AuthorMessages");
     String qs = (poolCount == 1) ? rb.getString("q") : rb.getString("qs");
     return ComponentManager.get(FormattedText.class).convertFormattedTextToPlaintext(poolName)
         + " ("
@@ -423,8 +420,6 @@ public class SectionBean implements Serializable {
   }
 
   public String getRandomDrawMsg() {
-    ResourceLoader rb =
-        new ResourceLoader("org.sakaiproject.tool.assessment.bundle.AuthorMessages");
     String msg = rb.getString("random_draw_from_que");
 
     if (hideRandom) {
@@ -816,9 +811,6 @@ public class SectionBean implements Serializable {
   public List getRandomizationTypeList() {
 
     List list = new ArrayList();
-
-    ResourceLoader rb =
-        new ResourceLoader("org.sakaiproject.tool.assessment.bundle.AuthorMessages");
 
     SelectItem selection = new SelectItem();
     selection.setLabel(rb.getString("randomized_per_submission"));

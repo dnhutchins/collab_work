@@ -90,6 +90,7 @@ public class QuestionScoreListener implements ActionListener, ValueChangeListene
 
   private static final String MSG_BUNDLE =
       "org.sakaiproject.tool.assessment.bundle.EvaluationMessages";
+  private static final ResourceLoader rb = new ResourceLoader(MSG_BUNDLE);
   private static final String noAnswer = ContextUtil.getLocalizedString(MSG_BUNDLE, "no_answer");
   private static final String noneOfTheAbove =
       ContextUtil.getLocalizedString(MSG_BUNDLE, "none_above");
@@ -306,7 +307,6 @@ public class QuestionScoreListener implements ActionListener, ValueChangeListene
       Map<Long, ArrayList<ItemGradingData>> map =
           getItemScores(Long.valueOf(publishedId), Long.valueOf(itemId), which, isValueChange);
       log.debug("questionScores(): map .size = " + map.size());
-      ResourceLoader rb = null;
       ArrayList<ItemGradingData> allscores = new ArrayList<>();
       for (ArrayList<ItemGradingData> thisItem : map.values()) {
         allscores.addAll(thisItem);
@@ -604,9 +604,6 @@ public class QuestionScoreListener implements ActionListener, ValueChangeListene
           }
 
           if ("4".equals(bean.getTypeId())) {
-            if (rb == null) {
-              rb = new ResourceLoader(MSG_BUNDLE);
-            }
             if ("true".equals(answerText)) {
               answerText = rb.getString("true_msg");
             } else if ("false".equals(answerText)) {

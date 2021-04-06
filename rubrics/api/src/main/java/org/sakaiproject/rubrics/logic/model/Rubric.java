@@ -45,12 +45,15 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import lombok.ToString;
+import org.hibernate.annotations.Cache;
+import org.hibernate.annotations.CacheConcurrencyStrategy;
 import org.sakaiproject.rubrics.logic.RubricsConstants;
 import org.sakaiproject.rubrics.logic.listener.MetadataListener;
 import org.springframework.data.rest.core.annotation.RestResource;
 
 @AllArgsConstructor
 @Data
+@Cache(usage = CacheConcurrencyStrategy.NONSTRICT_READ_WRITE)
 @Entity
 @EntityListeners(MetadataListener.class)
 @JsonPropertyOrder({"id", "title", "description", "metadata"})

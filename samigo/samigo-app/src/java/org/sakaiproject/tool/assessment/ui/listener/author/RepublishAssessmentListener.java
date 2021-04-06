@@ -59,7 +59,7 @@ public class RepublishAssessmentListener implements ActionListener {
 
   private CalendarServiceHelper calendarService =
       IntegrationContextFactory.getInstance().getCalendarServiceHelper();
-  private ResourceLoader rl =
+  private static final ResourceLoader rl =
       new ResourceLoader("org.sakaiproject.tool.assessment.bundle.AssessmentSettingsMessages");
 
   public void processAction(ActionEvent ae) throws AbortProcessingException {

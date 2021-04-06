@@ -18,7 +18,10 @@
  */
 package org.sakaiproject.tool.assessment.ui.bean.author;
 
+import static org.sakaiproject.tool.assessment.ui.listener.author.ItemAddListener.MAX_FEEDBACK_CHARS;
+
 import java.io.Serializable;
+import java.text.MessageFormat;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
@@ -34,6 +37,7 @@ import javax.faces.model.SelectItem;
 import javax.faces.model.SelectItemGroup;
 import lombok.Getter;
 import lombok.Setter;
+import org.apache.commons.lang3.StringUtils;
 import org.sakaiproject.component.cover.ServerConfigurationService;
 import org.sakaiproject.tool.assessment.data.dao.assessment.FavoriteColChoices;
 import org.sakaiproject.tool.assessment.data.dao.assessment.FavoriteColChoicesItem;
@@ -647,10 +651,17 @@ public class ItemBean implements Serializable {
     String selfSequence = MatchItemBean.CONTROLLING_SEQUENCE_DEFAULT;
     String distractorSequence = MatchItemBean.CONTROLLING_SEQUENCE_DISTRACTOR;
 
-    SelectItem selfOption = new SelectItem(selfSequence, selfSequence, selfSequence);
+    SelectItem selfOption =
+        new SelectItem(
+            selfSequence,
+            "*" + RB_AUTHOR_MESSAGES.getString("new") + "*",
+            RB_AUTHOR_MESSAGES.getString("new_desc"));
     options.add(selfOption);
     SelectItem distractorOption =
-        new SelectItem(distractorSequence, distractorSequence, distractorSequence);
+        new SelectItem(
+            distractorSequence,
+            "*" + RB_AUTHOR_MESSAGES.getString("none_above") + "*",
+            RB_AUTHOR_MESSAGES.getString("none_above_desc"));
     options.add(distractorOption);
 
     List<SelectItem> subOptions = new ArrayList<SelectItem>();
@@ -675,8 +686,12 @@ public class ItemBean implements Serializable {
     }
     if (subOptions.size() > 0) {
       SelectItem[] selectItems = subOptions.toArray(new SelectItem[] {});
-      SelectItemGroup group = new SelectItemGroup("Existing");
-      group.setSelectItems(selectItems);
+      SelectItemGroup group =
+          new SelectItemGroup(
+              RB_AUTHOR_MESSAGES.getString("existing"),
+              RB_AUTHOR_MESSAGES.getString("existing_desc"),
+              false,
+              selectItems);
       options.add(group);
     }
     return options;
@@ -1104,6 +1119,19 @@ public class ItemBean implements Serializable {
       context.addMessage(null, new FacesMessage(RB_AUTHOR_MESSAGES.getString("match_error")));
       return true;
     }
+
+    // Choice level feedback cannot exceed 4000 characters
+    if (StringUtils.length(currentMatchPair.getCorrMatchFeedback()) > MAX_FEEDBACK_CHARS
+        || StringUtils.length(currentMatchPair.getIncorrMatchFeedback()) > MAX_FEEDBACK_CHARS) {
+      FacesContext context = FacesContext.getCurrentInstance();
+      context.addMessage(
+          null,
+          new FacesMessage(
+              MessageFormat.format(
+                  RB_AUTHOR_MESSAGES.getString("feedbackTooLong"),
+                  new Object[] {MAX_FEEDBACK_CHARS})));
+      return true;
+    }
     return false;
   }
 
@@ -1133,7 +1161,7 @@ public class ItemBean implements Serializable {
       newpair.setIsCorrect(Boolean.TRUE);
       newpair.setControllingSequence(currpair.getControllingSequence());
       if (MatchItemBean.CONTROLLING_SEQUENCE_DISTRACTOR.equals(newpair.getControllingSequence())) {
-        newpair.setMatch(MatchItemBean.CONTROLLING_SEQUENCE_DISTRACTOR);
+        newpair.setMatch("*" + RB_AUTHOR_MESSAGES.getString("none_above") + "*");
       } else if (!MatchItemBean.CONTROLLING_SEQUENCE_DEFAULT.equals(
           newpair.getControllingSequence())) {
         Iterator<MatchItemBean> listIter = list.iterator();

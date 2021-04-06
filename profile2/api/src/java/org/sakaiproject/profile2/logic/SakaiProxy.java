@@ -990,7 +990,7 @@ public interface SakaiProxy {
 
   /**
    * Is the profile2.profile.name.pronunciation.enabled flag set in sakai.properties? If not set,
-   * defaults to false.
+   * defaults to true
    *
    * @return <code>true</code> if the profile2.profile.name.pronunciation.enabled flag is set,
    *     otherwise returns <code>false</code>.

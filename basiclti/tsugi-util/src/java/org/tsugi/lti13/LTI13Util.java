@@ -25,13 +25,16 @@ import java.security.spec.InvalidKeySpecException;
 import java.security.spec.PKCS8EncodedKeySpec;
 import java.security.spec.X509EncodedKeySpec;
 import java.util.Base64;
+import java.util.Enumeration;
 import java.util.Map;
+import java.util.Properties;
 import java.util.TreeMap;
 import javax.crypto.Mac;
 import javax.crypto.spec.SecretKeySpec;
 import javax.servlet.http.HttpServletResponse;
 import lombok.extern.slf4j.Slf4j;
 import org.json.simple.JSONObject;
+import org.tsugi.basiclti.BasicLTIUtil;
 import org.tsugi.lti13.objects.LTI11Transition;
 import org.tsugi.lti13.objects.LaunchJWT;
 
@@ -45,15 +48,12 @@ public class LTI13Util {
     KeyPair kp = keyGen.genKeyPair();
     byte[] publicKey = kp.getPublic().getEncoded();
     byte[] privateKey = kp.getPrivate().getEncoded();
-    Base64.Encoder encoder = Base64.getEncoder();
 
     String publicRSA =
-        "-----BEGIN PUBLIC KEY-----\n"
-            + encoder.encodeToString(privateKey)
-            + "\n-----END PUBLIC KEY-----\n";
+        "-----BEGIN PUBLIC KEY-----\n" + base64Encode(privateKey) + "\n-----END PUBLIC KEY-----\n";
     String privateRSA =
         "-----BEGIN PRIVATE KEY-----\n"
-            + encoder.encodeToString(privateKey)
+            + base64Encode(privateKey)
             + "\n-----END PRIVATE KEY-----\n";
 
     // If we need a pem style for these keys
@@ -72,17 +72,23 @@ public class LTI13Util {
 
     publicRSA =
         "-----BEGIN RSA PUBLIC KEY-----\n"
-            + encoder.encodeToString(privateKey)
+            + base64Encode(privateKey)
             + "\n-----END RSA PUBLIC KEY-----\n";
     privateRSA =
         "-----BEGIN RSA PRIVATE KEY-----\n"
-            + encoder.encodeToString(privateKey)
+            + base64Encode(privateKey)
             + "\n-----END RSA PRIVATE KEY-----\n";
 
     returnMap.put("tool_public", publicRSA);
     returnMap.put("tool_private", privateRSA);
 
     return returnMap;
+  }
+
+  public static String base64Encode(byte[] input) {
+    Base64.Encoder encoder = Base64.getEncoder();
+    String retval = encoder.encodeToString(input);
+    return retval;
   }
 
   public static String stripPKCS8(String input) {
@@ -114,19 +120,45 @@ public class LTI13Util {
     }
   }
 
+  /*
+   * The B64 Format is like the PEM format but no headers and all one line - it
+   * is like the SSH format
+   */
+  public static String getKeyB64(Key key) {
+    byte[] encodeArray = key.getEncoded();
+    String publicRSA = base64Encode(encodeArray);
+    return publicRSA;
+  }
+
+  public static String getPublicB64(KeyPair kp) {
+    return getKeyB64(kp.getPublic());
+  }
+
   public static String getPublicEncoded(KeyPair kp) {
     return getPublicEncoded(kp.getPublic());
   }
 
   public static String getPublicEncoded(Key key) {
-    byte[] encodeArray = key.getEncoded();
-    Base64.Encoder encoder = Base64.getEncoder();
+    return getPublicEncoded(getKeyB64(key));
+  }
+
+  public static String getPublicEncoded(String keyStr) {
+    // Don't double convert
+    if (keyStr.startsWith("-----BEGIN ")) return keyStr;
 
     String publicRSA =
-        "-----BEGIN PUBLIC KEY-----\n"
-            + breakKeyIntoLines(encoder.encodeToString(encodeArray))
-            + "\n-----END PUBLIC KEY-----\n";
+        "-----BEGIN PUBLIC KEY-----\n" + breakKeyIntoLines(keyStr) + "\n-----END PUBLIC KEY-----\n";
     return publicRSA;
+  }
+
+  public static String getPrivateB64(KeyPair kp) {
+    return getKeyB64(kp.getPrivate());
+  }
+
+  public static String getPrivateB64(Key key) {
+    byte[] encodeArray = key.getEncoded();
+    String privateRSA = base64Encode(encodeArray);
+    return privateRSA;
   }
 
   public static String getPrivateEncoded(KeyPair kp) {
@@ -134,12 +166,16 @@ public class LTI13Util {
   }
 
   public static String getPrivateEncoded(Key key) {
-    byte[] encodeArray = key.getEncoded();
-    Base64.Encoder encoder = Base64.getEncoder();
+    return getPrivateEncoded(getPrivateB64(key));
+  }
+
+  public static String getPrivateEncoded(String keyStr) {
+    // Don't double convert
+    if (keyStr.startsWith("-----BEGIN ")) return keyStr;
 
     String privateRSA =
         "-----BEGIN PRIVATE KEY-----\n"
-            + breakKeyIntoLines(encoder.encodeToString(encodeArray))
+            + breakKeyIntoLines(keyStr)
             + "\n-----END PRIVATE KEY-----\n";
     return privateRSA;
   }
@@ -192,6 +228,19 @@ public class LTI13Util {
     } catch (NoSuchAlgorithmException e) {
       throw new RuntimeException(e);
     }
+  }
+
+  public static KeyPair strings2KeyPair(String pubKeyStr, String privKeyStr) {
+    if (pubKeyStr == null || privKeyStr == null) return null;
+    String pubEncoded = LTI13Util.getPublicEncoded(pubKeyStr);
+    String privEncoded = LTI13Util.getPrivateEncoded(privKeyStr);
+    if (pubEncoded == null || privEncoded == null) return null;
+
+    PublicKey pubKey = (PublicKey) LTI13Util.string2PublicKey(pubEncoded);
+    PrivateKey privKey = (PrivateKey) LTI13Util.string2PrivateKey(privEncoded);
+    if (pubKey == null || privKey == null) return null;
+    KeyPair retval = new KeyPair(pubKey, privKey);
+    return retval;
   }
 
   // https://www.imsglobal.org/spec/lti/v1p3/migr#lti-1-1-migration-claim
@@ -319,7 +368,7 @@ public class LTI13Util {
       // return Base64.getEncoder().encodeToString((md.digest(convertme));
       // md.update(input.getBytes());
       // byte[] output = Base64.encode(md.digest());
-      String hash = Base64.getEncoder().encodeToString(md.digest(input.getBytes()));
+      String hash = base64Encode(md.digest(input.getBytes()));
       return hash;
     } catch (NoSuchAlgorithmException e) {
       throw new RuntimeException(e);
@@ -346,7 +395,7 @@ public class LTI13Util {
       SecretKeySpec secret_key = new SecretKeySpec(secret.getBytes(), "HmacSHA256");
       sha256_HMAC.init(secret_key);
 
-      String hash = Base64.getEncoder().encodeToString(sha256_HMAC.doFinal(message.getBytes()));
+      String hash = base64Encode(sha256_HMAC.doFinal(message.getBytes()));
       return hash;
     } catch (Exception e) {
       return null;
@@ -382,5 +431,41 @@ public class LTI13Util {
 
   public static void return400(HttpServletResponse response, String error) {
     return400(response, error, null);
+  }
+
+  public static void substituteCustom(Properties custom, Properties lti2subst) {
+    if (custom == null || lti2subst == null) return;
+    Enumeration<?> e = custom.propertyNames();
+    while (e.hasMoreElements()) {
+      String key = (String) e.nextElement();
+      String value = custom.getProperty(key);
+      if (value == null || value.length() < 1) continue;
+      // Allow both User.id and $User.id
+      if (value.startsWith("$") && value.length() > 1) {
+        value = value.substring(1);
+      }
+      String newValue = lti2subst.getProperty(value);
+      if (newValue == null || newValue.length() < 1) continue;
+      setProperty(custom, key, (String) newValue);
+    }
+  }
+
+  // Place the custom values into the launch
+  public static void addCustomToLaunch(Properties ltiProps, Properties custom) {
+    Enumeration<?> e = custom.propertyNames();
+    while (e.hasMoreElements()) {
+      String keyStr = (String) e.nextElement();
+      String value = custom.getProperty(keyStr);
+      setProperty(ltiProps, "custom_" + keyStr, value);
+      String mapKeyStr = BasicLTIUtil.mapKeyName(keyStr);
+      if (!mapKeyStr.equals(keyStr)) {
+        setProperty(ltiProps, "custom_" + mapKeyStr, value);
+      }
+    }
+  }
+
+  @SuppressWarnings("deprecation")
+  public static void setProperty(Properties props, String key, String value) {
+    BasicLTIUtil.setProperty(props, key, value);
   }
 }

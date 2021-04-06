@@ -147,6 +147,13 @@ public interface MessageBundleService {
       String baseName, String moduleName, ResourceBundle newBundle, Locale loc);
 
   /**
+   * delete an existing MessageBundleProperty
+   *
+   * @param mbp the bundle property to delete
+   */
+  void deleteMessageBundleProperty(MessageBundleProperty mbp);
+
+  /**
    * @param baseName - retrieve values for this baseName
    * @param moduleName - retrieve values for this moduleName
    * @param loc - retrieve values for this locale

@@ -935,6 +935,7 @@ public class MessageForumsForumManagerImpl extends HibernateDaoSupport
       discussionForum.addTopic(topic);
     } else {
       topicReturn = (DiscussionTopic) getSessionFactory().getCurrentSession().merge(topic);
+      topicReturn.setBaseForum(topic.getBaseForum());
     }
 
     // now schedule any jobs that are needed for the open/close dates
@@ -1552,33 +1553,38 @@ public class MessageForumsForumManagerImpl extends HibernateDaoSupport
     return countRows.intValue() > 0;
   }
 
-  public String getAllowedGroupForRestrictedTopic(final Long topicId, final String permissionName) {
+  public List<String> getAllowedGroupForRestrictedTopic(
+      final Long topicId, final String permissionName) {
     if (topicId == null) {
       throw new IllegalArgumentException("Null Argument");
     }
-    HibernateCallback<String> hcb =
+    HibernateCallback<List<String>> hcb =
         session ->
-            (String)
+            (List<String>)
                 session
                     .getNamedQuery("findAllowedGroupInTopic")
                     .setLong("id", topicId)
                     .setString("permissionLevelName", permissionName)
-                    .uniqueResult();
+                    .setCacheable(true)
+                    .list();
     return getHibernateTemplate().execute(hcb);
   }
 
-  public String getAllowedGroupForRestrictedForum(final Long forumId, final String permissionName) {
+  public List<String> getAllowedGroupForRestrictedForum(
+      final Long forumId, final String permissionName) {
     if (forumId == null) {
       throw new IllegalArgumentException("Null Argument");
     }
-    HibernateCallback<String> hcb =
+    HibernateCallback<List<String>> hcb =
         session ->
-            (String)
+            (List<String>)
                 session
                     .getNamedQuery("findAllowedGroupInForum")
                     .setLong("id", forumId)
                     .setString("permissionLevelName", permissionName)
-                    .uniqueResult();
+                    .setCacheable(true)
+                    .list();
+
     return getHibernateTemplate().execute(hcb);
   }
 }

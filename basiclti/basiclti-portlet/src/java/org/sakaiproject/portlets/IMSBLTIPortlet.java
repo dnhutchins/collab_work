@@ -75,8 +75,8 @@ import org.sakaiproject.tool.api.Placement;
 import org.sakaiproject.tool.api.Session;
 import org.sakaiproject.tool.cover.SessionManager;
 import org.sakaiproject.tool.cover.ToolManager;
-import org.sakaiproject.util.FormattedText;
 import org.sakaiproject.util.ResourceLoader;
+import org.sakaiproject.util.api.FormattedText;
 import org.tsugi.basiclti.BasicLTIUtil;
 
 /** a simple IMSBLTIPortlet Portlet */
@@ -217,7 +217,8 @@ public class IMSBLTIPortlet extends GenericPortlet {
             rb.getFormattedMessage(
                 "new.page.launch",
                 new Object[] {
-                  FormattedText.escapeHtml(title, false), FormattedText.escapeHtml(siteName, false)
+                  ComponentManager.get(FormattedText.class).escapeHtml(title, false),
+                  ComponentManager.get(FormattedText.class).escapeHtml(siteName, false)
                 });
         text.append(newPageLaunchText);
         text.append("</p>\n");
@@ -342,7 +343,8 @@ public class IMSBLTIPortlet extends GenericPortlet {
         if ("secret".equals(element)) {
           propValue = LEAVE_SECRET_ALONE;
         }
-        oldValues.setProperty(propKey, FormattedText.escapeHtml(propValue, false));
+        oldValues.setProperty(
+            propKey, ComponentManager.get(FormattedText.class).escapeHtml(propValue, false));
       }
     }
 
@@ -711,7 +713,7 @@ public class IMSBLTIPortlet extends GenericPortlet {
             request,
             rb.getString("error.gradable.badassign")
                 + " "
-                + FormattedText.escapeHtml(assignment, false));
+                + ComponentManager.get(FormattedText.class).escapeHtml(assignment, false));
         return;
       }
     }

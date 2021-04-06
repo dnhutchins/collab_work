@@ -534,7 +534,7 @@ public class AutoGroupsController {
         Member member = site.getMember(userId);
         if (member != null) {
           newGroup.addMember(
-              member.getUserId(), member.getRole().getId(), member.isProvided(), false);
+              member.getUserId(), member.getRole().getId(), member.isActive(), false);
           // Post Add and Remove events for each added/removed user.
           if (sakaiService.getBooleanProperty(
               SiteHelper.WSETUP_TRACK_USER_MEMBERSHIP_CHANGE, false)) {

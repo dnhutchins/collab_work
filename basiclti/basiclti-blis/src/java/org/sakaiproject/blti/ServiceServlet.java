@@ -59,8 +59,8 @@ import org.sakaiproject.site.api.ToolConfiguration;
 import org.sakaiproject.site.cover.SiteService;
 import org.sakaiproject.user.api.User;
 import org.sakaiproject.user.cover.UserDirectoryService;
-import org.sakaiproject.util.FormattedText;
 import org.sakaiproject.util.ResourceLoader;
+import org.sakaiproject.util.api.FormattedText;
 import org.tsugi.basiclti.BasicLTIConstants;
 import org.tsugi.basiclti.BasicLTIUtil;
 import org.tsugi.basiclti.XMLMap;
@@ -109,7 +109,8 @@ public class ServiceServlet extends HttpServlet {
     String msg = rb.getString(s) + ": " + message;
     log.info(msg);
     theMap.put(
-        "/message_response/statusinfo/description", FormattedText.escapeHtmlFormattedText(msg));
+        "/message_response/statusinfo/description",
+        ComponentManager.get(FormattedText.class).escapeHtmlFormattedText(msg));
     String theXml = XMLMap.getXML(theMap, true);
     PrintWriter out = response.getWriter();
     out.println(theXml);

@@ -40,14 +40,18 @@ import javax.persistence.ManyToOne;
 import javax.persistence.MapKeyColumn;
 import javax.persistence.SequenceGenerator;
 import javax.persistence.Table;
+import javax.persistence.UniqueConstraint;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import lombok.ToString;
+import org.hibernate.annotations.Fetch;
+import org.hibernate.annotations.FetchMode;
 import org.sakaiproject.rubrics.logic.RubricsConstants;
 import org.sakaiproject.rubrics.logic.listener.MetadataListener;
 
 @AllArgsConstructor
+// @Cache(usage = CacheConcurrencyStrategy.NONSTRICT_READ_WRITE)
 @Data
 @Entity
 @EntityListeners(MetadataListener.class)
@@ -55,7 +59,8 @@ import org.sakaiproject.rubrics.logic.listener.MetadataListener;
 @NoArgsConstructor
 @Table(
   name = "rbc_tool_item_rbc_assoc",
-  indexes = {@Index(name = "rbc_tool_item_owner", columnList = "toolId, itemId, ownerId")}
+  indexes = {@Index(name = "rbc_tool_item_owner", columnList = "toolId, itemId, ownerId")},
+  uniqueConstraints = @UniqueConstraint(columnNames = {"rubric_id", "toolId", "itemId"})
 )
 @ToString(exclude = {"rubric", "parameters"})
 public class ToolItemRubricAssociation implements Modifiable, Serializable, Cloneable {
@@ -91,11 +96,8 @@ public class ToolItemRubricAssociation implements Modifiable, Serializable, Clon
   )
   @MapKeyColumn(name = "parameter_label")
   @Column(name = "parameters")
+  @Fetch(FetchMode.SUBSELECT)
   private Map<String, Boolean> parameters;
-
-  public Map<String, Boolean> getParameters() {
-    return parameters;
-  }
 
   public Map<String, String> getFormattedAssociation() {
     Map<String, String> formattedParams = new HashMap<>();

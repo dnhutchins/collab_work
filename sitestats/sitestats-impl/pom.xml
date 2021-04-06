@@ -9,7 +9,7 @@
     <parent>
         <groupId>org.sakaiproject.sitestats</groupId>
         <artifactId>sitestats</artifactId>
-        <version>20.1</version><!-- sitestats.version -->
+        <version>20.2</version><!-- sitestats.version -->
     </parent>
 
     <!-- Packaging -->
@@ -195,7 +195,7 @@
 
         <!-- JFreeChart -->
         <dependency>
-            <groupId>jfree</groupId>
+            <groupId>org.jfree</groupId>
             <artifactId>jfreechart</artifactId>
         </dependency>
 

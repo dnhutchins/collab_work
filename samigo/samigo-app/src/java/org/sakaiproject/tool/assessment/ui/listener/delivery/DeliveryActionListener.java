@@ -112,12 +112,16 @@ import org.sakaiproject.util.api.FormattedText;
 public class DeliveryActionListener implements ActionListener {
 
   static String alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
-  // private static ContextUtil cu;
   private boolean resetPageContents = true;
   private long previewGradingId = (long) (Math.random() * 1000);
-  private static ResourceBundle eventLogMessages =
+  private static final ResourceBundle eventLogMessages =
       ResourceBundle.getBundle("org.sakaiproject.tool.assessment.bundle.EventLogMessages");
-  private final EventTrackingService eventTrackingService =
+  private static final ResourceLoader rb =
+      new ResourceLoader("org.sakaiproject.tool.assessment.bundle.DeliveryMessages");
+  private static final ResourceLoader ra =
+      new ResourceLoader("org.sakaiproject.tool.assessment.bundle.AuthorMessages");
+
+  private EventTrackingService eventTrackingService =
       ComponentManager.get(EventTrackingService.class);
 
   /**
@@ -155,10 +159,14 @@ public class DeliveryActionListener implements ActionListener {
         if (delivery.isAcceptLateSubmission()) {
           if (delivery.getTotalSubmissions() > 0
               && delivery.getActualNumberRetake()
-                  == delivery.getNumberRetake()) { // Not during a Retake
+                  > delivery.getNumberRetake()) { // Not during a Retake
+            log.debug(
+                "processAction returning because no retakes left for this overdue, late submission");
             return;
           }
-        } else if (delivery.isRetracted(false)) {
+        }
+        if (delivery.isRetracted(false)) {
+          log.debug("processAction returning because assessment is retracted");
           return;
         }
       }
@@ -1486,8 +1494,6 @@ public class DeliveryActionListener implements ActionListener {
     }
 
     List myanswers = new ArrayList();
-    ResourceLoader rb = null;
-    rb = new ResourceLoader("org.sakaiproject.tool.assessment.bundle.DeliveryMessages");
 
     // Generate the answer key
     String key = "";
@@ -1545,12 +1551,22 @@ public class DeliveryActionListener implements ActionListener {
           // Randomize matching the same way for each
         }
 
+        // Show the answers in the same order that student did.
+        String agentString = "";
+        if (delivery.getActionMode() == DeliveryBean.GRADE_ASSESSMENT) {
+          StudentScoresBean studentscorebean =
+              (StudentScoresBean) ContextUtil.lookupBean("studentScores");
+          agentString = studentscorebean.getStudentId();
+        } else {
+          agentString = getAgentString();
+        }
+
         String itemText = (item.getText() == null) ? "" : item.getText();
         Collections.shuffle(
             shuffled,
             new Random(
                 (long) itemText.hashCode()
-                    + (getAgentString() + "_" + item.getItemId().toString()).hashCode()));
+                    + (agentString + "_" + item.getItemId().toString()).hashCode()));
         key2 = shuffled.iterator();
       } else {
         key2 = text.getAnswerArraySorted().iterator();
@@ -1605,9 +1621,6 @@ public class DeliveryActionListener implements ActionListener {
               pc = Double.valueOf(0d);
             }
             if (pc > 0) {
-              if (rb == null) {
-                rb = new ResourceLoader("org.sakaiproject.tool.assessment.bundle.DeliveryMessages");
-              }
               String correct = rb.getString("alt_correct");
               if (("").equals(key)) {
                 key =
@@ -1633,9 +1646,6 @@ public class DeliveryActionListener implements ActionListener {
           if (item.getTypeId().equals(TypeIfc.TRUE_FALSE)
               && answer.getIsCorrect() != null
               && answer.getIsCorrect().booleanValue()) {
-            if (rb == null) {
-              rb = new ResourceLoader("org.sakaiproject.tool.assessment.bundle.DeliveryMessages");
-            }
             if (answer.getText().equalsIgnoreCase("true")
                 || answer.getText().equalsIgnoreCase(rb.getString("true_msg"))) {
               key = rb.getString("true_msg");
@@ -1734,17 +1744,11 @@ public class DeliveryActionListener implements ActionListener {
         if (item.getTypeId().equals(TypeIfc.TRUE_FALSE)
             && // True/False
             answer.getText().equals("true")) {
-          if (rb == null) {
-            rb = new ResourceLoader("org.sakaiproject.tool.assessment.bundle.DeliveryMessages");
-          }
           answer.setText(rb.getString("true_msg"));
         }
         if (item.getTypeId().equals(TypeIfc.TRUE_FALSE)
             && // True/False
             answer.getText().equals("false")) {
-          if (rb == null) {
-            rb = new ResourceLoader("org.sakaiproject.tool.assessment.bundle.DeliveryMessages");
-          }
           answer.setText(rb.getString("false_msg"));
         }
         String label = "";
@@ -1810,7 +1814,18 @@ public class DeliveryActionListener implements ActionListener {
 
     if (item.getTypeId().equals(TypeIfc.MATCHING)) // matching
     {
-      populateMatching(item, itemBean, publishedAnswerHash);
+      // Show the answers in the same order that student did.
+      String agentString = "";
+
+      if (delivery.getActionMode() == DeliveryBean.GRADE_ASSESSMENT) {
+        StudentScoresBean studentscorebean =
+            (StudentScoresBean) ContextUtil.lookupBean("studentScores");
+        agentString = studentscorebean.getStudentId();
+      } else {
+        agentString = getAgentString();
+      }
+
+      populateMatching(item, itemBean, publishedAnswerHash, agentString);
     } else if (item.getTypeId().equals(TypeIfc.EXTENDED_MATCHING_ITEMS)) {
       populateEMI(item, itemBean, publishedAnswerHash);
     } else if (item.getTypeId().equals(TypeIfc.FILL_IN_BLANK)) // fill in the blank
@@ -1909,11 +1924,6 @@ public class DeliveryActionListener implements ActionListener {
 
       Iterator itemTextAnwersIter = text.getAnswerArraySorted().iterator();
 
-      ResourceLoader rb = null;
-      if (rb == null) {
-        rb = new ResourceLoader("org.sakaiproject.tool.assessment.bundle.DeliveryMessages");
-      }
-
       // Now add the user responses (ItemGrading)
       int responseCount = 0;
       List userResponseLabels = new ArrayList();
@@ -1947,7 +1957,8 @@ public class DeliveryActionListener implements ActionListener {
     bean.setIsMultipleItems(beans.size() > 1);
   }
 
-  public void populateMatching(ItemDataIfc item, ItemContentsBean bean, Map publishedAnswerHash) {
+  public void populateMatching(
+      ItemDataIfc item, ItemContentsBean bean, Map publishedAnswerHash, String agentString) {
     // used only for questions with distractors where the user has selected None of the Above
     final Long NONE_OF_THE_ABOVE = -1l;
 
@@ -1973,7 +1984,7 @@ public class DeliveryActionListener implements ActionListener {
           shuffled,
           new Random(
               (long) item.getText().hashCode()
-                  + (getAgentString() + "_" + item.getItemId().toString()).hashCode()));
+                  + (agentString + "_" + item.getItemId().toString()).hashCode()));
 
       /*
             Collections.shuffle
@@ -1982,12 +1993,12 @@ public class DeliveryActionListener implements ActionListener {
       iter2 = shuffled.iterator();
 
       int i = 0;
-      ResourceLoader rb = null;
-      if (rb == null) {
-        rb = new ResourceLoader("org.sakaiproject.tool.assessment.bundle.DeliveryMessages");
-      }
+      ResourceLoader d_rb =
+          new ResourceLoader("org.sakaiproject.tool.assessment.bundle.DeliveryMessages");
+      ResourceLoader a_rb =
+          new ResourceLoader("org.sakaiproject.tool.assessment.bundle.AuthorMessages");
       choices.add(
-          new SelectItem("0", rb.getString("matching_select"), "")); // default value for choice
+          new SelectItem("0", d_rb.getString("matching_select"), "")); // default value for choice
       while (iter2.hasNext()) {
         AnswerIfc answer = (AnswerIfc) iter2.next();
         newAnswers.add(Character.toString(alphabet.charAt(i)) + ". " + answer.getText());
@@ -1999,7 +2010,7 @@ public class DeliveryActionListener implements ActionListener {
       GradingService gs = new GradingService();
       if (gs.hasDistractors(item)) {
         String noneOfTheAboveOption = Character.toString(alphabet.charAt(i++));
-        newAnswers.add(noneOfTheAboveOption + "." + " None of the Above");
+        newAnswers.add(noneOfTheAboveOption + ". " + a_rb.getString("none_above"));
         choices.add(new SelectItem(NONE_OF_THE_ABOVE.toString(), noneOfTheAboveOption, ""));
       }
 
@@ -2520,11 +2531,6 @@ public class DeliveryActionListener implements ActionListener {
       mbean.setItemContentsBean(bean);
 
       Iterator iter2 = text.getAnswerArraySorted().iterator();
-
-      ResourceLoader rb = null;
-      if (rb == null) {
-        rb = new ResourceLoader("org.sakaiproject.tool.assessment.bundle.DeliveryMessages");
-      }
 
       while (iter2.hasNext()) {
 

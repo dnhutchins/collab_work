@@ -30,6 +30,7 @@ import javax.faces.context.FacesContext;
 import javax.faces.event.AbortProcessingException;
 import javax.faces.event.ActionEvent;
 import javax.faces.event.ActionListener;
+import org.apache.commons.text.StringEscapeUtils;
 import org.sakaiproject.tool.assessment.services.GradingService;
 import org.sakaiproject.tool.assessment.ui.bean.author.CalculatedQuestionBean;
 import org.sakaiproject.tool.assessment.ui.bean.author.CalculatedQuestionCalculationBean;
@@ -491,7 +492,8 @@ public class CalculatedQuestionExtractListener implements ActionListener {
 
       // evaluate each calculation
       for (CalculatedQuestionCalculationBean cqcb : calculatedQuestionBean.getCalculationsList()) {
-        String formulaStr = GradingService.cleanFormula(cqcb.getText());
+        String formulaStr =
+            StringEscapeUtils.unescapeHtml4(GradingService.cleanFormula(cqcb.getText()));
         if (formulaStr == null || formulaStr.length() == 0) {
           String msg = getErrorMessage("empty_field");
           cqcb.setStatus(msg);

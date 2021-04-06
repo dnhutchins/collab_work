@@ -18,12 +18,9 @@
  */
 package org.sakaiproject.tool.assessment.ui.listener.author;
 
-import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Date;
-import java.util.HashSet;
 import java.util.List;
-import java.util.Set;
 import java.util.stream.Collectors;
 import javax.faces.application.FacesMessage;
 import javax.faces.context.ExternalContext;
@@ -39,7 +36,6 @@ import org.sakaiproject.component.cover.ServerConfigurationService;
 import org.sakaiproject.service.gradebook.shared.GradebookExternalAssessmentService;
 import org.sakaiproject.spring.SpringBeanLocator;
 import org.sakaiproject.tool.assessment.data.dao.assessment.AssessmentAccessControl;
-import org.sakaiproject.tool.assessment.data.dao.assessment.ExtendedTime;
 import org.sakaiproject.tool.assessment.data.ifc.assessment.AssessmentAccessControlIfc;
 import org.sakaiproject.tool.assessment.data.ifc.assessment.EvaluationModelIfc;
 import org.sakaiproject.tool.assessment.facade.AgentFacade;
@@ -55,6 +51,7 @@ import org.sakaiproject.tool.assessment.ui.bean.author.PublishRepublishNotificat
 import org.sakaiproject.tool.assessment.ui.bean.authz.AuthorizationBean;
 import org.sakaiproject.tool.assessment.ui.listener.util.ContextUtil;
 import org.sakaiproject.tool.assessment.util.TextFormat;
+import org.sakaiproject.tool.assessment.util.TimeLimitValidator;
 import org.sakaiproject.util.api.FormattedText;
 
 /**
@@ -156,10 +153,16 @@ public class ConfirmPublishAssessmentListener implements ActionListener {
       error = true;
     }
 
-    Date startDate = assessmentSettings.getStartDate();
-    Date dueDate = assessmentSettings.getDueDate();
-    Date retractDate = assessmentSettings.getRetractDate();
+    final Date startDate = assessmentSettings.getStartDate();
+    final Date dueDate = assessmentSettings.getDueDate();
+    final Date retractDate = assessmentSettings.getRetractDate();
+    final boolean isAcceptingLateSubmissions =
+        assessmentSettings.getLateHandling() != null
+            && AssessmentAccessControlIfc.ACCEPT_LATE_SUBMISSION
+                .toString()
+                .equals(assessmentSettings.getLateHandling());
     boolean isRetractEarlierThanAvaliable = false;
+
     if ((dueDate != null && startDate != null && dueDate.before(startDate))
         || (dueDate != null && startDate == null && dueDate.before(new Date()))) {
       String dateError1 =
@@ -170,10 +173,7 @@ public class ConfirmPublishAssessmentListener implements ActionListener {
       error = true;
       assessmentSettings.setStartDate(new Date());
     }
-    if (assessmentSettings.getLateHandling() != null
-        && AssessmentAccessControlIfc.ACCEPT_LATE_SUBMISSION
-            .toString()
-            .equals(assessmentSettings.getLateHandling())) {
+    if (isAcceptingLateSubmissions) {
       if ((retractDate != null && startDate != null && retractDate.before(startDate))
           || (retractDate != null && startDate == null && retractDate.before(new Date()))) {
         String dateError2 =
@@ -206,137 +206,24 @@ public class ConfirmPublishAssessmentListener implements ActionListener {
       error = true;
     }
 
-    List<ExtendedTime> extendedTimeList = assessmentSettings.getExtendedTimes();
-    List<String> extendedTimeUsers = new ArrayList<>(extendedTimeList.size());
-    List<String> extendedTimeGroups = new ArrayList<>(extendedTimeList.size());
-    for (ExtendedTime entry : extendedTimeList) {
-      Date entryStartDate = entry.getStartDate();
-      Date entryDueDate = entry.getDueDate();
-      Date entryRetractDate = entry.getRetractDate();
-      if (StringUtils.isNotEmpty(entry.getUser())) {
-        extendedTimeUsers.add(entry.getUser());
-      }
-
-      if (StringUtils.isNotEmpty(entry.getGroup())) {
-        extendedTimeGroups.add(entry.getGroup());
-      }
-      boolean isEntryRetractEarlierThanAvailable = false;
-
-      if (StringUtils.isBlank(entry.getUser()) && StringUtils.isBlank(entry.getGroup())) {
-        String extendedTimeError1 =
-            getExtendedTimeErrorString(
-                "extended_time_user_and_group_set", entry, assessmentSettings);
-        context.addMessage(
-            null, new FacesMessage(FacesMessage.SEVERITY_WARN, extendedTimeError1, null));
-        error = true;
-      }
-      if ((entryStartDate != null && entryDueDate != null && entryDueDate.before(entryStartDate))
-          || (entryStartDate == null && entryDueDate != null && entryDueDate.before(new Date()))) {
-        String extendedTimeError2 =
-            getExtendedTimeErrorString(
-                "extended_time_due_earlier_than_available", entry, assessmentSettings);
-        context.addMessage(
-            null, new FacesMessage(FacesMessage.SEVERITY_WARN, extendedTimeError2, null));
-        error = true;
-        entry.setStartDate(new Date());
-      }
-      if (assessmentSettings.getLateHandling() != null
-          && AssessmentAccessControlIfc.ACCEPT_LATE_SUBMISSION
-              .toString()
-              .equals(assessmentSettings.getLateHandling())) {
-        if ((entryRetractDate != null
-                && entryStartDate != null
-                && entryRetractDate.before(entryStartDate))
-            || (entryRetractDate != null
-                && entryStartDate == null
-                && entryRetractDate.before(new Date()))) {
-          String extendedTimeError3 =
-              getExtendedTimeErrorString(
-                  "extended_time_retract_earlier_than_available", entry, assessmentSettings);
-          context.addMessage(
-              null, new FacesMessage(FacesMessage.SEVERITY_WARN, extendedTimeError3, null));
-          error = true;
-          isEntryRetractEarlierThanAvailable = true;
-          entry.setStartDate(new Date());
-        }
-        if (!isEntryRetractEarlierThanAvailable
-            && (entryRetractDate != null
-                && entryDueDate != null
-                && entryRetractDate.before(entryDueDate))) {
-          // Retract date should be pushed to the due date
-          entry.setRetractDate(entryDueDate);
-        }
-      }
-      if (entryDueDate != null && entryStartDate != null && entryDueDate.equals(entryStartDate)) {
-        String extendedTimeError5 =
-            getExtendedTimeErrorString(
-                "extended_time_due_same_as_available", entry, assessmentSettings);
-        context.addMessage(
-            null, new FacesMessage(FacesMessage.SEVERITY_WARN, extendedTimeError5, null));
-        error = true;
-      }
-    }
-
-    Set<String> duplicateExtendedTimeUsers = findDuplicates(extendedTimeUsers);
-    if (!duplicateExtendedTimeUsers.isEmpty()) {
-      String users = "";
-      int count = 0;
-      int end = extendedTimeUsers.size();
-      for (String entry : duplicateExtendedTimeUsers) {
-        if (count == 0) {
-          users = "'" + getUserName(entry, assessmentSettings) + "'";
-        } else if (count < (end - 1)) {
-          users = users + ", '" + getUserName(entry, assessmentSettings) + "'";
-        } else {
-          String and =
-              ContextUtil.getLocalizedString(
-                  "org.sakaiproject.tool.assessment.bundle.AssessmentSettingsMessages",
-                  "extended_time_and");
-          users = users + ", " + and + " '" + getUserName(entry, assessmentSettings);
-        }
-
-        count++;
-      }
-
-      String extendedTimeError6 =
-          ContextUtil.getLocalizedString(
+    // if using a time limit, ensure open window is greater than or equal to time limit
+    boolean hasTimer =
+        TimeLimitValidator.hasTimer(
+            assessmentSettings.getTimedHours(), assessmentSettings.getTimedMinutes());
+    if (hasTimer) {
+      Date due = retractDate != null && isAcceptingLateSubmissions ? retractDate : dueDate;
+      boolean availableLongerThanTimer =
+          TimeLimitValidator.availableLongerThanTimer(
+              startDate,
+              due,
+              assessmentSettings.getTimedHours(),
+              assessmentSettings.getTimedMinutes(),
               "org.sakaiproject.tool.assessment.bundle.AssessmentSettingsMessages",
-              "extended_time_duplicate_users");
-      extendedTimeError6 = extendedTimeError6.replace("{0}", users);
-      context.addMessage(
-          null, new FacesMessage(FacesMessage.SEVERITY_WARN, extendedTimeError6, null));
-      error = true;
-    }
-
-    Set<String> duplicateExtendedTimeGroups = findDuplicates(extendedTimeGroups);
-    if (!duplicateExtendedTimeGroups.isEmpty()) {
-      String groups = "";
-      int count = 0;
-      int end = extendedTimeUsers.size();
-      for (String entry : duplicateExtendedTimeGroups) {
-        if (count == 0) {
-          groups = "'" + getGroupName(entry, assessmentSettings) + "'";
-        } else if (count < (end - 1)) {
-          groups = groups + ", '" + getGroupName(entry, assessmentSettings) + "'";
-        } else {
-          String and =
-              ContextUtil.getLocalizedString(
-                  "org.sakaiproject.tool.assessment.bundle.AssessmentSettingsMessages",
-                  "extended_time_and");
-          groups = groups + ", " + and + " '" + getGroupName(entry, assessmentSettings);
-        }
-
-        count++;
+              "open_window_less_than_time_limit",
+              context);
+      if (!availableLongerThanTimer) {
+        error = true;
       }
-
-      String extendedTimeError7 =
-          ContextUtil.getLocalizedString(
-              "org.sakaiproject.tool.assessment.bundle.AssessmentSettingsMessages",
-              "extended_time_duplicate_groups");
-      extendedTimeError7 = extendedTimeError7.replace("{0}", groups);
-      context.addMessage(
-          null, new FacesMessage(FacesMessage.SEVERITY_WARN, extendedTimeError7, null));
-      error = true;
     }
 
     // if due date is null we cannot have late submissions
@@ -367,7 +254,6 @@ public class ConfirmPublishAssessmentListener implements ActionListener {
         && dueDate != null
         && assessmentSettings.getAutoSubmit()) {
       if (autoSubmitEnabled) {
-        retractDate = dueDate;
         assessmentSettings.setRetractDate(dueDate);
       }
     }
@@ -381,7 +267,7 @@ public class ConfirmPublishAssessmentListener implements ActionListener {
       error = true;
     }
     // if auto-submit is enabled, make sure late submission date is set
-    if (assessmentSettings.getAutoSubmit() && retractDate == null) {
+    else if (assessmentSettings.getAutoSubmit() && retractDate == null) {
       if (autoSubmitEnabled) {
         String dateError4 =
             ContextUtil.getLocalizedString(
@@ -500,16 +386,26 @@ public class ConfirmPublishAssessmentListener implements ActionListener {
                   "org.sakaiproject.tool.assessment.bundle.AssessmentSettingsMessages",
                   "date_error");
           context.addMessage(null, new FacesMessage(date_err));
+        } else {
+          // TODO this logic should be refactored
+          if (StringUtils.isNotBlank(assessmentSettings.getFeedbackEndDateString())
+              && assessmentSettings
+                  .getFeedbackDate()
+                  .after(assessmentSettings.getFeedbackEndDate())) {
+            String feedbackDateErr =
+                ContextUtil.getLocalizedString(
+                    "org.sakaiproject.tool.assessment.bundle.GeneralMessages",
+                    "invalid_feedback_ranges");
+            context.addMessage(null, new FacesMessage(feedbackDateErr));
+            error = true;
+          }
         }
 
-        if (StringUtils.isNotBlank(assessmentSettings.getFeedbackEndDateString())
-            && assessmentSettings
-                .getFeedbackDate()
-                .after(assessmentSettings.getFeedbackEndDate())) {
+        if (!assessmentSettings.getIsValidFeedbackDate()) {
           String feedbackDateErr =
               ContextUtil.getLocalizedString(
                   "org.sakaiproject.tool.assessment.bundle.GeneralMessages",
-                  "invalid_feedback_ranges");
+                  "invalid_feedback_date");
           context.addMessage(null, new FacesMessage(feedbackDateErr));
           error = true;
         }
@@ -708,22 +604,6 @@ public class ConfirmPublishAssessmentListener implements ActionListener {
     this.isFromActionSelect = isFromActionSelect;
   }
 
-  private String getExtendedTimeErrorString(
-      String key, ExtendedTime entry, AssessmentSettingsBean settings) {
-    String errorString =
-        ContextUtil.getLocalizedString(
-            "org.sakaiproject.tool.assessment.bundle.AssessmentSettingsMessages", key);
-    errorString =
-        errorString
-            .replace("{0}", getUserName(entry.getUser(), settings))
-            .replace("{1}", getGroupName(entry.getGroup(), settings));
-    return errorString;
-  }
-
-  private String getUserName(String userId, AssessmentSettingsBean settings) {
-    return getName(userId, settings.getUsersInSite());
-  }
-
   private String getGroupName(String groupId, AssessmentSettingsBean settings) {
     return getName(groupId, settings.getGroupsForSite());
   }
@@ -742,18 +622,5 @@ public class ConfirmPublishAssessmentListener implements ActionListener {
     return ContextUtil.getLocalizedString(
         "org.sakaiproject.tool.assessment.bundle.AssessmentSettingsMessages",
         "extended_time_name_not_found");
-  }
-
-  private Set<String> findDuplicates(List<String> list) {
-    final Set<String> setToReturn = new HashSet<>();
-    final Set<String> set1 = new HashSet<>();
-
-    for (String value : list) {
-      if (!set1.add(value)) {
-        setToReturn.add(value);
-      }
-    }
-
-    return setToReturn;
   }
 }

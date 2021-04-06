@@ -111,7 +111,7 @@ public abstract class BaseCalendarService
 
   private DocumentBuilder docBuilder = null;
 
-  private ResourceLoader rb = new ResourceLoader("calendar");
+  private static final ResourceLoader rb = new ResourceLoader("calendar");
 
   private ContentHostingService contentHostingService;
 

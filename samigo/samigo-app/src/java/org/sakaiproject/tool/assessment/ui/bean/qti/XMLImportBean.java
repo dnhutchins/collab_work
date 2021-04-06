@@ -67,6 +67,9 @@ public class XMLImportBean implements Serializable {
   /** Use serialVersionUID for interoperability. */
   private static final long serialVersionUID = 418920360211039758L;
 
+  private static final ResourceLoader rb =
+      new ResourceLoader("org.sakaiproject.tool.assessment.bundle.AuthorImportExport");
+
   private int qtiVersion;
   private String uploadFileName;
   private String importType;
@@ -109,8 +112,6 @@ public class XMLImportBean implements Serializable {
 
     if (uploadFile != null && uploadFile.startsWith("SizeTooBig:")) {
       Long sizeMax = Long.valueOf(ServerConfigurationService.getString("samigo.sizeMax", "40960"));
-      ResourceLoader rb =
-          new ResourceLoader("org.sakaiproject.tool.assessment.bundle.AuthorImportExport");
       String sizeTooBigMessage =
           MessageFormat.format(
               rb.getString("import_size_too_big"),
@@ -164,13 +165,9 @@ public class XMLImportBean implements Serializable {
       processFile(filename, uploadFile, isRespondus);
     } catch (FileNotFoundException fnfex) {
       fileNotFound = true;
-      ResourceLoader rb =
-          new ResourceLoader("org.sakaiproject.tool.assessment.bundle.AuthorImportExport");
       FacesMessage message = new FacesMessage(rb.getString("import_qti_not_found"));
       FacesContext.getCurrentInstance().addMessage(null, message);
     } catch (Exception ex) {
-      ResourceLoader rb =
-          new ResourceLoader("org.sakaiproject.tool.assessment.bundle.AuthorImportExport");
       FacesMessage message = new FacesMessage(rb.getString("import_err"));
       FacesContext.getCurrentInstance().addMessage(null, message);
     } finally {
@@ -261,8 +258,6 @@ public class XMLImportBean implements Serializable {
         createImportedAssessment(fileName, qtiVersion, isRespondus, failedMatchingQuestions);
     if (failedMatchingQuestions.size() > 0) {
       String importedFilename = getImportedFilename(uploadFile);
-      ResourceLoader rb =
-          new ResourceLoader("org.sakaiproject.tool.assessment.bundle.AuthorImportExport");
       StringBuffer sb = new StringBuffer("\"");
       sb.append(importedFilename);
       sb.append("\" ");
@@ -444,8 +439,6 @@ public class XMLImportBean implements Serializable {
     try {
       processAsPoolFile(uploadFile);
     } catch (Exception ex) {
-      ResourceLoader rb =
-          new ResourceLoader("org.sakaiproject.tool.assessment.bundle.AuthorImportExport");
       FacesMessage message = new FacesMessage(rb.getString("import_err_pool"));
       FacesContext.getCurrentInstance().addMessage(null, message);
     }

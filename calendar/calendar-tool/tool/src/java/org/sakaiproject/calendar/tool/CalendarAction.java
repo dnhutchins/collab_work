@@ -2714,6 +2714,8 @@ public class CalendarAction extends VelocityPortletStateAction {
     context.put("selectedView", rb.getString("java.byyear"));
 
     context.put("isDefaultView", isDefaultView(state, ToolManager.getCurrentPlacement()));
+    context.put(
+        "isUpdater", SiteService.allowUpdateSite(ToolManager.getCurrentPlacement().getContext()));
 
     context.put("dayOfWeekNames", calObj.getCalendarDaysOfWeekNames(false));
   } // buildYearContext
@@ -2790,6 +2792,8 @@ public class CalendarAction extends VelocityPortletStateAction {
     context.put("selectedView", rb.getString("java.bymonth"));
 
     context.put("isDefaultView", isDefaultView(state, ToolManager.getCurrentPlacement()));
+    context.put(
+        "isUpdater", SiteService.allowUpdateSite(ToolManager.getCurrentPlacement().getContext()));
 
     context.put("dayOfWeekNames", calObj.getCalendarDaysOfWeekNames(false));
 
@@ -3119,6 +3123,8 @@ public class CalendarAction extends VelocityPortletStateAction {
     context.put("selectedView", rb.getString("java.byday"));
 
     context.put("isDefaultView", isDefaultView(state, ToolManager.getCurrentPlacement()));
+    context.put(
+        "isUpdater", SiteService.allowUpdateSite(ToolManager.getCurrentPlacement().getContext()));
 
     context.put("dayName", calendarUtilGetDay(calObj.getDay_Of_Week(true)));
   } // buildDayContext
@@ -3374,6 +3380,8 @@ public class CalendarAction extends VelocityPortletStateAction {
     context.put("selectedView", rb.getString("java.byweek"));
 
     context.put("isDefaultView", isDefaultView(state, ToolManager.getCurrentPlacement()));
+    context.put(
+        "isUpdater", SiteService.allowUpdateSite(ToolManager.getCurrentPlacement().getContext()));
 
     context.put("dayOfWeekNames", calObj.getCalendarDaysOfWeekNames(false));
   } // buildWeekContext
@@ -6677,6 +6685,8 @@ public class CalendarAction extends VelocityPortletStateAction {
     context.put("selectedView", rb.getString("java.listeve"));
 
     context.put("isDefaultView", isDefaultView(state, ToolManager.getCurrentPlacement()));
+    context.put(
+        "isUpdater", SiteService.allowUpdateSite(ToolManager.getCurrentPlacement().getContext()));
 
     context.put("tlang", rb);
 
@@ -7024,13 +7034,14 @@ public class CalendarAction extends VelocityPortletStateAction {
   public void doDefaultview(RunData rundata, Context context) {
     CalendarActionState state =
         (CalendarActionState) getState(context, rundata, CalendarActionState.class);
-    SessionState sstate =
-        ((JetspeedRunData) rundata)
-            .getPortletSessionState(((JetspeedRunData) rundata).getJs_peid());
     String view = state.getState();
-    Placement placement = ToolManager.getCurrentPlacement();
-    placement.getPlacementConfig().setProperty(PORTLET_CONFIG_DEFAULT_VIEW, view);
-    saveOptions();
+
+    // Basic data validation
+    if (StringUtils.equalsAny(view, "day", "week", "month", "year", "list")) {
+      Placement placement = ToolManager.getCurrentPlacement();
+      placement.getPlacementConfig().setProperty(PORTLET_CONFIG_DEFAULT_VIEW, view);
+      saveOptions();
+    }
   }
 
   /** Fire up the permissions editor */

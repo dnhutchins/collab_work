@@ -200,7 +200,7 @@ public class CustomMethodSecurityExpressionRoot extends SecurityExpressionRoot
         // a sub-context/group
         // result =
         // authenticatedRequestContext.getUserId().equalsIgnoreCase(((Evaluation)resource).getEvaluatorId());
-      } else if (authenticatedRequestContext.isEvalueeOnly()) {
+      } else if (authenticatedRequestContext.isEvaluee()) {
         // Can always see Evaluation that they are evaluatedId on
         result =
             authenticatedRequestContext

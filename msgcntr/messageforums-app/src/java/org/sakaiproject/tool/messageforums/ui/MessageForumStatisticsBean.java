@@ -397,6 +397,7 @@ public class MessageForumStatisticsBean {
 
   private static final String MESSAGECENTER_BUNDLE =
       "org.sakaiproject.api.app.messagecenter.bundle.Messages";
+  private static final ResourceLoader rb = new ResourceLoader(MESSAGECENTER_BUNDLE);
 
   private static final String FORUM_STATISTICS = "dfStatisticsList";
   private static final String FORUM_STATISTICS_BY_ALL_TOPICS = "dfStatisticsListByAllTopics";
@@ -2279,12 +2280,10 @@ public class MessageForumStatisticsBean {
   }
 
   public static String getResourceBundleString(String key) {
-    final ResourceLoader rb = new ResourceLoader(MESSAGECENTER_BUNDLE);
     return rb.getString(key);
   }
 
   public static String getResourceBundleString(String key, Object[] args) {
-    final ResourceLoader rb = new ResourceLoader(MESSAGECENTER_BUNDLE);
     return rb.getFormattedMessage(key, args);
   }
 
@@ -2652,18 +2651,24 @@ public class MessageForumStatisticsBean {
 
   public void setDefaultSelectedAssign() {
     if (!gradebookItemChosen) {
-      if (selectedAllTopicsTopicId != null && !"".equals(selectedAllTopicsTopicId)) {
-        String defaultAssignName =
+      String defaultAssignName;
+      if (StringUtils.isNotBlank(selectedAllTopicsTopicId)) {
+        defaultAssignName =
             forumManager
                 .getTopicById(Long.parseLong(selectedAllTopicsTopicId))
                 .getDefaultAssignName();
-        setDefaultSelectedAssign(defaultAssignName);
       } else {
-        String defaultAssignName =
+        defaultAssignName =
             forumManager
                 .getForumById(Long.parseLong(selectedAllTopicsForumId))
                 .getDefaultAssignName();
-        setDefaultSelectedAssign(defaultAssignName);
+      }
+      if (StringUtils.isNotBlank(defaultAssignName)) {
+        Assignment assignment =
+            getGradebookService()
+                .getAssignmentByNameOrId(
+                    toolManager.getCurrentPlacement().getContext(), defaultAssignName);
+        setDefaultSelectedAssign(assignment.getName());
       }
     }
     gradebookItemChosen = false;
@@ -2687,17 +2692,18 @@ public class MessageForumStatisticsBean {
     selAssignName = "";
   }
 
-  private void setDefaultSelectedAssign(String assign) {
+  private void setDefaultSelectedAssign(final String assign) {
     selectedAssign = DEFAULT_GB_ITEM;
     selAssignName = "";
-    if (assign != null) {
-      for (SelectItem item : getAssignments()) {
-        if (assign.equals(item.getLabel())) {
-          selectedAssign = item.getValue().toString();
-          selAssignName = assign;
-        }
-      }
-    }
+    getAssignments()
+        .stream()
+        .filter(item -> item.getLabel().equals(assign))
+        .findAny()
+        .ifPresent(
+            item -> {
+              selectedAssign = item.getValue().toString();
+              selAssignName = assign;
+            });
   }
 
   private Map<String, DecoratedGradebookAssignment> getGradebookAssignment() {
@@ -2964,7 +2970,7 @@ public class MessageForumStatisticsBean {
       if (d >= 0) return true;
       else return false;
     } catch (NumberFormatException e) {
-      log.error(e.getMessage(), e);
+      log.warn("Could not parse grade [{}] as a Double, {}", validateString, e.getMessage());
       return false;
     }
   }

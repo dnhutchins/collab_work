@@ -15,7 +15,6 @@ package org.sakaiproject.gradebookng.tool.panels;
 
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -139,7 +138,6 @@ public class InstructorGradeSummaryGradesPanel extends BasePanel {
             .getGradebookCategories()
             .stream()
             .collect(Collectors.toMap(cat -> cat.getName(), cat -> cat));
-    Collections.sort(categoryNames);
 
     // build the model for table
     final Map<String, Object> tableModel = new HashMap<>();

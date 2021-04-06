@@ -22,10 +22,12 @@
 package org.sakaiproject.rubrics.logic.repository;
 
 import java.util.List;
+import javax.persistence.QueryHint;
 import org.sakaiproject.rubrics.logic.model.Evaluation;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.jpa.repository.QueryHints;
 import org.springframework.data.repository.query.Param;
 import org.springframework.data.rest.core.annotation.RepositoryRestResource;
 import org.springframework.data.rest.core.annotation.RestResource;
@@ -38,7 +40,7 @@ public interface EvaluationRepository extends MetadataRepository<Evaluation, Lon
       "(1 = ?#{principal.isEvaluator() ? 1 : 0} and " + QUERY_CONTEXT_CONSTRAINT + ")";
 
   static final String EVALUEE_CONSTRAINT =
-      "(1 = ?#{principal.isEvalueeOnly() ? 1 : 0} and "
+      "(1 = ?#{principal.isEvaluee() ? 1 : 0} and "
           + "resource.evaluatedItemOwnerId = ?#{principal.userId})";
 
   @Override
@@ -63,6 +65,7 @@ public interface EvaluationRepository extends MetadataRepository<Evaluation, Lon
           + " or "
           + EVALUEE_CONSTRAINT
           + ")")
+  @QueryHints(@QueryHint(name = "org.hibernate.cacheable", value = "true"))
   List<Evaluation> findByToolItemRubricAssociationId(
       @Param("toolItemRubricAssociationId") Long toolItemRubricAssociationId);
 
@@ -93,6 +96,7 @@ public interface EvaluationRepository extends MetadataRepository<Evaluation, Lon
           + " or "
           + EVALUEE_CONSTRAINT
           + ")")
+  @QueryHints(@QueryHint(name = "org.hibernate.cacheable", value = "true"))
   List<Evaluation> findByToolIdAndAssociationItemIdAndEvaluatedItemId(
       @Param("toolId") String toolId,
       @Param("itemId") String itemId,
@@ -109,6 +113,7 @@ public interface EvaluationRepository extends MetadataRepository<Evaluation, Lon
           + " or "
           + EVALUEE_CONSTRAINT
           + ")")
+  @QueryHints(@QueryHint(name = "org.hibernate.cacheable", value = "true"))
   String findByAssociationIdAndUserId(
       @Param("associationId") String associationId, @Param("userId") String userId);
 }

@@ -54,6 +54,7 @@ import org.sakaiproject.component.cover.ComponentManager;
 import org.sakaiproject.component.cover.ServerConfigurationService;
 import org.sakaiproject.db.cover.SqlService;
 import org.sakaiproject.id.cover.IdManager;
+import org.sakaiproject.lessonbuildertool.SimplePageItem;
 import org.sakaiproject.lessonbuildertool.model.SimplePageToolDao;
 import org.sakaiproject.lessonbuildertool.tool.beans.SimplePageBean;
 import org.sakaiproject.lessonbuildertool.tool.beans.SimplePageBean.UrlItem;
@@ -1096,7 +1097,7 @@ public class ForumEntity extends HibernateDaoSupport implements LessonEntity, Fo
             permissionLevelManager.createDBMembershipItem(
                 newGroupName, "Contributor", MembershipItem.TYPE_GROUP);
         membershipItem.setPermissionLevel(contributorLevel);
-        permissionLevelManager.saveDBMembershipItem(membershipItem);
+        membershipItem = permissionLevelManager.saveDBMembershipItem(membershipItem);
         oldMembershipItemSet.add(membershipItem);
       }
 
@@ -1248,4 +1249,7 @@ public class ForumEntity extends HibernateDaoSupport implements LessonEntity, Fo
   public void setSimplePageBean(SimplePageBean simplePageBean) {
     this.simplePageBean = simplePageBean;
   }
+
+  @Override
+  public void preShowItem(SimplePageItem simplePageItem) {}
 }

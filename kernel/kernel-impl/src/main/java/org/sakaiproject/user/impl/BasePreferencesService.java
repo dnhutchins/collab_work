@@ -369,11 +369,15 @@ public abstract class BasePreferencesService implements PreferencesService, Sing
     // Parse user locale preference if set
     if (localeString != null) {
       String[] locValues = localeString.split("_");
-      if (locValues.length > 2)
+      if (locValues.length > 2) {
         loc = new Locale(locValues[0], locValues[1], locValues[2]); // language, country, variant
-      else if (locValues.length == 2)
+      } else if (locValues.length == 2) {
         loc = new Locale(locValues[0], locValues[1]); // language, country
-      else if (locValues.length == 1) loc = new Locale(locValues[0]); // just language
+      } else if (locValues.length == 1) {
+        loc = new Locale(locValues[0]); // just language
+      }
+    } else {
+      loc = Locale.getDefault();
     }
 
     return loc;

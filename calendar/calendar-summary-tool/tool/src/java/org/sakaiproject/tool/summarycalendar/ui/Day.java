@@ -33,7 +33,7 @@ public class Day implements Serializable {
   public static final String STYLE_WITHOUT_ACTIVITY = "calDayWithoutActivity";
   public static final String STYLE_OTHER_WITH_ACTIVITY = "calOtherDayWithActivity";
   public static final String STYLE_OTHER_WITHOUT_ACTIVITY = "calOtherDayWithNoActivity";
-  private transient ResourceLoader msgs = new ResourceLoader("calendar");
+  private static final ResourceLoader msgs = new ResourceLoader("calendar");
 
   Date date = null;
   String styleClass = "";

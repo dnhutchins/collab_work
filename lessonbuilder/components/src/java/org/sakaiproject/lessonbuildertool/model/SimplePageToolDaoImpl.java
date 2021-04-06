@@ -184,9 +184,15 @@ public class SimplePageToolDaoImpl extends HibernateDaoSupport implements Simple
   }
 
   public List<SimplePageItem> findItemsOnPage(long pageId) {
-    DetachedCriteria d =
-        DetachedCriteria.forClass(SimplePageItem.class).add(Restrictions.eq("pageId", pageId));
-    List<SimplePageItem> list = (List<SimplePageItem>) getHibernateTemplate().findByCriteria(d);
+    List<SimplePageItem> list =
+        getHibernateTemplate()
+            .execute(
+                session ->
+                    session
+                        .createCriteria(SimplePageItem.class)
+                        .setCacheable(false)
+                        .add(Restrictions.eq("pageId", pageId))
+                        .list());
 
     Collections.sort(
         list,

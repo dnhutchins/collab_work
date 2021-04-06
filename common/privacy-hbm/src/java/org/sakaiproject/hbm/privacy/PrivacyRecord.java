@@ -33,7 +33,10 @@ import javax.persistence.UniqueConstraint;
 import javax.persistence.Version;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import org.hibernate.annotations.Cache;
+import org.hibernate.annotations.CacheConcurrencyStrategy;
 
+@Cache(usage = CacheConcurrencyStrategy.NONSTRICT_READ_WRITE)
 @Entity
 @Table(
   name = "SAKAI_PRIVACY_RECORD",

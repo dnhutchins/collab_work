@@ -27,7 +27,9 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import lombok.extern.slf4j.Slf4j;
+import org.sakaiproject.authz.cover.SecurityService;
 import org.sakaiproject.exception.IdUnusedException;
+import org.sakaiproject.samigo.util.SamigoConstants;
 import org.sakaiproject.section.api.SectionAwareness;
 import org.sakaiproject.section.api.coursemanagement.CourseSection;
 import org.sakaiproject.section.api.coursemanagement.EnrollmentRecord;
@@ -47,12 +49,14 @@ public class SectionAwareServiceHelperImpl extends AbstractSectionsImpl
     implements SectionAwareServiceHelper {
 
   public boolean isUserAbleToGrade(String siteid, String userUid) {
-    return (getSectionAwareness().isSiteMemberInRole(siteid, userUid, Role.INSTRUCTOR)
-        || getSectionAwareness().isSiteMemberInRole(siteid, userUid, Role.TA));
+    return getSectionAwareness().isSiteMemberInRole(siteid, userUid, Role.INSTRUCTOR)
+        || getSectionAwareness().isSiteMemberInRole(siteid, userUid, Role.TA)
+        || SecurityService.unlock(SamigoConstants.AUTHZ_GRADE_ASSESSMENT_ANY, "/site/" + siteid);
   }
 
   public boolean isUserAbleToGradeAll(String siteid, String userUid) {
-    return getSectionAwareness().isSiteMemberInRole(siteid, userUid, Role.INSTRUCTOR);
+    return getSectionAwareness().isSiteMemberInRole(siteid, userUid, Role.INSTRUCTOR)
+        || SecurityService.unlock(SamigoConstants.AUTHZ_GRADE_ASSESSMENT_ANY, "/site/" + siteid);
   }
 
   public boolean isUserAbleToGradeSection(String sectionUid, String userUid) {
@@ -60,7 +64,8 @@ public class SectionAwareServiceHelperImpl extends AbstractSectionsImpl
   }
 
   public boolean isUserAbleToEdit(String siteid, String userUid) {
-    return getSectionAwareness().isSiteMemberInRole(siteid, userUid, Role.INSTRUCTOR);
+    return getSectionAwareness().isSiteMemberInRole(siteid, userUid, Role.INSTRUCTOR)
+        || SecurityService.unlock(SamigoConstants.AUTHZ_GRADE_ASSESSMENT_ANY, "/site/" + siteid);
   }
 
   public boolean isUserGradable(String siteid, String userUid) {

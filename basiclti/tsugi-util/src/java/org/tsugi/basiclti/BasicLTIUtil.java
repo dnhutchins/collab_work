@@ -60,6 +60,7 @@ import net.oauth.server.OAuthServlet;
 import net.oauth.signature.OAuthSignatureMethod;
 import org.json.simple.JSONArray;
 import org.json.simple.JSONObject;
+import org.json.simple.JSONValue;
 
 /* Leave out until we have JTidy 0.8 in the repository
 import org.w3c.tidy.Tidy;
@@ -230,6 +231,42 @@ public class BasicLTIUtil {
    * @param method
    * @param oauth_consumer_key
    * @param oauth_consumer_secret
+   * @param extra
+   * @return
+   */
+  public static Properties signProperties(
+      Properties postProp,
+      String url,
+      String method,
+      String oauth_consumer_key,
+      String oauth_consumer_secret,
+      Map<String, String> extra) {
+    final Map<String, String> signedMap =
+        signProperties(
+            convertToMap(postProp),
+            url,
+            method,
+            oauth_consumer_key,
+            oauth_consumer_secret,
+            null,
+            null,
+            null,
+            null,
+            null,
+            extra);
+    return convertToProperties(signedMap);
+  }
+
+  /**
+   * Add the necessary fields and sign.
+   *
+   * @deprecated See: {@link BasicLTIUtil#signProperties(Map, String, String, String, String,
+   *     String, String, String, String, String, Map)}
+   * @param postProp
+   * @param url
+   * @param method
+   * @param oauth_consumer_key
+   * @param oauth_consumer_secret
    * @param org_id See: {@link BasicLTIConstants#TOOL_CONSUMER_INSTANCE_GUID}
    * @param org_desc See: {@link BasicLTIConstants#TOOL_CONSUMER_INSTANCE_DESCRIPTION}
    * @param org_url See: {@link BasicLTIConstants#TOOL_CONSUMER_INSTANCE_URL}
@@ -293,10 +330,6 @@ public class BasicLTIUtil {
       String tool_consumer_instance_contact_email,
       Map<String, String> extra) {
 
-    if (postProp.get(LTI_VERSION) == null) postProp.put(LTI_VERSION, "LTI-1p0");
-    if (postProp.get(LTI_MESSAGE_TYPE) == null)
-      postProp.put(LTI_MESSAGE_TYPE, "basic-lti-launch-request");
-
     if (tool_consumer_instance_guid != null)
       postProp.put(TOOL_CONSUMER_INSTANCE_GUID, tool_consumer_instance_guid);
     if (tool_consumer_instance_description != null)
@@ -307,6 +340,32 @@ public class BasicLTIUtil {
       postProp.put(TOOL_CONSUMER_INSTANCE_NAME, tool_consumer_instance_name);
     if (tool_consumer_instance_contact_email != null)
       postProp.put(TOOL_CONSUMER_INSTANCE_CONTACT_EMAIL, tool_consumer_instance_contact_email);
+
+    return signProperties(postProp, url, method, oauth_consumer_key, oauth_consumer_secret, extra);
+  }
+
+  /**
+   * Add the necessary fields and sign.
+   *
+   * @param postProp
+   * @param url
+   * @param method
+   * @param oauth_consumer_key
+   * @param oauth_consumer_secret
+   * @param extra
+   * @return
+   */
+  public static Map<String, String> signProperties(
+      Map<String, String> postProp,
+      String url,
+      String method,
+      String oauth_consumer_key,
+      String oauth_consumer_secret,
+      Map<String, String> extra) {
+
+    if (postProp.get(LTI_VERSION) == null) postProp.put(LTI_VERSION, "LTI-1p0");
+    if (postProp.get(LTI_MESSAGE_TYPE) == null)
+      postProp.put(LTI_MESSAGE_TYPE, "basic-lti-launch-request");
 
     if (postProp.get("oauth_callback") == null) postProp.put("oauth_callback", "about:blank");
 
@@ -1096,6 +1155,18 @@ public class BasicLTIUtil {
     return timestamp;
   }
 
+  // Parse and return a JSONObject (empty if necessary)
+  // Use this when there is no way to recover from broken JSON except start over
+  public static JSONObject parseJSONObject(String str) {
+    JSONObject content_json = null;
+    if (str != null) {
+      content_json = (JSONObject) JSONValue.parse(str);
+    }
+    if (content_json == null) content_json = new JSONObject();
+    if (!(content_json instanceof JSONObject)) content_json = new JSONObject();
+    return content_json;
+  }
+
   // Parse a provider profile with lots of error checking...
   public static JSONArray forceArray(Object obj) {
     if (obj == null) return null;
@@ -1130,6 +1201,7 @@ public class BasicLTIUtil {
   // Return a JSONObject or null
   public static JSONObject getObject(JSONObject obj, String key) {
     if (obj == null) return null;
+    if (key == null) return null;
     Object o = obj.get(key);
     if (o == null) return null;
     if (o instanceof JSONObject) return (JSONObject) o;
@@ -1139,9 +1211,46 @@ public class BasicLTIUtil {
   // Return a String or null
   public static String getString(JSONObject obj, String key) {
     if (obj == null) return null;
+    if (key == null) return null;
     Object o = obj.get(key);
     if (o == null) return null;
     if (o instanceof String) return (String) o;
+    return null;
+  }
+
+  // Return a Long or null
+  public static Long getLong(JSONObject obj, String key) {
+    if (obj == null) return null;
+    if (key == null) return null;
+    Object o = obj.get(key);
+
+    if (o instanceof Number) return new Long(((Number) o).longValue());
+    if (o instanceof String) {
+      if (((String) o).length() < 1) return new Long(-1);
+      try {
+        return new Long((String) o);
+      } catch (Exception e) {
+        return null;
+      }
+    }
+    return null;
+  }
+
+  // Return a Double or null
+  public static Double getDouble(JSONObject obj, String key) {
+    if (obj == null) return null;
+    if (key == null) return null;
+    Object o = obj.get(key);
+
+    if (o instanceof Number) return new Double(((Number) o).longValue());
+    if (o instanceof String) {
+      if (((String) o).length() < 1) return new Double(-1);
+      try {
+        return new Double((String) o);
+      } catch (Exception e) {
+        return null;
+      }
+    }
     return null;
   }
 }

@@ -640,6 +640,7 @@ public class PrivacyManagerImpl extends HibernateDaoSupport
           q.setString(CONTEXT_ID, contextId);
           q.setString(RECORD_TYPE, recordType);
           q.setParameterList("userIds", userIds);
+          q.setCacheable(true);
           return q.list();
         };
 
