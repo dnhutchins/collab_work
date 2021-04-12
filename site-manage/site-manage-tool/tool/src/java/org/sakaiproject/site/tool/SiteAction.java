@@ -10222,15 +10222,6 @@ public class SiteAction extends PagedResourceActionII {
           }
 
           updateSiteInfo(params, state);
-
-          // UVa changing the flow if this is a template-site.
-          // After Course Site Information screen (13),  go to Email Archive address screen (26).
-          String find_course = params.getString("find_course");
-          if (state.getAttribute(STATE_TEMPLATE_SITE) != null
-              && (find_course == null || !"true".equals(find_course))) {
-            // creating based on template
-            state.setAttribute(STATE_TEMPLATE_INDEX, "26");
-          }
         }
         break;
       case 14:
