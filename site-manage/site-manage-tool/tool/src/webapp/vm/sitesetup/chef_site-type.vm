@@ -38,7 +38,7 @@
         #if ($multipleTypes)
             <p class="checkbox indnt1">
                 ## only show the radio button when there is any template site defined
-                <input type="radio" name="createMode" id="buildOwn" value="buildOwn" checked="checked"/>
+                <input type="radio" name="createMode" id="buildOwn" value="buildOwn"/>
                 <label for="buildOwn">$tlang.getString("sitetype.buildown")</label>
             </p>
             <p class="indnt4 textPanelFooter" style="margin-bottom:5px;">$tlang.getString("sitetype.chothetyp.withtemplate.build.own.info")</p>
@@ -53,7 +53,7 @@
          a site type has been picked, and then the user (from the next screen) hits "back"  - the "Build own" radio
          should be checked, as well as the selected site type
          *#
-        <div id="siteTypeList" class="indnt3">
+         <div id="siteTypeList" class="indnt3" #* if templates enabled *# style="display:none;" #*end templates enabled *#>
             #foreach ($type in $siteTypes)
 				#set($courseTypeWithPerm    = (($courseSiteTypeStrings.contains($type) || $type == "course")    && $canAddCourse ))
 				#set($portfolioTypeWithPerm = (($portfolioSiteTypeStrings.contains($type) || $type == "portfolio") && $canAddPortfolio )) 
@@ -104,11 +104,11 @@
         #if ($templateSites.size() > 0)
             ## if templates enabled
             <p class="checkbox indnt1">
-                <input type="radio" name="itemType" id="copy" value="copy"/>
+                <input type="radio" name="itemType" id="copy" value="copy" checked="checked"/>
                 <label for="copy">$tlang.getString("sitetype.createfromtemplate")</label>
             </p>
             <p class="indnt4 textPanelFooter" style="margin-bottom:5px;">$tlang.getString("sitetype.chothetyp.withtemplate.use.template.info")</p>
-            <div class="indnt3" id="templateSettings" style="display:none;">
+            <div class="indnt3" id="templateSettings">
                 <div id="allTemplateSettings" style="display:none;">
                     <div id="templateSettingsTitleTermContainer">
                         #*

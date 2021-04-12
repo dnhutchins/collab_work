@@ -178,9 +178,6 @@ sakai.siteTypeSetup = function(){
      // if there are none associated in sakai.properties, the value will be just one ('course')
      var courseSiteTypes = $('#courseSiteTypes').val().replace('[','').replace(']','').replace(/ /gi, '').split(',');
      
-    //uncheck site type radio
-    $('input[name="itemType"]').prop('checked', false);
-    
     // handles clicking in "Build site from template"
     $('#copy').click(function(e){
         //open template picker
