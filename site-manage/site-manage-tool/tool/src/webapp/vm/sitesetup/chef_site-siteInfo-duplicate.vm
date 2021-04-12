@@ -152,7 +152,6 @@
 					onclick="SPNR.disableControlsAndSpin( this, null ); document.duplicateSiteForm.option.value='cancel'; document.duplicateSiteForm.submit(); return false;"
 				/>
 			#else
-				<input type="submit" accesskey="s" class="active" name="eventSubmit_doContinue" value="$tlang.getString("pubuncon.fin")" />
 				<input
 					class="disableme" 
 					type="button" 
