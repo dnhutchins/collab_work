@@ -152,16 +152,12 @@
                             <label for="publishSite">$tlang.getString("sitetype.publishSite")</label>
                         </span>
                         <span id="fromTemplateSettingsContainer_instruction">
-                            <a href="#" id="fromTemplateSettingsContainer_instruction_control" class="itemAction">$tlang.getString("sitetype.template.get.info")</a>
                             <div id="fromTemplateSettingsContainer_instruction_body" style="display:none;" title="$tlang.getString("sitetype.template.close.info")">
                                 <p id="fromTemplateSettingsContainer_instruction_body_copyUsers" style="display: none">
                                     $tlang.getString("sitetype.template.copy.users.info") 
                                 </p>
                                 <p id="fromTemplateSettingsContainer_instruction_body_copyContent" style="display: none">
                                     $tlang.getString("sitetype.template.copy.content.info")
-                                </p>
-                                <p id="fromTemplateSettingsContainer_instruction_body_publishSite">
-                                    $tlang.getString("sitetype.template.publish.now") 
                                 </p>
                                 </div>
                             </span>
