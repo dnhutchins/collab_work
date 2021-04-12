@@ -2546,6 +2546,19 @@ public class SiteAction extends PagedResourceActionII {
         // about skin and icon selection
         skinIconSelection(context, state, SiteTypeUtil.isCourseSite(siteType), site, siteInfo);
 
+        // UVa - if template site, we want the contact name and email populated.
+        //       Use code from 2.7.x - needed here because UVa adds the Site
+        //       Informtion screen to the site template workflow.
+        if (state.getAttribute(STATE_TEMPLATE_SITE) != null) {
+          // default the site contact person to the site creator
+          if (siteInfo.site_contact_name.equals(NULL_STRING)
+              && siteInfo.site_contact_email.equals(NULL_STRING)) {
+            User u = UserDirectoryService.getCurrentUser();
+            siteInfo.site_contact_name = u != null ? u.getDisplayName() : "";
+            siteInfo.site_contact_email = u != null ? u.getEmail() : "";
+          }
+        }
+
         // those manual inputs
         context.put("form_requiredFields", sectionFieldProvider.getRequiredFields());
         context.put("fieldValues", state.getAttribute(STATE_MANUAL_ADD_COURSE_FIELDS));
