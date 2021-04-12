@@ -10738,7 +10738,9 @@ public class SiteAction extends PagedResourceActionII {
             if (state.getAttribute(STATE_TEMPLATE_SITE) != null
                 && (find_course == null || !"true".equals(find_course))) {
               // creating based on template
-              doFinish(data);
+              // UVa changing the workflow if creating site based on template.
+              //    After roster screen (36), display Course Site Information page.
+              state.setAttribute(STATE_TEMPLATE_INDEX, "13");
             }
           }
         }
