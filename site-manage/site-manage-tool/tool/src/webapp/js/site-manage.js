@@ -297,13 +297,7 @@ sakai.siteTypeSetup = function(){
     // check that user has picked a term in the term selection field
     //to enable or disable submits for create course from template
     $('#selectTermTemplate').change(function(){
-        if (this.selectedIndex === 0) {
-            $('#submitFromTemplateCourse').prop('disabled', true);
-        }
-        else {
             $('#submitFromTemplateCourse').prop('disabled', false);
-            
-        }
     });
     
     // handler that opens a block explaining what all the options are 
