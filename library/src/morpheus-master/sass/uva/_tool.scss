@@ -19,9 +19,10 @@
 // -------------------------------------------------------------------------------------------------------------------
 
 // hide the directtool action
-.#{$namespace}toolTitleNav__link.#{$namespace}toolTitleNav__link--directurl {
-  display: none !important;
-}
+//.#{$namespace}toolTitleNav__link.#{$namespace}toolTitleNav__link--directurl {
+//  display: none !important;
+//}
+
 // fix cray z-index on tool headers and buttons
 .#{$namespace}toolTitleNav__button_container,
 .#{$namespace}multipleTools .#{$namespace}toolTitleNav .#{$namespace}toolTitleNav__title {

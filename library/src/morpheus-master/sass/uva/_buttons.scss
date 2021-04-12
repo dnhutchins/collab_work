@@ -57,6 +57,10 @@
       color: $uva-btn-hover-icon-color !important;
     }
   }
+  &:focus {
+      box-shadow: 0px 0px $focus-outline-width $focus-outline-width $focus-outline-color !important;
+      outline: 0;
+  }
 
 }
 

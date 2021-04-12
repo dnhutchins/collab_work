@@ -263,8 +263,10 @@
 	}
 
 	&:focus {
-		outline: $sakai-focus-outline;
-		outline-offset: $focus-outline-offset;
+		box-shadow: 0px 0px $focus-outline-width $focus-outline-width $focus-outline-color !important;
+                outline: 0;
+		//outline: $sakai-focus-outline;
+		//outline-offset: $focus-outline-offset;
 	}
 
 	&:hover, &:focus {
