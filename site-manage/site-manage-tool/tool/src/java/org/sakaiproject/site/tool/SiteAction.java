@@ -15848,8 +15848,11 @@ public class SiteAction extends PagedResourceActionII {
     // read template information
     readCreateSiteTemplateInformation(params, state);
 
-    // create site
-    doFinish(data);
+    // UVa: if this is a collaboration site based on a template,
+    // continue to 13 for Site Information page (dont call doFinish() yet).
+    if (state.getAttribute(STATE_TEMPLATE_SITE) != null) {
+      state.setAttribute(STATE_TEMPLATE_INDEX, "13");
+    }
   }
 
   /** create course site from template, next step would be select roster */

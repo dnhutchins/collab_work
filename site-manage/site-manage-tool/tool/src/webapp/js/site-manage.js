@@ -429,10 +429,12 @@ sakai.siteTypeSetup = function(){
             else { 
                 $('#submitFromTemplate').show(); // show non-course submit button
                 $('#submitFromTemplateCourse').hide(); // hide the course submit button
-                $('#siteTitle').show(); //show title input
+                $('#siteTitleField').attr('value', ''); // UVa change SAK-4155
+		 $('#allTemplateSettings').hide(); // UVa change SAK-4155
+                $('#siteTitle').hide(); // UVa change SAK-4155
                 $('#siteTerms').hide();//hide the container that holds the site terms
                 $('#siteTerms select').prop('selectedIndex', 0); // zero out the term select
-                $('#siteTitle input[type="text"]').focus(); // focus the title input
+                $('#submitFromTemplate').prop('disabled', false); // UVa change SAK-4155
             }
       }
     });
