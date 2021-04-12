@@ -365,6 +365,8 @@ public class SiteAction extends PagedResourceActionII {
 
   private static final String STATE_DISABLE_JOINABLE_SITE_TYPE = "disable_joinable_site_types";
 
+  private static final String STATE_NEW_SITE_CREATION_FAILED = "newSiteCreationFailed";
+
   private static final String PROP_SITE_LANGUAGE = "locale_string";
 
   /** Name of the state attribute holding the site list column list is sorted by */
@@ -4005,6 +4007,13 @@ public class SiteAction extends PagedResourceActionII {
             } else {
               context.put("backIndex", "1");
             }
+            String newSiteCreationFailed =
+                (String) state.getAttribute(STATE_NEW_SITE_CREATION_FAILED);
+            if (newSiteCreationFailed != null) {
+              context.put(
+                  STATE_NEW_SITE_CREATION_FAILED,
+                  state.getAttribute(STATE_NEW_SITE_CREATION_FAILED));
+            }
           } else if (((String) state.getAttribute(STATE_SITE_MODE))
               .equalsIgnoreCase(SITE_MODE_SITEINFO)) {
             context.put("backIndex", "36");
@@ -7361,272 +7370,294 @@ public class SiteAction extends PagedResourceActionII {
 
   /** doFinish is called when a site has enough information to be saved as an unpublished site */
   public void doFinish(RunData data) {
+    StringBuffer siteIdBeingCreated = new StringBuffer();
     SessionState state =
         ((JetspeedRunData) data).getPortletSessionState(((JetspeedRunData) data).getJs_peid());
-    ParameterParser params = data.getParameters();
+    try {
+      ParameterParser params = data.getParameters();
 
-    if (state.getAttribute(STATE_MESSAGE) == null) {
-      state.setAttribute(STATE_TEMPLATE_INDEX, params.getString("continue"));
+      if (state.getAttribute(STATE_MESSAGE) == null) {
 
-      addNewSite(params, state);
+        state.setAttribute(STATE_TEMPLATE_INDEX, params.getString("continue"));
 
-      Site site = getStateSite(state);
+        addNewSite(params, state, siteIdBeingCreated);
 
-      // SAK-23468  Add new site params to state
-      setNewSiteStateParameters(site, state);
+        Site site = getStateSite(state);
 
-      // Since the option to input aliases is presented to users prior to
-      // the new site actually being created, it doesn't really make sense
-      // to check permissions on the newly created site when we assign
-      // aliases, hence the advisor here.
-      //
-      // Set site aliases before dealing with tools b/c site aliases
-      // are more general and can, for example, serve the same purpose
-      // as mail channel aliases but the reverse is not true.
-      if (aliasAssignmentForNewSitesEnabled(state)) {
-        SecurityService.pushAdvisor(
-            new SecurityAdvisor() {
-              public SecurityAdvice isAllowed(String userId, String function, String reference) {
-                if (AliasService.SECURE_ADD_ALIAS.equals(function)
-                    || AliasService.SECURE_UPDATE_ALIAS.equals(function)) {
-                  return SecurityAdvice.ALLOWED;
+        // SAK-23468  Add new site params to state
+        setNewSiteStateParameters(site, state);
+
+        // Since the option to input aliases is presented to users prior to
+        // the new site actually being created, it doesn't really make sense
+        // to check permissions on the newly created site when we assign
+        // aliases, hence the advisor here.
+        //
+        // Set site aliases before dealing with tools b/c site aliases
+        // are more general and can, for example, serve the same purpose
+        // as mail channel aliases but the reverse is not true.
+        if (aliasAssignmentForNewSitesEnabled(state)) {
+          SecurityService.pushAdvisor(
+              new SecurityAdvisor() {
+                public SecurityAdvice isAllowed(String userId, String function, String reference) {
+                  if (AliasService.SECURE_ADD_ALIAS.equals(function)
+                      || AliasService.SECURE_UPDATE_ALIAS.equals(function)) {
+                    return SecurityAdvice.ALLOWED;
+                  }
+                  return SecurityAdvice.PASS;
                 }
-                return SecurityAdvice.PASS;
-              }
-            });
-        try {
-          setSiteReferenceAliases(state, site.getId()); // sets aliases for the site entity itself
-        } finally {
-          SecurityService.popAdvisor();
+              });
+          try {
+            setSiteReferenceAliases(state, site.getId()); // sets aliases for the site entity itself
+          } finally {
+            SecurityService.popAdvisor();
+          }
         }
-      }
 
-      SiteInfo siteInfo = (SiteInfo) state.getAttribute(STATE_SITE_INFO);
-      if (siteInfo != null) {
-        for (String role : siteInfo.additionalRoles) {
-          updateAdditionalRole(state, site, role, true);
+        SiteInfo siteInfo = (SiteInfo) state.getAttribute(STATE_SITE_INFO);
+        if (siteInfo != null) {
+          for (String role : siteInfo.additionalRoles) {
+            updateAdditionalRole(state, site, role, true);
+          }
         }
-      }
 
-      Site templateSite = (Site) state.getAttribute(STATE_TEMPLATE_SITE);
-      if (templateSite == null) {
-        // normal site creation: add the features.
-        saveFeatures(params, state, site);
-        try {
-          site = SiteService.getSite(site.getId());
-        } catch (Exception ee) {
-          log.error(
-              this + "doFinish: unable to reload site " + site.getId() + " after copying tools");
-        }
-      } else {
-        // creating based on template
-        if (state.getAttribute(STATE_TEMPLATE_SITE_COPY_CONTENT) != null) {
-          // create based on template: skip add features, and copying all the contents from the
-          // tools in template site
-          siteManageService.importToolContent(templateSite.getId(), site, null, true);
+        Site templateSite = (Site) state.getAttribute(STATE_TEMPLATE_SITE);
+        if (templateSite == null) {
+          // normal site creation: add the features.
+          saveFeatures(params, state, site);
           try {
             site = SiteService.getSite(site.getId());
           } catch (Exception ee) {
             log.error(
-                this
-                    + "doFinish: unable to reload site "
-                    + site.getId()
-                    + " after importing tools");
+                this + "doFinish: unable to reload site " + site.getId() + " after copying tools");
           }
-        }
-        // copy members
-        if (state.getAttribute(STATE_TEMPLATE_SITE_COPY_USERS) != null) {
-          try {
-            AuthzGroup templateGroup = authzGroupService.getAuthzGroup(templateSite.getReference());
-            AuthzGroup newGroup = authzGroupService.getAuthzGroup(site.getReference());
+        } else {
+          // creating based on template
+          if (state.getAttribute(STATE_TEMPLATE_SITE_COPY_CONTENT) != null) {
+            // create based on template: skip add features, and copying all the contents from the
+            // tools in template site
+            siteManageService.importToolContent(templateSite.getId(), site, null, true);
+            try {
+              site = SiteService.getSite(site.getId());
+            } catch (Exception ee) {
+              log.error(
+                  this
+                      + "doFinish: unable to reload site "
+                      + site.getId()
+                      + " after importing tools");
+            }
+          }
+          // copy members
+          if (state.getAttribute(STATE_TEMPLATE_SITE_COPY_USERS) != null) {
+            try {
+              AuthzGroup templateGroup =
+                  authzGroupService.getAuthzGroup(templateSite.getReference());
+              AuthzGroup newGroup = authzGroupService.getAuthzGroup(site.getReference());
 
-            for (Iterator mi = templateGroup.getMembers().iterator(); mi.hasNext(); ) {
-              Member member = (Member) mi.next();
-              if (newGroup.getMember(member.getUserId()) == null) {
-                // only add those user who is not in the new site yet
-                newGroup.addMember(
-                    member.getUserId(),
-                    member.getRole().getId(),
-                    member.isActive(),
-                    member.isProvided());
+              for (Iterator mi = templateGroup.getMembers().iterator(); mi.hasNext(); ) {
+                Member member = (Member) mi.next();
+                if (newGroup.getMember(member.getUserId()) == null) {
+                  // only add those user who is not in the new site yet
+                  newGroup.addMember(
+                      member.getUserId(),
+                      member.getRole().getId(),
+                      member.isActive(),
+                      member.isProvided());
+                }
               }
+
+              authzGroupService.save(newGroup);
+            } catch (Exception copyUserException) {
+              log.warn(
+                  this
+                      + "doFinish: copy user exception template site ="
+                      + templateSite.getReference()
+                      + " new site ="
+                      + site.getReference()
+                      + " "
+                      + copyUserException.getMessage());
             }
 
-            authzGroupService.save(newGroup);
-          } catch (Exception copyUserException) {
-            log.warn(
-                this
-                    + "doFinish: copy user exception template site ="
-                    + templateSite.getReference()
-                    + " new site ="
-                    + site.getReference()
-                    + " "
-                    + copyUserException.getMessage());
-          }
-
-        } else {
-          // if not bringing user over, remove the provider information
-          try {
-            AuthzGroup newGroup = authzGroupService.getAuthzGroup(site.getReference());
-            newGroup.setProviderGroupId(null);
-            authzGroupService.save(newGroup);
-
-            // make sure current user stays in the site
-            newGroup = authzGroupService.getAuthzGroup(site.getReference());
-            String currentUserId = UserDirectoryService.getCurrentUser().getId();
-            if (newGroup.getUserRole(currentUserId) == null) {
-              // add advisor
-              SecurityService.pushAdvisor(
-                  new SecurityAdvisor() {
-                    public SecurityAdvice isAllowed(
-                        String userId, String function, String reference) {
-                      return SecurityAdvice.ALLOWED;
-                    }
-                  });
-              newGroup.addMember(currentUserId, newGroup.getMaintainRole(), true, false);
+          } else {
+            // if not bringing user over, remove the provider information
+            try {
+              AuthzGroup newGroup = authzGroupService.getAuthzGroup(site.getReference());
+              newGroup.setProviderGroupId(null);
               authzGroupService.save(newGroup);
 
-              // remove advisor
-              SecurityService.popAdvisor();
-            }
-          } catch (Exception removeProviderException) {
-            log.warn(
-                this
-                    + "doFinish: remove provider id "
-                    + " new site ="
-                    + site.getReference()
-                    + " "
-                    + removeProviderException.getMessage());
-          }
+              // make sure current user stays in the site
+              newGroup = authzGroupService.getAuthzGroup(site.getReference());
+              String currentUserId = UserDirectoryService.getCurrentUser().getId();
+              if (newGroup.getUserRole(currentUserId) == null) {
+                // add advisor
+                SecurityService.pushAdvisor(
+                    new SecurityAdvisor() {
+                      public SecurityAdvice isAllowed(
+                          String userId, String function, String reference) {
+                        return SecurityAdvice.ALLOWED;
+                      }
+                    });
+                newGroup.addMember(currentUserId, newGroup.getMaintainRole(), true, false);
+                authzGroupService.save(newGroup);
 
-          try {
-            site = SiteService.getSite(site.getId());
-          } catch (Exception ee) {
-            log.error(
-                this
-                    + "doFinish: unable to reload site "
-                    + site.getId()
-                    + " after updating roster.");
-          }
-        }
-
-        String skin = templateSite.getSkin();
-        if (StringUtils.isNotBlank(skin)) {
-          site.setSkin(skin);
-        }
-
-        // We don't want the new site to automatically be a template
-        site.getPropertiesEdit().removeProperty("template");
-
-        // publish the site or not based on the template choice
-        site.setPublished(state.getAttribute(STATE_TEMPLATE_PUBLISH) != null ? true : false);
-
-        // Update the icons URL.
-        String newSiteIconUrl =
-            siteManageService.transferSiteResource(
-                templateSite.getId(), site.getId(), site.getIconUrl());
-        site.setIconUrl(newSiteIconUrl);
-
-        userNotificationProvider.notifyTemplateUse(
-            templateSite, UserDirectoryService.getCurrentUser(), site);
-      }
-
-      ResourcePropertiesEdit rp = site.getPropertiesEdit();
-
-      // for course sites
-      String siteType = site.getType();
-      if (SiteTypeUtil.isCourseSite(siteType)) {
-        AcademicSession term = null;
-        if (state.getAttribute(STATE_TERM_SELECTED) != null) {
-          term = (AcademicSession) state.getAttribute(STATE_TERM_SELECTED);
-          rp.addProperty(Site.PROP_SITE_TERM, term.getTitle());
-          rp.addProperty(Site.PROP_SITE_TERM_EID, term.getEid());
-        }
-
-        // update the site and related realm based on the rosters chosen or requested
-        updateCourseSiteSections(state, site.getId(), rp, term);
-      } else {
-        // for non course type site, send notification email
-        sendSiteNotification(state, getStateSite(state), null);
-      }
-
-      // commit site
-      commitSite(site);
-
-      // merge uploaded archive if required
-      if (state.getAttribute(STATE_CREATE_FROM_ARCHIVE) == Boolean.TRUE) {
-        doMergeArchiveIntoNewSite(site.getId(), state);
-      }
-
-      if (templateSite == null) {
-        // save user answers
-        saveSiteSetupQuestionUserAnswers(state, site.getId());
-      } else {
-        // UVa - for template sites...
-        String siteId = (String) state.getAttribute(STATE_SITE_INSTANCE_ID);
-
-        // UVa
-        // Now that the template site exists, we can set the email alias when an
-        // Email Archive tool has been selected. Needed because we added the
-        // email page to the template site creation workflow.
-        // Copied from saveFeatures().
-        String alias =
-            StringUtils.trimToNull((String) state.getAttribute(STATE_TOOL_EMAIL_ADDRESS));
-        String channelReference = mailArchiveChannelReference(site.getId());
-
-        // UVa email rules
-        if (alias != null) {
-          if (!isValidEmail(alias)) {
-            addAlert(state, rb.getString("java.theemail"));
-          } else if (!aliasService.allowSetAlias(alias, channelReference)) {
-            addAlert(state, rb.getString("java.addalias"));
-          } else {
-            try {
-              // first, clear any alias set to this channel
-              aliasService.removeTargetAliases(channelReference); // check
-              // to
-              // see
-              // whether
-              // the
-              // alias
-              // has
-              // been
-              // used
-              try {
-                String target = aliasService.getTarget(alias);
-                boolean targetsThisSite = site.getReference().equals(target);
-                if (!(targetsThisSite)) {
-                  addAlert(state, rb.getString("java.emailinuse") + " ");
-                }
-              } catch (IdUnusedException ee) {
-                try {
-                  aliasService.setAlias(alias, channelReference);
-                } catch (IdUsedException exception) {
-                } catch (IdInvalidException exception) {
-                } catch (PermissionException exception) {
-                }
+                // remove advisor
+                SecurityService.popAdvisor();
               }
-            } catch (PermissionException exception) {
+            } catch (Exception removeProviderException) {
+              log.warn(
+                  this
+                      + "doFinish: remove provider id "
+                      + " new site ="
+                      + site.getReference()
+                      + " "
+                      + removeProviderException.getMessage());
+            }
+
+            try {
+              site = SiteService.getSite(site.getId());
+            } catch (Exception ee) {
+              log.error(
+                  this
+                      + "doFinish: unable to reload site "
+                      + site.getId()
+                      + " after updating roster.");
             }
           }
+
+          String skin = templateSite.getSkin();
+          if (StringUtils.isNotBlank(skin)) {
+            site.setSkin(skin);
+          }
+
+          // We don't want the new site to automatically be a template
+          site.getPropertiesEdit().removeProperty("template");
+
+          // publish the site or not based on the template choice
+          site.setPublished(state.getAttribute(STATE_TEMPLATE_PUBLISH) != null ? true : false);
+
+          // Update the icons URL.
+          String newSiteIconUrl =
+              siteManageService.transferSiteResource(
+                  templateSite.getId(), site.getId(), site.getIconUrl());
+          site.setIconUrl(newSiteIconUrl);
+
+          userNotificationProvider.notifyTemplateUse(
+              templateSite, UserDirectoryService.getCurrentUser(), site);
         }
-      } // end template-site for UVa
 
-      // TODO: hard coding this frame id is fragile, portal dependent, and
-      // needs to be fixed -ggolden
-      // schedulePeerFrameRefresh("sitenav");
-      scheduleTopRefresh();
+        ResourcePropertiesEdit rp = site.getPropertiesEdit();
 
-      resetPaging(state);
+        // for course sites
+        String siteType = site.getType();
+        if (SiteTypeUtil.isCourseSite(siteType)) {
+          AcademicSession term = null;
+          if (state.getAttribute(STATE_TERM_SELECTED) != null) {
+            term = (AcademicSession) state.getAttribute(STATE_TERM_SELECTED);
+            rp.addProperty(Site.PROP_SITE_TERM, term.getTitle());
+            rp.addProperty(Site.PROP_SITE_TERM_EID, term.getEid());
+          }
 
-      // clean state variables
-      cleanState(state);
+          // update the site and related realm based on the rosters chosen or requested
+          updateCourseSiteSections(state, site.getId(), rp, term);
+        } else {
+          // for non course type site, send notification email
+          sendSiteNotification(state, getStateSite(state), null);
+        }
 
-      if (SITE_MODE_HELPER.equals(state.getAttribute(STATE_SITE_MODE))) {
-        state.setAttribute(SiteHelper.SITE_CREATE_SITE_ID, site.getId());
-        state.setAttribute(STATE_SITE_MODE, SITE_MODE_HELPER_DONE);
+        // commit site
+        commitSite(site);
+
+        // merge uploaded archive if required
+        if (state.getAttribute(STATE_CREATE_FROM_ARCHIVE) == Boolean.TRUE) {
+          doMergeArchiveIntoNewSite(site.getId(), state);
+        }
+
+        if (templateSite == null) {
+          // save user answers
+          saveSiteSetupQuestionUserAnswers(state, site.getId());
+        } else {
+          // UVa - for template sites...
+          String siteId = (String) state.getAttribute(STATE_SITE_INSTANCE_ID);
+
+          // UVa
+          // Now that the template site exists, we can set the email alias when an
+          // Email Archive tool has been selected. Needed because we added the
+          // email page to the template site creation workflow.
+          // Copied from saveFeatures().
+          String alias =
+              StringUtils.trimToNull((String) state.getAttribute(STATE_TOOL_EMAIL_ADDRESS));
+          String channelReference = mailArchiveChannelReference(site.getId());
+
+          // UVa email rules
+          if (alias != null) {
+            if (!isValidEmail(alias)) {
+              addAlert(state, rb.getString("java.theemail"));
+            } else if (!aliasService.allowSetAlias(alias, channelReference)) {
+              addAlert(state, rb.getString("java.addalias"));
+            } else {
+              try {
+                // first, clear any alias set to this channel
+                aliasService.removeTargetAliases(channelReference); // check
+                // to
+                // see
+                // whether
+                // the
+                // alias
+                // has
+                // been
+                // used
+                try {
+                  String target = aliasService.getTarget(alias);
+                  boolean targetsThisSite = site.getReference().equals(target);
+                  if (!(targetsThisSite)) {
+                    addAlert(state, rb.getString("java.emailinuse") + " ");
+                  }
+                } catch (IdUnusedException ee) {
+                  try {
+                    aliasService.setAlias(alias, channelReference);
+                  } catch (IdUsedException exception) {
+                  } catch (IdInvalidException exception) {
+                  } catch (PermissionException exception) {
+                  }
+                }
+              } catch (PermissionException exception) {
+              }
+            }
+          }
+        } // end template-site for UVa
+
+        // TODO: hard coding this frame id is fragile, portal dependent, and
+        // needs to be fixed -ggolden
+        // schedulePeerFrameRefresh("sitenav");
+        scheduleTopRefresh();
+
+        resetPaging(state);
+
+        // clean state variables
+        cleanState(state);
+
+        if (SITE_MODE_HELPER.equals(state.getAttribute(STATE_SITE_MODE))) {
+          state.setAttribute(SiteHelper.SITE_CREATE_SITE_ID, site.getId());
+          state.setAttribute(STATE_SITE_MODE, SITE_MODE_HELPER_DONE);
+        }
+        state.setAttribute(STATE_TEMPLATE_INDEX, "0");
       }
-      state.setAttribute(STATE_TEMPLATE_INDEX, "0");
+
+    } catch (Throwable th1) {
+      // siteIdBeingCreated is set early in site creation and only there -- not for site edits,
+      // and indicates that removal here is needed as cleanup, e.g., for template-based course sites
+      if (siteIdBeingCreated != null && siteIdBeingCreated.length() > 0) {
+        // site whose creation was interrupted by exception is suspect at best
+        state.setAttribute(
+            STATE_NEW_SITE_CREATION_FAILED,
+            "There was an error creating your site.  Please try again or contact support person.");
+        try {
+          Site siteBeingCreated = SiteService.getSite(siteIdBeingCreated.toString());
+          SiteService.removeSite(siteBeingCreated);
+          log.info("removed site=" + siteIdBeingCreated.toString() + " on exception", th1);
+        } catch (Throwable th2) {
+          log.error("couldn't remove site=" + siteIdBeingCreated.toString() + " on exception", th1);
+        }
+      }
     }
   } // doFinish
 
@@ -12724,7 +12755,8 @@ public class SiteAction extends PagedResourceActionII {
   }
 
   /** addNewSite is called when the site has enough information to create a new site */
-  private void addNewSite(ParameterParser params, SessionState state) {
+  private void addNewSite(
+      ParameterParser params, SessionState state, StringBuffer siteIdBeingCreated) {
     if (getStateSite(state) != null) {
       // There is a Site in state already, so use it rather than creating
       // a new Site
@@ -12751,6 +12783,9 @@ public class SiteAction extends PagedResourceActionII {
         Site templateSite = (Site) state.getAttribute(STATE_TEMPLATE_SITE);
         if (templateSite != null) {
           site = SiteService.addSite(id, templateSite);
+
+          siteIdBeingCreated.append(site.getId());
+
           // set site type
           site.setType(SiteTypeUtil.getTargetSiteType(templateSite.getType()));
         } else {
