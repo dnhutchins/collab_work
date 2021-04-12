@@ -2459,7 +2459,13 @@ public class SiteAction extends PagedResourceActionII {
         } else {
           // new site
           context.put("existingSite", Boolean.FALSE);
-          context.put("continue", "4");
+          // UVa: if regular non-template course site, continue to 4
+          if (state.getAttribute(STATE_TEMPLATE_SITE) == null) {
+            context.put("continue", "4");
+          } else {
+            // UVa: this is a template-site, we are done
+            context.put("continue", "0");
+          }
 
           // get the system default as locale string
           context.put("locale_string", "");
@@ -10138,6 +10144,15 @@ public class SiteAction extends PagedResourceActionII {
           }
 
           updateSiteInfo(params, state);
+
+          // UVa changing the flow if this is a template-site.
+          // After Course Site Information screen (13), call doFinish().
+          String find_course = params.getString("find_course");
+          if (state.getAttribute(STATE_TEMPLATE_SITE) != null
+              && (find_course == null || !"true".equals(find_course))) {
+            // creating based on template
+            doFinish(data);
+          }
         }
         break;
       case 14:
