@@ -473,7 +473,7 @@ sakai.siteTypeSetup = function(){
     // this handles selections on the site type list (trad course, project, portfolio, etc.)
     $('#siteTypeList input').click(function(e){
         if ($(this).attr('id') === 'course') {
-
+            $('#termList select option').prop('selected', false); // zero out the term select
         	if( $( '#selectTerm option' ).length === 0)
         	{
         		$( '#submitBuildOwn' ).attr( 'disabled', true );
@@ -484,6 +484,7 @@ sakai.siteTypeSetup = function(){
             }
         	
             $('#termList').show();
+            $('#submitBuildOwn').prop('disabled', true);
             utils.resizeFrame('grow');
         }
         else {
@@ -492,6 +493,36 @@ sakai.siteTypeSetup = function(){
         }
     });
     
+    $('#termList').change(function(){
+         $('#submitBuildOwn').prop('disabled', false); 
+    });
+    
+};
+
+/* 
+ * Duplicate Site function to enforce selection of a course term, and 
+ * disable/enable the Duplicate button accordingly.
+ * UVa SAK-3504
+ */ 
+sakai.requireTermSetup = function(){
+    /* Determine if the term selection list occurs in the page, meaning we have a course site. */
+    var selectTermExists = (typeof selectTerm != 'undefined'); 
+
+    /* These actions only apply if this is a course site. */
+    if (selectTermExists) {
+
+        /* For course sites, disable the Duplicate button when displaying the page. */
+        $('#duplicateSite').attr('disabled', 'disabled');
+
+        /* If the Term selection changes, enable the 'Duplicate' button. */
+        $('#selectTerm').change(function(){
+            $('#duplicateSite').removeAttr('disabled');
+        });
+    }
+    else {
+        /* For collaboration sites, enable the Duplicate button when displaying the page. */
+        $('#duplicateSite').RemoveAttr('disabled', '');
+    }
 };
 
 sakai.setupToggleAreas = function(toggler, togglee, openInit, speed){
