@@ -2459,12 +2459,30 @@ public class SiteAction extends PagedResourceActionII {
         } else {
           // new site
           context.put("existingSite", Boolean.FALSE);
-          // UVa: if regular non-template course site, continue to 4
+          // UVa: if regular course site, continue to 4
           if (state.getAttribute(STATE_TEMPLATE_SITE) == null) {
             context.put("continue", "4");
           } else {
-            // UVa: this is a template-site, we are done
-            context.put("continue", "0");
+            // UVa: this is a template-site, we next go to 26 for the email address page
+            context.put("continue", "26");
+
+            // UVa: since we are not passing through 'case 4', do some email tool setup here
+            //    Actually, if we provide a STATE_TOOL_REGISTRATION_SELECTED_LIST that
+            //    contains toolId="sakai.mailbox", that might be enough for now -
+            //    doFinish() does the site create and populate from the template steps.
+            toolRegistrationSelectedList =
+                (List) state.getAttribute(STATE_TOOL_REGISTRATION_SELECTED_LIST);
+            if (toolRegistrationSelectedList != null) {
+              context.put(STATE_TOOL_REGISTRATION_SELECTED_LIST, toolRegistrationSelectedList);
+            } else {
+              toolRegistrationSelectedList = new Vector();
+              toolRegistrationSelectedList.add("sakai.mailbox");
+              state.setAttribute(
+                  STATE_TOOL_REGISTRATION_SELECTED_LIST, toolRegistrationSelectedList);
+              context.put(STATE_TOOL_REGISTRATION_SELECTED_LIST, toolRegistrationSelectedList);
+              state.setAttribute(STATE_MULTIPLE_TOOL_INSTANCE_SELECTED, true);
+              context.put(STATE_MULTIPLE_TOOL_INSTANCE_SELECTED, true);
+            }
           }
 
           // get the system default as locale string
@@ -2878,7 +2896,14 @@ public class SiteAction extends PagedResourceActionII {
         } else {
           // new site
           context.put("existingSite", Boolean.FALSE);
-          context.put("continue", "18");
+
+          // UVa: if regular non-template course site, continue to 18
+          if (state.getAttribute(STATE_TEMPLATE_SITE) == null) {
+            context.put("continue", "18");
+          } else {
+            // UVa: this is a template-site, we are done
+            context.put("continue", "0");
+          }
         }
 
         context.put(STATE_TOOL_REGISTRATION_LIST, state.getAttribute(STATE_TOOL_REGISTRATION_LIST));
@@ -2969,6 +2994,10 @@ public class SiteAction extends PagedResourceActionII {
 
         if (emailId != null) {
           context.put("emailId", emailId);
+          // UVa...
+          if (state.getAttribute(STATE_TOOL_EMAIL_ADDRESS) == null) {
+            state.setAttribute(STATE_TOOL_EMAIL_ADDRESS, emailId);
+          }
         }
 
         context.put("serverName", ServerConfigurationService.getServerName());
@@ -7532,7 +7561,56 @@ public class SiteAction extends PagedResourceActionII {
       if (templateSite == null) {
         // save user answers
         saveSiteSetupQuestionUserAnswers(state, site.getId());
-      }
+      } else {
+        // UVa - for template sites...
+        String siteId = (String) state.getAttribute(STATE_SITE_INSTANCE_ID);
+
+        // UVa
+        // Now that the template site exists, we can set the email alias when an
+        // Email Archive tool has been selected. Needed because we added the
+        // email page to the template site creation workflow.
+        // Copied from saveFeatures().
+        String alias =
+            StringUtils.trimToNull((String) state.getAttribute(STATE_TOOL_EMAIL_ADDRESS));
+        String channelReference = mailArchiveChannelReference(site.getId());
+
+        // UVa email rules
+        if (alias != null) {
+          if (!isValidEmail(alias)) {
+            addAlert(state, rb.getString("java.theemail"));
+          } else if (!aliasService.allowSetAlias(alias, channelReference)) {
+            addAlert(state, rb.getString("java.addalias"));
+          } else {
+            try {
+              // first, clear any alias set to this channel
+              aliasService.removeTargetAliases(channelReference); // check
+              // to
+              // see
+              // whether
+              // the
+              // alias
+              // has
+              // been
+              // used
+              try {
+                String target = aliasService.getTarget(alias);
+                boolean targetsThisSite = site.getReference().equals(target);
+                if (!(targetsThisSite)) {
+                  addAlert(state, rb.getString("java.emailinuse") + " ");
+                }
+              } catch (IdUnusedException ee) {
+                try {
+                  aliasService.setAlias(alias, channelReference);
+                } catch (IdUsedException exception) {
+                } catch (IdInvalidException exception) {
+                } catch (PermissionException exception) {
+                }
+              }
+            } catch (PermissionException exception) {
+            }
+          }
+        }
+      } // end template-site for UVa
 
       // TODO: hard coding this frame id is fragile, portal dependent, and
       // needs to be fixed -ggolden
@@ -10146,12 +10224,12 @@ public class SiteAction extends PagedResourceActionII {
           updateSiteInfo(params, state);
 
           // UVa changing the flow if this is a template-site.
-          // After Course Site Information screen (13), call doFinish().
+          // After Course Site Information screen (13),  go to Email Archive address screen (26).
           String find_course = params.getString("find_course");
           if (state.getAttribute(STATE_TEMPLATE_SITE) != null
               && (find_course == null || !"true".equals(find_course))) {
             // creating based on template
-            doFinish(data);
+            state.setAttribute(STATE_TEMPLATE_INDEX, "26");
           }
         }
         break;
@@ -10186,6 +10264,17 @@ public class SiteAction extends PagedResourceActionII {
          *
          */
         updateSelectedToolList(state, params, true);
+
+        if (forward) {
+          // UVa changing the flow... After Course Site Information screen (13),
+          // display Add Multiple Tool Instances (Email) page.
+          String find_course = params.getString("find_course");
+          if (state.getAttribute(STATE_TEMPLATE_SITE) != null
+              && (find_course == null || !"true".equals(find_course))) {
+            // creating based on template
+            doFinish(data);
+          }
+        }
         break;
       case 27:
         /*
