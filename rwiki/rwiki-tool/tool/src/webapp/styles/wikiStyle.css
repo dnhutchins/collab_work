@@ -959,3 +959,33 @@ div.rwikiRenderedContent table.listHier th {
 	text-align: right;
 	margin: 0;
 }
+
+/* size classes added for UVa SAK-156 */
+.size2 {
+        font-size:125%;
+}
+.size3 {
+        font-size:150%;
+}
+.size4 {
+        font-size:200%;
+}
+.size5 {
+        font-size:250%;
+}
+.size6 {
+        font-size:300%;
+}
+.size7 {
+        font-size:400%;
+}
+.size8 {
+        font-size:500%;
+}
+.size9 {
+        font-size:750%;
+}
+.size10 {
+        font-size:1000%;
+}
+
