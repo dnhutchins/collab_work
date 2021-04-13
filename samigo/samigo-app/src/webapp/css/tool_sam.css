@@ -123,18 +123,15 @@ font-size:1.2em
 {vertical-align:top;margin-left:2em}
 
 .number {
-  width:23px;
-  height:23px;
-        font-weight: bold;
-        color: var(--sakai-text-color-inverted);
-        background-image: url(../images/circle.gif);
-        vertical-align: middle;
-        background-repeat: no-repeat;
-        padding-left: 7px;
-        padding-right: 2px;
-        height: 32px;
-        width: 32px;
-        float: left;
+    font-weight: bold;
+    padding-left: 6px;
+    height: 22px;
+    width: 22px;
+    border: 1px solid #aaa;
+    border-radius: 20px;
+    display: inline-block;
+    margin-right: 8px;
+    background-color: #e0e0e0;
 }
 
 

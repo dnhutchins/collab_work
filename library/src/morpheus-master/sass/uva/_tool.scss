@@ -1204,6 +1204,19 @@ body {
   input#su\:username {
 	  @include uva_base_textarea();
   }
+
+  table#editform\:questionpool-questions {
+	  th {
+		  white-space: nowrap;
+	  }
+  }
+
+  select#editform\:assignToPart {
+	  margin-bottom: 10px;
+	  margin-left: 6px;
+  }
+
+
 }
 
 body {
