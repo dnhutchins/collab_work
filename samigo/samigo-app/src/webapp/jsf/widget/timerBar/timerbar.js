@@ -29,6 +29,8 @@
       var hours, minutes, seconds;
       var minReqScale;
       var currentAid = parseInt($("#takeAssessmentForm\\:assessmentID").val());
+      var dAWrapper = $(".portletBody");
+      dAWrapper.css("margin-top", "70px");
 
       if (isFromLink()) {
           routeSuffix = ".faces";

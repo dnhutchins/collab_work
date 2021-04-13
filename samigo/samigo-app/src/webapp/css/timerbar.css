@@ -39,7 +39,7 @@
 	position: absolute;
 	top: 0px;
 	width: 75%;
-	background-color: #000036; 
+	background-color: #0f204f;
 	margin: 0;
 	margin-left: 15px;
 	padding: 0;
@@ -114,7 +114,7 @@ tr.timerSubmission:nth-child(even) {
 		position: absolute;
 		top: 0px;
 		width: 100%;
-		background-color: #022f6a;
+		background-color: #0f204f;
 		margin: 0;
 		padding: 0;
 		z-index: 2;
