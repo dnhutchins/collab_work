@@ -65,7 +65,6 @@
     </script>
 
     <!-- content... -->
-    <h:form id="authorIndexForm">
         <!-- HEADINGS -->
         <%@ include file="/jsf/author/assessmentHeadings.jsp" %>
 
@@ -103,25 +102,7 @@
                 <%@ include file="../author/authorIndex_published.jsp"%>
               </div>
             </div>
-
-            <div class="clearfix"></div>
-
-            <h:panelGroup rendered="#{author.isAnyAssessmentRetractForEdit == true && author.allAssessments.size() > 0}">
-                <f:verbatim><p></f:verbatim>
-                    <h:outputText styleClass="highlight fa fa-fw fa-exclamation-circle" />
-                    <h:outputText id="assessment-retracted" value="#{authorFrontDoorMessages.retracted_for_edit}" styleClass="highlight" />
-                <f:verbatim></p></f:verbatim>
-            </h:panelGroup>
         </div>
-
-        <div class="clearfix"></div>
-
-        <h:commandLink type="submit" id="remove-selected" value="#{authorFrontDoorMessages.assessment_remove_selected}" rendered="#{(authorization.deleteAnyAssessment or authorization.deleteOwnAssessment) and author.allAssessments.size() > 0}" styleClass="disabled" onclick="if (!removeSelectedButtonAction(this)) return false;" action="#{author.getOutcome}">
-            <f:param name="action" value="remove_selected" />
-            <f:actionListener type="org.sakaiproject.tool.assessment.ui.listener.author.ActionSelectListener" />
-            <f:actionListener type="org.sakaiproject.tool.assessment.ui.listener.author.AuthorActionListener" />
-        </h:commandLink>
-    </h:form>
 <!-- end content -->
 </div>
 </body>

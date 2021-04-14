@@ -5,7 +5,7 @@
 
 <script type="text/javascript">
 function removeSelectedPublishedButtonAction() {
-  if (!$("#authorIndexForm\\:remove-selected-published").hasClass("disabled")) {
+  if (!$("#authorIndexFormPublished\\:remove-selected-published").hasClass("disabled")) {
     var message = <h:outputText value="'#{authorMessages.cert_rem_assmt}'" />;
     message += "\n\n";
     message += <h:outputText value="'#{authorMessages.cert_rem_assmt2}'" />;
@@ -19,10 +19,10 @@ function removeSelectedPublishedButtonAction() {
   }
 }
 $(document).ready(function () {
-  var notEmptyTableTd = $("#authorIndexForm\\:publishedAssessments td:not(:empty)").length;
+  var notEmptyTableTd = $("#authorIndexFormPublished\\:publishedAssessments td:not(:empty)").length;
 
   if (notEmptyTableTd > 0) {
-    var table = $("#authorIndexForm\\:publishedAssessments").DataTable({
+    var table = $("#authorIndexFormPublished\\:publishedAssessments").DataTable({
       // We want the view/paging options on both the top and bottom of the table
       "dom": 'lfiprt<"publishedAssessments-bottonOptions"lfip>',
       "paging": true,
@@ -116,16 +116,16 @@ $(document).ready(function () {
       updateRemovePublishedButton();
     });
 
-    $("#authorIndexForm\\:filter-type").change(function () {
+    $("#authorIndexFormPublished\\:filter-type").change(function () {
       spanClassName = $(this).val();
       filterBy();
     });
 
-    $("#authorIndexForm\\:group-select").attr("multiple", true);
-    $("#authorIndexForm\\:group-select").children("option").each(function () {
+    $("#authorIndexFormPublished\\:group-select").attr("multiple", true);
+    $("#authorIndexFormPublished\\:group-select").children("option").each(function () {
       $(this).prop("selected", true);
     });
-    filterGroups = $("#authorIndexForm\\:group-select").val();
+    filterGroups = $("#authorIndexFormPublished\\:group-select").val();
 
     var divElem = document.createElement('div');
     var filterPlaceholder = <h:outputText value="'#{authorFrontDoorMessages.multiselect_filterPlaceholder}'" />;
@@ -143,7 +143,7 @@ $(document).ready(function () {
     var nSelectedText = <h:outputText value="'#{authorFrontDoorMessages.multiselect_nSelectedText}'" />;
     divElem.innerHTML = nSelectedText;
     nSelectedText = divElem.textContent;
-    $("#authorIndexForm\\:group-select").multiselect({
+    $("#authorIndexFormPublished\\:group-select").multiselect({
       enableFiltering: true,
       enableCaseInsensitiveFiltering: true,
       includeSelectAllOption: true,
@@ -154,18 +154,18 @@ $(document).ready(function () {
       nSelectedText: nSelectedText
     });
 
-    $("#authorIndexForm\\:group-select").change(function () {
+    $("#authorIndexFormPublished\\:group-select").change(function () {
       filterGroups = $(this).val();
       filterBy();
     });
   }
 
-  $("#authorIndexForm\\:publishedAssessments").on("change", ".select-checkbox", function () {
+  $("#authorIndexFormPublished\\:publishedAssessments").on("change", ".select-checkbox", function () {
     updateRemovePublishedButton();
   });
 
   // Highlight the due date if it is coming up soon
-  $("#authorIndexForm\\:publishedAssessments .dueDate").each(function (index, element) {
+  $("#authorIndexFormPublished\\:publishedAssessments .dueDate").each(function (index, element) {
     var dateNow = moment(new Date(), 'YYYYMMDDHHmmss');
     var dueDate = moment($(this).find(".hidden").text() || 0, 'YYYYMMDDHHmmss');
     var dateDiff = dueDate.diff(dateNow, 'days');
@@ -177,9 +177,9 @@ $(document).ready(function () {
   function updateRemovePublishedButton() {
     var length = $(".select-checkbox:checked").length;
     if (length > 0) {
-      $("#authorIndexForm\\:remove-selected-published").removeClass("disabled");
+      $("#authorIndexFormPublished\\:remove-selected-published").removeClass("disabled");
     } else {
-      $("#authorIndexForm\\:remove-selected-published").addClass("disabled");
+      $("#authorIndexFormPublished\\:remove-selected-published").addClass("disabled");
     }
   }
 
@@ -187,6 +187,7 @@ $(document).ready(function () {
 });
 </script>
 
+<h:form id="authorIndexFormPublished">
 <h:panelGroup rendered="#{author.allAssessments.size() > 0}">
   <div>
     <f:verbatim><label></f:verbatim>
@@ -565,3 +566,19 @@ $(document).ready(function () {
   <t:column rendered="#{!authorization.deleteAnyAssessment and !authorization.deleteOwnAssessment}" headerstyleClass="hidden" styleClass="hidden">
   </t:column>
 </t:dataTable>
+<div class="clearfix"></div>
+
+            <h:panelGroup rendered="#{author.isAnyAssessmentRetractForEdit == true && author.allAssessments.size() > 0}">
+                <f:verbatim><p></f:verbatim>
+                    <h:outputText styleClass="highlight fa fa-fw fa-exclamation-circle" />
+                    <h:outputText id="assessment-retracted" value="#{authorFrontDoorMessages.retracted_for_edit}" styleClass="highlight" />
+                <f:verbatim></p></f:verbatim>
+            </h:panelGroup>
+            <div class="clearfix"></div>
+
+            <h:commandLink type="submit" id="remove-selected-published" value="#{authorFrontDoorMessages.assessment_remove_selected}" rendered="#{(authorization.deleteAnyAssessment or authorization.deleteOwnAssessment) and author.allAssessments.size() > 0}" styleClass="disabled" onclick="if (!removeSelectedPublishedButtonAction(this)) return false;" action="#{author.getOutcome}">
+                <f:param name="action" value="remove_selected" />
+                <f:actionListener type="org.sakaiproject.tool.assessment.ui.listener.author.ActionSelectListener" />
+                <f:actionListener type="org.sakaiproject.tool.assessment.ui.listener.author.AuthorActionListener" />
+            </h:commandLink>
+</h:form>

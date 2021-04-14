@@ -5,7 +5,7 @@
 
 <script type="text/javascript">
                 function removeSelectedWorkingCopiesButtonAction() {
-          if (!$("#authorIndexForm\\:remove-selected-working-copies").hasClass("disabled")) {
+          if (!$("#authorIndexFormWorkingCopies\\:remove-selected-working-copies").hasClass("disabled")) {
             var message = <h:outputText value="'#{authorMessages.cert_rem_assmt}'" />;
             message += "\n\n";
             message += <h:outputText value="'#{authorMessages.cert_rem_assmt2}'" />;
@@ -20,10 +20,10 @@
         }
     $(document).ready(function() {
 
-    var notEmptyTableTd = $("#authorIndexForm\\:workingCopyAssessments td:not(:empty)").length;
+    var notEmptyTableTd = $("#authorIndexFormWorkingCopies\\:workingCopyAssessments td:not(:empty)").length;
 
     if (notEmptyTableTd > 0) {
-      var table = $("#authorIndexForm\\:workingCopyAssessments").DataTable({
+      var table = $("#authorIndexFormWorkingCopies\\:workingCopyAssessments").DataTable({
         // We want the view/paging options on both the top and bottom of the table
         "dom": 'lfiprt<"workingCopyAssessments-bottonOptions"lfip>',
         "paging": true,
@@ -80,11 +80,11 @@
         updateRemoveSelectedWorkingButton();
       });
 
-      $("#authorIndexForm\\:group-select").attr("multiple", true);
-      $("#authorIndexForm\\:group-select").children("option").each(function () {
+      $("#authorIndexFormWorkingCopies\\:group-select").attr("multiple", true);
+      $("#authorIndexFormWorkingCopies\\:group-select").children("option").each(function () {
         $(this).prop("selected", true);
       });
-      filterGroups = $("#authorIndexForm\\:group-select").val();
+      filterGroups = $("#authorIndexFormWorkingCopies\\:group-select").val();
 
       var divElem = document.createElement('div');
       var filterPlaceholder = <h:outputText value="'#{authorFrontDoorMessages.multiselect_filterPlaceholder}'" />;
@@ -102,7 +102,7 @@
       var nSelectedText = <h:outputText value="'#{authorFrontDoorMessages.multiselect_nSelectedText}'" />;
       divElem.innerHTML = nSelectedText;
       nSelectedText = divElem.textContent;
-      $("#authorIndexForm\\:group-select").multiselect({
+      $("#authorIndexFormWorkingCopies\\:group-select").multiselect({
         enableFiltering: true,
         enableCaseInsensitiveFiltering: true,
         includeSelectAllOption: true,
@@ -113,18 +113,18 @@
         nSelectedText: nSelectedText
       });
 
-      $("#authorIndexForm\\:group-select").change(function () {
+      $("#authorIndexFormWorkingCopies\\:group-select").change(function () {
         filterGroups = $(this).val();
         filterBy();
       });
     }
 
-    $("#authorIndexForm\\:workingCopyAssessments").on("change", ".select-checkbox", function () {
+    $("#authorIndexFormWorkingCopies\\:workingCopyAssessments").on("change", ".select-checkbox", function () {
       updateRemoveSelectedWorkingButton();
     });
 
     // Highlight the due date if it is coming up soon
-    $("#authorIndexForm\\:workingCopyAssessments .dueDate").each(function (index, element) {
+    $("#authorIndexFormWorkingCopies\\:workingCopyAssessments .dueDate").each(function (index, element) {
       var dateNow = moment(new Date(), 'YYYYMMDDHHmmss');
       var dueDate = moment($(this).find(".hidden").text() || 0, 'YYYYMMDDHHmmss');
       var dateDiff = dueDate.diff(dateNow, 'days');
@@ -136,15 +136,15 @@
         function updateRemoveSelectedWorkingButton() {
           var length = $(".select-checkbox:checked").length;
           if (length > 0) {
-            $("#authorIndexForm\\:remove-selected-working-copies").removeClass("disabled");
+            $("#authorIndexFormWorkingCopies\\:remove-selected-working-copies").removeClass("disabled");
           } else {
-            $("#authorIndexForm\\:remove-selected-working-copies").addClass("disabled");
+            $("#authorIndexFormWorkingCopies\\:remove-selected-working-copies").addClass("disabled");
           }
         }
   });
 
 </script>
-    
+<h:form id="authorIndexFormWorkingCopies">
 <h:panelGroup rendered="#{author.groupFilterEnabled and author.allAssessments.size() > 0}">
   <div>
     <f:verbatim><label></f:verbatim>
@@ -401,3 +401,19 @@
   <t:column rendered="#{!authorization.deleteAnyAssessment and !authorization.deleteOwnAssessment}" headerstyleClass="hidden" styleClass="hidden">
   </t:column>
 </t:dataTable>
+<div class="clearfix"></div>
+
+            <h:panelGroup rendered="#{author.isAnyAssessmentRetractForEdit == true && author.allAssessments.size() > 0}">
+                <f:verbatim><p></f:verbatim>
+                    <h:outputText styleClass="highlight fa fa-fw fa-exclamation-circle" />
+                    <h:outputText id="assessment-retracted" value="#{authorFrontDoorMessages.retracted_for_edit}" styleClass="highlight" />
+                <f:verbatim></p></f:verbatim>
+            </h:panelGroup>
+            <div class="clearfix"></div>
+
+            <h:commandLink type="submit" id="remove-selected-working-copies" value="#{authorFrontDoorMessages.assessment_remove_selected}" rendered="#{(authorization.deleteAnyAssessment or authorization.deleteOwnAssessment) and author.allAssessments.size() > 0}" styleClass="disabled" onclick="if (!removeSelectedWorkingCopiesButtonAction(this)) return false;" action="#{author.getOutcome}">
+                <f:param name="action" value="remove_selected" />
+                <f:actionListener type="org.sakaiproject.tool.assessment.ui.listener.author.ActionSelectListener" />
+                <f:actionListener type="org.sakaiproject.tool.assessment.ui.listener.author.AuthorActionListener" />
+            </h:commandLink>
+          </h:form>

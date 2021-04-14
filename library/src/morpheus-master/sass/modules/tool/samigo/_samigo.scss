@@ -391,7 +391,24 @@
 		}
 	}
 
-	#{'#authorIndexForm\\:remove-selected'} {
+	#{'#authorIndexFormWorkingCopies\\:remove-selected-working-copies'} {
+		@extend button;
+
+		&.disabled {
+			@extend input[type="submit"][disabled="disabled"];
+			background: #f3f3f3;
+			border-color: #e7e7e7;
+			color: #717171 !important;
+
+			&:hover {
+				background: #f3f3f3;
+				border-color: #e7e7e7;
+				color: #717171 !important;
+			}
+		}
+	}
+
+	#{'#authorIndexFormPublished\\:remove-selected-published'} {
 		@extend button;
 
 		&.disabled {
