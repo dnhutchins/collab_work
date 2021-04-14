@@ -232,7 +232,6 @@ font-size:1.2em
 
 .titleActions {
 	width: 1px;
-	border-left: 0 !important;
 }
 
 @media screen and (max-width: 991px) {

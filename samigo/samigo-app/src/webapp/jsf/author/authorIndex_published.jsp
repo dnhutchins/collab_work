@@ -230,10 +230,6 @@ $(document).ready(function () {
     </f:facet>
 
     <strong id="assessmentTitle2">
-      <h:panelGroup rendered="#{assessment['class'].simpleName == 'AssessmentFacade'}">
-        <h:outputText value="#{authorFrontDoorMessages.assessment_draft} - " styleClass="highlight" />
-      </h:panelGroup>
-
       <h:panelGroup rendered="#{assessment['class'].simpleName == 'PublishedAssessmentFacade' and assessment.status == 3}">
         <h:outputText styleClass="highlight fa fa-fw fa-exclamation-circle" title="#{authorFrontDoorMessages.retracted_for_edit}" />
       </h:panelGroup>
@@ -253,49 +249,15 @@ $(document).ready(function () {
       </h:panelGroup>
     </f:facet>
 
-    <h:panelGroup rendered="#{assessment['class'].simpleName == 'AssessmentFacade'}" styleClass="btn-group pull-right">
-      <f:verbatim><button class="btn btn-xs dropdown-toggle" aria-expanded="false" data-toggle="dropdown" title="</f:verbatim>
-                          <h:outputText value="#{authorMessages.actions_for} " />
-        <h:outputText value="#{authorFrontDoorMessages.assessment_draft} - " rendered="#{assessment['class'].simpleName == 'AssessmentFacade'}" />
-        <h:outputText value="#{assessment.title}" />
-        <f:verbatim>"></f:verbatim>
-        <h:outputText value="#{authorMessages.select_action}" />
-        <f:verbatim><span class="sr-only"></f:verbatim>
-        <h:outputText value="#{authorMessages.actions_for} " />
-        <h:outputText value="#{authorFrontDoorMessages.assessment_draft} - " rendered="#{assessment['class'].simpleName == 'AssessmentFacade'}" />
-        <h:outputText value="#{assessment.title}" />
-        <f:verbatim></span></f:verbatim>
-        <span class="caret"></span>
-        <f:verbatim></button></f:verbatim>
-
-        <t:dataList layout="unorderedList" value="#{author.pendingSelectActionList1}" var="pendingSelectActionList" rendered="#{assessment.questionSize > 0 }" styleClass="dropdown-menu row">
-          <h:commandLink id="publishedHiddenlink" styleClass="hiddenBtn_#{pendingSelectActionList.value}" action="#{author.getOutcome}" value="#{pendingSelectActionList.label}" >
-            <f:param name="action" value="#{pendingSelectActionList.value}" />
-            <f:param name="assessmentId" value="#{assessment.assessmentBaseId}"/>
-            <f:actionListener type="org.sakaiproject.tool.assessment.ui.listener.author.ActionSelectListener" />
-          </h:commandLink>
-        </t:dataList>
-
-        <t:dataList layout="unorderedList" value="#{author.pendingSelectActionList2}" var="pendingSelectActionList" rendered="#{assessment.questionSize == 0 }" styleClass="dropdown-menu row">
-          <h:commandLink id="publishedHiddenlink" styleClass="hiddenBtn_#{pendingSelectActionList.value}" action="#{author.getOutcome}" value="#{pendingSelectActionList.label}" >
-            <f:param name="action" value="#{pendingSelectActionList.value}" />
-            <f:param name="assessmentId" value="#{assessment.assessmentBaseId}"/>
-            <f:actionListener type="org.sakaiproject.tool.assessment.ui.listener.author.ActionSelectListener" />
-          </h:commandLink>
-        </t:dataList>
-    </h:panelGroup>
-
-    <h:panelGroup rendered="#{assessment['class'].simpleName == 'PublishedAssessmentFacade'}" styleClass="btn-group pull-right">
+    <h:panelGroup rendered="#{assessment['class'].simpleName == 'PublishedAssessmentFacade'}" styleClass="btn-group">
       <h:panelGroup rendered="#{(author.isGradeable && assessment.hasAssessmentGradingData) && (author.isEditable && (!author.editPubAssessmentRestricted || !assessment.hasAssessmentGradingData))}">
         <f:verbatim><button class="btn btn-xs dropdown-toggle" aria-expanded="false" data-toggle="dropdown" title="</f:verbatim>
                             <h:outputText value="#{authorMessages.actions_for} " />
-          <h:outputText value="#{authorFrontDoorMessages.assessment_draft} - " rendered="#{assessment['class'].simpleName == 'AssessmentFacade'}" />
           <h:outputText value="#{assessment.title}" />
           <f:verbatim>"></f:verbatim>
           <h:outputText value="#{authorMessages.select_action}" />
           <f:verbatim><span class="sr-only"></f:verbatim>
           <h:outputText value="#{authorMessages.actions_for} " />
-          <h:outputText value="#{authorFrontDoorMessages.assessment_draft} - " rendered="#{assessment['class'].simpleName == 'AssessmentFacade'}" />
           <h:outputText value="#{assessment.title}" />
           <f:verbatim></span></f:verbatim>
           <span class="caret"></span>
@@ -327,13 +289,11 @@ $(document).ready(function () {
       <h:panelGroup rendered="#{(author.isGradeable && assessment.hasAssessmentGradingData) && (author.isEditable && !(!author.editPubAssessmentRestricted || !assessment.hasAssessmentGradingData))}">
         <f:verbatim><button class="btn btn-xs dropdown-toggle" aria-expanded="false" data-toggle="dropdown" title="</f:verbatim>
                             <h:outputText value="#{authorMessages.actions_for} " />
-          <h:outputText value="#{authorFrontDoorMessages.assessment_draft} - " rendered="#{assessment['class'].simpleName == 'AssessmentFacade'}" />
           <h:outputText value="#{assessment.title}" />
           <f:verbatim>"></f:verbatim>
           <h:outputText value="#{authorMessages.select_action}" />
           <f:verbatim><span class="sr-only"></f:verbatim>
           <h:outputText value="#{authorMessages.actions_for} " />
-          <h:outputText value="#{authorFrontDoorMessages.assessment_draft} - " rendered="#{assessment['class'].simpleName == 'AssessmentFacade'}" />
           <h:outputText value="#{assessment.title}" />
           <f:verbatim></span></f:verbatim>
           <span class="caret"></span>
@@ -358,13 +318,11 @@ $(document).ready(function () {
       <h:panelGroup rendered="#{!(author.isGradeable && assessment.hasAssessmentGradingData) && (author.isEditable && (!author.editPubAssessmentRestricted || !assessment.hasAssessmentGradingData))}">
         <f:verbatim><button class="btn btn-xs dropdown-toggle" aria-expanded="false" data-toggle="dropdown" title="</f:verbatim>
                             <h:outputText value="#{authorMessages.actions_for} " />
-          <h:outputText value="#{authorFrontDoorMessages.assessment_draft} - " rendered="#{assessment['class'].simpleName == 'AssessmentFacade'}" />
           <h:outputText value="#{assessment.title}" />
           <f:verbatim>"></f:verbatim>
           <h:outputText value="#{authorMessages.select_action}" />
           <f:verbatim><span class="sr-only"></f:verbatim>
           <h:outputText value="#{authorMessages.actions_for} " />
-          <h:outputText value="#{authorFrontDoorMessages.assessment_draft} - " rendered="#{assessment['class'].simpleName == 'AssessmentFacade'}" />
           <h:outputText value="#{assessment.title}" />
           <f:verbatim></span></f:verbatim>
           <span class="caret"></span>
@@ -397,12 +355,6 @@ $(document).ready(function () {
         <f:verbatim></a></f:verbatim>
       </h:panelGroup>
     </f:facet>
-
-    <h:panelGroup rendered="#{assessment['class'].simpleName == 'AssessmentFacade'}">
-      <f:verbatim><span class="status_draft"></f:verbatim>
-      <h:outputText value="#{authorFrontDoorMessages.assessment_draft}" />
-      <f:verbatim></span></f:verbatim>
-    </h:panelGroup>
 
     <h:panelGroup rendered="#{assessment['class'].simpleName == 'PublishedAssessmentFacade'}">
       <f:verbatim><span class="status_published status_</f:verbatim><h:outputText value="#{assessment.activeStatus}" /><f:verbatim>"></f:verbatim>

@@ -175,10 +175,6 @@
     </f:facet>
 
     <strong id="assessmentTitle2">
-      <h:panelGroup rendered="#{assessment['class'].simpleName == 'PublishedAssessmentFacade' and assessment.status == 3}">
-        <h:outputText styleClass="highlight fa fa-fw fa-exclamation-circle" title="#{authorFrontDoorMessages.retracted_for_edit}" />
-      </h:panelGroup>
-
       <h:outputText styleClass="spanValue" value="#{assessment.title}" />
     </strong>
 
@@ -194,7 +190,7 @@
       </h:panelGroup>
     </f:facet>
 
-    <h:panelGroup rendered="#{assessment['class'].simpleName == 'AssessmentFacade'}" styleClass="btn-group pull-right">
+    <h:panelGroup rendered="#{assessment['class'].simpleName == 'AssessmentFacade'}" styleClass="btn-group">
       <f:verbatim><button class="btn btn-xs dropdown-toggle" aria-expanded="false" data-toggle="dropdown" title="</f:verbatim>
                           <h:outputText value="#{authorMessages.actions_for} " />
         <h:outputText value="#{authorFrontDoorMessages.assessment_draft} - " rendered="#{assessment['class'].simpleName == 'AssessmentFacade'}" />
@@ -224,108 +220,6 @@
             <f:actionListener type="org.sakaiproject.tool.assessment.ui.listener.author.ActionSelectListener" />
           </h:commandLink>
         </t:dataList>
-    </h:panelGroup>
-
-    <h:panelGroup rendered="#{assessment['class'].simpleName == 'PublishedAssessmentFacade'}" styleClass="btn-group pull-right">
-      <h:panelGroup rendered="#{(author.isGradeable && assessment.hasAssessmentGradingData) && (author.isEditable && (!author.editPubAssessmentRestricted || !assessment.hasAssessmentGradingData))}">
-        <f:verbatim><button class="btn btn-xs dropdown-toggle" aria-expanded="false" data-toggle="dropdown" title="</f:verbatim>
-                            <h:outputText value="#{authorMessages.actions_for} " />
-          <h:outputText value="#{authorFrontDoorMessages.assessment_draft} - " rendered="#{assessment['class'].simpleName == 'AssessmentFacade'}" />
-          <h:outputText value="#{assessment.title}" />
-          <f:verbatim>"></f:verbatim>
-          <h:outputText value="#{authorMessages.select_action}" />
-          <f:verbatim><span class="sr-only"></f:verbatim>
-          <h:outputText value="#{authorMessages.actions_for} " />
-          <h:outputText value="#{authorFrontDoorMessages.assessment_draft} - " rendered="#{assessment['class'].simpleName == 'AssessmentFacade'}" />
-          <h:outputText value="#{assessment.title}" />
-          <f:verbatim></span></f:verbatim>
-          <span class="caret"></span>
-          <f:verbatim></button></f:verbatim>
-
-
-          <t:dataList layout="unorderedList" value="#{author.publishedSelectActionList}" var="pendingSelectActionList" rowIndexVar="index" styleClass="dropdown-menu row">
-            <h:commandLink action="#{author.getOutcome}" value="#{authorMessages.action_scores}" styleClass="hiddenBtn_scores" rendered="#{index == 0}">
-              <f:param name="action" value="scores" />
-              <f:param name="publishedId" value="#{assessment.publishedAssessmentId}"/>
-              <f:actionListener type="org.sakaiproject.tool.assessment.ui.listener.author.ActionSelectListener" />
-            </h:commandLink>
-
-            <h:commandLink action="#{author.getOutcome}" value="#{commonMessages.edit_action}" rendered="#{author.canEditPublishedAssessment(assessment) and index == 0}" styleClass="hiddenBtn_edit_published">
-              <f:param name="action" value="edit_published" />
-              <f:param name="publishedId" value="#{assessment.publishedAssessmentId}"/>
-              <f:actionListener type="org.sakaiproject.tool.assessment.ui.listener.author.ActionSelectListener" />
-            </h:commandLink>
-
-            <h:commandLink action="#{author.getOutcome}" value="#{pendingSelectActionList.label}" styleClass="hiddenBtn_#{pendingSelectActionList.value}">
-              <f:param name="action" value="#{pendingSelectActionList.value}" />
-              <f:param name="assessmentId" value="#{assessment.publishedAssessmentId}"/>
-              <f:param name="publishedId" value="#{assessment.publishedAssessmentId}"/>
-              <f:actionListener type="org.sakaiproject.tool.assessment.ui.listener.author.ActionSelectListener" />
-            </h:commandLink>
-          </t:dataList>
-      </h:panelGroup>
-
-      <h:panelGroup rendered="#{(author.isGradeable && assessment.hasAssessmentGradingData) && (author.isEditable && !(!author.editPubAssessmentRestricted || !assessment.hasAssessmentGradingData))}">
-        <f:verbatim><button class="btn btn-xs dropdown-toggle" aria-expanded="false" data-toggle="dropdown" title="</f:verbatim>
-                            <h:outputText value="#{authorMessages.actions_for} " />
-          <h:outputText value="#{authorFrontDoorMessages.assessment_draft} - " rendered="#{assessment['class'].simpleName == 'AssessmentFacade'}" />
-          <h:outputText value="#{assessment.title}" />
-          <f:verbatim>"></f:verbatim>
-          <h:outputText value="#{authorMessages.select_action}" />
-          <f:verbatim><span class="sr-only"></f:verbatim>
-          <h:outputText value="#{authorMessages.actions_for} " />
-          <h:outputText value="#{authorFrontDoorMessages.assessment_draft} - " rendered="#{assessment['class'].simpleName == 'AssessmentFacade'}" />
-          <h:outputText value="#{assessment.title}" />
-          <f:verbatim></span></f:verbatim>
-          <span class="caret"></span>
-          <f:verbatim></button></f:verbatim>
-
-          <t:dataList layout="unorderedList" value="#{author.publishedSelectActionList}" var="pendingSelectActionList" styleClass="dropdown-menu row" rowIndexVar="index">
-            <h:commandLink action="#{author.getOutcome}" value="#{authorMessages.action_scores}" rendered="#{index == 0}" styleClass="hiddenBtn_scores">
-              <f:param name="action" value="scores" />
-              <f:param name="publishedId" value="#{assessment.publishedAssessmentId}"/>
-              <f:actionListener type="org.sakaiproject.tool.assessment.ui.listener.author.ActionSelectListener" />
-            </h:commandLink>
-
-            <h:commandLink action="#{author.getOutcome}" value="#{pendingSelectActionList.label}" styleClass="hiddenBtn_#{pendingSelectActionList.value}">
-              <f:param name="action" value="#{pendingSelectActionList.value}" />
-              <f:param name="assessmentId" value="#{assessment.publishedAssessmentId}"/>
-              <f:param name="publishedId" value="#{assessment.publishedAssessmentId}"/>
-              <f:actionListener type="org.sakaiproject.tool.assessment.ui.listener.author.ActionSelectListener" />
-            </h:commandLink>
-          </t:dataList>
-      </h:panelGroup>
-
-      <h:panelGroup rendered="#{!(author.isGradeable && assessment.hasAssessmentGradingData) && (author.isEditable && (!author.editPubAssessmentRestricted || !assessment.hasAssessmentGradingData))}">
-        <f:verbatim><button class="btn btn-xs dropdown-toggle" aria-expanded="false" data-toggle="dropdown" title="</f:verbatim>
-                            <h:outputText value="#{authorMessages.actions_for} " />
-          <h:outputText value="#{authorFrontDoorMessages.assessment_draft} - " rendered="#{assessment['class'].simpleName == 'AssessmentFacade'}" />
-          <h:outputText value="#{assessment.title}" />
-          <f:verbatim>"></f:verbatim>
-          <h:outputText value="#{authorMessages.select_action}" />
-          <f:verbatim><span class="sr-only"></f:verbatim>
-          <h:outputText value="#{authorMessages.actions_for} " />
-          <h:outputText value="#{authorFrontDoorMessages.assessment_draft} - " rendered="#{assessment['class'].simpleName == 'AssessmentFacade'}" />
-          <h:outputText value="#{assessment.title}" />
-          <f:verbatim></span></f:verbatim>
-          <span class="caret"></span>
-          <f:verbatim></button></f:verbatim>
-
-          <t:dataList layout="unorderedList" value="#{author.publishedSelectActionList}" var="pendingSelectActionList" styleClass="dropdown-menu row" rowIndexVar="index">
-            <h:commandLink action="#{author.getOutcome}" value="#{commonMessages.edit_action}" rendered="#{author.canEditPublishedAssessment(assessment) and index == 0}" styleClass="hiddenBtn_edit_published">
-              <f:param name="action" value="edit_published" />
-              <f:param name="publishedId" value="#{assessment.publishedAssessmentId}"/>
-              <f:actionListener type="org.sakaiproject.tool.assessment.ui.listener.author.ActionSelectListener" />
-            </h:commandLink>
-
-            <h:commandLink action="#{author.getOutcome}" value="#{pendingSelectActionList.label}" styleClass="hiddenBtn_#{pendingSelectActionList.value}">
-              <f:param name="action" value="#{pendingSelectActionList.value}" />
-              <f:param name="assessmentId" value="#{assessment.publishedAssessmentId}"/>
-              <f:param name="publishedId" value="#{assessment.publishedAssessmentId}"/>
-              <f:actionListener type="org.sakaiproject.tool.assessment.ui.listener.author.ActionSelectListener" />
-            </h:commandLink>
-          </t:dataList>
-      </h:panelGroup>
     </h:panelGroup>
   </t:column>
 
