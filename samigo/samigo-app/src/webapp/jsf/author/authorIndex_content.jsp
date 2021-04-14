@@ -66,8 +66,9 @@
 
     <!-- content... -->
         <!-- HEADINGS -->
-        <%@ include file="/jsf/author/assessmentHeadings.jsp" %>
-
+        <h:form id="authorIndexForm">
+          <%@ include file="/jsf/author/assessmentHeadings.jsp" %>
+        </h:form>
         <h:panelGroup layout="block" styleClass="sak-banner-error" rendered="#{! empty facesContext.maximumSeverity}">
             <h:messages rendered="#{! empty facesContext.maximumSeverity}" layout="table"/>
         </h:panelGroup>

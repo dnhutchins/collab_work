@@ -145,7 +145,7 @@
 
 </script>
 <h:form id="authorIndexFormWorkingCopies">
-<h:panelGroup rendered="#{author.groupFilterEnabled and author.allAssessments.size() > 0}">
+<h:panelGroup rendered="#{author.groupFilterEnabled and author.assessments.size() > 0}">
   <div>
     <f:verbatim><label></f:verbatim>
     <h:outputText value="#{authorFrontDoorMessages.filterbygroup} "/>
@@ -158,12 +158,12 @@
   </div>
 </h:panelGroup>
 
-<h:panelGroup rendered="#{author.allAssessments.size() == 0}">
-  <h:outputText value="#{authorFrontDoorMessages.datatables_zeroRecords}" styleClass="sak-banner-info" />
+<h:panelGroup rendered="#{author.assessments.size() == 0}">
+  <h:outputText value="#{authorFrontDoorMessages.datatables_zeroRecords_workingCopies}" styleClass="sak-banner-info" />
 </h:panelGroup>
 
 <t:dataTable cellpadding="0" cellspacing="0" rowClasses="list-row-even,list-row-odd" styleClass="table table-hover table-striped table-bordered table-assessments" 
-             id="workingCopyAssessments" value="#{author.assessments}" var="assessment" rendered="#{author.allAssessments.size() > 0}" summary="#{authorFrontDoorMessages.sum_coreAssessment}">
+             id="workingCopyAssessments" value="#{author.assessments}" var="assessment" rendered="#{author.assessments.size() > 0}" summary="#{authorFrontDoorMessages.sum_coreAssessment}">
   <%/* Title */%>
   <t:column headerstyleClass="titlePending" styleClass="titlePending">
     <f:facet name="header">
@@ -403,7 +403,7 @@
 </t:dataTable>
 <div class="clearfix"></div>
 
-            <h:panelGroup rendered="#{author.isAnyAssessmentRetractForEdit == true && author.allAssessments.size() > 0}">
+            <h:panelGroup rendered="#{author.isAnyAssessmentRetractForEdit == true && author.assessments.size() > 0}">
                 <f:verbatim><p></f:verbatim>
                     <h:outputText styleClass="highlight fa fa-fw fa-exclamation-circle" />
                     <h:outputText id="assessment-retracted" value="#{authorFrontDoorMessages.retracted_for_edit}" styleClass="highlight" />
@@ -411,7 +411,7 @@
             </h:panelGroup>
             <div class="clearfix"></div>
 
-            <h:commandLink type="submit" id="remove-selected-working-copies" value="#{authorFrontDoorMessages.assessment_remove_selected}" rendered="#{(authorization.deleteAnyAssessment or authorization.deleteOwnAssessment) and author.allAssessments.size() > 0}" styleClass="disabled" onclick="if (!removeSelectedWorkingCopiesButtonAction(this)) return false;" action="#{author.getOutcome}">
+            <h:commandLink type="submit" id="remove-selected-working-copies" value="#{authorFrontDoorMessages.assessment_remove_selected}" rendered="#{(authorization.deleteAnyAssessment or authorization.deleteOwnAssessment) and author.assessments.size() > 0}" styleClass="disabled" onclick="if (!removeSelectedWorkingCopiesButtonAction(this)) return false;" action="#{author.getOutcome}">
                 <f:param name="action" value="remove_selected" />
                 <f:actionListener type="org.sakaiproject.tool.assessment.ui.listener.author.ActionSelectListener" />
                 <f:actionListener type="org.sakaiproject.tool.assessment.ui.listener.author.AuthorActionListener" />

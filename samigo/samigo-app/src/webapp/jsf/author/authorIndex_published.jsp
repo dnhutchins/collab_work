@@ -7,8 +7,6 @@
 function removeSelectedPublishedButtonAction() {
   if (!$("#authorIndexFormPublished\\:remove-selected-published").hasClass("disabled")) {
     var message = <h:outputText value="'#{authorMessages.cert_rem_assmt}'" />;
-    message += "\n\n";
-    message += <h:outputText value="'#{authorMessages.cert_rem_assmt2}'" />;
     var elem = document.createElement('div');
     elem.innerHTML = message;
     if (!confirm(elem.textContent)) {
@@ -188,7 +186,7 @@ $(document).ready(function () {
 </script>
 
 <h:form id="authorIndexFormPublished">
-<h:panelGroup rendered="#{author.allAssessments.size() > 0}">
+<h:panelGroup rendered="#{author.publishedAssessments.size() > 0}">
   <div>
     <f:verbatim><label></f:verbatim>
     <h:outputText value="#{authorFrontDoorMessages.assessment_view} "/>
@@ -202,7 +200,7 @@ $(document).ready(function () {
   </div>
 </h:panelGroup>
 
-<h:panelGroup rendered="#{author.groupFilterEnabled and author.allAssessments.size() > 0}">
+<h:panelGroup rendered="#{author.groupFilterEnabled and author.publishedAssessments.size() > 0}">
   <div>
     <f:verbatim><label></f:verbatim>
     <h:outputText value="#{authorFrontDoorMessages.filterbygroup} "/>
@@ -215,12 +213,12 @@ $(document).ready(function () {
   </div>
 </h:panelGroup>
 
-<h:panelGroup rendered="#{author.allAssessments.size() == 0}">
-  <h:outputText value="#{authorFrontDoorMessages.datatables_zeroRecords}" styleClass="sak-banner-info" />
+<h:panelGroup rendered="#{author.publishedAssessments.size() == 0}">
+  <h:outputText value="#{authorFrontDoorMessages.datatables_zeroRecords_published}" styleClass="sak-banner-info" />
 </h:panelGroup>
 
 <t:dataTable cellpadding="0" cellspacing="0" rowClasses="list-row-even,list-row-odd" styleClass="table table-hover table-striped table-bordered table-assessments"
-             id="publishedAssessments" value="#{author.publishedAssessments}" var="assessment" rendered="#{author.allAssessments.size() > 0}" summary="#{authorFrontDoorMessages.sum_coreAssessment}">
+             id="publishedAssessments" value="#{author.publishedAssessments}" var="assessment" rendered="#{author.publishedAssessments.size() > 0}" summary="#{authorFrontDoorMessages.sum_coreAssessment}">
   <%/* Title */%>
   <t:column headerstyleClass="titlePending" styleClass="titlePending">
     <f:facet name="header">
@@ -568,7 +566,7 @@ $(document).ready(function () {
 </t:dataTable>
 <div class="clearfix"></div>
 
-            <h:panelGroup rendered="#{author.isAnyAssessmentRetractForEdit == true && author.allAssessments.size() > 0}">
+            <h:panelGroup rendered="#{author.isAnyAssessmentRetractForEdit == true && author.publishedAssessments.size() > 0}">
                 <f:verbatim><p></f:verbatim>
                     <h:outputText styleClass="highlight fa fa-fw fa-exclamation-circle" />
                     <h:outputText id="assessment-retracted" value="#{authorFrontDoorMessages.retracted_for_edit}" styleClass="highlight" />
@@ -576,7 +574,7 @@ $(document).ready(function () {
             </h:panelGroup>
             <div class="clearfix"></div>
 
-            <h:commandLink type="submit" id="remove-selected-published" value="#{authorFrontDoorMessages.assessment_remove_selected}" rendered="#{(authorization.deleteAnyAssessment or authorization.deleteOwnAssessment) and author.allAssessments.size() > 0}" styleClass="disabled" onclick="if (!removeSelectedPublishedButtonAction(this)) return false;" action="#{author.getOutcome}">
+            <h:commandLink type="submit" id="remove-selected-published" value="#{authorFrontDoorMessages.assessment_remove_selected}" rendered="#{(authorization.deleteAnyAssessment or authorization.deleteOwnAssessment) and author.publishedAssessments.size() > 0}" styleClass="disabled" onclick="if (!removeSelectedPublishedButtonAction(this)) return false;" action="#{author.getOutcome}">
                 <f:param name="action" value="remove_selected" />
                 <f:actionListener type="org.sakaiproject.tool.assessment.ui.listener.author.ActionSelectListener" />
                 <f:actionListener type="org.sakaiproject.tool.assessment.ui.listener.author.AuthorActionListener" />
