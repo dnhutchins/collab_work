@@ -16,6 +16,7 @@
     <packaging>sakai-component</packaging>
     <properties>
         <deploy.target>components</deploy.target>
+        <maven.test.skip>true</maven.test.skip>
     </properties>
 
     <!-- Dependencies -->
