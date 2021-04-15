@@ -148,7 +148,7 @@
                     }
                 });
                 // Only show the bottom search/page options if the table is over a certain size
-                if (table.rows().length < 10) {
+                if (table.rows().count() < 10) {
                   $(".reviewTableDisplayAll-bottomTableOptions").hide();
                 } else {
                   $(".reviewTableDisplayAll-bottomTableOptions").show();

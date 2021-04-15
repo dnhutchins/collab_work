@@ -81,7 +81,7 @@
       });
 
       // Only show the bottom search/page options if the table is over a certain size
-      if (table.rows().length < 10) {
+      if (table.rows().count() < 10) {
         $(".workingCopyAssessments-bottomTableOptions").hide();
       } else {
         $(".workingCopyAssessments-bottomTableOptions").show();
@@ -310,14 +310,6 @@
   </t:column>
 </t:dataTable>
 <div class="clearfix"></div>
-
-            <h:panelGroup rendered="#{author.isAnyAssessmentRetractForEdit == true && author.assessments.size() > 0}">
-                <f:verbatim><p></f:verbatim>
-                    <h:outputText styleClass="highlight fa fa-fw fa-exclamation-circle" />
-                    <h:outputText id="assessment-retracted" value="#{authorFrontDoorMessages.retracted_for_edit}" styleClass="highlight" />
-                <f:verbatim></p></f:verbatim>
-            </h:panelGroup>
-            <div class="clearfix"></div>
 
             <h:commandLink type="submit" id="remove-selected-working-copies" value="#{authorFrontDoorMessages.assessment_remove_selected}" rendered="#{(authorization.deleteAnyAssessment or authorization.deleteOwnAssessment) and author.assessments.size() > 0}" styleClass="disabled" onclick="if (!removeSelectedWorkingCopiesButtonAction(this)) return false;" action="#{author.getOutcome}">
                 <f:param name="action" value="remove_selected" />
