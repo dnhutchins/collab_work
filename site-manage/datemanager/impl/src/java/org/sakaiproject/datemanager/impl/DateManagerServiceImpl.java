@@ -394,7 +394,7 @@ public class DateManagerServiceImpl implements DateManagerService {
       assobj.put("late_handling", lateHandling);
       assobj.put("tool_title", toolTitle);
       assobj.put("url", url);
-      assobj.put("extraInfo", rb.getString("itemtype.draft"));
+      assobj.put("extraInfo", rb.getString("itemtype.working_copy"));
       if (AssessmentFeedbackIfc.FEEDBACK_BY_DATE.equals(
           assessment.getAssessmentFeedback().getFeedbackDelivery())) {
         assobj.put("feedback_start", formatToUserDateFormat(control.getFeedbackDate()));
