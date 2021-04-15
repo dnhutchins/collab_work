@@ -25,10 +25,10 @@
     if (notEmptyTableTd > 0) {
       var table = $("#authorIndexFormWorkingCopies\\:workingCopyAssessments").DataTable({
         // We want the view/paging options on both the top and bottom of the table
-        "dom": 'lfiprt<"workingCopyAssessments-bottonOptions"lfip>',
+        "dom": 'lfiprt<"workingCopyAssessments-bottomTableOptions"lfip>',
         "paging": true,
         "lengthMenu": [[5, 10, 20, 50, 100, 200, -1], [5, 10, 20, 50, 100, 200, <h:outputText value="'#{authorFrontDoorMessages.assessment_view_all}'" />]],
-        "pageLength": 20,
+        "pageLength": 50,
         "aaSorting": [[2, "desc"]],
         "columns": [
           {"bSortable": true, "bSearchable": true, "type": "span"},
@@ -78,6 +78,20 @@
                 }
         );
         updateRemoveSelectedWorkingButton();
+      });
+
+      // Only show the bottom search/page options if the table is over a certain size
+      if (table.rows().length < 10) {
+        $(".workingCopyAssessments-bottomTableOptions").hide();
+      } else {
+        $(".workingCopyAssessments-bottomTableOptions").show();
+      }
+      table.on( 'length.dt', function ( e, settings, len ) {
+        if (len < 10) {
+          $(".workingCopyAssessments-bottomTableOptions").hide();
+        } else {
+          $(".workingCopyAssessments-bottomTableOptions").show();
+        }
       });
 
       $("#authorIndexFormWorkingCopies\\:group-select").attr("multiple", true);

@@ -22,10 +22,10 @@ $(document).ready(function () {
   if (notEmptyTableTd > 0) {
     var table = $("#authorIndexFormPublished\\:publishedAssessments").DataTable({
       // We want the view/paging options on both the top and bottom of the table
-      "dom": 'lfiprt<"publishedAssessments-bottonOptions"lfip>',
+      "dom": 'lfiprt<"publishedAssessments-bottomTableOptions"lfip>',
       "paging": true,
       "lengthMenu": [[5, 10, 20, 50, 100, 200, -1], [5, 10, 20, 50, 100, 200, <h:outputText value="'#{authorFrontDoorMessages.assessment_view_all}'" />]],
-      "pageLength": 20,
+      "pageLength": 50,
       "aaSorting": [[2, "desc"]],
       "columns": [
         {"bSortable": true, "bSearchable": true, "type": "span"},
@@ -112,6 +112,20 @@ $(document).ready(function () {
               }
       );
       updateRemovePublishedButton();
+    });
+
+    // Only show the bottom search/page options if the table is over a certain size
+    if (table.rows().length < 10) {
+      $(".publishedAssessments-bottomTableOptions").hide();
+    } else {
+      $(".publishedAssessments-bottomTableOptions").show();
+    }
+    table.on( 'length.dt', function ( e, settings, len ) {
+      if (len < 10) {
+        $(".publishedAssessments-bottomTableOptions").hide();
+      } else {
+        $(".publishedAssessments-bottomTableOptions").show();
+      }
     });
 
     $("#authorIndexFormPublished\\:filter-type").change(function () {

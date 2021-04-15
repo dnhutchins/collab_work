@@ -65,9 +65,10 @@
             var notEmptySelectTableTd = $("#selectIndexForm\\:selectTable td:not(:empty)").length;
             if (notEmptySelectTableTd > 0) {
               var table = $("#selectIndexForm\\:selectTable").DataTable({
+                    "dom": 'lfiprt<"selectTable-bottomTableOptions"lfip>',
                     "paging": true,
                     "lengthMenu": [[5, 10, 20, 50, 100, 200, -1], [5, 10, 20, 50, 100, 200, viewAllText]],
-                    "pageLength": 20,
+                    "pageLength": -1,
                     "aaSorting": [[2, "asc"]],
                     "columns": [
                         {"bSortable": true, "bSearchable": true, "type": "span"},
@@ -92,15 +93,29 @@
                         }
                     }
               });
+              // Only show the bottom search/page options if the table is over a certain size
+              if (table.rows().length < 10) {
+                $(".selectTable-bottomTableOptions").hide();
+              } else {
+                $(".selectTable-bottomTableOptions").show();
+              }
+              table.on( 'length.dt', function ( e, settings, len ) {
+                if (len < 10) {
+                  $(".selectTable-bottomTableOptions").hide();
+                } else {
+                  $(".selectTable-bottomTableOptions").show();
+                }
+              });
             }
 
             var notEmptyReviewTableTd = $("#selectIndexForm\\:reviewTable td:not(:empty)").length;
             if (notEmptyReviewTableTd > 0) {
               if ($("#selectIndexForm\\:reviewTable .displayAllAssessments").length > 0) {
                 var table = $("#selectIndexForm\\:reviewTable").DataTable({
+                    "dom": 'lfiprt<"reviewTableDisplayAll-bottomTableOptions"lfip>',
                     "paging": true,
                     "lengthMenu": [[5, 10, 20, 50, 100, 200, -1], [5, 10, 20, 50, 100, 200, viewAllText]],
-                    "pageLength": 20,
+                    "pageLength": -1,
                     "aaSorting": [[6, "desc"]],
                     "paging": false,
                     "ordering": false,
@@ -132,12 +147,26 @@
                         }
                     }
                 });
+                // Only show the bottom search/page options if the table is over a certain size
+                if (table.rows().length < 10) {
+                  $(".reviewTableDisplayAll-bottomTableOptions").hide();
+                } else {
+                  $(".reviewTableDisplayAll-bottomTableOptions").show();
+                }
+                table.on( 'length.dt', function ( e, settings, len ) {
+                  if (len < 10) {
+                    $(".reviewTableDisplayAll-bottomTableOptions").hide();
+                  } else {
+                    $(".reviewTableDisplayAll-bottomTableOptions").show();
+                  }
+                });
 
               } else {
                 var table = $("#selectIndexForm\\:reviewTable").DataTable({
+                    "dom": 'lfiprt<"reviewTable-bottomTableOptions"lfip>',
                     "paging": true,
                     "lengthMenu": [[5, 10, 20, 50, 100, 200, -1], [5, 10, 20, 50, 100, 200, viewAllText]],
-                    "pageLength": 20,
+                    "pageLength": -1,
                     "paging": false,
                     "ordering": false,
                     "info": false,
@@ -164,6 +193,19 @@
                             "sortDescending": sortDescendingText,
                         }
                     }
+                });
+                // Only show the bottom search/page options if the table is over a certain size
+                if (table.rows().length < 10) {
+                  $(".reviewTable-bottomTableOptions").hide();
+                } else {
+                  $(".reviewTable-bottomTableOptions").show();
+                }
+                table.on( 'length.dt', function ( e, settings, len ) {
+                  if (len < 10) {
+                    $(".reviewTable-bottomTableOptions").hide();
+                  } else {
+                    $(".reviewTable-bottomTableOptions").show();
+                  }
                 });
               }
             }
