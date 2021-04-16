@@ -91,20 +91,17 @@
                             "sortAscending": sortAscendingText,
                             "sortDescending": sortDescendingText,
                         }
+                    },
+                    "fnDrawCallback": function (oSettings) {
+                      // Only show the bottom search/page options if the table is over a certain size
+                      var api = new $.fn.dataTable.Api(oSettings);
+                      var length = api.rows({ 'page': 'current', search: 'applied' }).count();
+                      if (length < 10) {
+                        $(".selectTable-bottomTableOptions").hide();
+                      } else {
+                        $(".selectTable-bottomTableOptions").show();
+                      }
                     }
-              });
-              // Only show the bottom search/page options if the table is over a certain size
-              if (table.rows().length < 10) {
-                $(".selectTable-bottomTableOptions").hide();
-              } else {
-                $(".selectTable-bottomTableOptions").show();
-              }
-              table.on( 'length.dt', function ( e, settings, len ) {
-                if (len < 10) {
-                  $(".selectTable-bottomTableOptions").hide();
-                } else {
-                  $(".selectTable-bottomTableOptions").show();
-                }
               });
             }
 
@@ -145,22 +142,18 @@
                             "sortAscending": sortAscendingText,
                             "sortDescending": sortDescendingText,
                         }
+                    },
+                    "fnDrawCallback": function (oSettings) {
+                      // Only show the bottom search/page options if the table is over a certain size
+                      var api = new $.fn.dataTable.Api(oSettings);
+                      var length = api.rows({ 'page': 'current', search: 'applied' }).count();
+                      if (length < 10) {
+                        $(".reviewTableDisplayAll-bottomTableOptions").hide();
+                      } else {
+                        $(".reviewTableDisplayAll-bottomTableOptions").show();
+                      }
                     }
                 });
-                // Only show the bottom search/page options if the table is over a certain size
-                if (table.rows().count() < 10) {
-                  $(".reviewTableDisplayAll-bottomTableOptions").hide();
-                } else {
-                  $(".reviewTableDisplayAll-bottomTableOptions").show();
-                }
-                table.on( 'length.dt', function ( e, settings, len ) {
-                  if (len < 10) {
-                    $(".reviewTableDisplayAll-bottomTableOptions").hide();
-                  } else {
-                    $(".reviewTableDisplayAll-bottomTableOptions").show();
-                  }
-                });
-
               } else {
                 var table = $("#selectIndexForm\\:reviewTable").DataTable({
                     "dom": 'lfiprt<"reviewTable-bottomTableOptions"lfip>',
@@ -192,20 +185,17 @@
                             "sortAscending": sortAscendingText,
                             "sortDescending": sortDescendingText,
                         }
+                    },
+                    "fnDrawCallback": function (oSettings) {
+                      // Only show the bottom search/page options if the table is over a certain size
+                      var api = new $.fn.dataTable.Api(oSettings);
+                      var length = api.rows({ 'page': 'current', search: 'applied' }).count();
+                      if (length < 10) {
+                        $(".reviewTable-bottomTableOptions").hide();
+                      } else {
+                        $(".reviewTable-bottomTableOptions").show();
+                      }
                     }
-                });
-                // Only show the bottom search/page options if the table is over a certain size
-                if (table.rows().length < 10) {
-                  $(".reviewTable-bottomTableOptions").hide();
-                } else {
-                  $(".reviewTable-bottomTableOptions").show();
-                }
-                table.on( 'length.dt', function ( e, settings, len ) {
-                  if (len < 10) {
-                    $(".reviewTable-bottomTableOptions").hide();
-                  } else {
-                    $(".reviewTable-bottomTableOptions").show();
-                  }
                 });
               }
             }

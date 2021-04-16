@@ -58,6 +58,14 @@
         "fnDrawCallback": function (oSettings) {
           $(".select-checkbox").prop("checked", false);
           updateRemoveSelectedWorkingButton();
+          // Only show the bottom search/page options if the table is over a certain size
+          var api = new $.fn.dataTable.Api(oSettings);
+          var length = api.rows({ 'page': 'current', search: 'applied' }).count();
+          if (length < 10) {
+            $(".workingCopyAssessments-bottomTableOptions").hide();
+          } else {
+            $(".workingCopyAssessments-bottomTableOptions").show();
+          }
         }
       });
 
@@ -78,20 +86,6 @@
                 }
         );
         updateRemoveSelectedWorkingButton();
-      });
-
-      // Only show the bottom search/page options if the table is over a certain size
-      if (table.rows().count() < 10) {
-        $(".workingCopyAssessments-bottomTableOptions").hide();
-      } else {
-        $(".workingCopyAssessments-bottomTableOptions").show();
-      }
-      table.on( 'length.dt', function ( e, settings, len ) {
-        if (len < 10) {
-          $(".workingCopyAssessments-bottomTableOptions").hide();
-        } else {
-          $(".workingCopyAssessments-bottomTableOptions").show();
-        }
       });
 
       $("#authorIndexFormWorkingCopies\\:group-select").attr("multiple", true);

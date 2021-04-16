@@ -60,6 +60,14 @@ $(document).ready(function () {
       "fnDrawCallback": function (oSettings) {
         $(".select-checkbox").prop("checked", false);
         updateRemovePublishedButton();
+        // Only show the bottom search/page options if the table is over a certain size
+        var api = new $.fn.dataTable.Api(oSettings);
+        var length = api.rows({ 'page': 'current', search: 'applied' }).count();
+        if (length < 10) {
+          $(".publishedAssessments-bottomTableOptions").hide();
+        } else {
+          $(".publishedAssessments-bottomTableOptions").show();
+        }
       }
     });
 
@@ -112,20 +120,6 @@ $(document).ready(function () {
               }
       );
       updateRemovePublishedButton();
-    });
-
-    // Only show the bottom search/page options if the table is over a certain size
-    if (table.rows().length < 10) {
-      $(".publishedAssessments-bottomTableOptions").hide();
-    } else {
-      $(".publishedAssessments-bottomTableOptions").show();
-    }
-    table.on( 'length.dt', function ( e, settings, len ) {
-      if (len < 10) {
-        $(".publishedAssessments-bottomTableOptions").hide();
-      } else {
-        $(".publishedAssessments-bottomTableOptions").show();
-      }
     });
 
     $("#authorIndexFormPublished\\:filter-type").change(function () {
