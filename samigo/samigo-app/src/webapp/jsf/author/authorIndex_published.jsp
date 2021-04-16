@@ -200,7 +200,6 @@ $(document).ready(function () {
     <h:outputText value="#{authorFrontDoorMessages.assessment_view} "/>
     <h:selectOneMenu value="select" id="filter-type">
       <f:selectItem itemValue="" itemLabel="#{authorFrontDoorMessages.assessment_view_all}" />
-      <f:selectItem itemValue="status_published" itemLabel="#{authorFrontDoorMessages.assessment_pub}" />
       <f:selectItem itemValue="status_true" itemLabel="#{authorFrontDoorMessages.assessment_status_active}" />
       <f:selectItem itemValue="status_false" itemLabel="#{authorFrontDoorMessages.assessment_status_inactive}" />
     </h:selectOneMenu>
