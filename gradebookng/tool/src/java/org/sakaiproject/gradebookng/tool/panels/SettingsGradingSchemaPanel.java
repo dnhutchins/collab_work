@@ -76,6 +76,7 @@ public class SettingsGradingSchemaPanel extends BasePanel implements IFormModelU
   Label modifiedSchema;
   Label unsavedSchema;
   Label duplicateEntries;
+  boolean allowSchemaLetterChanges;
 
   CourseGradeChart chart;
 
@@ -115,6 +116,8 @@ public class SettingsGradingSchemaPanel extends BasePanel implements IFormModelU
 
     // get all mappings available for this gradebook
     this.gradeMappings = this.gbSettings.getGradebookInformation().getGradeMappings();
+    this.allowSchemaLetterChanges =
+        this.serverConfigService.getBoolean("gradebookng.allowSchemaLetterChanges", true);
 
     // get current one
     this.configuredGradeMappingId =
@@ -248,6 +251,10 @@ public class SettingsGradingSchemaPanel extends BasePanel implements IFormModelU
 
     // render the grading schema table
     this.schemaWrap = new WebMarkupContainer("schemaWrap");
+    WebMarkupContainer removeColHead = new WebMarkupContainer("removeColHead");
+    removeColHead.setVisible(this.allowSchemaLetterChanges);
+    this.schemaWrap.add(removeColHead);
+
     this.schemaWrap.add(
         new Label(
             "schemaRosterList", new PropertyModel<String>(this.gbSettings, "schemaRosterList")));
@@ -267,6 +274,7 @@ public class SettingsGradingSchemaPanel extends BasePanel implements IFormModelU
             // grade
             final TextField<Double> grade =
                 new TextField<>("grade", new PropertyModel<Double>(entry, "grade"));
+            grade.setEnabled(SettingsGradingSchemaPanel.this.allowSchemaLetterChanges);
             item.add(grade);
 
             // minpercent
@@ -279,6 +287,7 @@ public class SettingsGradingSchemaPanel extends BasePanel implements IFormModelU
             grade.add(new GradingSchemaChangeBehaviour(GradingSchemaChangeBehaviour.ONCHANGE));
 
             // remove button
+            final WebMarkupContainer removeColCell = new WebMarkupContainer("removeColCell");
             final AjaxButton remove =
                 new AjaxButton("remove") {
                   private static final long serialVersionUID = 1L;
@@ -301,7 +310,9 @@ public class SettingsGradingSchemaPanel extends BasePanel implements IFormModelU
                   }
                 };
             remove.setDefaultFormProcessing(false);
-            item.add(remove);
+            removeColCell.add(remove);
+            removeColCell.setVisible(SettingsGradingSchemaPanel.this.allowSchemaLetterChanges);
+            item.add(removeColCell);
           }
         };
     this.schemaView.setOutputMarkupId(true);
@@ -382,6 +393,7 @@ public class SettingsGradingSchemaPanel extends BasePanel implements IFormModelU
           }
         };
     addMapping.setDefaultFormProcessing(false);
+    addMapping.setVisible(this.allowSchemaLetterChanges);
     this.schemaWrap.add(addMapping);
 
     // if there are no grades, display message instead of chart
