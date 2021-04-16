@@ -1419,4 +1419,8 @@ UPDATE IGNORE rbc_evaluation re
 DROP TABLE messages_with_rubric;
 -- END SAK-43441
 
+-- COL-7867 clear 'gradebook.gradeAll' and 'gradebook.editAssignments' permissions for TAs in all realms
+create table SAKAI_REALM_RL_FN_7867_BKUP as (select * from SAKAI_REALM_RL_FN where ROLE_KEY='9' and FUNCTION_KEY in ('54', '55'));
+delete from SAKAI_REALM_RL_FN where ROLE_KEY='9' and FUNCTION_KEY in ('54', '55');
+-- END COL-7867
 
