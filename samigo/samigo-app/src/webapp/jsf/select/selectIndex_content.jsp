@@ -109,7 +109,6 @@
             if (notEmptyReviewTableTd > 0) {
               if ($("#selectIndexForm\\:reviewTable .displayAllAssessments").length > 0) {
                 var table = $("#selectIndexForm\\:reviewTable").DataTable({
-                    "dom": 'lfiprt<"reviewTableDisplayAll-bottomTableOptions"lfip>',
                     "paging": true,
                     "lengthMenu": [[5, 10, 20, 50, 100, 200, -1], [5, 10, 20, 50, 100, 200, viewAllText]],
                     "pageLength": -1,
@@ -142,21 +141,10 @@
                             "sortAscending": sortAscendingText,
                             "sortDescending": sortDescendingText,
                         }
-                    },
-                    "fnDrawCallback": function (oSettings) {
-                      // Only show the bottom search/page options if the table is over a certain size
-                      var api = new $.fn.dataTable.Api(oSettings);
-                      var length = api.rows({ 'page': 'current', search: 'applied' }).count();
-                      if (length < 10) {
-                        $(".reviewTableDisplayAll-bottomTableOptions").hide();
-                      } else {
-                        $(".reviewTableDisplayAll-bottomTableOptions").show();
-                      }
                     }
                 });
               } else {
                 var table = $("#selectIndexForm\\:reviewTable").DataTable({
-                    "dom": 'lfiprt<"reviewTable-bottomTableOptions"lfip>',
                     "paging": true,
                     "lengthMenu": [[5, 10, 20, 50, 100, 200, -1], [5, 10, 20, 50, 100, 200, viewAllText]],
                     "pageLength": -1,
@@ -185,16 +173,6 @@
                             "sortAscending": sortAscendingText,
                             "sortDescending": sortDescendingText,
                         }
-                    },
-                    "fnDrawCallback": function (oSettings) {
-                      // Only show the bottom search/page options if the table is over a certain size
-                      var api = new $.fn.dataTable.Api(oSettings);
-                      var length = api.rows({ 'page': 'current', search: 'applied' }).count();
-                      if (length < 10) {
-                        $(".reviewTable-bottomTableOptions").hide();
-                      } else {
-                        $(".reviewTable-bottomTableOptions").show();
-                      }
                     }
                 });
               }
