@@ -24,6 +24,7 @@
          </h:selectOneRadio>
        </h:panelGroup>
     <br/>
-    <h:outputText escape="false" value="#{authorImportExport.importExport_warning2}"/>
-    <br/>
+    <div class="sak-banner-warn">
+       <h:outputText escape="false" value="#{authorImportExport.importExport_warning2}"/>
+    </div>
     <br/>

@@ -36,6 +36,7 @@
 <body onload="<%= request.getAttribute("html.body.onload") %>">
 <div class="portletBody container-fluid">
     <!-- content... -->
+    <h:form id="authorIndexForm" enctype="multipart/form-data">
         <!-- HEADINGS -->
         <%@ include file="/jsf/author/editAssessmentHeadings.jsp" %>
         <script type="text/JavaScript">includeWebjarLibrary('datatables');</script>
@@ -52,14 +53,21 @@
             <h:panelGroup layout="block" styleClass="sak-banner-error" rendered="#{! empty facesContext.maximumSeverity}">
                 <h:messages rendered="#{! empty facesContext.maximumSeverity}" layout="table"/>
             </h:panelGroup>
+            <p>
+              <h:outputText value="#{authorFrontDoorMessages.assessment_new_info}"/>
+            </p>
+            <div class="form-group">
+                <t:selectOneRadio id="createImport" value="samigo-create-new-box" layout="spread">
+                    <f:selectItem itemValue="samigo-create-new-box" itemLabel="#{authorFrontDoorMessages.assessment_scratch}" />
+                    <f:selectItem itemValue="samigo-create-import-box" itemLabel="#{authorFrontDoorMessages.assessment_import}" />
+                </t:selectOneRadio>
+                <ul class="create-import-list no-list">
+                    <li class="create-import-list-item">
+                        <t:radio renderLogicalId="true" for="createImport" index="0" />
+                    </li>
+                    <div class="tier2"/>
+                <div id="samigo-create-new-box">
 
-            <div id="samigo-create-new-box">
-    <h:form id="authorIndexForm">
-              <div class="lead">
-                <h2>
-                    <h:outputText value="#{authorFrontDoorMessages.assessment_scratch}" rendered="#{authorization.createAssessment}" />
-                </h2>
-              </div>
                 <p>
                   <h:outputText value="#{authorFrontDoorMessages.assessment_detail}"/>
                 </p>
@@ -86,7 +94,7 @@
                 </div>
 
                 <h:panelGroup layout="block" styleClass="form-group" rendered="#{author.showTemplateList}">
-                    <h:outputLabel value="#{authorFrontDoorMessages.assessment_choose} " rendered="#{author.showTemplateList}" />
+                    <h:outputLabel for="assessmentTemplate" value="#{authorFrontDoorMessages.assessment_choose} " rendered="#{author.showTemplateList}" />
                     <h:selectOneMenu id="assessmentTemplate" value="#{author.assessmentTemplateId}" rendered="#{author.showTemplateList}">
                         <f:selectItem itemValue="" itemLabel="#{generalMessages.select_menu}"/>
                         <f:selectItems value="#{author.assessmentTemplateList}" />
@@ -94,28 +102,51 @@
                 </h:panelGroup>
 
                 <div class="form-group act">
-                    <h:commandButton id="createnew" type="submit" value="#{authorFrontDoorMessages.button_create}" action="#{author.getOutcome}">
-                        <f:actionListener type="org.sakaiproject.tool.assessment.ui.listener.author.AuthorAssessmentListener" />
-                    </h:commandButton>
+
                 </div>
-    </h:form>
             </div>
-
-            <br/>
-
-            <div id="samigo-create-import-box">
-                    <h2>
-                        <h:outputText value="#{authorFrontDoorMessages.assessment_import}" rendered="#{authorization.createAssessment}"/>
-                    </h2>
-                    <h:form id="importAssessmentForm" enctype="multipart/form-data">
+                </div>
+                    <li class="create-import-list-item">
+                        <t:radio renderLogicalId="true" for="createImport" index="1" />
+                    </li>
+                    <div class="tier2"/>
+                                <div id="samigo-create-import-box">
                         <%@ include file="/jsf/qti/importAssessmentForm.jsp" %>
                         <%-- activates the valueChangeListener --%>
-                        <h:commandButton id="importnew" value="#{authorImportExport.import_action}" type="submit" action="#{author.getImportOutcome}" />
-                    </h:form>
             </div>
-        </div>
+                </div>
+            <br/>
+                                <h:commandButton id="createnew" type="submit" value="#{authorFrontDoorMessages.button_continue}" action="#{author.getOutcome}">
+                        <f:actionListener type="org.sakaiproject.tool.assessment.ui.listener.author.AuthorAssessmentListener" />
+                    </h:commandButton>
+            <h:commandButton id="importnew" value="#{authorImportExport.import_action}" type="submit" action="#{author.getImportOutcome}" />
+    </h:form>
     <!-- end content -->
 </div>
+          <script type="text/javascript">
+
+$(document).ready(function(){
+    $("#samigo-create-new-box").show();
+    $("#samigo-create-import-box").hide();
+    $("#authorIndexForm\\:importnew").hide();
+    $("#authorIndexForm\\:createnew").show();
+    $("li.create-import-list-item > input").click(function(){
+        var inputValue = $(this).attr("value");
+        if(inputValue === "samigo-create-new-box") {
+          $("#samigo-create-new-box").show();
+          $("#samigo-create-import-box").hide();
+          $("#authorIndexForm\\:importnew").hide();
+          $("#authorIndexForm\\:createnew").show();
+        } else if(inputValue === "samigo-create-import-box") {
+          $("#samigo-create-import-box").show();
+          $("#samigo-create-new-box").hide();
+          $("#authorIndexForm\\:createnew").hide();
+          $("#authorIndexForm\\:importnew").show();
+        }
+    });
+});
+
+        </script>
 </body>
 </html>
 </f:view>
