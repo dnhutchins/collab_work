@@ -22,7 +22,7 @@ $(document).ready(function () {
   if (notEmptyTableTd > 0) {
     var table = $("#authorIndexFormPublished\\:publishedAssessments").DataTable({
       // We want the view/paging options on both the top and bottom of the table
-      "dom": 'lfiprt<"publishedAssessments-bottomTableOptions"lfip>',
+      "dom": 'lfiprt<"publishedAssessments-bottomTableOptions"lip>',
       "paging": true,
       "lengthMenu": [[5, 10, 20, 50, 100, 200, -1], [5, 10, 20, 50, 100, 200, <h:outputText value="'#{authorFrontDoorMessages.assessment_view_all}'" />]],
       "pageLength": 50,
