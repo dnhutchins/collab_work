@@ -11,6 +11,9 @@
    <tag>
       <name>upload</name>
       <tag-class>com.corejsf.UploadTag</tag-class>
+      <attribute>
+         <name>id</name>
+      </attribute>
       <attribute> 
          <name>value</name> 
       </attribute> 

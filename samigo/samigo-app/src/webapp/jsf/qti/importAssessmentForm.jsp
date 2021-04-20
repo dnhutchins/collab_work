@@ -10,10 +10,10 @@
       <br />
 
      <h:panelGroup>
-       <h:outputLabel  styleClass="form_label" value="#{authorImportExport.choose_file} "/>
+       <h:outputLabel id="importAssessmentFileLabel" for="importAssessmentFileSelect.upload" styleClass="form_label" value="#{authorImportExport.choose_file} "/>
        <%-- target represents location where import will be temporarily stored
             check valueChangeListener for final destination --%>
-       <corejsf:upload target="jsf/upload_tmp/qti_imports/#{person.id}" valueChangeListener="#{xmlImport.importAssessment}"/>
+       <corejsf:upload id="importAssessmentFileSelect" target="jsf/upload_tmp/qti_imports/#{person.id}" valueChangeListener="#{xmlImport.importAssessment}"/>
      </h:panelGroup>
      <f:verbatim>&nbsp;</f:verbatim>
        <h:outputText value="#{authorImportExport.file_is}"/>

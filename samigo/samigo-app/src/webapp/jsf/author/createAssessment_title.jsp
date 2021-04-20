@@ -53,9 +53,10 @@
             <h:panelGroup layout="block" styleClass="sak-banner-error" rendered="#{! empty facesContext.maximumSeverity}">
                 <h:messages rendered="#{! empty facesContext.maximumSeverity}" layout="table"/>
             </h:panelGroup>
-            <p>
+            <fieldset form="authorIndexForm" id="addAssessmentFieldset">
+            <legend id="addAssessmentLegend">
               <h:outputText value="#{authorFrontDoorMessages.assessment_new_info}"/>
-            </p>
+            </legend>
             <div class="form-group">
                 <t:selectOneRadio id="createImport" value="samigo-create-new-box" layout="spread">
                     <f:selectItem itemValue="samigo-create-new-box" itemLabel="#{authorFrontDoorMessages.assessment_scratch}" />
@@ -114,7 +115,7 @@
                         <%@ include file="/jsf/qti/importAssessmentForm.jsp" %>
                         <%-- activates the valueChangeListener --%>
             </div>
-                </div>
+                </div></fieldset>
             <br/>
                                 <h:commandButton id="createnew" type="submit" value="#{authorFrontDoorMessages.button_continue}" action="#{author.getOutcome}">
                         <f:actionListener type="org.sakaiproject.tool.assessment.ui.listener.author.AuthorAssessmentListener" />
