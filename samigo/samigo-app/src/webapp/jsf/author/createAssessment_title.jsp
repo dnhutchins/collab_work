@@ -69,7 +69,7 @@
                     <div class="tier2"/>
                 <div id="samigo-create-new-box">
 
-                <p>
+                <p id="createFromScratchDescription">
                   <h:outputText value="#{authorFrontDoorMessages.assessment_detail}"/>
                 </p>
 
@@ -79,7 +79,7 @@
                 </div>
 
                 <div class="form-group">
-                    <t:selectOneRadio id="creationMode" layout="spread" value="#{author.assessCreationMode}" rendered="#{samLiteBean.visible}">
+                    <t:selectOneRadio id="creationMode" layout="spread" value="#{author.assessCreationMode}">
                         <f:selectItem itemValue="1" itemLabel="#{authorFrontDoorMessages.assessmentBuild}" />
                         <f:selectItem itemValue="2" itemLabel="#{authorFrontDoorMessages.markupText}" />
                     </t:selectOneRadio>
@@ -145,6 +145,11 @@ $(document).ready(function(){
           $("#authorIndexForm\\:importnew").show();
         }
     });
+    // Add aria-described by manually as our current JSF version doesn't support this
+    // nicely (should look into incorporating passthrough attributes at some point).
+    $("#authorIndexForm\\:createImport\\:0").attr("aria-describedby", "createFromScratchDescription");
+    $("#authorIndexForm\\:createImport\\:1").attr("aria-describedby", "importAssessmentDescription");
+    $("#authorIndexForm\\:importnew").attr("aria-describedby", "importAssessmentFileWarning");
 });
 
         </script>
