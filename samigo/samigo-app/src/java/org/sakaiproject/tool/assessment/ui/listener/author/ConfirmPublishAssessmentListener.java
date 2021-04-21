@@ -155,7 +155,21 @@ public class ConfirmPublishAssessmentListener implements ActionListener {
 
     final Date startDate = assessmentSettings.getStartDate();
     final Date dueDate = assessmentSettings.getDueDate();
-    final Date retractDate = assessmentSettings.getRetractDate();
+    Date retractDate = assessmentSettings.getRetractDate();
+    // SAM-1088
+    // if late submissions not allowed and late submission date is null, set late submission date to
+    // due date
+    if (assessmentSettings.getLateHandling() != null
+        && AssessmentAccessControlIfc.NOT_ACCEPT_LATE_SUBMISSION
+            .toString()
+            .equals(assessmentSettings.getLateHandling())) {
+      boolean autoSubmitEnabled =
+          ServerConfigurationService.getBoolean("samigo.autoSubmit.enabled", false);
+      if (autoSubmitEnabled) {
+        retractDate = dueDate;
+        assessmentSettings.setRetractDate(dueDate);
+      }
+    }
     final boolean isAcceptingLateSubmissions =
         assessmentSettings.getLateHandling() != null
             && AssessmentAccessControlIfc.ACCEPT_LATE_SUBMISSION
@@ -241,22 +255,8 @@ public class ConfirmPublishAssessmentListener implements ActionListener {
       error = true;
     }
 
-    // SAM-1088
-    // if late submissions not allowed and late submission date is null, set late submission date to
-    // due date
     final boolean autoSubmitEnabled =
         ServerConfigurationService.getBoolean("samigo.autoSubmit.enabled", true);
-    if (assessmentSettings.getLateHandling() != null
-        && AssessmentAccessControlIfc.NOT_ACCEPT_LATE_SUBMISSION
-            .toString()
-            .equals(assessmentSettings.getLateHandling())
-        && retractDate == null
-        && dueDate != null
-        && assessmentSettings.getAutoSubmit()) {
-      if (autoSubmitEnabled) {
-        assessmentSettings.setRetractDate(dueDate);
-      }
-    }
 
     if (!assessmentSettings.getIsFeedbackAfterLatest()) {
       String dateError =

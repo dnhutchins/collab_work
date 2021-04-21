@@ -498,6 +498,18 @@ function disableAllFeedbackCheckTemplate(feedbackType)
 }
 
 $(window).load( function() {
+        $("#assessmentSettingsAction\\:startCross").css("position", "relative");
+        $("#assessmentSettingsAction\\:startCross").css("left", "-5px");
+
+        $("#assessmentSettingsAction\\:dueCross").css("position", "relative");
+        $("#assessmentSettingsAction\\:dueCross").css("left", "-5px");
+
+        $("#assessmentSettingsAction\\:retractCross").css("position", "relative");
+        $("#assessmentSettingsAction\\:retractCross").css("left", "-5px");
+
+        $("#assessmentSettingsAction\\:feedbackCross").css("position", "relative");
+        $("#assessmentSettingsAction\\:feedbackCross").css("left", "-4px");
+
 	checkNoFeedbackOnLoad();
 });
 
@@ -699,14 +711,19 @@ function show_multiple_text(show_multiple_link){
 
 function checkLastHandling(){
 	var isDisabled=$('input[id*="lateHandling"]:checked').val();
-	var retractDate = $('input[id*="retractDate"]:visible');
 	//$('input[id*="retractDate"]:visible').prop( "disabled", isDisabled);
 	//$('input[id*="retractDate"]:visible').next().show;
 	
 	if(isDisabled==2){
+		var retractDate = $('input[id*="retractDate"]:visible');
 		$(retractDate).prop( "disabled", true );
 		$(retractDate).next().hide();
+		$('#assessmentSettingsAction\\:retractDate').hide();
+		$('#assessmentSettingsAction\\:retractCross').hide();
 	}else{
+		$('#assessmentSettingsAction\\:retractDate').show();
+		$('#assessmentSettingsAction\\:retractCross').show();
+		var retractDate = $('input[id*="retractDate"]:visible');
 		$(retractDate).prop( "disabled", false );
 		$(retractDate).next().show();
 	}
@@ -833,3 +850,10 @@ function collapseAccordion(iframId){
     $("div#jqueryui-accordion > h3.ui-accordion-header").removeClass("ui-accordion-header-active ui-state-active");
 }
 
+//To allow reset the datepickers in the settings
+function resetDatePicker(name){
+    var datePicker = document.getElementById("assessmentSettingsAction:"+name);
+    datePicker.value="";
+    var hiddenDate = document.getElementById(name+"ISO8601");
+    hiddenDate.value="";
+}

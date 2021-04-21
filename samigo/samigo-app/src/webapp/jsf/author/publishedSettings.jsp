@@ -56,29 +56,6 @@
 
       <script type="text/javascript">
         $(document).ready(function() {
-          // set up the accordion for settings
-          var accordionPanel = 1;
-          var itemName = "samigo_publishedsettings_" + <h:outputText value="#{publishedSettings.assessmentId}"/>;
-          if (window.sessionStorage && window.sessionStorage.getItem(itemName)) {
-              accordionPanel = parseInt(window.sessionStorage.getItem(itemName));
-          }
-          $("#jqueryui-accordion").accordion({
-              heightStyle: "content",
-              activate: function(event, ui) {
-                  if (window.sessionStorage) {
-                      window.sessionStorage.setItem(itemName, $("#jqueryui-accordion").accordion("option", "active"));
-                  }
-              },
-              active: accordionPanel,
-              collapsible: true
-          });
-          // This is a sub-accordion inside of the About the Assessment Panel
-          $("#jqueryui-accordion-metadata").accordion({ heightStyle: "content",collapsible: true,active: false });
-          // This is a sub-accordion inside of the Availability and Submission Panel
-          $("#jqueryui-accordion-security").accordion({ heightStyle: "content",collapsible: true,active: false });
-          // adjust the height of the iframe to accomodate the expansion from the accordion
-          $("body").height($("body").outerHeight() + 900);
-
           checkNav = function() {
               QuesFormatRadios = ["assessmentSettingsAction\\:assessmentFormat\\:0", "assessmentSettingsAction\\:assessmentFormat\\:1", "assessmentSettingsAction\\:assessmentFormat\\:2"];
 
@@ -115,6 +92,14 @@
           });
 
           // SAM-2323 jquery-UI datepicker
+          $('#assessmentSettingsAction\\:startCross').attr('tabindex', 0);
+          $('#assessmentSettingsAction\\:dueCross').attr('tabindex', 0);
+          $('#assessmentSettingsAction\\:retractCross').attr('tabindex', 0);
+          $('#assessmentSettingsAction\\:feedbackCross').attr('tabindex', 0);
+          $('#assessmentSettingsAction\\:startCross').keyup(function(e){if(e.which === 32 || e.which === 13) {$('#assessmentSettingsAction\\:startCross').click()}});
+          $('#assessmentSettingsAction\\:dueCross').keyup(function(e){if(e.which === 32 || e.which === 13) {$('#assessmentSettingsAction\\:dueCross').click()}});
+          $('#assessmentSettingsAction\\:retractCross').keyup(function(e){if(e.which === 32 || e.which === 13) {$('#assessmentSettingsAction\\:retractCross').click()}});
+          $('#assessmentSettingsAction\\:feedbackCross').keyup(function(e){if(e.which === 32 || e.which === 13) {$('#assessmentSettingsAction\\:feedbackCross').click()}});
           localDatePicker({
               input: '#assessmentSettingsAction\\:startDate',
               useTime: 1,
@@ -184,6 +169,28 @@
           initTimedCheckBox();
           checkUncheckTimeBox();
           checkLastHandling();
+          // set up the accordion for settings
+          var accordionPanel = 1;
+          var itemName = "samigo_publishedsettings_" + <h:outputText value="#{publishedSettings.assessmentId}"/>;
+          if (window.sessionStorage && window.sessionStorage.getItem(itemName)) {
+              accordionPanel = parseInt(window.sessionStorage.getItem(itemName));
+          }
+          $("#jqueryui-accordion").accordion({
+              heightStyle: "content",
+              activate: function(event, ui) {
+                  if (window.sessionStorage) {
+                      window.sessionStorage.setItem(itemName, $("#jqueryui-accordion").accordion("option", "active"));
+                  }
+              },
+              active: accordionPanel,
+              collapsible: true
+          });
+          // This is a sub-accordion inside of the About the Assessment Panel
+          $("#jqueryui-accordion-metadata").accordion({ heightStyle: "content",collapsible: true,active: false });
+          // This is a sub-accordion inside of the Availability and Submission Panel
+          $("#jqueryui-accordion-security").accordion({ heightStyle: "content",collapsible: true,active: false });
+          // adjust the height of the iframe to accomodate the expansion from the accordion
+          $("body").height($("body").outerHeight() + 900);
         });
       </script>
 
@@ -376,12 +383,14 @@
       <h:outputLabel styleClass="col-md-2" for="startDate" value="#{assessmentSettingsMessages.assessment_available}"/>
       <div class="col-md-10">
         <h:inputText value="#{publishedSettings.startDateString}" size="25" id="startDate" />
+        <button id="assessmentSettingsAction:startCross" type="button" onclick="resetDatePicker('startDate');" aria-label="<h:outputText value="#{assessmentSettingsMessages.clear_calendar_alt}"/>"><span class="fa fa-times" aria-hidden="true"/></button>
       </div>
     </div>
     <div class="form-group row">
       <h:outputLabel styleClass="col-md-2" for="endDate" value="#{assessmentSettingsMessages.assessment_due}" />
       <div class="col-md-10">
         <h:inputText value="#{publishedSettings.dueDateString}" size="25" id="endDate"/>
+        <button id="assessmentSettingsAction:dueCross" type="button" onclick="resetDatePicker('endDate');" aria-label="<h:outputText value="#{assessmentSettingsMessages.clear_calendar_alt}"/>"><span class="fa fa-times" aria-hidden="true"/></button>
   
   <!-- *** TIMED *** -->
       <h:panelGroup rendered="#{publishedSettings.valueMap.timedAssessment_isInstructorEditable==true}" >
@@ -415,6 +424,7 @@
             <t:radio renderLogicalId="true" for="lateHandling" index="1" />
             <h:outputText value="&#160;" escape="false" />
             <h:inputText value="#{publishedSettings.retractDateString}" size="25" id="retractDate"/>
+            <button id="assessmentSettingsAction:retractCross" type="button" onclick="resetDatePicker('retractDate');" aria-label="<h:outputText value="#{assessmentSettingsMessages.clear_calendar_alt}"/>"><span class="fa fa-times" aria-hidden="true"/></button>
           </li>
         </ul>
         <div>
@@ -625,7 +635,9 @@
           <li><t:radio renderLogicalId="true" for="feedbackDelivery" index="3" /></li>
         </ul>
         <div id="feedbackByDatePanel" style="display:none;">
-            <h:outputLabel for="feedbackDate" value="#{assessmentSettingsMessages.feedback_start_date}"/> <h:inputText value="#{publishedSettings.feedbackDateString}" size="25" id="feedbackDate" /></br>
+            <h:outputLabel for="feedbackDate" value="#{assessmentSettingsMessages.feedback_start_date}"/> <h:inputText value="#{publishedSettings.feedbackDateString}" size="25" id="feedbackDate" />
+            <button id="assessmentSettingsAction:feedbackCross" type="button" onclick="resetDatePicker('feedbackDate');" aria-label="<h:outputText value="#{assessmentSettingsMessages.clear_calendar_alt}"/>"><span class="fa fa-times" aria-hidden="true"/></button>
+            </br>
             <h:outputLabel for="feedbackEndDate" value="#{assessmentSettingsMessages.feedback_end_date}"/> <h:inputText value="#{publishedSettings.feedbackEndDateString}" size="25" id="feedbackEndDate" /></br>
             <h:selectBooleanCheckbox value="#{publishedSettings.feedbackScoreThresholdEnabled}" id="feedbackScoreThresholdEnabled"/> <h:outputLabel for="feedbackScoreThresholdEnabled" value="#{assessmentSettingsMessages.feedback_score_threshold}"/> <h:inputText id="feedbackScoreThreshold" size="4" value="#{publishedSettings.feedbackScoreThreshold}"/>&#37;
         </div>
