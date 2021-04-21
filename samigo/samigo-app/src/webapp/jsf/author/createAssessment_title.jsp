@@ -121,6 +121,9 @@
                         <f:actionListener type="org.sakaiproject.tool.assessment.ui.listener.author.AuthorAssessmentListener" />
                     </h:commandButton>
             <h:commandButton id="importnew" value="#{authorImportExport.import_action}" type="submit" action="#{author.getImportOutcome}" />
+            <h:commandButton id="cancelAdd" value="#{commonMessages.cancel_action}" action="author" immediate="true">
+              <f:actionListener type="org.sakaiproject.tool.assessment.ui.listener.author.AuthorActionListener" />
+            </h:commandButton>
     </h:form>
     <!-- end content -->
 </div>
