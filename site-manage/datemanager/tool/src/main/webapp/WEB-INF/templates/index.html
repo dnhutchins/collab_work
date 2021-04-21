@@ -6,6 +6,7 @@
 	</head>
 	<body class="portalBody Mrphs-portalBody Mrphs-sakai-datemanager-tool">
 		<link media="all" href="/library/skin/tool_base.css" rel="stylesheet" type="text/css" />
+		<link media="all" href="/library/webjars/datatables/1.10.20/css/jquery.dataTables.min.css" rel="stylesheet" type="text/css" />
 		<script src="/library/js/headscripts.js" type="text/javascript"></script>
 		<script th:inline="javascript">
 			/*<![CDATA[*/
@@ -18,6 +19,7 @@
 			/*]]>*/
 		</script>
 		<script type="text/javascript" src="/library/js/lang-datepicker/lang-datepicker.js"></script>
+		<script type="text/javascript">includeWebjarLibrary('datatables');</script>
 		<meta http-equiv="Content-Style-Type" content="text/css" />
 
 		<div class="page-header">
@@ -278,6 +280,19 @@
 								iso8601: 'hidden_datepicker_' + idx,
 							}
 						};
+						// Allow null dates where appropriate
+						if (dataTool == 'gradebookItems' ||
+						    dataTool == 'resources' ||
+					            dataTool == 'forums' ||
+						    (dataTool == 'assessments'&& (dataField == 'accept_until' || dataField == 'due_date'))) {
+							    datepickerOpts.allowEmptyDate = true;
+						}
+
+						// If it's already null, lets not force a date
+						if ($hidden.val() == '') {
+							datepickerOpts.allowEmptyDate = true;
+						}
+
 						if ($hidden.val() != '') datepickerOpts.val = $hidden.val();
 						localDatePicker(datepickerOpts);
 
@@ -298,6 +313,8 @@
 							$(elt).prop('disabled', disabled);
 							$td.find('.ui-datepicker-trigger').prop('disabled', disabled);
 						}
+						// Make DataTables
+						$(".table-datemanager").dataTable();
 					});
 
 					function printErrors() {

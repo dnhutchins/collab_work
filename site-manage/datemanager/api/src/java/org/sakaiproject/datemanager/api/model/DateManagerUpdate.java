@@ -19,9 +19,9 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public class DateManagerUpdate {
   @NonNull public Object object;
-  @NonNull public Instant openDate;
-  @NonNull public Instant dueDate;
-  @NonNull public Instant acceptUntilDate;
+  public Instant openDate;
+  public Instant dueDate;
+  public Instant acceptUntilDate;
   public Instant feedbackStartDate;
   public Instant feedbackEndDate;
 }

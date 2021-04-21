@@ -247,7 +247,7 @@ public class MainController {
       }
 
     } catch (Exception e) {
-      log.error("Error updating dates");
+      log.error("Error updating dates", e);
       jsonResponse =
           String.format(
               "{\"status\": \"ERROR\", \"error\": \"%s\"}",

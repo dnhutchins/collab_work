@@ -315,7 +315,7 @@ public class DateManagerServiceImpl implements DateManagerService {
         }
 
         DateManagerUpdate update =
-            new DateManagerUpdate(assignment, openDate, dueDate, acceptUntil);
+            new DateManagerUpdate(assignment, openDate, dueDate, acceptUntil, null, null);
 
         if (!update.openDate.isBefore(update.dueDate)) {
           errors.add(
@@ -457,27 +457,29 @@ public class DateManagerServiceImpl implements DateManagerService {
       try {
 
         /* VALIDATE IF USER CAN UPDATE THE ASSESSMENT */
+        String openDateRaw = (String) jsonAssessment.get("open_date");
+        String dueDateRaw = (String) jsonAssessment.get("due_date");
+        String acceptUntilRaw = (String) jsonAssessment.get("accept_until");
+        String feedbackStartRaw = (String) jsonAssessment.get("feedback_start");
+        String feedbackEndRaw = (String) jsonAssessment.get("feedback_end");
 
-        Instant openDate =
-            userTimeService
-                .parseISODateInUserTimezone((String) jsonAssessment.get("open_date"))
-                .toInstant();
-        Instant dueDate =
-            userTimeService
-                .parseISODateInUserTimezone((String) jsonAssessment.get("due_date"))
-                .toInstant();
-        Instant acceptUntil =
-            userTimeService
-                .parseISODateInUserTimezone((String) jsonAssessment.get("accept_until"))
-                .toInstant();
-        Instant feedbackStart =
-            userTimeService
-                .parseISODateInUserTimezone((String) jsonAssessment.get("feedback_start"))
-                .toInstant();
-        Instant feedbackEnd =
-            userTimeService
-                .parseISODateInUserTimezone((String) jsonAssessment.get("feedback_end"))
-                .toInstant();
+        Instant openDate = null;
+        Instant dueDate = null;
+        Instant acceptUntil = null;
+        Instant feedbackStart = null;
+        Instant feedbackEnd = null;
+
+        if (openDateRaw != null && !openDateRaw.isEmpty())
+          openDate = userTimeService.parseISODateInUserTimezone(openDateRaw).toInstant();
+        if (dueDateRaw != null && !dueDateRaw.isEmpty())
+          dueDate = userTimeService.parseISODateInUserTimezone(dueDateRaw).toInstant();
+        if (acceptUntilRaw != null && !acceptUntilRaw.isEmpty())
+          acceptUntil = userTimeService.parseISODateInUserTimezone(acceptUntilRaw).toInstant();
+        if (feedbackStartRaw != null && !feedbackStartRaw.isEmpty())
+          feedbackStart = userTimeService.parseISODateInUserTimezone(feedbackStartRaw).toInstant();
+        if (feedbackEndRaw != null && !feedbackEndRaw.isEmpty())
+          feedbackEnd = userTimeService.parseISODateInUserTimezone(feedbackEndRaw).toInstant();
+
         boolean isDraft = Boolean.parseBoolean(jsonAssessment.get("is_draft").toString());
 
         Object assessment;
@@ -517,27 +519,53 @@ public class DateManagerServiceImpl implements DateManagerService {
                   idx));
           errored = true;
         }
-        if (dueDate == null) {
-          errors.add(
-              new DateManagerError(
-                  "due_date",
-                  rb.getString("error.due.date.not.found"),
-                  "assessments",
-                  toolTitle,
-                  idx));
-          errored = true;
-        }
-        if (acceptUntil == null && lateHandling) {
-          errors.add(
-              new DateManagerError(
-                  "accept_until",
-                  rb.getString("error.accept.until.not.found"),
-                  "assessments",
-                  toolTitle,
-                  i));
-          errored = true;
+
+        if (acceptUntil != null) {
+          if (dueDate == null) {
+            errors.add(
+                new DateManagerError(
+                    "accept_until",
+                    "You need to set a valid Due Date if the assessment has a Late Acceptance Date.",
+                    "assessments",
+                    toolTitle,
+                    idx));
+            errored = true;
+          } else if (acceptUntil.isAfter(dueDate)) {
+            errors.add(
+                new DateManagerError(
+                    "accept_until",
+                    "The Late Submission Date cannot be earlier than the Available Date or the Due Date.",
+                    "assessments",
+                    toolTitle,
+                    idx));
+            errored = true;
+          }
         }
 
+        /* UVA allow null due and acceptuntil
+        *
+
+              if (dueDate == null) {
+                errors.add(
+                    new DateManagerError(
+                        "due_date",
+                        rb.getString("error.due.date.not.found"),
+                        "assessments",
+                        toolTitle,
+                        idx));
+                errored = true;
+              }
+              if (acceptUntil == null && lateHandling) {
+                errors.add(
+                    new DateManagerError(
+                        "accept_until",
+                        rb.getString("error.accept.until.not.found"),
+                        "assessments",
+                        toolTitle,
+                        i));
+                errored = true;
+              }
+               */
         Integer feedbackMode =
             isDraft
                 ? ((AssessmentFacade) assessment).getAssessmentFeedback().getFeedbackDelivery()
@@ -657,11 +685,12 @@ public class DateManagerServiceImpl implements DateManagerService {
             control.getLateHandling() != null
                 && control.getLateHandling() == AssessmentAccessControlIfc.ACCEPT_LATE_SUBMISSION;
         control.setStartDate(Date.from(update.openDate));
-        if (update.dueDate != null) {
-          control.setDueDate(Date.from(update.dueDate));
-        }
-        if (lateHandling && update.acceptUntilDate != null) {
-          control.setRetractDate(Date.from(update.acceptUntilDate));
+        Date dueDateTemp = update.dueDate != null ? Date.from(update.dueDate) : null;
+        control.setDueDate(dueDateTemp);
+        if (lateHandling) {
+          Date lateDateTemp =
+              update.acceptUntilDate != null ? Date.from(update.acceptUntilDate) : null;
+          control.setRetractDate(lateDateTemp);
         }
         if (AssessmentFeedbackIfc.FEEDBACK_BY_DATE.equals(
             assessment.getAssessmentFeedback().getFeedbackDelivery())) {
@@ -678,11 +707,12 @@ public class DateManagerServiceImpl implements DateManagerService {
             control.getLateHandling() != null
                 && control.getLateHandling() == AssessmentAccessControlIfc.ACCEPT_LATE_SUBMISSION;
         control.setStartDate(Date.from(update.openDate));
-        if (update.dueDate != null) {
-          control.setDueDate(Date.from(update.dueDate));
-        }
-        if (lateHandling && update.acceptUntilDate != null) {
-          control.setRetractDate(Date.from(update.acceptUntilDate));
+        Date dueDateTemp = update.dueDate != null ? Date.from(update.dueDate) : null;
+        control.setDueDate(dueDateTemp);
+        if (lateHandling) {
+          Date lateDateTemp =
+              update.acceptUntilDate != null ? Date.from(update.acceptUntilDate) : null;
+          control.setRetractDate(lateDateTemp);
         }
         if (AssessmentFeedbackIfc.FEEDBACK_BY_DATE.equals(
             assessment.getAssessmentFeedback().getFeedbackDelivery())) {
@@ -760,21 +790,26 @@ public class DateManagerServiceImpl implements DateManagerService {
           continue;
         }
 
-        Instant dueDate =
-            userTimeService
-                .parseISODateInUserTimezone((String) jsonItem.get("due_date"))
-                .toInstant();
+        String dueDateRaw = (String) jsonItem.get("due_date");
+        Instant dueDate = null;
+        if (dueDateRaw != null && !dueDateRaw.isEmpty())
+          dueDate =
+              userTimeService
+                  .parseISODateInUserTimezone((String) jsonItem.get("due_date"))
+                  .toInstant();
 
-        if (dueDate == null) {
-          errors.add(
-              new DateManagerError(
-                  "due_date",
-                  rb.getString("error.due.date.not.found"),
-                  "gradebookItems",
-                  toolTitle,
-                  idx));
-          continue;
-        }
+        /* UVA Gradebook duedate can be null
+               if (dueDate == null) {
+                 errors.add(
+                     new DateManagerError(
+                         "due_date",
+                         rb.getString("error.due.date.not.found"),
+                         "gradebookItems",
+                         toolTitle,
+                         idx));
+                 continue;
+               }
+        */
 
         org.sakaiproject.service.gradebook.shared.Assignment gbitem =
             gradebookService.getAssignment(getCurrentSiteId(), itemId);
@@ -791,7 +826,7 @@ public class DateManagerServiceImpl implements DateManagerService {
           continue;
         }
 
-        DateManagerUpdate update = new DateManagerUpdate(gbitem, null, dueDate, null);
+        DateManagerUpdate update = new DateManagerUpdate(gbitem, null, dueDate, null, null, null);
         updates.add(update);
 
       } catch (Exception ex) {
@@ -814,7 +849,8 @@ public class DateManagerServiceImpl implements DateManagerService {
         (List<DateManagerUpdate>) (Object) gradebookItemsValidate.getUpdates()) {
       org.sakaiproject.service.gradebook.shared.Assignment assignmentDefinition =
           (org.sakaiproject.service.gradebook.shared.Assignment) update.object;
-      assignmentDefinition.setDueDate(Date.from(update.dueDate));
+      Date dueDateTemp = update.dueDate != null ? Date.from(update.dueDate) : null;
+      assignmentDefinition.setDueDate(dueDateTemp);
       gradebookService.updateAssignment(
           getCurrentSiteId(), assignmentDefinition.getId(), assignmentDefinition);
     }
@@ -929,7 +965,8 @@ public class DateManagerServiceImpl implements DateManagerService {
           continue;
         }
 
-        DateManagerUpdate update = new DateManagerUpdate(meeting, openDate, dueDate, null);
+        DateManagerUpdate update =
+            new DateManagerUpdate(meeting, openDate, dueDate, null, null, null);
         if (!update.openDate.isBefore(update.dueDate)) {
           errors.add(
               new DateManagerError(
@@ -1026,38 +1063,44 @@ public class DateManagerServiceImpl implements DateManagerService {
           continue;
         }
 
-        Instant openDate =
-            userTimeService
-                .parseISODateInUserTimezone((String) jsonResource.get("open_date"))
-                .toInstant();
-        Instant dueDate =
-            userTimeService
-                .parseISODateInUserTimezone((String) jsonResource.get("due_date"))
-                .toInstant();
-        boolean errored = false;
-        if (openDate == null) {
-          errors.add(
-              new DateManagerError(
-                  "open_date",
-                  rb.getString("error.open.date.not.found"),
-                  "resources",
-                  toolTitle,
-                  idx));
-          errored = true;
-        }
-        if (dueDate == null) {
-          errors.add(
-              new DateManagerError(
-                  "due_date",
-                  rb.getString("error.due.date.not.found"),
-                  "resources",
-                  toolTitle,
-                  idx));
-          errored = true;
-        }
-        if (errored) {
-          continue;
-        }
+        String openDateRaw = (String) jsonResource.get("open_date");
+        String dueDateRaw = (String) jsonResource.get("due_date");
+
+        Instant openDate = null;
+        Instant dueDate = null;
+
+        if (openDateRaw != null && !openDateRaw.isEmpty())
+          openDate = userTimeService.parseISODateInUserTimezone(openDateRaw).toInstant();
+        if (dueDateRaw != null && !dueDateRaw.isEmpty())
+          dueDate = userTimeService.parseISODateInUserTimezone(dueDateRaw).toInstant();
+
+        /* UVA Resource dates can be null
+               boolean errored = false;
+               if (openDate == null) {
+                 errors.add(
+                     new DateManagerError(
+                         "open_date",
+                         rb.getString("error.open.date.not.found"),
+                         "resources",
+                         toolTitle,
+                         idx));
+                 errored = true;
+               }
+               if (dueDate == null) {
+                 errors.add(
+                     new DateManagerError(
+                         "due_date",
+                         rb.getString("error.due.date.not.found"),
+                         "resources",
+                         toolTitle,
+                         idx));
+                 errored = true;
+               }
+
+               if (errored) {
+                 continue;
+               }
+        */
 
         log.debug(
             "Open {} ; Due {}",
@@ -1094,7 +1137,7 @@ public class DateManagerServiceImpl implements DateManagerService {
                     toolTitle,
                     idx));
           }
-          update = new DateManagerUpdate(resource, openDate, dueDate, null);
+          update = new DateManagerUpdate(resource, openDate, dueDate, null, null, null);
         } else {
           ContentCollectionEdit folder = contentHostingService.editCollection(resourceId);
           if (folder == null) {
@@ -1118,7 +1161,7 @@ public class DateManagerServiceImpl implements DateManagerService {
                     toolTitle,
                     idx));
           }
-          update = new DateManagerUpdate(folder, openDate, dueDate, null);
+          update = new DateManagerUpdate(folder, openDate, dueDate, null, null, null);
         }
 
         if (dueDate != null && !update.openDate.isBefore(update.dueDate)) {
@@ -1155,15 +1198,27 @@ public class DateManagerServiceImpl implements DateManagerService {
         ContentCollectionEdit cce = (ContentCollectionEdit) update.object;
         if (update.dueDate != null) {
           cce.setRetractDate(timeService.newTime(Date.from(update.dueDate).getTime()));
+        } else {
+          cce.setRetractDate(null);
         }
-        cce.setReleaseDate(timeService.newTime(Date.from(update.openDate).getTime()));
+        if (update.openDate != null) {
+          cce.setReleaseDate(timeService.newTime(Date.from(update.openDate).getTime()));
+        } else {
+          cce.setReleaseDate(null);
+        }
         contentHostingService.commitCollection(cce);
       } else {
         ContentResourceEdit cre = (ContentResourceEdit) update.object;
         if (update.dueDate != null) {
           cre.setRetractDate(timeService.newTime(Date.from(update.dueDate).getTime()));
+        } else {
+          cre.setRetractDate(null);
         }
-        cre.setReleaseDate(timeService.newTime(Date.from(update.openDate).getTime()));
+        if (update.openDate != null) {
+          cre.setReleaseDate(timeService.newTime(Date.from(update.openDate).getTime()));
+        } else {
+          cre.setReleaseDate(null);
+        }
         contentHostingService.commitResource(cre, NotificationService.NOTI_NONE);
       }
     }
@@ -1315,7 +1370,8 @@ public class DateManagerServiceImpl implements DateManagerService {
           continue;
         }
 
-        DateManagerUpdate update = new DateManagerUpdate(calendarEvent, openDate, dueDate, null);
+        DateManagerUpdate update =
+            new DateManagerUpdate(calendarEvent, openDate, dueDate, null, null, null);
         if (!update.openDate.isBefore(update.dueDate)) {
           errors.add(
               new DateManagerError(
@@ -1368,7 +1424,7 @@ public class DateManagerServiceImpl implements DateManagerService {
       calendarMap.put(getCurrentSiteId(), c);
       return c;
     } catch (Exception ex) {
-      log.warn("getCalendar : exception {}", ex.getMessage());
+      log.warn("getCalendar : exception", ex);
     }
     return null;
   }
@@ -1446,39 +1502,43 @@ public class DateManagerServiceImpl implements DateManagerService {
                   idx));
           continue;
         }
+        String openDateRaw = (String) jsonForum.get("open_date");
+        String dueDateRaw = (String) jsonForum.get("due_date");
 
-        Instant openDate =
-            userTimeService
-                .parseISODateInUserTimezone((String) jsonForum.get("open_date"))
-                .toInstant();
-        Instant dueDate =
-            userTimeService
-                .parseISODateInUserTimezone((String) jsonForum.get("due_date"))
-                .toInstant();
-        boolean errored = false;
-        if (openDate == null) {
-          errors.add(
-              new DateManagerError(
-                  "open_date",
-                  rb.getString("error.open.date.not.found"),
-                  "forums",
-                  toolTitle,
-                  idx));
-          errored = true;
-        }
-        if (dueDate == null) {
-          errors.add(
-              new DateManagerError(
-                  "due_date", rb.getString("error.due.date.not.found"), "forums", toolTitle, idx));
-          errored = true;
-        }
-        if (errored) {
-          continue;
-        }
+        Instant openDate = null;
+        Instant dueDate = null;
+
+        if (openDateRaw != null && !openDateRaw.isEmpty())
+          openDate = userTimeService.parseISODateInUserTimezone(openDateRaw).toInstant();
+        if (dueDateRaw != null && !dueDateRaw.isEmpty())
+          dueDate = userTimeService.parseISODateInUserTimezone(dueDateRaw).toInstant();
+
+        /* UVA Forum dates can be null
+               boolean errored = false;
+               if (openDate == null) {
+                 errors.add(
+                     new DateManagerError(
+                         "open_date",
+                         rb.getString("error.open.date.not.found"),
+                         "forums",
+                         toolTitle,
+                         idx));
+                 errored = true;
+               }
+               if (dueDate == null) {
+                 errors.add(
+                     new DateManagerError(
+                         "due_date", rb.getString("error.due.date.not.found"), "forums", toolTitle, idx));
+                 errored = true;
+               }
+               if (errored) {
+                 continue;
+               }
+        */
 
         String entityType = (String) jsonForum.get("extraInfo");
         DateManagerUpdate update;
-        if ("forum".equals(entityType)) {
+        if ("Forums".equals(entityType)) {
           BaseForum forum = forumManager.getForumById(true, forumId);
           if (forum == null) {
             errors.add(
@@ -1497,7 +1557,7 @@ public class DateManagerServiceImpl implements DateManagerService {
           if (!canUpdate) {
           	errors.add(new DateManagerError("forum", rb.getString("error.update.permission.denied"), "forums", toolTitle, idx));
           }*/
-          update = new DateManagerUpdate(forum, openDate, dueDate, null);
+          update = new DateManagerUpdate(forum, openDate, dueDate, null, null, null);
         } else {
           Topic topic = forumManager.getTopicById(true, forumId);
           if (topic == null) {
@@ -1517,10 +1577,12 @@ public class DateManagerServiceImpl implements DateManagerService {
           if (!canUpdate) {
           	errors.add(new DateManagerError("forum", rb.getString("error.update.permission.denied"), "forums", toolTitle, idx));
           }*/
-          update = new DateManagerUpdate(topic, openDate, dueDate, null);
+          update = new DateManagerUpdate(topic, openDate, dueDate, null, null, null);
         }
 
-        if (!update.openDate.isBefore(update.dueDate)) {
+        if (update.openDate != null
+            && update.dueDate != null
+            && !update.openDate.isBefore(update.dueDate)) {
           errors.add(
               new DateManagerError(
                   "open_date",
@@ -1550,18 +1612,27 @@ public class DateManagerServiceImpl implements DateManagerService {
   public void updateForums(DateManagerValidation forumValidation) throws Exception {
     for (DateManagerUpdate update :
         (List<DateManagerUpdate>) (Object) forumValidation.getUpdates()) {
+      log.info("Class: " + update.object.toString());
       if (update.object instanceof BaseForum) {
         DiscussionForum forum = (DiscussionForum) update.object;
+        log.info("test1: " + forum.getAvailabilityRestricted());
         if (forum.getAvailabilityRestricted()) {
-          forum.setOpenDate(Date.from(update.openDate));
-          forum.setCloseDate(Date.from(update.dueDate));
+          log.info("test2");
+          Date openDateTemp = update.openDate != null ? Date.from(update.openDate) : null;
+          Date closeDateTemp = update.dueDate != null ? Date.from(update.dueDate) : null;
+          forum.setOpenDate(openDateTemp);
+          forum.setCloseDate(closeDateTemp);
         }
         forumManager.saveDiscussionForum(forum);
       } else {
         DiscussionTopic topic = (DiscussionTopic) update.object;
+        log.info("test3: " + topic.getAvailabilityRestricted());
         if (topic.getAvailabilityRestricted()) {
-          topic.setOpenDate(Date.from(update.openDate));
-          topic.setCloseDate(Date.from(update.dueDate));
+          log.info("test4");
+          Date openDateTemp = update.openDate != null ? Date.from(update.openDate) : null;
+          Date closeDateTemp = update.dueDate != null ? Date.from(update.dueDate) : null;
+          topic.setOpenDate(openDateTemp);
+          topic.setCloseDate(closeDateTemp);
         }
         forumManager.saveDiscussionForumTopic(topic);
       }
@@ -1705,7 +1776,8 @@ public class DateManagerServiceImpl implements DateManagerService {
           continue;
         }
 
-        DateManagerUpdate update = new DateManagerUpdate(announcement, openDate, dueDate, null);
+        DateManagerUpdate update =
+            new DateManagerUpdate(announcement, openDate, dueDate, null, null, null);
         if (!update.openDate.isBefore(update.dueDate)) {
           errors.add(
               new DateManagerError(
@@ -1856,7 +1928,7 @@ public class DateManagerServiceImpl implements DateManagerService {
           continue;
         }
 
-        DateManagerUpdate update = new DateManagerUpdate(page, openDate, null, null);
+        DateManagerUpdate update = new DateManagerUpdate(page, openDate, null, null, null, null);
         updates.add(update);
       } catch (Exception e) {
         errors.add(
