@@ -17,22 +17,26 @@
        <corejsf:upload id="importAssessmentFileSelect" target="jsf/upload_tmp/qti_imports/#{person.id}" valueChangeListener="#{xmlImport.importAssessment}"/>
      </h:panelGroup>
      <f:verbatim>&nbsp;</f:verbatim>
-       <h:outputText value="#{authorImportExport.file_is}"/>
-       <div class="form-group">
-         <t:selectOneRadio id="sourceType" layout="spread" value="1">
-           <f:selectItem itemLabel="#{authorImportExport.from_samigo}" itemValue="1"/>
-           <f:selectItem itemLabel="#{authorImportExport.from_respondus}" itemValue="2"/>
-         </t:selectOneRadio>
-         <!-- SAM-2487 mark them up manually -->
-         <ul class="creation-mode-list no-list">
-           <li>
-             <t:radio renderLogicalId="true" for="sourceType" index="0" />
-           </li>
-           <li>
-             <t:radio renderLogicalId="true" for="sourceType" index="1" />
-           </li>
-         </ul>
-       </div>
+       <fieldset id="importFileTypeFieldset">
+         <legend id="importFileTypeLegend">
+           <h:outputText value="#{authorImportExport.file_is}"/>
+         </legend>
+         <div class="form-group">
+           <t:selectOneRadio id="sourceType" layout="spread" value="1">
+             <f:selectItem itemLabel="#{authorImportExport.from_samigo}" itemValue="1"/>
+             <f:selectItem itemLabel="#{authorImportExport.from_respondus}" itemValue="2"/>
+           </t:selectOneRadio>
+           <!-- SAM-2487 mark them up manually -->
+           <ul class="creation-mode-list no-list">
+             <li>
+               <t:radio renderLogicalId="true" for="sourceType" index="0" />
+             </li>
+             <li>
+               <t:radio renderLogicalId="true" for="sourceType" index="1" />
+             </li>
+           </ul>
+         </div>
+       </fieldset>
     <br/>
     <div id="importAssessmentFileWarning" class="sak-banner-warn">
        <h:outputText escape="false" value="#{authorImportExport.importExport_warning2}"/>
