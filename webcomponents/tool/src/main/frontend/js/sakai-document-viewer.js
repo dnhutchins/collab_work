@@ -61,17 +61,30 @@ class SakaiDocumentViewer extends SakaiElement {
     return this.i18n;
   }
 
+  renderWithoutBorders() {
+
+    return html`
+      <div class="preview-inner ${this.nomargins ? "nomargins" : ""}">
+        ${unsafeHTML(this.documentMarkup)}
+      </div>
+    `;
+  }
+
+  renderWithBorders() {
+    return html`
+      <div class="preview-outer">
+        <div class="preview-middle">
+          ${this.renderWithoutBorders()}
+        </div>
+      </div>
+    `;
+  }
+
   render() {
 
     return html`
       <div class="document-link">${this.i18n["viewing"]}: <a href="/access${this.ref}" target="_blank" rel="noopener">${this.fileNameFromRef(this.ref)}</a></div>
-      <div class="preview-outer">
-        <div class="preview-middle">
-          <div class="preview-inner ${this.nomargins ? "nomargins" : ""}" >
-            ${unsafeHTML(this.documentMarkup)}
-          </div>
-        </div>
-      </div>
+      ${this.withBorders ? this.renderWithBorders() : this.renderWithoutBorders()}
     `;
   }
 
@@ -81,6 +94,8 @@ class SakaiDocumentViewer extends SakaiElement {
 
     this.nomargins = false;
 
+    this.withBorders = false;
+
     if (documentRef.endsWith("\.pdf") || documentRef.endsWith("\.PDF")) {
       this.nomargins = true;
       // Let PDFJS handle this. We can just literally use the viewer, like Firefox and Chrome do.
@@ -89,6 +104,7 @@ class SakaiDocumentViewer extends SakaiElement {
       this.nomargins = true;
       this.documentMarkup = `<iframe src="/library/webjars/viewerjs/0.5.8/ViewerJS#/access${documentRef}" width="100%" height="${this.height}" />`;
     } else {
+      this.withBorders = true;
       let contentIndex = documentRef.indexOf("\/content\/");
       const ref = contentIndex >= 0 ? documentRef.substring(contentIndex + 8) : documentRef;
 
