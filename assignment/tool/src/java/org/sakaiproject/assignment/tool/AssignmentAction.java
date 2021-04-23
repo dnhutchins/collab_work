@@ -13411,7 +13411,23 @@ public class AssignmentAction extends PagedResourceActionII {
     state.setAttribute(
         NEW_ASSIGNMENT_SUBMISSION_TYPE,
         Assignment.SubmissionType.TEXT_AND_ATTACHMENT_ASSIGNMENT_SUBMISSION.ordinal());
-    state.setAttribute(NEW_ASSIGNMENT_GRADE_TYPE, UNGRADED_GRADE_TYPE.ordinal());
+
+    // COL-7833 determine default grading type via property (default to UNGRADED)
+    Assignment.GradeType defaultGradeType = UNGRADED_GRADE_TYPE;
+    final String defaultGradeTypeName =
+        serverConfigurationService.getString("assignment.defaultGradeType", "UNGRADED_GRADE_TYPE");
+    // GRADE_TYPE_NONE doesn't seem to be used anymore, so ignore that possible value
+    if (!"GRADE_TYPE_NONE".equals(defaultGradeTypeName)) {
+      try {
+        defaultGradeType = Assignment.GradeType.valueOf(defaultGradeTypeName);
+      } catch (IllegalArgumentException e) {
+        // do nothing, already set above try
+        log.warn(
+            "property config assignment.defaultGradingType={} is invalid", defaultGradeTypeName);
+      }
+    }
+    state.setAttribute(NEW_ASSIGNMENT_GRADE_TYPE, defaultGradeType.ordinal());
+
     state.setAttribute(NEW_ASSIGNMENT_GRADE_POINTS, "");
     state.setAttribute(NEW_ASSIGNMENT_DESCRIPTION, "");
     state.setAttribute(
