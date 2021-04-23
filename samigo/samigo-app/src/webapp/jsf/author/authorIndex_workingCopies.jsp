@@ -201,13 +201,13 @@
     <h:panelGroup rendered="#{assessment['class'].simpleName == 'AssessmentFacade'}" styleClass="btn-group">
       <f:verbatim><button class="btn btn-xs dropdown-toggle" aria-expanded="false" data-toggle="dropdown" title="</f:verbatim>
                           <h:outputText value="#{authorMessages.actions_for} " />
-        <h:outputText value="#{authorFrontDoorMessages.assessment_draft} - " rendered="#{assessment['class'].simpleName == 'AssessmentFacade'}" />
+        <h:outputText value="#{authorFrontDoorMessages.assessment_working_copy} - " />
         <h:outputText value="#{assessment.title}" />
         <f:verbatim>"></f:verbatim>
         <h:outputText value="#{authorMessages.select_action}" />
         <f:verbatim><span class="sr-only"></f:verbatim>
         <h:outputText value="#{authorMessages.actions_for} " />
-        <h:outputText value="#{authorFrontDoorMessages.assessment_draft} - " rendered="#{assessment['class'].simpleName == 'AssessmentFacade'}" />
+        <h:outputText value="#{authorFrontDoorMessages.assessment_working_copy} - " />
         <h:outputText value="#{assessment.title}" />
         <f:verbatim></span></f:verbatim>
         <span class="caret"></span>
