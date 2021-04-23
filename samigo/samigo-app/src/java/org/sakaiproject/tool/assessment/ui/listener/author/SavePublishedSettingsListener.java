@@ -129,7 +129,6 @@ public class SavePublishedSettingsListener extends AbstractSaveAssessmentSetting
     }
     boolean isTitleChanged = isTitleChanged(assessmentSettings, assessment);
     boolean isScoringTypeChanged = isScoringTypeChanged(assessmentSettings, assessment);
-    boolean isCategoryChanged = isCategoryChanged(assessmentSettings, assessment);
     SaveAssessmentSettings saveAssessmentSettings = new SaveAssessmentSettings();
     setPublishedSettings(assessmentSettings, assessment, retractNow, saveAssessmentSettings);
 
@@ -140,13 +139,7 @@ public class SavePublishedSettingsListener extends AbstractSaveAssessmentSetting
     }
 
     boolean gbUpdated =
-        updateGB(
-            assessmentSettings,
-            assessment,
-            isTitleChanged,
-            isScoringTypeChanged,
-            isCategoryChanged,
-            context);
+        updateGB(assessmentSettings, assessment, isTitleChanged, isScoringTypeChanged, context);
     if (!gbUpdated) {
       assessmentSettings.setOutcome("editPublishedAssessmentSettings");
       return;
@@ -599,15 +592,6 @@ public class SavePublishedSettingsListener extends AbstractSaveAssessmentSetting
     return error;
   }
 
-  // Check if the category has changed.
-  private boolean isCategoryChanged(
-      PublishedAssessmentSettingsBean assessmentSettings, PublishedAssessmentFacade assessment) {
-    Long oldCatId = assessment.getCategoryId() != null ? assessment.getCategoryId() : -1;
-    Long newCatId = NumberUtils.toLong(assessmentSettings.getCategorySelected(), -1);
-
-    return (oldCatId > 0 || newCatId > 0) && oldCatId.compareTo(newCatId) != 0;
-  }
-
   // Check if title has been changed. If yes, update it.
   private boolean isTitleChanged(
       PublishedAssessmentSettingsBean assessmentSettings, PublishedAssessmentFacade assessment) {
@@ -916,7 +900,6 @@ public class SavePublishedSettingsListener extends AbstractSaveAssessmentSetting
       PublishedAssessmentFacade assessment,
       boolean isTitleChanged,
       boolean isScoringTypeChanged,
-      boolean isCategoryChanged,
       FacesContext context) {
     // #3 - add or remove external assessment to gradebook
     // a. if Gradebook does not exists, do nothing, 'cos setting should have been hidden
@@ -977,16 +960,25 @@ public class SavePublishedSettingsListener extends AbstractSaveAssessmentSetting
           && evaluation
               .getToGradeBook()
               .equals(EvaluationModelIfc.TO_DEFAULT_GRADEBOOK.toString())) {
-        Long categoryId = null;
+        // Can't trust the old assessment category id because the instructor could have changed
+        // inside Gradebook directly!
+        Long externalCategoryId =
+            gbsHelper.getExternalAssessmentCategoryId(
+                GradebookFacade.getGradebookUId(),
+                assessment.getPublishedAssessmentId().toString(),
+                g);
+        long currentCategoryId = externalCategoryId != null ? externalCategoryId : -1;
+        long newCategoryId = NumberUtils.toLong(assessmentSettings.getCategorySelected(), -1);
+        boolean isCategoryChanged =
+            (currentCategoryId > 0 || newCategoryId > 0) && currentCategoryId != newCategoryId;
         if (isTitleChanged || isScoringTypeChanged || isCategoryChanged) {
           // Because GB use title instead of id, we remove and re-add to GB if title changes.
           try {
-            log.debug("before gbsHelper.removeGradebook()");
-            categoryId =
-                gbsHelper.getExternalAssessmentCategoryId(
-                    GradebookFacade.getGradebookUId(),
-                    assessment.getPublishedAssessmentId().toString(),
-                    g);
+            log.debug(
+                "before gbsHelper.removeGradebook(), isTitleChanged={}, isScoringTypeChanged={}, isCategoryChanged={}",
+                isTitleChanged,
+                isScoringTypeChanged,
+                newCategoryId);
             gbsHelper.removeExternalAssessment(
                 GradebookFacade.getGradebookUId(),
                 assessment.getPublishedAssessmentId().toString(),
