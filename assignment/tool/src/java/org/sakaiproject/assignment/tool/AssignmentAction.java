@@ -950,6 +950,11 @@ public class AssignmentAction extends PagedResourceActionII {
         assignmentService.allowRemoveAssignmentInContext(contextString);
     context.put("allowRecoverAssignment", allowRecoverAssignment);
 
+    boolean restrictAssignmentHardDeletion =
+        assignmentService.restrictAssignmentHardDeletion(
+            (String) state.getAttribute(STATE_CONTEXT_STRING));
+    context.put("restrictAssignmentHardDeletion", restrictAssignmentHardDeletion);
+
     // Is the review service allowed?
     Site s = null;
     try {

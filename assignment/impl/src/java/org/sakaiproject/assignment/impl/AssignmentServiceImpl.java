@@ -922,6 +922,28 @@ public class AssignmentServiceImpl
   }
 
   @Override
+  public boolean restrictAssignmentHardDeletion(final String siteId) {
+    // never restrict admin users
+    if (securityService.isSuperUser()) return false;
+
+    final String restrictionProperty = "assignment.permanentDelete.restricted";
+
+    // see if a site-level permission override exists
+    try {
+      Site site = siteService.getSite(siteId);
+      final String sitePropVal = site.getProperties().getProperty(restrictionProperty);
+      if ("true".equals(sitePropVal) || "false".equals(sitePropVal)) {
+        return Boolean.valueOf(sitePropVal);
+      }
+    } catch (Exception e) {
+      log.warn("Error looking up site properties {} {}", siteId, e.getMessage());
+    }
+
+    // no site prop (or invalid boolean value), default to sakai property
+    return serverConfigurationService.getBoolean(restrictionProperty, false);
+  }
+
+  @Override
   @Transactional
   public Assignment addAssignment(String context) throws PermissionException {
     // security check

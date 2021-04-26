@@ -267,6 +267,13 @@ public interface AssignmentService extends EntityProducer {
   public boolean allowGradeSubmission(String submissionReference);
 
   /**
+   * restrict instructor ability to hard-delete assignments, based on global and site properties
+   *
+   * @return false if admin user, true/false if instructor (based on property configuration)
+   */
+  public boolean restrictAssignmentHardDeletion(String siteId);
+
+  /**
    * Creates and adds a new Assignment to the service.
    *
    * @param context - Describes the portlet context - generated with DefaultId.getChannel().
