@@ -74,20 +74,15 @@
                      value="#{publishedSettings.extendedTimes}"
                      var="entry"
                      styleClass="table table-condensed table-borderless extendedTimeDataTable"
-                     columnClasses="extendedTime-user, extendedTime-group, extendedTime-start, extendedTime-due,
+                     columnClasses="extendedTime-user-group, extendedTime-start, extendedTime-due,
                      extendedTime-retract, extendedTime-hours, extendedTime-mins, extendedTime-edit, extendedTime-delete"
                      title="#{assessmentSettingsMessages.extendedTime_data_table_title}">
-            <h:column headerClass="extendedTime-user">
+            <h:column headerClass="extendedTime-user-group">
                 <f:facet name="header">
-                    <h:outputText value="#{assessmentSettingsMessages.header_extendedTime_user}" />
+                    <h:outputText value="#{assessmentSettingsMessages.header_extendedTime_user_or_group}" />
                 </f:facet>
-                <h:outputText id="extendedTimeUser" value="#{publishedSettings.getUserSortName(entry.user)}" />
-            </h:column>
-            <h:column headerClass="extendedTime-group">
-                <f:facet name="header">
-                    <h:outputText value="#{assessmentSettingsMessages.header_extendedTime_group}" />
-                </f:facet>
-                <h:outputText id="extendedTimeGroup" value="#{publishedSettings.getGroupName(entry.group)}" />
+                <h:outputText id="extendedTimeUser" value="#{publishedSettings.getUserSortName(entry.user)}" rendered="#{not empty entry.user}"/>
+                <h:outputText id="extendedTimeGroup" value="#{assessmentSettingsMessages.extendedTime_group_title} #{publishedSettings.getGroupName(entry.group)}" rendered="#{not empty entry.group}"/>
             </h:column>
             <h:column headerClass="extendedTime-start">
                 <f:facet name="header">

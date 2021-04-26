@@ -21,7 +21,7 @@
                         <f:selectItem itemLabel="#{assessmentSettingsMessages.extendedTimeGroup}" />
                     </h:selectOneRadio>
                 </h:panelGroup>
-                <h:outputLabel styleClass="sr-only" for="newEntry-user" value="#{assessmentSettingsMessages.extendedTimeGroup}"/>
+                <h:outputLabel styleClass="sr-only" for="newEntry-group" value="#{assessmentSettingsMessages.extendedTimeGroup}"/>
                 <h:panelGroup styleClass="col-md-4" layout="block">
                     <h:selectOneMenu id="newEntry-group" value="#{assessmentSettings.extendedTime.group}">
                         <f:selectItems value="#{assessmentSettings.groupsForSiteWithNoGroup}" />
@@ -74,20 +74,15 @@
                      value="#{assessmentSettings.extendedTimes}"
                      var="entry"
                      styleClass="table table-condensed table-borderless extendedTimeDataTable"
-                     columnClasses="extendedTime-user, extendedTime-group, extendedTime-start, extendedTime-due,
+                     columnClasses="extendedTime-user-group, extendedTime-start, extendedTime-due,
                      extendedTime-retract, extendedTime-hours, extendedTime-mins, extendedTime-edit, extendedTime-delete"
                      title="#{assessmentSettingsMessages.extendedTime_data_table_title}">
-            <h:column headerClass="extendedTime-user">
+            <h:column headerClass="extendedTime-user-group">
                 <f:facet name="header">
-                    <h:outputText value="#{assessmentSettingsMessages.header_extendedTime_user}" />
+                    <h:outputText value="#{assessmentSettingsMessages.header_extendedTime_user_or_group}" />
                 </f:facet>
-                <h:outputText id="extendedTimeUser" value="#{assessmentSettings.getUserSortName(entry.user)}" />
-            </h:column>
-            <h:column headerClass="extendedTime-group">
-                <f:facet name="header">
-                    <h:outputText value="#{assessmentSettingsMessages.header_extendedTime_group}" />
-                </f:facet>
-                <h:outputText id="extendedTimeGroup" value="#{assessmentSettings.getGroupName(entry.group)}" />
+                <h:outputText id="extendedTimeUser" value="#{assessmentSettings.getUserSortName(entry.user)}" rendered="#{not empty entry.user}"/>
+                <h:outputText id="extendedTimeGroup" value="#{assessmentSettingsMessages.extendedTime_group_title} #{assessmentSettings.getGroupName(entry.group)}" rendered="#{not empty entry.group}"/>
             </h:column>
             <h:column headerClass="extendedTime-start">
                 <f:facet name="header">
