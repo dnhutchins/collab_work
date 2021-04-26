@@ -1171,9 +1171,9 @@ float:left;
 	width: 250px;
 }
 input[type="submit"].question-submit,.linkCell .addStudentContent, input[type="submit"].setStudentZero {
-   margin: inherit;
+   /*margin: inherit;*/
    margin-top:15px;
-   border:1px solid #999;
+   /*border:1px solid #999;
    color: black !important;
    font-family: inherit;
    cursor: pointer;
@@ -1184,7 +1184,7 @@ input[type="submit"].question-submit,.linkCell .addStudentContent, input[type="s
    letter-spacing: inherit;   
    line-height: inherit;
    border-radius: 3px;
-   position: static;
+   position: static;*/
 }
 .linkCell .addStudentContent {
  -webkit-border-radius: 3px;
