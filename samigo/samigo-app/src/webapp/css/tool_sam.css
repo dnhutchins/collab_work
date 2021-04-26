@@ -1457,7 +1457,14 @@ label#itemForm\:noFeedbackMsg {
 }
 
 .eventLogDeleted {
-	color: #aaaaaa;
+	color: #000000;
+	font-style: italic;
+}
+
+.eventLogDeleted.leftColumn::before {
+	content: "";
+	font: normal normal normal 14px/1 FontAwesome;
+	padding-right: 6px;
 }
 
 .noListStyle {

@@ -1289,6 +1289,9 @@ body {
 			@include uva_base_textareafull();
 		}
 	}
+	input#eventLogId\:filteredUser {
+		@include uva_base_textarea();
+	}
 }
 
 

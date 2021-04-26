@@ -77,7 +77,7 @@
       </h:commandLink>
     </f:facet>
 
-   <h:panelGroup styleClass="#{eventLog.isDeleted(log.assessmentId) ? 'eventLogDeleted' : ''}">
+   <h:panelGroup styleClass="#{eventLog.isDeleted(log.assessmentId) ? 'eventLogDeleted' : ''} leftColumn">
     <h:outputText value="#{log.title}"/>
     <h:outputText value="#{eventLogMessages.assessment_deleted}" rendered="#{eventLog.isDeleted(log.assessmentId)}"/>
    </h:panelGroup>
