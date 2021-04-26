@@ -62,7 +62,6 @@ import org.sakaiproject.site.api.Site;
 import org.sakaiproject.site.cover.SiteService;
 import org.sakaiproject.time.api.UserTimeService;
 import org.sakaiproject.tool.api.SessionManager;
-import org.sakaiproject.tool.api.ToolManager;
 import org.sakaiproject.tool.api.ToolSession;
 import org.sakaiproject.tool.assessment.api.SamigoApiFactory;
 import org.sakaiproject.tool.assessment.data.dao.assessment.AssessmentAccessControl;
@@ -96,7 +95,8 @@ import org.springframework.web.context.WebApplicationContext;
 @Slf4j
 @ManagedBean(name = "publishedSettings")
 @SessionScoped
-public class PublishedAssessmentSettingsBean implements Serializable {
+public class PublishedAssessmentSettingsBean extends AbstractAssessmentSettingsBean
+    implements Serializable {
 
   private static final IntegrationContextFactory integrationContextFactory =
       IntegrationContextFactory.getInstance();
@@ -240,9 +240,6 @@ public class PublishedAssessmentSettingsBean implements Serializable {
 
   @Resource(name = "org.sakaiproject.tool.api.SessionManager")
   private SessionManager sessionManager;
-
-  @Resource(name = "org.sakaiproject.tool.api.ToolManager")
-  private ToolManager toolManager;
 
   @Resource(name = "org.sakaiproject.util.api.FormattedText")
   private FormattedText formattedText;

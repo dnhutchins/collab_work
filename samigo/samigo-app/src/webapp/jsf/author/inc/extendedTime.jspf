@@ -81,17 +81,13 @@
                 <f:facet name="header">
                     <h:outputText value="#{assessmentSettingsMessages.header_extendedTime_user}" />
                 </f:facet>
-                <h:selectOneMenu id="extendedTimeUser" value="#{entry.user}" disabled="true">
-                    <f:selectItems value="#{assessmentSettings.usersInSite}" />
-                </h:selectOneMenu>
+                <h:outputText id="extendedTimeUser" value="#{assessmentSettings.getUserSortName(entry.user)}" />
             </h:column>
             <h:column headerClass="extendedTime-group">
                 <f:facet name="header">
                     <h:outputText value="#{assessmentSettingsMessages.header_extendedTime_group}" />
                 </f:facet>
-                <h:selectOneMenu id="extendedTimeGroup" value="#{entry.group}" disabled="true">
-                    <f:selectItems value="#{assessmentSettings.groupsForSiteWithNoGroup}" />
-                </h:selectOneMenu>
+                <h:outputText id="extendedTimeGroup" value="#{assessmentSettings.getGroupName(entry.group)}" />
             </h:column>
             <h:column headerClass="extendedTime-start">
                 <f:facet name="header">
