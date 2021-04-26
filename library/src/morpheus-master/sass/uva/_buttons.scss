@@ -22,6 +22,19 @@
 	}
 }
 
+@mixin uva_base_textareafull() {
+	border: 1px solid #767676;
+	border-top-left-radius: 10px;
+	border-top-right-radius: 10px;
+	border-bottom-left-radius: 10px;
+	min-height: 33px;
+	margin-bottom: 3px;
+	padding-left: 5px;
+	&:focus {
+		outline: 0;
+		box-shadow: 0px 0px 3px 3px #5b9dd9;
+	}
+}
 
 @mixin uva_roundable_button( $uva-btn-text-color,
                    $uva-btn-icon-color,

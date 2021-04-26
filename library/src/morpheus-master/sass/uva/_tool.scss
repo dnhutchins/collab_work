@@ -1220,6 +1220,43 @@ body {
 }
 
 body {
+	div.all-submissions {
+		margin-bottom: 0px;
+		margin-top: 6px;
+		label.col-md-2 {
+			all: unset;
+			margin-right: 6px;
+			font-weight: bold;
+			padding-left: 16px;
+			display: inline-block;
+			width: 7%;
+			&:after {
+				content: ":";
+			}
+		}
+	}
+	div.search-student {
+		margin-top: 6px;
+		input#editTotalResults\:searchString {
+			@include uva_base_textarea();
+		}
+		label.col-md-2 {
+			all: unset;
+			margin-right: 6px;
+			font-weight: bold;
+			padding-left: 16px;
+			display: inline-block;
+			width: 7%;
+			&:after {
+				content: ":";
+			}
+		}
+	}
+
+	input#editTotalResults\:applyScoreUnsubmitted {
+		@include uva_base_textarea();
+	}
+
 	.#{$namespace}sakai-siteinfo {
 		.siteInfoContent {
 			#removeClassForm {
@@ -1244,5 +1281,15 @@ body {
 			@include uva_base_textarea();
 		}
 	}
+	table#editTotalResults\:totalScoreTable {
+		input.ConvertPoint {
+			@include uva_base_textarea();
+		}
+		textarea.awesomplete {
+			@include uva_base_textareafull();
+		}
+	}
 }
+
+
 
