@@ -33,6 +33,10 @@ import org.sakaiproject.tool.assessment.data.ifc.assessment.PublishedAssessmentI
 public class ExtendedTime implements Serializable {
   private static final long serialVersionUID = 1L;
 
+  private static final String NOT_AVAILABLE = "N/A";
+  private static final String HOUR_DISPLAY = "hr";
+  private static final String MINUTE_DISPLAY = "min";
+
   private Long id;
   private AssessmentBaseIfc assessment;
   private PublishedAssessmentIfc pubAssessment;
@@ -78,6 +82,23 @@ public class ExtendedTime implements Serializable {
       return null;
     }
     return pubAssessment.getPublishedAssessmentId();
+  }
+
+  /**
+   * Get a human-friendly readable string of the extended time limit
+   *
+   * @return extended time limit display
+   */
+  public String getTimeDisplayString() {
+    if (timeHours == 0 && timeMinutes == 0) {
+      return NOT_AVAILABLE;
+    } else if (timeHours == 0) {
+      return String.format("%d %s", timeMinutes, MINUTE_DISPLAY);
+    } else if (timeMinutes == 0) {
+      return String.format("%d %s", timeHours, HOUR_DISPLAY);
+    } else {
+      return String.format("%d %s %d %s", timeHours, HOUR_DISPLAY, timeMinutes, MINUTE_DISPLAY);
+    }
   }
 
   /** Sync the dates up to the dates in AssessmentAccessControlIfc */
