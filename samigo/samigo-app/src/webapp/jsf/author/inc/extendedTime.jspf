@@ -39,6 +39,7 @@
                 <h:panelGroup styleClass="col-md-8" layout="block">
                     <h:inputText id="newEntry-due_date" size="25" value="#{assessmentSettings.extendedTimeDueString}"/>
                     <h:outputText value=" #{assessmentSettingsMessages.has_time_limit} " />
+                    <h:selectBooleanCheckbox id="selTimeAssessException" onclick="checkUncheckTimeBox('selTimeAssessException', 'newEntry-hours', 'newEntry-mins')" value="#{assessmentSettings.valueMap.hasTimeAssessment}" />
                     <h:selectOneMenu id="newEntry-hours" value="#{assessmentSettings.extendedTime.timeHours}" >
                         <f:selectItems value="#{assessmentSettings.hours}" />
                     </h:selectOneMenu>
@@ -48,15 +49,26 @@
                 </h:panelGroup>
         </h:panelGroup>
         <h:panelGroup styleClass="form-group row" layout="block" rendered="#{assessmentSettings.valueMap.lateHandling_isInstructorEditable==true}">
-                <h:outputLabel styleClass="col-md-2" for="newEntry-retract_date" value="#{assessmentSettingsMessages.late_accept_until}"/>
-                <h:panelGroup styleClass="col-md-4" layout="block">
-                    <h:inputText id="newEntry-retract_date" size="25" value="#{assessmentSettings.extendedTimeRetractString}"/>
+                <h:outputLabel styleClass="col-md-2" for="newEntry-retract_date" value="#{assessmentSettingsMessages.late_accept}"/>
+                <h:panelGroup styleClass="col-md-10" layout="block">
+                    <t:selectOneRadio id="newEntry-late_handling" value="#{assessmentSettings.lateHandling}" onclick="checkLastHandling('newEntry-late_handling', 'newEntry-retract_date');" layout="spread">
+                        <f:selectItem itemValue="2" itemLabel="#{assessmentSettingsMessages.no_late}"/>
+                        <f:selectItem itemValue="1" itemLabel="#{assessmentSettingsMessages.yes_late}"/>
+                    </t:selectOneRadio>
+                    <ul class="late-handling">
+                        <li><t:radio renderLogicalId="true" for="newEntry-late_handling" index="0" /></li>
+                        <li>
+                            <t:radio renderLogicalId="true" for="newEntry-late_handling" index="1" />
+                            <h:outputText value="&#160;" escape="false" />
+                            <h:inputText id="newEntry-retract_date" size="25" value="#{assessmentSettings.extendedTimeRetractString}"/>
+                        </li>
+                    </ul>
+                    <h:outputLabel styleClass="help-block info-text small" value="#{assessmentSettingsMessages.late_accept_help}" />
                 </h:panelGroup>
         </h:panelGroup>
         <h:panelGroup styleClass="form-group row" layout="block">
                 <h:panelGroup rendered="#{not assessmentSettings.editingExtendedTime}">
                     <h:commandButton value="#{assessmentSettingsMessages.extendedTimeAdd}" id="extendedTimeAdd" action="#{assessmentSettings.addExtendedTime}" />
-                    <h:outputLabel styleClass="help-block info-text small" for="extendedTimeAdd" value="#{assessmentSettingsMessages.extendedTimeInstruction}" />
                 </h:panelGroup>
                 <h:panelGroup rendered="#{assessmentSettings.editingExtendedTime}">
                     <h:commandButton value="#{assessmentSettingsMessages.extendedTimeEdit}" action="#{assessmentSettings.saveEditedExtendedTime}" />

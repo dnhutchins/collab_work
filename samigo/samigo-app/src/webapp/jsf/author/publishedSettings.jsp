@@ -158,9 +158,14 @@
           });
 
           showHideReleaseGroups();
-          initTimedCheckBox();
-          checkUncheckTimeBox();
-          checkLastHandling();
+          // Init the timed checkbox and last handling for assessments
+          initTimedCheckBox('selTimeAssess', 'timedHours', 'timedMinutes');
+          checkUncheckTimeBox('selTimeAssess', 'timedHours', 'timedMinutes');
+          checkLastHandling('lateHandling', 'retractDate');
+          // Init the timed checkbox and last handling for assessment exceptions
+          initTimedCheckBox('selTimeAssessException', 'newEntry-hours', 'newEntry-mins');
+          checkUncheckTimeBox('selTimeAssessException', 'newEntry-hours', 'newEntry-mins');
+          checkLastHandling('newEntry-late_handling', 'newEntry-retract_date');
           // set up the accordion for settings
           var accordionPanel = 1;
           var itemName = "samigo_publishedsettings_" + <h:outputText value="#{publishedSettings.assessmentId}"/>;
@@ -385,7 +390,7 @@
   <!-- *** TIMED *** -->
       <h:panelGroup rendered="#{publishedSettings.valueMap.timedAssessment_isInstructorEditable==true}" >
         <h:outputText value="#{assessmentSettingsMessages.has_time_limit} " />
-        <h:selectBooleanCheckbox id="selTimeAssess" onclick="checkUncheckTimeBox();setBlockDivs();" value="#{publishedSettings.valueMap.hasTimeAssessment}" />
+        <h:selectBooleanCheckbox id="selTimeAssess" onclick="checkUncheckTimeBox('selTimeAssess', 'timedHours', 'timedMinutes');setBlockDivs();" value="#{publishedSettings.valueMap.hasTimeAssessment}" />
         <h:outputText value="&#160;" escape="false" />
         <h:selectOneMenu id="timedHours" value="#{publishedSettings.timedHours}" >
           <f:selectItems value="#{publishedSettings.hours}" />
@@ -404,7 +409,7 @@
       <div class="row">
         <h:outputLabel styleClass="col-md-2" value="#{assessmentSettingsMessages.late_accept}" />
         <div class="col-md-10">
-          <t:selectOneRadio id="lateHandling" onclick="checkLastHandling();" value="#{publishedSettings.lateHandling}"  layout="spread">
+          <t:selectOneRadio id="lateHandling" onclick="checkLastHandling('lateHandling', 'retractDate');" value="#{publishedSettings.lateHandling}"  layout="spread">
             <f:selectItem itemValue="2" itemLabel="#{assessmentSettingsMessages.no_late}"/>
             <f:selectItem itemValue="1" itemLabel="#{assessmentSettingsMessages.yes_late}"/>
           </t:selectOneRadio>

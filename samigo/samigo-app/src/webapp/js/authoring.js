@@ -598,72 +598,51 @@ function setBlockDivs()
    document.forms[0].elements['assessmentSettingsAction:blockDivs'].value = blockDivs;
 }
 
-function checkUncheckTimeBox(){
-  var inputList= document.getElementsByTagName("INPUT");
-  var timedCheckBoxId;
-  var timedHourId;
-  var timedMinuteId;
-  for (i = 0; i <inputList.length; i++) 
+function checkUncheckTimeBox(timedCheckBoxId, timedHourId, timedMinuteId){
+  var timedCheckBox = $('input[id$="' + timedCheckBoxId + '"]')[0];
+  var timedHours = $('select[id$="' + timedHourId + '"]')[0];
+  var timedMinutes = $('select[id$="' + timedMinuteId + '"]')[0];
+  if(timedCheckBox !== null)
   {
-    if(inputList[i].type=='checkbox')
+    if(!timedCheckBox.checked)
     {
-      if(inputList[i].id.indexOf("selTimeAssess")>=0)
-        timedCheckBoxId = inputList[i].id;
-    }
-  }
-  inputList= document.getElementsByTagName("select");
-  for (i = 0; i <inputList.length; i++) 
-  {
-    if(inputList[i].id.indexOf("timedHours")>=0)
-      timedHourId =inputList[i].id;
-    if(inputList[i].id.indexOf("timedMinutes")>=0)
-      timedMinuteId =inputList[i].id;
-  }
-  if(document.getElementById(timedCheckBoxId) != null)
-  {
-    if(!document.getElementById(timedCheckBoxId).checked)
-    {
-      if(document.getElementById(timedHourId) != null)
+      if(timedHours !== null)
       {
-        for(i=0; i<document.getElementById(timedHourId).options.length; i++)
+        for(i=0; i<timedHours.options.length; i++)
         {
-          if(i==0)
-            document.getElementById(timedHourId).options[i].selected = true;
-          else
-            document.getElementById(timedHourId).options[i].selected = false;
+          timedHours.options[i].selected = (i===0);
         }
-        document.getElementById(timedHourId).disabled = true;
+        timedHours.disabled = true;
       }
-      if(document.getElementById(timedMinuteId) != null)
+      if(timedMinutes !== null)
       {
-        for(i=0; i<document.getElementById(timedMinuteId).options.length; i++)
+        for(i=0; i<timedMinutes.options.length; i++)
         {
-          if(i==0)
-            document.getElementById(timedMinuteId).options[i].selected = true;
-          else
-            document.getElementById(timedMinuteId).options[i].selected = false;
+          timedMinutes.options[i].selected = (i===0);
         }
-        document.getElementById(timedMinuteId).disabled = true;
+        timedMinutes.disabled = true;
       }
     }
     else 
     { // SAM-2121: now the "Timed Assessment" box is checked"
       // I wish we didn't have to submit this form now, but I could not get it to work properly without submitting.
       // SAM-2262: fixed
-      document.getElementById(timedHourId).disabled = false;
-      document.getElementById(timedMinuteId).disabled = false;
+      timedHours.disabled = false;
+      timedMinutes.disabled = false;
       //document.forms[0].submit();
     }    
   }
 }
 
-function initTimedCheckBox(){
-		var timedHours = document.getElementById("assessmentSettingsAction\:timedHours");
-		var timedHoursVal = timedHours.options[timedHours.selectedIndex].value;
-		var timedMinutes = document.getElementById("assessmentSettingsAction\:timedMinutes");
-		var timedMinutesVal = timedMinutes.options[timedMinutes.selectedIndex].value;
-		
-		if((timedHoursVal != "0") || (timedMinutesVal != "0")) document.getElementById("assessmentSettingsAction\:selTimeAssess").checked=true;
+function initTimedCheckBox(timedCheckBoxId, timedHourId, timedMinuteId){
+  var timedCheckBox = $('input[id$="' + timedCheckBoxId + '"]')[0];
+  var timedHours = $('select[id$="' + timedHourId + '"]')[0];
+  var timedHoursVal = timedHours.options[timedHours.selectedIndex].value;
+  var timedMinutes = $('select[id$="' + timedMinuteId + '"]')[0];
+  var timedMinutesVal = timedMinutes.options[timedMinutes.selectedIndex].value;
+  if((timedHoursVal !== "0") || (timedMinutesVal !== "0")) {
+    timedCheckBox.checked=true;
+  }
 }
 
 function lockdownAnonyGrading(value) {
@@ -697,22 +676,21 @@ function show_multiple_text(show_multiple_link){
 	$(show_multiple_link).hide();
 }
 
-function checkLastHandling(){
-	var isDisabled=$('input[id*="lateHandling"]:checked').val();
-	//$('input[id*="retractDate"]:visible').prop( "disabled", isDisabled);
-	//$('input[id*="retractDate"]:visible').next().show;
-	
-	if(isDisabled==2){
-		var retractDate = $('input[id*="retractDate"]:visible');
-		$(retractDate).prop( "disabled", true );
-		$(retractDate).next().hide();
-		$('#assessmentSettingsAction\\:retractDate').hide();
-	}else{
-		$('#assessmentSettingsAction\\:retractDate').show();
-		var retractDate = $('input[id*="retractDate"]:visible');
-		$(retractDate).prop( "disabled", false );
-		$(retractDate).next().show();
-	}
+function checkLastHandling(lateHandlingId, retractDateId) {
+  var isDisabled = $('input[id*="' + lateHandlingId + '"]:checked').val();
+  if (isDisabled === "2") {
+    var retractDate = $('input[id*="' + retractDateId + '"]');
+    $(retractDate).prop("disabled", true);
+    // The calendar button gets created dynamically so we use .next() to hide it
+    $(retractDate).next().hide();
+    $(retractDate).hide();
+  } else {
+    var retractDate = $('input[id*="' + retractDateId + '"]');
+    $(retractDate).show();
+    $(retractDate).prop("disabled", false);
+    // The calendar button gets created dynamically so we use .next() to show it
+    $(retractDate).next().show();
+  }
 }
 
 //if the containing frame is small, then offsetHeight is pretty good for all but ie/xp.
