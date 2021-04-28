@@ -129,7 +129,7 @@ public class ConfirmPublishAssessmentListener implements ActionListener {
     }
 
     // check if start date is valid
-    if (!assessmentSettings.getIsValidStartDate()) {
+    if (!assessmentSettings.isValidStartDate()) {
       String startDateErr =
           ContextUtil.getLocalizedString(
               "org.sakaiproject.tool.assessment.bundle.GeneralMessages", "invalid_start_date");
@@ -137,7 +137,7 @@ public class ConfirmPublishAssessmentListener implements ActionListener {
       error = true;
     }
     // check if due date is valid
-    if (!assessmentSettings.getIsValidDueDate()) {
+    if (!assessmentSettings.isValidDueDate()) {
       String dueDateErr =
           ContextUtil.getLocalizedString(
               "org.sakaiproject.tool.assessment.bundle.GeneralMessages", "invalid_due_date");
@@ -145,7 +145,7 @@ public class ConfirmPublishAssessmentListener implements ActionListener {
       error = true;
     }
     // check if late submission date is valid
-    if (!assessmentSettings.getIsValidRetractDate()) {
+    if (!assessmentSettings.isValidRetractDate()) {
       String retractDateErr =
           ContextUtil.getLocalizedString(
               "org.sakaiproject.tool.assessment.bundle.GeneralMessages", "invalid_retrack_date");
@@ -401,7 +401,7 @@ public class ConfirmPublishAssessmentListener implements ActionListener {
           }
         }
 
-        if (!assessmentSettings.getIsValidFeedbackDate()) {
+        if (!assessmentSettings.isValidFeedbackDate()) {
           String feedbackDateErr =
               ContextUtil.getLocalizedString(
                   "org.sakaiproject.tool.assessment.bundle.GeneralMessages",

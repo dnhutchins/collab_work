@@ -17,8 +17,6 @@
 package org.sakaiproject.tool.assessment.ui.bean.author;
 
 import java.io.Serializable;
-import java.text.DateFormat;
-import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Collection;
@@ -28,7 +26,6 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import java.util.TreeMap;
 import javax.annotation.Resource;
 import javax.faces.application.FacesMessage;
 import javax.faces.bean.ManagedBean;
@@ -48,21 +45,15 @@ import org.sakaiproject.exception.IdUnusedException;
 import org.sakaiproject.exception.PermissionException;
 import org.sakaiproject.exception.TypeException;
 import org.sakaiproject.samigo.util.SamigoConstants;
-import org.sakaiproject.section.api.SectionAwareness;
-import org.sakaiproject.section.api.coursemanagement.EnrollmentRecord;
-import org.sakaiproject.section.api.facade.Role;
 import org.sakaiproject.service.gradebook.shared.CategoryDefinition;
 import org.sakaiproject.service.gradebook.shared.GradebookInformation;
 import org.sakaiproject.service.gradebook.shared.GradebookService;
-import org.sakaiproject.site.api.Group;
 import org.sakaiproject.site.api.Site;
 import org.sakaiproject.site.cover.SiteService;
-import org.sakaiproject.time.api.UserTimeService;
 import org.sakaiproject.tool.api.SessionManager;
 import org.sakaiproject.tool.api.ToolSession;
 import org.sakaiproject.tool.assessment.api.SamigoApiFactory;
 import org.sakaiproject.tool.assessment.data.dao.assessment.AssessmentAccessControl;
-import org.sakaiproject.tool.assessment.data.dao.assessment.ExtendedTime;
 import org.sakaiproject.tool.assessment.data.dao.authz.AuthorizationData;
 import org.sakaiproject.tool.assessment.data.ifc.assessment.AssessmentAccessControlIfc;
 import org.sakaiproject.tool.assessment.data.ifc.assessment.AssessmentFeedbackIfc;
@@ -84,8 +75,6 @@ import org.sakaiproject.tool.assessment.services.assessment.AssessmentService;
 import org.sakaiproject.tool.assessment.shared.api.assessment.SecureDeliveryServiceAPI;
 import org.sakaiproject.tool.assessment.ui.listener.author.SaveAssessmentAttachmentListener;
 import org.sakaiproject.tool.assessment.ui.listener.util.ContextUtil;
-import org.sakaiproject.tool.assessment.ui.listener.util.TimeUtil;
-import org.sakaiproject.tool.assessment.util.ExtendedTimeValidator;
 import org.sakaiproject.util.ResourceLoader;
 import org.sakaiproject.util.api.FormattedText;
 import org.springframework.web.context.ContextLoader;
@@ -125,11 +114,6 @@ public class AssessmentSettingsBean extends AbstractAssessmentSettingsBean imple
   private String authors;
 
   // these are properties in AssessmentAccessControl
-  private Date startDate;
-  private Date dueDate;
-  private Date retractDate;
-  private Date feedbackDate;
-  @Getter @Setter private Date feedbackEndDate;
   private boolean feedbackScoreThresholdEnabled = false;
   @Getter @Setter private String feedbackScoreThreshold;
   private Integer timeLimit = 0; // in seconds, calculated from timedHours & timedMinutes
@@ -145,7 +129,6 @@ public class AssessmentSettingsBean extends AbstractAssessmentSettingsBean imple
   private String unlimitedSubmissions;
   private String submissionsAllowed;
   private String submissionsSaved; // bad name, this is autoSaved
-  private String lateHandling;
   private String instructorNotification =
       Integer.toString(
           SamigoConstants
@@ -165,7 +148,6 @@ public class AssessmentSettingsBean extends AbstractAssessmentSettingsBean imple
   private String secureDeliveryModuleExitPassword;
 
   // properties of AssesmentFeedback
-  private String feedbackDelivery; // immediate, on specific date , no feedback
   private String feedbackComponentOption; // 2 = select options, 1 = total scores only
 
   // private String editComponents; // 0 = cannot
@@ -198,18 +180,7 @@ public class AssessmentSettingsBean extends AbstractAssessmentSettingsBean imple
 
   private List attachmentList;
 
-  private boolean isValidStartDate = true;
-  private boolean isValidDueDate = true;
-  private boolean isValidRetractDate = true;
-  private boolean isValidFeedbackDate = true;
-  private boolean isValidFeedbackEndDate = true;
   private boolean isRetractAfterDue = true;
-
-  private String originalStartDateString;
-  private String originalDueDateString;
-  private String originalRetractDateString;
-  private String originalFeedbackDateString;
-  @Getter @Setter private String originalFeedbackEndDateString;
 
   private boolean isMarkForReview;
   private boolean honorPledge;
@@ -220,24 +191,6 @@ public class AssessmentSettingsBean extends AbstractAssessmentSettingsBean imple
   private List<SelectItem> categoriesSelectList;
   private String categorySelected;
 
-  private List<ExtendedTime> extendedTimes;
-  private ExtendedTime extendedTime;
-  private ExtendedTime transitoryExtendedTime;
-  private boolean editingExtendedTime = false;
-
-  // SAM-2323 jQuery-UI datepicker
-  private final TimeUtil tu = new TimeUtil();
-  private final String HIDDEN_START_DATE_FIELD = "startDateISO8601";
-  private final String HIDDEN_END_DATE_FIELD = "endDateISO8601";
-  private final String HIDDEN_RETRACT_DATE_FIELD = "retractDateISO8601";
-  private final String HIDDEN_FEEDBACK_DATE_FIELD = "feedbackDateISO8601";
-  private final String HIDDEN_FEEDBACK_END_DATE_FIELD = "feedbackEndDateISO8601";
-
-  private SimpleDateFormat displayFormat;
-
-  private static final ResourceLoader assessmentSettingMessages =
-      new ResourceLoader("org.sakaiproject.tool.assessment.bundle.AssessmentSettingsMessages");
-
   @Resource(name = "org.sakaiproject.service.gradebook.GradebookService")
   private GradebookService gradebookService;
 
@@ -246,9 +199,6 @@ public class AssessmentSettingsBean extends AbstractAssessmentSettingsBean imple
 
   @Resource(name = "org.sakaiproject.util.api.FormattedText")
   private FormattedText formattedText;
-
-  @Resource(name = "org.sakaiproject.time.api.UserTimeService")
-  private UserTimeService userTimeService;
 
   /*
    * Creates a new AssessmentBean object.
@@ -261,6 +211,7 @@ public class AssessmentSettingsBean extends AbstractAssessmentSettingsBean imple
     context.getAutowireCapableBeanFactory().autowireBean(this);
   }
 
+  @Override
   public AssessmentFacade getAssessment() {
     return assessment;
   }
@@ -305,7 +256,7 @@ public class AssessmentSettingsBean extends AbstractAssessmentSettingsBean imple
       }
       ExtendedTimeFacade extendedTimeFacade =
           PersistenceService.getInstance().getExtendedTimeFacade();
-      this.extendedTimes = extendedTimeFacade.getEntriesForAss(assessment.getData());
+      setExtendedTimes(extendedTimeFacade.getEntriesForAss(assessment.getData()));
 
       resetExtendedTime();
 
@@ -313,11 +264,11 @@ public class AssessmentSettingsBean extends AbstractAssessmentSettingsBean imple
       AssessmentAccessControlIfc accessControl;
       accessControl = assessment.getAssessmentAccessControl();
       if (accessControl != null) {
-        this.startDate = accessControl.getStartDate();
-        this.dueDate = accessControl.getDueDate();
-        this.retractDate = accessControl.getRetractDate();
-        this.feedbackDate = accessControl.getFeedbackDate();
-        this.feedbackEndDate = accessControl.getFeedbackEndDate();
+        setStartDate(accessControl.getStartDate());
+        setDueDate(accessControl.getDueDate());
+        setRetractDate(accessControl.getRetractDate());
+        setFeedbackDate(accessControl.getFeedbackDate());
+        setFeedbackEndDate(accessControl.getFeedbackEndDate());
         this.feedbackScoreThreshold =
             accessControl.getFeedbackScoreThreshold() != null
                 ? String.valueOf(accessControl.getFeedbackScoreThreshold())
@@ -376,7 +327,7 @@ public class AssessmentSettingsBean extends AbstractAssessmentSettingsBean imple
           this.submissionsAllowed = "";
         }
         if (accessControl.getLateHandling() != null)
-          this.lateHandling = accessControl.getLateHandling().toString();
+          setLateHandling(accessControl.getLateHandling().toString());
         if (accessControl.getInstructorNotification() != null) {
           this.instructorNotification = accessControl.getInstructorNotification().toString();
           this.assessment.setInstructorNotification(Integer.valueOf(this.instructorNotification));
@@ -392,7 +343,7 @@ public class AssessmentSettingsBean extends AbstractAssessmentSettingsBean imple
       AssessmentFeedbackIfc feedback = assessment.getAssessmentFeedback();
       if (feedback != null) {
         if (feedback.getFeedbackDelivery() != null)
-          this.feedbackDelivery = feedback.getFeedbackDelivery().toString();
+          this.setFeedbackDelivery(feedback.getFeedbackDelivery().toString());
 
         if (feedback.getFeedbackComponentOption() != null)
           this.feedbackComponentOption = feedback.getFeedbackComponentOption().toString();
@@ -628,38 +579,6 @@ public class AssessmentSettingsBean extends AbstractAssessmentSettingsBean imple
   }
 
   // copied from AssessmentAccessControl ;-)
-  public Date getStartDate() {
-    return this.startDate;
-  }
-
-  public void setStartDate(Date startDate) {
-    this.startDate = startDate;
-  }
-
-  public Date getDueDate() {
-    return this.dueDate;
-  }
-
-  public void setDueDate(Date dueDate) {
-    this.dueDate = dueDate;
-  }
-
-  public Date getFeedbackDate() {
-    return this.feedbackDate;
-  }
-
-  public void setFeedbackDate(Date feedbackDate) {
-    this.feedbackDate = feedbackDate;
-  }
-
-  public Date getRetractDate() {
-    return this.retractDate;
-  }
-
-  public void setRetractDate(Date retractDate) {
-    this.retractDate = retractDate;
-  }
-
   public String getReleaseTo() {
     this.releaseTo = "";
     if (targetSelected != null) {
@@ -789,14 +708,6 @@ public class AssessmentSettingsBean extends AbstractAssessmentSettingsBean imple
     }
   }
 
-  public void setLateHandling(String lateHandling) {
-    this.lateHandling = lateHandling;
-  }
-
-  public String getLateHandling() {
-    return lateHandling;
-  }
-
   public void setInstructorNotification(String instructorNotification) {
     this.instructorNotification = instructorNotification;
     this.assessment.setInstructorNotification(Integer.valueOf(this.instructorNotification));
@@ -837,14 +748,6 @@ public class AssessmentSettingsBean extends AbstractAssessmentSettingsBean imple
 
   public String getFinalPageUrl() {
     return finalPageUrl;
-  }
-
-  public String getFeedbackDelivery() {
-    return feedbackDelivery;
-  }
-
-  public void setFeedbackDelivery(String feedbackDelivery) {
-    this.feedbackDelivery = feedbackDelivery;
   }
 
   public String getFeedbackComponentOption() {
@@ -1119,123 +1022,10 @@ public class AssessmentSettingsBean extends AbstractAssessmentSettingsBean imple
     this.ipAddresses = ipAddresses;
   }
 
-  // the following methods are used to take the internal format from
-  // calendar picker and move it transparently in and out of the date
-  // properties
-
-  /**
-   * date from internal string of calendar widget
-   *
-   * @param date Date object
-   * @return date String "MM-dd-yyyy hh:mm:ss a"
-   */
-  private String getDisplayFormatFromDate(Date date) {
-    if (date == null) return StringUtils.EMPTY;
-
-    if (displayFormat == null) {
-      setDisplayFormat(
-          ContextUtil.getLocalizedString(
-              "org.sakaiproject.tool.assessment.bundle.GeneralMessages",
-              "output_data_picker_w_sec"));
-    }
-
-    try {
-      return tu.getDisplayDateTime(displayFormat, date);
-    } catch (Exception ex) {
-      // we will leave it as an empty string
-      log.warn("Unable to format date.", ex);
-    }
-    return StringUtils.EMPTY;
-  }
-
-  public String getStartDateInClientTimezoneString() {
-    if (!this.isValidStartDate) {
-      return this.originalStartDateString;
-    } else {
-      return userTimeService.dateTimeFormat(
-          startDate, new ResourceLoader().getLocale(), DateFormat.MEDIUM);
-    }
-  }
-
-  public String getStartDateString() {
-    if (!this.isValidStartDate) {
-      return this.originalStartDateString;
-    } else {
-      return getDisplayFormatFromDate(startDate);
-    }
-  }
-
-  public void setStartDateString(String startDateString) {
-    if (startDateString == null || startDateString.trim().equals("")) {
-      this.isValidStartDate = true;
-      this.startDate = null;
-    } else {
-
-      Date tempDate = tu.parseISO8601String(ContextUtil.lookupParam(HIDDEN_START_DATE_FIELD));
-
-      if (tempDate != null) {
-        this.isValidStartDate = true;
-        this.startDate = tempDate;
-      } else {
-        log.error(
-            "setStartDateString could not parse hidden start date: "
-                + ContextUtil.lookupParam(HIDDEN_START_DATE_FIELD));
-        this.isValidStartDate = false;
-        this.originalStartDateString = startDateString;
-      }
-    }
-  }
-
-  public String getDueDateInClientTimezoneString() {
-    if (!this.isValidDueDate) {
-      return this.originalDueDateString;
-    } else {
-      return userTimeService.dateTimeFormat(
-          dueDate, new ResourceLoader().getLocale(), DateFormat.MEDIUM);
-    }
-  }
-
-  public String getDueDateString() {
-    if (!this.isValidDueDate) {
-      return this.originalDueDateString;
-    } else {
-      return getDisplayFormatFromDate(dueDate);
-    }
-  }
-
-  public void setDueDateString(String dueDateString) {
-    if (dueDateString == null || dueDateString.trim().equals("")) {
-      this.isValidDueDate = true;
-      this.dueDate = null;
-    } else {
-
-      Date tempDate = tu.parseISO8601String(ContextUtil.lookupParam(HIDDEN_END_DATE_FIELD));
-
-      if (tempDate != null) {
-        this.isValidDueDate = true;
-        this.dueDate = tempDate;
-      } else {
-        log.error(
-            "setDueDateString could not parse hidden date field: "
-                + ContextUtil.lookupParam(HIDDEN_END_DATE_FIELD));
-        this.isValidDueDate = false;
-        this.originalDueDateString = dueDateString;
-      }
-    }
-  }
-
-  public String getRetractDateString() {
-    if (!this.isValidRetractDate) {
-      return this.originalRetractDateString;
-    } else {
-      return getDisplayFormatFromDate(retractDate);
-    }
-  }
-
   public void setRetractDateString(String retractDateString) {
     if (retractDateString == null || retractDateString.trim().equals("")) {
-      this.isValidRetractDate = true;
-      this.retractDate = null;
+      this.setValidRetractDate(true);
+      this.setRetractDate(null);
       this.isRetractAfterDue = true;
     } else {
 
@@ -1244,92 +1034,15 @@ public class AssessmentSettingsBean extends AbstractAssessmentSettingsBean imple
 
       if (tempDate != null) {
         this.isRetractAfterDue = !(tempDueDate == null || tempDate.before(tempDueDate));
-        this.isValidRetractDate = true;
-        this.retractDate = tempDate;
+        this.setValidRetractDate(true);
+        this.setRetractDate(tempDate);
       } else {
 
         log.error(
             "setRetractDateString could not parse hidden date field: "
                 + ContextUtil.lookupParam(HIDDEN_RETRACT_DATE_FIELD));
-        this.isValidRetractDate = false;
-        this.originalRetractDateString = retractDateString;
-      }
-    }
-  }
-
-  public String getFeedbackDateInClientTimezoneString() {
-    if (!this.isValidFeedbackDate) {
-      return this.originalFeedbackDateString;
-    } else {
-      return userTimeService.dateTimeFormat(
-          feedbackDate, new ResourceLoader().getLocale(), DateFormat.MEDIUM);
-    }
-  }
-
-  public String getFeedbackDateString() {
-    if (!this.isValidFeedbackDate) {
-      return this.originalFeedbackDateString;
-    } else {
-      return getDisplayFormatFromDate(feedbackDate);
-    }
-  }
-
-  public void setFeedbackDateString(String feedbackDateString) {
-    if (feedbackDateString == null || feedbackDateString.trim().equals("")) {
-      this.isValidFeedbackDate = true;
-      this.feedbackDate = null;
-    } else {
-
-      Date tempDate = tu.parseISO8601String(ContextUtil.lookupParam(HIDDEN_FEEDBACK_DATE_FIELD));
-
-      if (tempDate != null) {
-        this.isValidFeedbackDate = true;
-        this.feedbackDate = tempDate;
-      } else {
-        log.error(
-            "setFeedbackDateString could not parse hidden date field: "
-                + ContextUtil.lookupParam(HIDDEN_FEEDBACK_DATE_FIELD));
-        this.isValidFeedbackDate = false;
-        this.originalFeedbackDateString = feedbackDateString;
-      }
-    }
-  }
-
-  public String getFeedbackEndDateInClientTimezoneString() {
-    if (!this.isValidFeedbackEndDate) {
-      return this.originalFeedbackEndDateString;
-    } else {
-      return userTimeService.dateTimeFormat(
-          feedbackEndDate, new ResourceLoader().getLocale(), DateFormat.MEDIUM);
-    }
-  }
-
-  public String getFeedbackEndDateString() {
-    if (!this.isValidFeedbackEndDate) {
-      return this.originalFeedbackEndDateString;
-    } else {
-      return getDisplayFormatFromDate(feedbackEndDate);
-    }
-  }
-
-  public void setFeedbackEndDateString(String feedbackEndDateString) {
-    if (StringUtils.isBlank(feedbackEndDateString)) {
-      this.isValidFeedbackEndDate = true;
-      this.feedbackEndDate = null;
-    } else {
-
-      Date tempDate =
-          tu.parseISO8601String(ContextUtil.lookupParam(HIDDEN_FEEDBACK_END_DATE_FIELD));
-
-      if (tempDate != null) {
-        this.isValidFeedbackEndDate = true;
-        this.feedbackEndDate = tempDate;
-      } else {
-        log.error(
-            "setFeedbackEndDateString could not parse hidden date field {}.",
-            ContextUtil.lookupParam(HIDDEN_FEEDBACK_DATE_FIELD));
-        this.isValidFeedbackEndDate = false;
-        this.originalFeedbackEndDateString = feedbackEndDateString;
+        this.setValidRetractDate(false);
+        this.setOriginalRetractDateString(retractDateString);
       }
     }
   }
@@ -1542,98 +1255,8 @@ public class AssessmentSettingsBean extends AbstractAssessmentSettingsBean imple
     this.resourceHash = resourceHash;
   }
 
-  public void setDisplayFormat(String displayDateFormat) {
-    this.displayFormat = new SimpleDateFormat(displayDateFormat, new ResourceLoader().getLocale());
-  }
-
-  public boolean getIsValidStartDate() {
-    return this.isValidStartDate;
-  }
-
-  public boolean getIsValidDueDate() {
-    return this.isValidDueDate;
-  }
-
-  public boolean getIsValidRetractDate() {
-    return this.isValidRetractDate;
-  }
-
   public boolean getIsRetractAfterDue() {
     return this.isRetractAfterDue;
-  }
-
-  public boolean getIsFeedbackAfterLatest() {
-    if (!this.feedbackDelivery.equals("2")) return true;
-    if (this.feedbackDate == null) return false;
-    if (this.dueDate != null && this.retractDate != null) {
-      if (this.feedbackDate.compareTo(this.retractDate) < 0) {
-        return false;
-      }
-    } else if (this.dueDate != null) {
-      if (this.feedbackDate.compareTo(this.dueDate) < 0) {
-        return false;
-      }
-    }
-    return true;
-  }
-
-  public boolean getIsValidFeedbackDate() {
-    return this.isValidFeedbackDate;
-  }
-
-  public boolean getIsValidFeedbackEndDate() {
-    return this.isValidFeedbackEndDate;
-  }
-
-  public void resetIsValidDate() {
-    this.isValidStartDate = true;
-    this.isValidDueDate = true;
-    this.isValidRetractDate = true;
-    this.isValidFeedbackDate = true;
-    this.isValidFeedbackEndDate = true;
-  }
-
-  public void resetOriginalDateString() {
-    this.originalStartDateString = "";
-    this.originalDueDateString = "";
-    this.originalRetractDateString = "";
-    this.originalFeedbackDateString = "";
-    this.originalFeedbackEndDateString = "";
-  }
-
-  /**
-   * Returns all groups for site
-   *
-   * @return
-   */
-  public SelectItem[] getGroupsForSite() {
-    SelectItem[] groupSelectItems = new SelectItem[0];
-    TreeMap sortedSelectItems = new TreeMap();
-    Site site;
-    try {
-      site = SiteService.getSite(toolManager.getCurrentPlacement().getContext());
-      Collection groups = site.getGroups();
-      if (groups != null && groups.size() > 0) {
-        groupSelectItems = new SelectItem[groups.size()];
-        Iterator groupIter = groups.iterator();
-        while (groupIter.hasNext()) {
-          Group group = (Group) groupIter.next();
-          String title = group.getTitle();
-          String groupId = group.getId();
-          String uniqueTitle = title + groupId;
-          sortedSelectItems.put(uniqueTitle.toUpperCase(), new SelectItem(group.getId(), title));
-        }
-        Set keySet = sortedSelectItems.keySet();
-        groupIter = keySet.iterator();
-        int i = 0;
-        while (groupIter.hasNext()) {
-          groupSelectItems[i++] = (SelectItem) sortedSelectItems.get(groupIter.next());
-        }
-      }
-    } catch (IdUnusedException ex) {
-      // No site available
-    }
-    return groupSelectItems;
   }
 
   public SelectItem[] getGroupsForSiteWithNoGroup() {
@@ -1816,152 +1439,5 @@ public class AssessmentSettingsBean extends AbstractAssessmentSettingsBean imple
       }
     }
     return selectList;
-  }
-
-  public void setExtendedTimes(List<ExtendedTime> extendedTimes) {
-    this.extendedTimes = extendedTimes;
-  }
-
-  public List<ExtendedTime> getExtendedTimes() {
-    return extendedTimes;
-  }
-
-  public int getExtendedTimesSize() {
-    return this.extendedTimes.size();
-  }
-
-  /** @return */
-  public SelectItem[] getUsersInSite() {
-    SelectItem[] usersInSite = null;
-    Site site;
-
-    try {
-      site = SiteService.getSite(toolManager.getCurrentPlacement().getContext());
-      SectionAwareness sectionAwareness = PersistenceService.getInstance().getSectionAwareness();
-      List enrollments = sectionAwareness.getSiteMembersInRole(site.getId(), Role.STUDENT);
-      Map<String, String> studentTargets = new HashMap<>();
-      Map<String, String> orderedStudents = new HashMap<>();
-
-      // Add students to target set
-      if (enrollments != null && enrollments.size() > 0) {
-        for (Iterator iter = enrollments.iterator(); iter.hasNext(); ) {
-          EnrollmentRecord enrollmentRecord = (EnrollmentRecord) iter.next();
-          String userId = enrollmentRecord.getUser().getUserUid();
-          String userDisplayName =
-              enrollmentRecord.getUser().getSortName()
-                  + " ("
-                  + enrollmentRecord.getUser().getDisplayId()
-                  + ")";
-          studentTargets.put(userId, userDisplayName);
-        }
-      }
-
-      // Order students map
-      orderedStudents = ContextUtil.sortByValue(studentTargets);
-
-      // Add in students to select item list
-      int listSize = 1 + orderedStudents.size();
-      usersInSite = new SelectItem[listSize];
-      usersInSite[0] =
-          new SelectItem("", assessmentSettingMessages.getString("extendedTime_select_User"));
-      int selectCount = 1;
-      for (Map.Entry<String, String> student : orderedStudents.entrySet()) {
-        usersInSite[selectCount++] = new SelectItem(student.getKey(), student.getValue());
-      }
-
-    } catch (IdUnusedException ex) {
-      // No site available
-    }
-    return usersInSite;
-  }
-
-  public ExtendedTime getExtendedTime() {
-    return this.extendedTime;
-  }
-
-  public String getExtendedTimeStartString() {
-    return tu.getDateTimeWithTimezoneConversion(this.extendedTime.getStartDate());
-  }
-
-  public void setExtendedTimeStartString(String exTimeStartString) {
-    Date tempDate = tu.parseISO8601String(ContextUtil.lookupParam("newEntry-start_date-iso8601"));
-    if (tempDate != null) {
-      this.extendedTime.setStartDate(tempDate);
-    }
-  }
-
-  public String getExtendedTimeDueString() {
-    return tu.getDateTimeWithTimezoneConversion(this.extendedTime.getDueDate());
-  }
-
-  public void setExtendedTimeDueString(String exTimeDueString) {
-    Date tempDate = tu.parseISO8601String(ContextUtil.lookupParam("newEntry-due_date-iso8601"));
-    if (tempDate != null) {
-      this.extendedTime.setDueDate(tempDate);
-    }
-  }
-
-  public String getExtendedTimeRetractString() {
-    return tu.getDateTimeWithTimezoneConversion(this.extendedTime.getRetractDate());
-  }
-
-  public void setExtendedTimeRetractString(String exTimeRetractString) {
-    Date tempDate = tu.parseISO8601String(ContextUtil.lookupParam("newEntry-retract_date-iso8601"));
-    if (tempDate != null) {
-      this.extendedTime.setRetractDate(tempDate);
-    }
-  }
-
-  public void setTransitoryExtendedTime(ExtendedTime newExTime) {
-    this.transitoryExtendedTime = newExTime;
-  }
-
-  // Internal to be able to supress error easier
-  public void addExtendedTime() {
-    ExtendedTime entry = this.extendedTime;
-    FacesContext context = FacesContext.getCurrentInstance();
-    if (new ExtendedTimeValidator().validateEntry(entry, context, this)) {
-      AssessmentAccessControlIfc accessControl = new AssessmentAccessControl();
-      accessControl.setStartDate(this.startDate);
-      accessControl.setDueDate(this.dueDate);
-      accessControl.setLateHandling(Integer.valueOf(this.lateHandling));
-      accessControl.setRetractDate(this.retractDate);
-      this.extendedTime.syncDates(accessControl);
-      this.extendedTimes.add(this.extendedTime);
-      resetExtendedTime();
-    }
-  }
-
-  public void deleteExtendedTime() {
-    this.extendedTimes.remove(this.transitoryExtendedTime);
-    this.transitoryExtendedTime = null;
-  }
-
-  public void editExtendedTime() {
-    this.editingExtendedTime = true;
-    this.extendedTime = new ExtendedTime(this.transitoryExtendedTime);
-    // Remove from the list but keep transitory available for cancel
-    this.extendedTimes.remove(this.transitoryExtendedTime);
-  }
-
-  public void saveEditedExtendedTime() {
-    // Re-add after editing
-    addExtendedTime();
-  }
-
-  public void cancelEdit() {
-    // Reset the time back again
-    this.extendedTime = this.transitoryExtendedTime;
-    addExtendedTime();
-  }
-
-  public boolean getEditingExtendedTime() {
-    return this.editingExtendedTime;
-  }
-
-  private void resetExtendedTime() {
-    this.extendedTime = new ExtendedTime(this.getAssessment().getData());
-    this.transitoryExtendedTime = null;
-    this.editingExtendedTime = false;
   }
 }

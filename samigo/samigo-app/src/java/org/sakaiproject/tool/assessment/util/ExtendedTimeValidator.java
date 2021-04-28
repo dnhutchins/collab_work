@@ -26,6 +26,7 @@ import javax.faces.model.SelectItem;
 import org.apache.commons.lang3.StringUtils;
 import org.sakaiproject.tool.assessment.data.dao.assessment.ExtendedTime;
 import org.sakaiproject.tool.assessment.data.ifc.assessment.AssessmentAccessControlIfc;
+import org.sakaiproject.tool.assessment.ui.bean.author.AbstractAssessmentSettingsBean;
 import org.sakaiproject.tool.assessment.ui.bean.author.AssessmentSettingsBean;
 import org.sakaiproject.tool.assessment.ui.bean.author.PublishedAssessmentSettingsBean;
 import org.sakaiproject.tool.assessment.ui.listener.util.ContextUtil;
@@ -59,7 +60,7 @@ public class ExtendedTimeValidator {
   public static final String ASSESSMENT_SETTINGS_BUNDLE =
       "org.sakaiproject.tool.assessment.bundle.AssessmentSettingsMessages";
 
-  private Object settingsBean;
+  private AbstractAssessmentSettingsBean settingsBean;
   private boolean valid;
 
   /**
@@ -71,7 +72,8 @@ public class ExtendedTimeValidator {
    *     {@link PublishedAssessmentSettingsBean})
    * @return true if all entities are valid; false otherwise.
    */
-  public boolean validateEntry(ExtendedTime entry, FacesContext context, Object settings) {
+  public boolean validateEntry(
+      ExtendedTime entry, FacesContext context, AbstractAssessmentSettingsBean settings) {
     return validateEntries(Collections.singletonList(entry), context, settings);
   }
 
@@ -85,7 +87,7 @@ public class ExtendedTimeValidator {
    * @return true if all entities are valid; false otherwise.
    */
   public boolean validateEntries(
-      List<ExtendedTime> entries, FacesContext context, Object settings) {
+      List<ExtendedTime> entries, FacesContext context, AbstractAssessmentSettingsBean settings) {
     valid = true;
     settingsBean = settings;
     List<String> users = new ArrayList<>(entries.size());
@@ -342,13 +344,7 @@ public class ExtendedTimeValidator {
    * @return the quiz's late handling setting
    */
   private String getLateHandling() {
-    if (settingsBean instanceof PublishedAssessmentSettingsBean) {
-      return ((PublishedAssessmentSettingsBean) settingsBean).getLateHandling();
-    } else if (settingsBean instanceof AssessmentSettingsBean) {
-      return ((AssessmentSettingsBean) settingsBean).getLateHandling();
-    }
-
-    return "";
+    return settingsBean.getLateHandling();
   }
 
   /**
@@ -357,13 +353,7 @@ public class ExtendedTimeValidator {
    * @return an array of {@link SelectItem} objects which contain the groups in the site
    */
   private SelectItem[] getGroupsForSite() {
-    if (settingsBean instanceof PublishedAssessmentSettingsBean) {
-      return ((PublishedAssessmentSettingsBean) settingsBean).getGroupsForSite();
-    } else if (settingsBean instanceof AssessmentSettingsBean) {
-      return ((AssessmentSettingsBean) settingsBean).getGroupsForSite();
-    }
-
-    return new SelectItem[] {};
+    return settingsBean.getGroupsForSite();
   }
 
   /**
@@ -372,13 +362,7 @@ public class ExtendedTimeValidator {
    * @return an array of {@link SelectItem} objects which contain the users in the site
    */
   private SelectItem[] getUsersInSite() {
-    if (settingsBean instanceof PublishedAssessmentSettingsBean) {
-      return ((PublishedAssessmentSettingsBean) settingsBean).getUsersInSite();
-    } else if (settingsBean instanceof AssessmentSettingsBean) {
-      return ((AssessmentSettingsBean) settingsBean).getUsersInSite();
-    }
-
-    return new SelectItem[] {};
+    return settingsBean.getUsersInSite();
   }
 
   /**
@@ -387,12 +371,6 @@ public class ExtendedTimeValidator {
    * @return the start date for the quiz
    */
   private Date getStartDate() {
-    if (settingsBean instanceof PublishedAssessmentSettingsBean) {
-      return ((PublishedAssessmentSettingsBean) settingsBean).getStartDate();
-    } else if (settingsBean instanceof AssessmentSettingsBean) {
-      return ((AssessmentSettingsBean) settingsBean).getStartDate();
-    }
-
-    return new Date();
+    return settingsBean.getStartDate();
   }
 }

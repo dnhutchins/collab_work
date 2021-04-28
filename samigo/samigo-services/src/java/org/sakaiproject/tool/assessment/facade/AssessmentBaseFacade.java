@@ -37,7 +37,8 @@ import org.sakaiproject.tool.assessment.data.ifc.shared.TypeIfc;
 import org.sakaiproject.tool.assessment.osid.assessment.impl.AssessmentImpl;
 import org.sakaiproject.tool.assessment.services.PersistenceService;
 
-public class AssessmentBaseFacade implements java.io.Serializable, AssessmentBaseIfc {
+public class AssessmentBaseFacade
+    implements java.io.Serializable, AssessmentBaseIfc, AssessmentDataFacade {
 
   private AssessmentImpl assessmentImpl = new AssessmentImpl(); // <-- place holder
   protected org.osid.assessment.Assessment assessment = (Assessment) assessmentImpl;
@@ -160,6 +161,7 @@ public class AssessmentBaseFacade implements java.io.Serializable, AssessmentBas
    *
    * @return AssessmentDataIfc
    */
+  @Override
   public AssessmentBaseIfc getData() {
     return this.data;
   }

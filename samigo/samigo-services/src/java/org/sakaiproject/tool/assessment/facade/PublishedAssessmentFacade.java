@@ -45,7 +45,7 @@ import org.sakaiproject.tool.assessment.services.assessment.PublishedAssessmentS
 
 @Slf4j
 public class PublishedAssessmentFacade
-    implements java.io.Serializable, PublishedAssessmentIfc, Cloneable {
+    implements java.io.Serializable, PublishedAssessmentIfc, Cloneable, AssessmentDataFacade {
   private static final long serialVersionUID = 7526471155622776147L;
   public static final Integer ACTIVE_STATUS = Integer.valueOf(1);
   public static final Integer INACTIVE_STATUS = Integer.valueOf(0);
@@ -735,6 +735,7 @@ public class PublishedAssessmentFacade
     this.data.setSecuredIPAddressSet(publishedSecuredIPAddressSet);
   }
 
+  @Override
   public PublishedAssessmentIfc getData() {
     return data;
   }
