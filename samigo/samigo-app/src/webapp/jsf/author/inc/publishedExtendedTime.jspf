@@ -39,7 +39,7 @@
                 <h:panelGroup styleClass="col-md-8" layout="block">
                     <h:inputText id="newEntry-due_date" size="25" value="#{publishedSettings.extendedTimeDueString}"/>
                     <h:outputText value=" #{assessmentSettingsMessages.has_time_limit} " />
-                    <h:selectBooleanCheckbox id="selTimeAssessException" onclick="checkUncheckTimeBox('selTimeAssessException', 'newEntry-hours', 'newEntry-mins')" value="#{publishedSettings.valueMap.hasTimeAssessment}" />
+                    <h:selectBooleanCheckbox id="selTimeAssessException" readonly="true" onclick="checkUncheckTimeBox('selTimeAssessException', 'newEntry-hours', 'newEntry-mins')" value="#{publishedSettings.extendedTime.timeAssessment}" />
                     <h:selectOneMenu id="newEntry-hours" value="#{publishedSettings.extendedTime.timeHours}" >
                         <f:selectItems value="#{publishedSettings.hours}" />
                     </h:selectOneMenu>
@@ -51,7 +51,7 @@
         <h:panelGroup styleClass="form-group row" layout="block" rendered="#{publishedSettings.valueMap.lateHandling_isInstructorEditable==true}">
                 <h:outputLabel styleClass="col-md-2" for="newEntry-retract_date" value="#{assessmentSettingsMessages.late_accept}"/>
                 <h:panelGroup styleClass="col-md-10" layout="block">
-                    <t:selectOneRadio id="newEntry-late_handling" value="#{publishedSettings.lateHandling}" onclick="checkLastHandling('newEntry-late_handling', 'newEntry-retract_date');" layout="spread">
+                    <t:selectOneRadio id="newEntry-late_handling" value="#{publishedSettings.extendedTime.lateHandling}" onclick="checkLastHandling('newEntry-late_handling', 'newEntry-retract_date');" layout="spread">
                         <f:selectItem itemValue="2" itemLabel="#{assessmentSettingsMessages.no_late}"/>
                         <f:selectItem itemValue="1" itemLabel="#{assessmentSettingsMessages.yes_late}"/>
                     </t:selectOneRadio>

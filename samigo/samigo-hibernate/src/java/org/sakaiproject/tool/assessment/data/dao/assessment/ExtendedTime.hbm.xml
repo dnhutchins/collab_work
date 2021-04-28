@@ -19,6 +19,7 @@
         <property name="group" column="GROUP_ID" type="java.lang.String" />
         <property name="startDate" column="START_DATE" type="java.util.Date" />
         <property name="dueDate" column="DUE_DATE" type="java.util.Date" />
+        <property name="lateHandling" column="LATEHANDLING" type="java.lang.String" />
         <property name="retractDate" column="RETRACT_DATE" type="java.util.Date" />
         <property name="timeHours" column="TIME_HOURS" type="java.lang.Integer" />
         <property name="timeMinutes" column="TIME_MINUTES" type="java.lang.Integer" />

@@ -44,6 +44,9 @@ public class ExtendedTime implements Serializable {
   private String group;
   private Date startDate;
   private Date dueDate;
+  // Late Handling on the assessment side converts from Integer (DB) to
+  // String (JSP), but that seemed unnecessary here so we just use a String
+  private String lateHandling;
   private Date retractDate;
   private Integer timeHours;
   private Integer timeMinutes;
@@ -65,6 +68,7 @@ public class ExtendedTime implements Serializable {
         source.group,
         source.startDate,
         source.dueDate,
+        source.lateHandling,
         source.retractDate,
         source.timeHours,
         source.timeMinutes);
@@ -90,7 +94,9 @@ public class ExtendedTime implements Serializable {
    * @return extended time limit display
    */
   public String getTimeDisplayString() {
-    if (timeHours == 0 && timeMinutes == 0) {
+    if (!isTimeAssessment()) {
+      // There should be validation to ensure that we can't have a timed assessment with 0 hours and
+      // 0 minutes
       return NOT_AVAILABLE;
     } else if (timeHours == 0) {
       return String.format("%d %s", timeMinutes, MINUTE_DISPLAY);
@@ -99,6 +105,10 @@ public class ExtendedTime implements Serializable {
     } else {
       return String.format("%d %s %d %s", timeHours, HOUR_DISPLAY, timeMinutes, MINUTE_DISPLAY);
     }
+  }
+
+  public boolean isTimeAssessment() {
+    return timeHours != null && timeMinutes != null;
   }
 
   /** Sync the dates up to the dates in AssessmentAccessControlIfc */
