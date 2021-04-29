@@ -212,6 +212,15 @@
               allSelectedText: allSelectedText,
               nSelectedText: nSelectedText
           });
+
+          // Don't hide the extended time options if we are trying to edit, we only want
+          // to do that for new entries, so that when the radio button for user or group
+          // is hit we can grab the latest assessment settings values
+          if(<h:outputText value="#{assessmentSettings.editingExtendedTime}"/>) {
+            var options = $('div[id$="extendedTimeOptions"]');
+            options.show();
+            options.prop('disabled', false);
+          }
         });
       </script>
 

@@ -4,7 +4,7 @@
     <h:panelGroup styleClass="col-md-10" layout="block">
         <h:panelGroup styleClass="form-group row" layout="block">
                 <h:panelGroup styleClass="col-md-2" layout="block">
-                    <h:selectOneRadio id="extendedEnableUser" group="userOrGroup" onclick="showExtendedTimeOptions();">
+                    <h:selectOneRadio id="extendedEnableUser" group="userOrGroup" onclick="if(#{!publishedSettings.editingExtendedTime}) {showExtendedTimeOptions();}">
                         <f:selectItem itemLabel="#{assessmentSettingsMessages.extendedTimeUser}" />
                     </h:selectOneRadio>
                 </h:panelGroup>
@@ -17,7 +17,7 @@
         </h:panelGroup>
         <h:panelGroup styleClass="form-group row" layout="block">
                 <h:panelGroup styleClass="col-md-2" layout="block">
-                    <h:selectOneRadio id="extendedEnableGroup" group="userOrGroup" onclick="showExtendedTimeOptions();">
+                  <h:selectOneRadio id="extendedEnableGroup" group="userOrGroup" onclick="if(#{!publishedSettings.editingExtendedTime}) {showExtendedTimeOptions();}">
                         <f:selectItem itemLabel="#{assessmentSettingsMessages.extendedTimeGroup}" />
                     </h:selectOneRadio>
                 </h:panelGroup>
