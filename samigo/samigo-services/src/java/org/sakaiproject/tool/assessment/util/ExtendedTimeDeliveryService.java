@@ -18,6 +18,7 @@
 package org.sakaiproject.tool.assessment.util;
 
 import java.util.*;
+import lombok.extern.slf4j.Slf4j;
 import org.sakaiproject.authz.api.AuthzGroup;
 import org.sakaiproject.authz.api.AuthzGroupService;
 import org.sakaiproject.component.cover.ComponentManager;
@@ -34,6 +35,7 @@ import org.sakaiproject.tool.assessment.services.assessment.PublishedAssessmentS
  * @author pdagnall1
  * @author Leonardo Canessa
  */
+@Slf4j
 public class ExtendedTimeDeliveryService {
   private static int MINS_IN_HOUR = 60;
   private static int SECONDS_IN_MIN = 60;
@@ -98,8 +100,10 @@ public class ExtendedTimeDeliveryService {
       ExtendedTime useMe;
       if (extendedTime != null) {
         useMe = extendedTime;
+        log.info("User '{}' extended time settings found for user", agentId);
       } else {
         useMe = groupExtendedTime;
+        log.info("Group '{}' extended time settings found for user '{}'", group, agentId);
       }
 
       this.timeLimit =
@@ -147,13 +151,25 @@ public class ExtendedTimeDeliveryService {
   }
 
   private String isUserInGroups(List<String> groups, String agentId) {
+    boolean multipleGroups = false;
     String returnString = "";
     if (groups != null && !groups.isEmpty()) {
       for (String group : groups) {
         if (isUserInGroup(group, agentId)) {
+          // If returnString isn't blank then we already found a group which means
+          // this user has multiple group exceptions they could receive
+          if (!"".equals(returnString)) {
+            multipleGroups = true;
+          }
           returnString = group;
         }
       }
+    }
+    if (multipleGroups) {
+      log.info(
+          "Multiple group extended time entries found for user '{}', group '{}' will be used",
+          agentId,
+          returnString);
     }
 
     return returnString;
