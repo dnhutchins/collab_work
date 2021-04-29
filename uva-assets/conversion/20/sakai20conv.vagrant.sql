@@ -1420,6 +1420,27 @@ UPDATE IGNORE rbc_evaluation re
 DROP TABLE messages_with_rubric;
 -- END SAK-43441
 
+-- 20.1 to 20.2 conversion
+-- SAK-44420
+UPDATE POLL_OPTION SET DELETED = 0 WHERE DELETED IS NULL;
+ALTER TABLE POLL_OPTION MODIFY COLUMN DELETED BIT NOT NULL DEFAULT 0;
+-- End SAK-44420
+
+-- SAK-43497
+alter table ASN_ASSIGNMENT_PROPERTIES modify VALUE varchar(4000) null;
+-- END SAK-43407
+
+-- SAK-44636 - Add LTI Lessons Placement checkbox - By default it is off for future tool installations
+ALTER TABLE lti_tools ADD pl_lessonsselection TINYINT DEFAULT 0;
+-- Existing records needed to be switched on
+UPDATE lti_tools SET pl_lessonsselection = 1;
+-- END SAK-44636
+
+-- SAK-44753
+alter table rbc_tool_item_rbc_assoc add constraint UKq4btc0dfymi80bb5mp3vp3r7u unique (rubric_id, toolId, itemId);
+-- END SAK-44753
+-- END 20.1 to 20.2 conversion
+
 -- COL-7867 clear 'gradebook.gradeAll' and 'gradebook.editAssignments' permissions for TAs in all realms
 create table SAKAI_REALM_RL_FN_7867_BKUP as (select * from SAKAI_REALM_RL_FN where ROLE_KEY='9' and FUNCTION_KEY in ('54', '55'));
 delete from SAKAI_REALM_RL_FN where ROLE_KEY='9' and FUNCTION_KEY in ('54', '55');
