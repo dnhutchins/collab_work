@@ -89,6 +89,19 @@ public class ExtendedTime implements Serializable {
   }
 
   /**
+   * Get a human-friendly readable string of the extended time late handling
+   *
+   * @return extended time late handling
+   */
+  public String getLateHandlingDisplayString() {
+    if (AssessmentAccessControlIfc.ACCEPT_LATE_SUBMISSION.toString().equals(this.lateHandling)) {
+      return rb.getString("yes");
+    } else {
+      return rb.getString("no");
+    }
+  }
+
+  /**
    * Get a human-friendly readable string of the extended time limit
    *
    * @return extended time limit display

@@ -119,6 +119,12 @@
                     <f:convertDateTime dateStyle="medium" timeStyle="short" timeZone="#{author.userTimeZone}" />
                 </h:outputText>
             </h:column>
+            <h:column headerClass="extendedTime-latehandling">
+                <f:facet name="header">
+                    <h:outputText value="#{assessmentSettingsMessages.header_extendedTime_late_handling}" />
+                </f:facet>
+                <h:outputText id="extendedTimeLateHandling" value="#{entry.lateHandlingDisplayString}" />
+            </h:column>
             <h:column headerClass="extendedTime-retract">
                 <f:facet name="header">
                     <h:outputText value="#{assessmentSettingsMessages.header_extendedTime_retract_date}" />
@@ -131,7 +137,7 @@
                 <f:facet name="header">
                     <h:outputText value="#{assessmentSettingsMessages.header_extendedTime_time_limit}" />
                 </f:facet>
-                <h:outputText id="extendedTime" value="#{entry.timeDisplayString}" />
+                <h:outputText id="extendedTimeLimit" value="#{entry.timeDisplayString}" />
             </h:column>
             <h:column headerClass="extendedTime-edit" rendered="#{publishedSettings.extendedTimesSize > 0}">
                 <f:facet name="header">
