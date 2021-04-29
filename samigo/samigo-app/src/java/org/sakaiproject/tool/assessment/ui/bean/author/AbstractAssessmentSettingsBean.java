@@ -213,8 +213,12 @@ public abstract class AbstractAssessmentSettingsBean {
     this.transitoryExtendedTime = newExTime;
   }
 
-  // Internal to be able to supress error easier
-  public void addExtendedTime() {
+  /**
+   * Take the extended time entry and add it to the exception list if valid
+   *
+   * @return true if entry was added, false if not (due to being invalid)
+   */
+  public boolean addExtendedTime() {
     ExtendedTime entry = this.extendedTime;
     FacesContext context = FacesContext.getCurrentInstance();
     if (new ExtendedTimeValidator().validateEntry(entry, context, this)) {
@@ -226,7 +230,9 @@ public abstract class AbstractAssessmentSettingsBean {
       this.extendedTime.syncDates(accessControl);
       this.extendedTimes.add(this.extendedTime);
       resetExtendedTime();
+      return true;
     }
+    return false;
   }
 
   public void deleteExtendedTime() {

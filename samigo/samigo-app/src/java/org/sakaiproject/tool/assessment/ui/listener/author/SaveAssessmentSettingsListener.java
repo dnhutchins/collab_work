@@ -32,6 +32,7 @@ import org.apache.commons.lang3.StringUtils;
 import org.sakaiproject.component.cover.ComponentManager;
 import org.sakaiproject.tool.assessment.api.SamigoApiFactory;
 import org.sakaiproject.tool.assessment.data.dao.assessment.AssessmentAccessControl;
+import org.sakaiproject.tool.assessment.data.dao.assessment.ExtendedTime;
 import org.sakaiproject.tool.assessment.data.ifc.assessment.AssessmentAccessControlIfc;
 import org.sakaiproject.tool.assessment.data.ifc.assessment.EvaluationModelIfc;
 import org.sakaiproject.tool.assessment.facade.AssessmentFacade;
@@ -361,6 +362,15 @@ public class SaveAssessmentSettingsListener implements ActionListener {
             }
           }
         }
+      }
+    }
+
+    ExtendedTime entry = assessmentSettings.getExtendedTime();
+    if (!StringUtils.isEmpty(entry.getUser()) || !StringUtils.isEmpty(entry.getGroup())) {
+      if (!assessmentSettings.addExtendedTime()) {
+        // addExtendedTime() calls ExtendedTimeValidator().validateEntry() which adds the
+        // appropriate error messages to the FacesContext, meaning we don't have to do that here.
+        error = true;
       }
     }
 
