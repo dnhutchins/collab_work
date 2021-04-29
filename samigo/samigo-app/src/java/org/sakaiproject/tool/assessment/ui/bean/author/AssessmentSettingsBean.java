@@ -116,11 +116,6 @@ public class AssessmentSettingsBean extends AbstractAssessmentSettingsBean imple
   // these are properties in AssessmentAccessControl
   private boolean feedbackScoreThresholdEnabled = false;
   @Getter @Setter private String feedbackScoreThreshold;
-  private Integer timeLimit = 0; // in seconds, calculated from timedHours & timedMinutes
-  private Integer timedHours = 0;
-  private Integer timedMinutes = 0;
-  private Integer timedSeconds = 0;
-  private boolean timedAssessment = false;
   private boolean autoSubmit = false;
   private String assessmentFormat; // question (1)/part(2)/assessment(3) on separate page
   private String itemNavigation; // linear (1)or random (2)
@@ -258,8 +253,6 @@ public class AssessmentSettingsBean extends AbstractAssessmentSettingsBean imple
           PersistenceService.getInstance().getExtendedTimeFacade();
       setExtendedTimes(extendedTimeFacade.getEntriesForAss(assessment.getData()));
 
-      resetExtendedTime();
-
       // these are properties in AssessmentAccessControl
       AssessmentAccessControlIfc accessControl;
       accessControl = assessment.getAssessmentAccessControl();
@@ -288,11 +281,11 @@ public class AssessmentSettingsBean extends AbstractAssessmentSettingsBean imple
         }
         groupsAuthorized = null;
 
-        this.timeLimit = accessControl.getTimeLimit(); // in seconds
-        if (timeLimit != null && timeLimit > 0) setTimeLimitDisplay(timeLimit);
+        this.setTimeLimit(accessControl.getTimeLimit()); // in seconds
+        if (getTimeLimit() != null && getTimeLimit() > 0) setTimeLimitDisplay(getTimeLimit());
         else resetTimeLimitDisplay();
         if ((Integer.valueOf(1)).equals(accessControl.getTimedAssessment()))
-          this.timedAssessment = true;
+          this.setTimedAssessment(true);
         this.autoSubmit = (Integer.valueOf(1)).equals(accessControl.getAutoSubmit());
         if (accessControl.getAssessmentFormat() != null)
           this.assessmentFormat =
@@ -420,6 +413,8 @@ public class AssessmentSettingsBean extends AbstractAssessmentSettingsBean imple
                 + " but the module is no longer available. Secure delivery module will revert to NONE");
         secureDeliveryModule = SecureDeliveryServiceAPI.NONE_ID;
       }
+
+      resetExtendedTime();
     } catch (RuntimeException ex) {
       log.error(ex.getMessage(), ex);
     }
@@ -592,46 +587,6 @@ public class AssessmentSettingsBean extends AbstractAssessmentSettingsBean imple
 
   public void setReleaseTo(String releaseTo) {
     this.releaseTo = releaseTo;
-  }
-
-  public Integer getTimeLimit() {
-    return timedHours * 3600 + timedMinutes * 60 + timedSeconds;
-  }
-
-  public void setTimeLimit(Integer timeLimit) {
-    this.timeLimit = timeLimit;
-  }
-
-  public void setTimedHours(Integer timedHours) {
-    this.timedHours = (timedHours == null) ? 0 : timedHours;
-  }
-
-  public Integer getTimedHours() {
-    return timedHours;
-  }
-
-  public void setTimedMinutes(Integer timedMinutes) {
-    this.timedMinutes = (timedMinutes == null) ? 0 : timedMinutes;
-  }
-
-  public Integer getTimedMinutes() {
-    return timedMinutes;
-  }
-
-  public void setTimedSeconds(Integer timedSeconds) {
-    this.timedSeconds = timedSeconds;
-  }
-
-  public Integer getTimedSeconds() {
-    return timedSeconds;
-  }
-
-  public boolean getTimedAssessment() {
-    return timedAssessment;
-  }
-
-  public void setTimedAssessment(boolean timedAssessment) {
-    this.timedAssessment = timedAssessment;
   }
 
   public boolean getAutoSubmit() {
@@ -955,18 +910,6 @@ public class AssessmentSettingsBean extends AbstractAssessmentSettingsBean imple
       String dateString = mon + "/" + day + "/" + year;
       return dateString;
     } else return "";
-  }
-
-  public void setTimeLimitDisplay(int time) {
-    this.timedHours = time / 60 / 60;
-    this.timedMinutes = (time / 60) % 60;
-    this.timedSeconds = time % 60;
-  }
-
-  public void resetTimeLimitDisplay() {
-    this.timedHours = 0;
-    this.timedMinutes = 0;
-    this.timedSeconds = 0;
   }
 
   // followings are set of SelectItem[] used in authorSettings.jsp

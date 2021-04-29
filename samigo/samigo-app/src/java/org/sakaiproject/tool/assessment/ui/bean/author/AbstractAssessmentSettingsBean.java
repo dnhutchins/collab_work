@@ -62,6 +62,12 @@ public abstract class AbstractAssessmentSettingsBean {
   private String originalFeedbackDateString;
   @Getter @Setter private String originalFeedbackEndDateString;
 
+  private Integer timeLimit = 0; // in seconds, calculated from timedHours & timedMinutes
+  private Integer timedHours = 0;
+  private Integer timedMinutes = 0;
+  private Integer timedSeconds = 0;
+  private boolean timedAssessment = false;
+
   @Getter @Setter private List<ExtendedTime> extendedTimes;
   private ExtendedTime extendedTime;
   private ExtendedTime transitoryExtendedTime;
@@ -264,9 +270,71 @@ public abstract class AbstractAssessmentSettingsBean {
 
   protected void resetExtendedTime() {
     this.extendedTime = new ExtendedTime(this.getAssessment().getData());
+    // Pre-populate the extended time with the default assessment settings values
+    this.extendedTime.setStartDate(this.getStartDate());
+    this.extendedTime.setDueDate(this.getDueDate());
+    this.extendedTime.setLateHandling(this.getLateHandling());
+    this.extendedTime.setRetractDate(this.getRetractDate());
+    if (this.getTimedAssessment()) {
+      this.extendedTime.setTimeHours(this.getTimedHours());
+      this.extendedTime.setTimeMinutes(this.getTimedMinutes());
+    }
     this.transitoryExtendedTime = null;
     this.editingExtendedTime = false;
   }
+
+  public Integer getTimeLimit() {
+    return timedHours * 3600 + timedMinutes * 60 + timedSeconds;
+  }
+
+  public void setTimeLimit(Integer timeLimit) {
+    this.timeLimit = timeLimit;
+  }
+
+  public void setTimedHours(Integer timedHours) {
+    this.timedHours = (timedHours == null) ? 0 : timedHours;
+  }
+
+  public Integer getTimedHours() {
+    return timedHours;
+  }
+
+  public void setTimedMinutes(Integer timedMinutes) {
+    this.timedMinutes = (timedMinutes == null) ? 0 : timedMinutes;
+  }
+
+  public Integer getTimedMinutes() {
+    return timedMinutes;
+  }
+
+  public void setTimedSeconds(Integer timedSeconds) {
+    this.timedSeconds = timedSeconds;
+  }
+
+  public Integer getTimedSeconds() {
+    return timedSeconds;
+  }
+
+  public boolean getTimedAssessment() {
+    return timedAssessment;
+  }
+
+  public void setTimedAssessment(boolean timedAssessment) {
+    this.timedAssessment = timedAssessment;
+  }
+
+  public void setTimeLimitDisplay(int time) {
+    this.timedHours = time / 60 / 60;
+    this.timedMinutes = (time / 60) % 60;
+    this.timedSeconds = time % 60;
+  }
+
+  public void resetTimeLimitDisplay() {
+    this.timedHours = 0;
+    this.timedMinutes = 0;
+    this.timedSeconds = 0;
+  }
+
   // the following methods are used to take the internal format from
   // calendar picker and move it transparently in and out of the date
   // properties
