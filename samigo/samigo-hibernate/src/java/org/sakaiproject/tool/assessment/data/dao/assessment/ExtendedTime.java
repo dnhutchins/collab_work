@@ -19,6 +19,7 @@ package org.sakaiproject.tool.assessment.data.dao.assessment;
 
 import java.io.Serializable;
 import java.util.Date;
+import java.util.ResourceBundle;
 import lombok.*;
 import org.apache.commons.lang3.builder.EqualsBuilder;
 import org.apache.commons.lang3.builder.HashCodeBuilder;
@@ -33,9 +34,8 @@ import org.sakaiproject.tool.assessment.data.ifc.assessment.PublishedAssessmentI
 public class ExtendedTime implements Serializable {
   private static final long serialVersionUID = 1L;
 
-  private static final String NOT_AVAILABLE = "N/A";
-  private static final String HOUR_DISPLAY = "hr";
-  private static final String MINUTE_DISPLAY = "min";
+  private final ResourceBundle rb =
+      ResourceBundle.getBundle("org.sakaiproject.tool.assessment.bundle.Messages");
 
   private Long id;
   private AssessmentBaseIfc assessment;
@@ -97,13 +97,14 @@ public class ExtendedTime implements Serializable {
     if (!isTimeAssessment()) {
       // There should be validation to ensure that we can't have a timed assessment with 0 hours and
       // 0 minutes
-      return NOT_AVAILABLE;
+      return rb.getString("not_applicable");
     } else if (timeHours == 0) {
-      return String.format("%d %s", timeMinutes, MINUTE_DISPLAY);
+      return String.format("%d %s", timeMinutes, rb.getString("minutes"));
     } else if (timeMinutes == 0) {
-      return String.format("%d %s", timeHours, HOUR_DISPLAY);
+      return String.format("%d %s", timeHours, rb.getString("hours"));
     } else {
-      return String.format("%d %s %d %s", timeHours, HOUR_DISPLAY, timeMinutes, MINUTE_DISPLAY);
+      return String.format(
+          "%d %s %d %s", timeHours, rb.getString("hours"), timeMinutes, rb.getString("minutes"));
     }
   }
 
