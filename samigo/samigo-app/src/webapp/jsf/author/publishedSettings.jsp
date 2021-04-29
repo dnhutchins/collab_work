@@ -92,14 +92,6 @@
           });
 
           // SAM-2323 jquery-UI datepicker
-          $('#assessmentSettingsAction\\:startCross').attr('tabindex', 0);
-          $('#assessmentSettingsAction\\:dueCross').attr('tabindex', 0);
-          $('#assessmentSettingsAction\\:retractCross').attr('tabindex', 0);
-          $('#assessmentSettingsAction\\:feedbackCross').attr('tabindex', 0);
-          $('#assessmentSettingsAction\\:startCross').keyup(function(e){if(e.which === 32 || e.which === 13) {$('#assessmentSettingsAction\\:startCross').click()}});
-          $('#assessmentSettingsAction\\:dueCross').keyup(function(e){if(e.which === 32 || e.which === 13) {$('#assessmentSettingsAction\\:dueCross').click()}});
-          $('#assessmentSettingsAction\\:retractCross').keyup(function(e){if(e.which === 32 || e.which === 13) {$('#assessmentSettingsAction\\:retractCross').click()}});
-          $('#assessmentSettingsAction\\:feedbackCross').keyup(function(e){if(e.which === 32 || e.which === 13) {$('#assessmentSettingsAction\\:feedbackCross').click()}});
           localDatePicker({
               input: '#assessmentSettingsAction\\:startDate',
               useTime: 1,
@@ -383,14 +375,12 @@
       <h:outputLabel styleClass="col-md-2" for="startDate" value="#{assessmentSettingsMessages.assessment_available}"/>
       <div class="col-md-10">
         <h:inputText value="#{publishedSettings.startDateString}" size="25" id="startDate" />
-        <button id="assessmentSettingsAction:startCross" type="button" onclick="resetDatePicker('startDate');" aria-label="<h:outputText value="#{assessmentSettingsMessages.clear_calendar_alt}"/>"><span class="fa fa-times" aria-hidden="true"/></button>
       </div>
     </div>
     <div class="form-group row">
       <h:outputLabel styleClass="col-md-2" for="endDate" value="#{assessmentSettingsMessages.assessment_due}" />
       <div class="col-md-10">
         <h:inputText value="#{publishedSettings.dueDateString}" size="25" id="endDate"/>
-        <button id="assessmentSettingsAction:dueCross" type="button" onclick="resetDatePicker('endDate');" aria-label="<h:outputText value="#{assessmentSettingsMessages.clear_calendar_alt}"/>"><span class="fa fa-times" aria-hidden="true"/></button>
   
   <!-- *** TIMED *** -->
       <h:panelGroup rendered="#{publishedSettings.valueMap.timedAssessment_isInstructorEditable==true}" >
@@ -424,7 +414,6 @@
             <t:radio renderLogicalId="true" for="lateHandling" index="1" />
             <h:outputText value="&#160;" escape="false" />
             <h:inputText value="#{publishedSettings.retractDateString}" size="25" id="retractDate"/>
-            <button id="assessmentSettingsAction:retractCross" type="button" onclick="resetDatePicker('retractDate');" aria-label="<h:outputText value="#{assessmentSettingsMessages.clear_calendar_alt}"/>"><span class="fa fa-times" aria-hidden="true"/></button>
           </li>
         </ul>
         <div>
@@ -636,7 +625,6 @@
         </ul>
         <div id="feedbackByDatePanel" style="display:none;">
             <h:outputLabel for="feedbackDate" value="#{assessmentSettingsMessages.feedback_start_date}"/> <h:inputText value="#{publishedSettings.feedbackDateString}" size="25" id="feedbackDate" />
-            <button id="assessmentSettingsAction:feedbackCross" type="button" onclick="resetDatePicker('feedbackDate');" aria-label="<h:outputText value="#{assessmentSettingsMessages.clear_calendar_alt}"/>"><span class="fa fa-times" aria-hidden="true"/></button>
             </br>
             <h:outputLabel for="feedbackEndDate" value="#{assessmentSettingsMessages.feedback_end_date}"/> <h:inputText value="#{publishedSettings.feedbackEndDateString}" size="25" id="feedbackEndDate" /></br>
             <h:selectBooleanCheckbox value="#{publishedSettings.feedbackScoreThresholdEnabled}" id="feedbackScoreThresholdEnabled"/> <h:outputLabel for="feedbackScoreThresholdEnabled" value="#{assessmentSettingsMessages.feedback_score_threshold}"/> <h:inputText id="feedbackScoreThreshold" size="4" value="#{publishedSettings.feedbackScoreThreshold}"/>&#37;
