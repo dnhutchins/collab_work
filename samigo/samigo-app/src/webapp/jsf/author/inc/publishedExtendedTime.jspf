@@ -100,7 +100,7 @@
                 <f:facet name="header">
                     <h:outputText value="#{assessmentSettingsMessages.header_extendedTime_user_or_group}" />
                 </f:facet>
-                <h:outputText id="extendedTimeUser" value="#{publishedSettings.getUserSortName(entry.user)}" rendered="#{not empty entry.user}"/>
+                <h:outputText id="extendedTimeUser" value="#{publishedSettings.getUserSortName(entry.user)} (#{entry.user})" rendered="#{not empty entry.user}"/>
                 <h:outputText id="extendedTimeGroup" value="#{assessmentSettingsMessages.extendedTime_group_title} #{publishedSettings.getGroupName(entry.group)}" rendered="#{not empty entry.group}"/>
             </h:column>
             <h:column headerClass="extendedTime-start">
