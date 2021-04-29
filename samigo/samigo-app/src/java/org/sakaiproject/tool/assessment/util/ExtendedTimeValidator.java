@@ -47,6 +47,7 @@ public class ExtendedTimeValidator {
   public static final String ERROR_KEY_RETRACT_BEFORE_START =
       "extended_time_retract_earlier_than_available";
   public static final String ERROR_KEY_DUE_SAME_AS_START = "extended_time_due_same_as_available";
+  public static final String ERROR_KEY_TIME_LIMIT_NOT_SET = "extended_time_time_limit_not_set";
   public static final String ERROR_KEY_OPEN_WINDOW_LESS_THAN_LIMIT =
       "extended_time_open_window_less_than_time_limit";
   public static final String ERROR_KEY_USER_SUBSTRING = "extended_time_error_user";
@@ -149,6 +150,15 @@ public class ExtendedTimeValidator {
       // Due date can't be the same as start date
       if (dueDate != null && dueDate.equals(startDate)) {
         addError(ERROR_KEY_DUE_SAME_AS_START, entry, context);
+      }
+
+      // If time limit is all zeroes that means the time limit checkbox was checked but time wasn't
+      // set
+      if (entry.getTimeHours() != null
+          && entry.getTimeHours() == 0
+          && entry.getTimeMinutes() != null
+          && entry.getTimeMinutes() == 0) {
+        addError(ERROR_KEY_TIME_LIMIT_NOT_SET, entry, context);
       }
 
       // If time limit is set, ensure open window is not less than the time limit
