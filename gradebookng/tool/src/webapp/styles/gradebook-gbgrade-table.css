@@ -96,7 +96,7 @@
 }
 #gradeTableWrapper .handsontable th {
   background-color: #F6f6f6;
-  height: 102px;
+  height: 115px;
 }
 
 #gradeTableWrapper thead th {
@@ -181,7 +181,6 @@
 #gradeTableWrapper .gb-category,
 #gradeTableWrapper .gb-drop-info {
   text-align: left;
-  font-size: 0.9em;
   line-height: 1.3em;
 }
 #gradeTableWrapper .gb-grade-item-flags {
