@@ -264,12 +264,13 @@
   margin-top: -10px;
 }
 [class*="gb-flag"] {
-  color: #545454;
+  color: #000;
   font-family: 'gradebook-icons';
   display: inline-block;
   min-width: 16px;
   text-align: center;
   font-style: normal;
+  font-size: 16px;
 }
 .gb-flag-not-counted:before {
   content: '\e600';
