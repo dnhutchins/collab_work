@@ -535,7 +535,7 @@ $siteUnpublish-color: $text-color !default;
 $siteUnpublish-border: 1px solid $warn-color !default;
 
 /* Site Deletion Banner */
-$siteDelete-background: $info-background-color !default;
+$siteDelete-background: $warn-background-color !default;
 $siteDelete-color: $text-color !default;
 $siteDelete-border: 1px solid $info-color !default;
 
