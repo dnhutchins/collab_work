@@ -734,13 +734,13 @@ span.author_mcLabelText {
     color: black;
 }
 #audio-record {
-    background: transparent url(/library/image/record.png) no-repeat center 2px;
+    background: transparent url(/library/image/record.png) no-repeat center 2px !important;
 }
 #audio-stop {
-    background: transparent url(/library/image/stop.png) no-repeat center 2px;
+    background: transparent url(/library/image/stop.png) no-repeat center 2px !important;
 }
 #audio-play {
-    background: transparent url(/library/image/play.png) no-repeat center 2px;
+    background: transparent url(/library/image/play.png) no-repeat center 2px !important;
 }
 #audio-visual-container #audio-upload {
     float: right;
