@@ -315,6 +315,7 @@
 		.dataTables_paginate {
 			float: right;
 			text-align: right;
+			margin-bottom: 6px;
 
 			> a.paginate_button {
 				@extend input[type="submit"];

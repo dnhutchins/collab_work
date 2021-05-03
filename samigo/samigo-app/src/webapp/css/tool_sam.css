@@ -394,7 +394,7 @@ table.noBorder td {
 	overflow: visible;
 }
 ul.ui-tabs-nav {
-	border-bottom: 2px solid #828282;
+	border-bottom: 1px solid #e5e5e5;
 }
 ul.ui-tabs-nav li span.samigo-tab-sub {
 	text-decoration: none !important;
@@ -1552,4 +1552,3 @@ span.feedbackText {
 span.feedbackText P {
     display:inline;
 }
-

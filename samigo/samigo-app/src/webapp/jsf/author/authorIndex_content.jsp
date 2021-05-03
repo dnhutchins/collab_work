@@ -40,6 +40,7 @@
     <script type="text/JavaScript">includeWebjarLibrary('bootstrap-multiselect');</script>
     <script type="text/javascript" src="/samigo-app/js/info.js"></script>
     <script type="text/javascript" src="/samigo-app/js/naturalSort.js"></script>
+    <link  href="/library/skin/ui-tabs.css" rel="stylesheet">
     <script type="text/javascript">
         $(document).ready(function() {
             $("#tabs").tabs();
