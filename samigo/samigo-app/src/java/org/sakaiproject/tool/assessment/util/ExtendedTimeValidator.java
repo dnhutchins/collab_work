@@ -52,6 +52,8 @@ public class ExtendedTimeValidator {
       "extended_time_open_window_less_than_time_limit";
   public static final String ERROR_KEY_USER_SUBSTRING = "extended_time_error_user";
   public static final String ERROR_KEY_GROUP_SUBSTRING = "extended_time_error_group";
+  public static final String ERROR_KEY_DUE_NULL_WITH_RETRACT =
+      "extended_time_due_null_with_retract_date";
 
   public static final String MSG_KEY_AND = "extended_time_and";
   public static final String MSG_KEY_DUP_USERS = "extended_time_duplicate_users";
@@ -98,6 +100,7 @@ public class ExtendedTimeValidator {
       String group = entry.getGroup();
       Date startDate = entry.getStartDate();
       Date dueDate = entry.getDueDate();
+      String lateHandling = entry.getLateHandling();
       Date retractDate = entry.getRetractDate();
 
       if (startDate == null) {
@@ -131,7 +134,7 @@ public class ExtendedTimeValidator {
 
       boolean isEntryRetractEarlierThanAvailable = false;
       if (StringUtils.equals(
-          getLateHandling(), AssessmentAccessControlIfc.ACCEPT_LATE_SUBMISSION.toString())) {
+          lateHandling, AssessmentAccessControlIfc.ACCEPT_LATE_SUBMISSION.toString())) {
         // Retract date can't be before now, or before start date
         if ((retractDate != null && startDate != null && retractDate.before(startDate))
             || (retractDate != null && retractDate.before(new Date()))) {
@@ -140,11 +143,22 @@ public class ExtendedTimeValidator {
           isEntryRetractEarlierThanAvailable = true;
         }
 
+        // if due date is null we cannot have late submissions
+        if (retractDate != null && dueDate == null) {
+          addError(ERROR_KEY_DUE_NULL_WITH_RETRACT, entry, context);
+        }
+
         // Retract date can't be before due date; push it to the due date
         if (!isEntryRetractEarlierThanAvailable
             && (retractDate != null && dueDate != null && retractDate.before(dueDate))) {
           entry.setRetractDate(dueDate);
         }
+      }
+
+      // If we aren't accepting late entries and there is no retract date, set it to the due date
+      if (StringUtils.equals(
+          lateHandling, AssessmentAccessControlIfc.NOT_ACCEPT_LATE_SUBMISSION.toString())) {
+        entry.setRetractDate(dueDate);
       }
 
       // Due date can't be the same as start date
@@ -346,15 +360,6 @@ public class ExtendedTimeValidator {
     }
 
     return setToReturn;
-  }
-
-  /**
-   * Get the quiz's late handling setting from the appropriate SettingsBean.
-   *
-   * @return the quiz's late handling setting
-   */
-  private String getLateHandling() {
-    return settingsBean.getLateHandling();
   }
 
   /**
