@@ -115,9 +115,12 @@
                 <f:facet name="header">
                     <h:outputText value="#{assessmentSettingsMessages.header_extendedTime_due_date}" />
                 </f:facet>
-                <h:outputText id="extendedTimeEndDate" value="#{entry.dueDate}">
-                    <f:convertDateTime dateStyle="medium" timeStyle="short" timeZone="#{author.userTimeZone}" />
-                </h:outputText>
+                <h:panelGroup id="extendedTimeEndDate">
+                    <h:outputText value="#{assessmentSettingsMessages.extendedTime_no_deadline}" rendered="#{entry.dueDate == null}"/>
+                    <h:outputText value="#{entry.dueDate}" rendered="#{entry.dueDate != null}">
+                        <f:convertDateTime dateStyle="medium" timeStyle="short" timeZone="#{author.userTimeZone}" />
+                    </h:outputText>
+                </h:panelGroup>
             </h:column>
             <h:column headerClass="extendedTime-latehandling">
                 <f:facet name="header">
@@ -129,9 +132,12 @@
                 <f:facet name="header">
                     <h:outputText value="#{assessmentSettingsMessages.header_extendedTime_retract_date}" />
                 </f:facet>
-                <h:outputText id="extendedTimeRetractDate" value="#{entry.retractDate}">
-                    <f:convertDateTime dateStyle="medium" timeStyle="short" timeZone="#{author.userTimeZone}" />
-                </h:outputText>
+                <h:panelGroup id="extendedTimeRetractDate">
+                    <h:outputText value="#{assessmentSettingsMessages.extendedTime_no_deadline}" rendered="#{entry.retractDate == null}"/>
+                    <h:outputText value="#{entry.retractDate}" rendered="#{entry.retractDate != null}">
+                        <f:convertDateTime dateStyle="medium" timeStyle="short" timeZone="#{author.userTimeZone}" />
+                    </h:outputText>
+                </h:panelGroup>
             </h:column>
             <h:column headerClass="extendedTime-time">
                 <f:facet name="header">

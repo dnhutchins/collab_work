@@ -125,33 +125,6 @@ public class ExtendedTime implements Serializable {
     return timeHours != null && timeMinutes != null;
   }
 
-  /** Sync the dates up to the dates in AssessmentAccessControlIfc */
-  public void syncDates(AssessmentAccessControlIfc control) {
-    AssessmentAccessControlIfc ac = null;
-    if (control != null) {
-      ac = control;
-    } else if (assessment != null) {
-      ac = assessment.getAssessmentAccessControl();
-    } else if (pubAssessment != null) {
-      ac = pubAssessment.getAssessmentAccessControl();
-    }
-
-    if (ac == null) {
-      return;
-    }
-
-    if (this.getDueDate() == null) {
-      this.setDueDate(ac.getDueDate());
-    }
-    if (this.getStartDate() == null) {
-      this.setStartDate(ac.getStartDate());
-    }
-    if (this.getRetractDate() == null
-        && ac.getLateHandling() == AssessmentAccessControlIfc.ACCEPT_LATE_SUBMISSION) {
-      this.setRetractDate(ac.getRetractDate());
-    }
-  }
-
   @Override
   public boolean equals(final Object obj) {
     if (obj == this) return true; // test for reference equality

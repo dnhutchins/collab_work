@@ -93,16 +93,6 @@ public class ExtendedTimeFacade {
     }
     return results;
   }
-  /**
-   * Sync a List of ExtendedTime Entry to the AssessmentAccessControlIfc
-   *
-   * @param et List of Extended Time entries to sync
-   */
-  private void syncExtendedTimeDates(List<ExtendedTime> et) {
-    for (ExtendedTime e : et) {
-      e.syncDates(null);
-    }
-  }
 
   /**
    * A Helper method to save extended time entries. The following must be true: ( assFacade != null
@@ -117,10 +107,8 @@ public class ExtendedTimeFacade {
     List<ExtendedTime> oldExtendedTime;
     if (assFacade == null) {
       oldExtendedTime = extendedTimeQueries.getEntriesForPub(p);
-      syncExtendedTimeDates(newExtendedTime);
     } else {
       oldExtendedTime = extendedTimeQueries.getEntriesForAss(assFacade.getData());
-      syncExtendedTimeDates(newExtendedTime);
     }
 
     List<ExtendedTime> extraneousInOld = new ArrayList<>();

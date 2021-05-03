@@ -26,9 +26,7 @@ import org.sakaiproject.site.api.Site;
 import org.sakaiproject.site.cover.SiteService;
 import org.sakaiproject.time.api.UserTimeService;
 import org.sakaiproject.tool.api.ToolManager;
-import org.sakaiproject.tool.assessment.data.dao.assessment.AssessmentAccessControl;
 import org.sakaiproject.tool.assessment.data.dao.assessment.ExtendedTime;
-import org.sakaiproject.tool.assessment.data.ifc.assessment.AssessmentAccessControlIfc;
 import org.sakaiproject.tool.assessment.facade.AssessmentDataFacade;
 import org.sakaiproject.tool.assessment.services.PersistenceService;
 import org.sakaiproject.tool.assessment.ui.listener.util.ContextUtil;
@@ -82,6 +80,9 @@ public abstract class AbstractAssessmentSettingsBean {
   protected final String HIDDEN_RETRACT_DATE_FIELD = "retractDateISO8601";
   protected final String HIDDEN_FEEDBACK_DATE_FIELD = "feedbackDateISO8601";
   protected final String HIDDEN_FEEDBACK_END_DATE_FIELD = "feedbackEndDateISO8601";
+  protected final String HIDDEN_EXTENDED_TIME_START_DATE_FIELD = "newEntry-start_date-iso8601";
+  protected final String HIDDEN_EXTENDED_TIME_END_DATE_FIELD = "newEntry-due_date-iso8601";
+  protected final String HIDDEN_EXTENDED_TIME_RETRACT_DATE_FIELD = "newEntry-retract_date-iso8601";
 
   protected static final ResourceLoader assessmentSettingMessages =
       new ResourceLoader("org.sakaiproject.tool.assessment.bundle.AssessmentSettingsMessages");
@@ -187,9 +188,18 @@ public abstract class AbstractAssessmentSettingsBean {
   }
 
   public void setExtendedTimeStartString(String exTimeStartString) {
-    Date tempDate = tu.parseISO8601String(ContextUtil.lookupParam("newEntry-start_date-iso8601"));
-    if (tempDate != null) {
-      this.extendedTime.setStartDate(tempDate);
+    if (StringUtils.isEmpty(exTimeStartString)) {
+      this.extendedTime.setStartDate(null);
+    } else {
+      Date tempDate =
+          tu.parseISO8601String(ContextUtil.lookupParam(HIDDEN_EXTENDED_TIME_START_DATE_FIELD));
+      if (tempDate != null) {
+        this.extendedTime.setStartDate(tempDate);
+      } else {
+        log.error(
+            "setExtendedTimeStartString could not parse hidden extended time start date: "
+                + ContextUtil.lookupParam(HIDDEN_EXTENDED_TIME_START_DATE_FIELD));
+      }
     }
   }
 
@@ -198,9 +208,18 @@ public abstract class AbstractAssessmentSettingsBean {
   }
 
   public void setExtendedTimeDueString(String exTimeDueString) {
-    Date tempDate = tu.parseISO8601String(ContextUtil.lookupParam("newEntry-due_date-iso8601"));
-    if (tempDate != null) {
-      this.extendedTime.setDueDate(tempDate);
+    if (StringUtils.isEmpty(exTimeDueString)) {
+      this.extendedTime.setDueDate(null);
+    } else {
+      Date tempDate =
+          tu.parseISO8601String(ContextUtil.lookupParam(HIDDEN_EXTENDED_TIME_END_DATE_FIELD));
+      if (tempDate != null) {
+        this.extendedTime.setDueDate(tempDate);
+      } else {
+        log.error(
+            "setExtendedTimeDueString could not parse hidden extended time end date: "
+                + ContextUtil.lookupParam(HIDDEN_EXTENDED_TIME_END_DATE_FIELD));
+      }
     }
   }
 
@@ -209,9 +228,18 @@ public abstract class AbstractAssessmentSettingsBean {
   }
 
   public void setExtendedTimeRetractString(String exTimeRetractString) {
-    Date tempDate = tu.parseISO8601String(ContextUtil.lookupParam("newEntry-retract_date-iso8601"));
-    if (tempDate != null) {
-      this.extendedTime.setRetractDate(tempDate);
+    if (StringUtils.isEmpty(exTimeRetractString)) {
+      this.extendedTime.setRetractDate(null);
+    } else {
+      Date tempDate =
+          tu.parseISO8601String(ContextUtil.lookupParam(HIDDEN_EXTENDED_TIME_RETRACT_DATE_FIELD));
+      if (tempDate != null) {
+        this.extendedTime.setRetractDate(tempDate);
+      } else {
+        log.error(
+            "setExtendedTimeRetractString could not parse hidden extended time retract date: "
+                + ContextUtil.lookupParam(HIDDEN_EXTENDED_TIME_RETRACT_DATE_FIELD));
+      }
     }
   }
 
@@ -228,12 +256,6 @@ public abstract class AbstractAssessmentSettingsBean {
     ExtendedTime entry = this.extendedTime;
     FacesContext context = FacesContext.getCurrentInstance();
     if (new ExtendedTimeValidator().validateEntry(entry, context, this)) {
-      AssessmentAccessControlIfc accessControl = new AssessmentAccessControl();
-      accessControl.setStartDate(this.startDate);
-      accessControl.setDueDate(this.dueDate);
-      accessControl.setLateHandling(Integer.valueOf(this.lateHandling));
-      accessControl.setRetractDate(this.retractDate);
-      this.extendedTime.syncDates(accessControl);
       this.extendedTimes.add(this.extendedTime);
       resetExtendedTime();
       return true;
