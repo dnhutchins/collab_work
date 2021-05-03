@@ -930,6 +930,11 @@ body.is-logged-out{
 	padding: 0 10px; // $standard-spacing;		// space on the sides; top and bottom spacing will be determined by children
 }
 
+.#{$namespace}sitesNav__menuitem {
+	border-left: 1px solid #efefef;
+	padding-left: 4px;
+}
+
 #linkNav{
 	ul{
 		@include display-flex;
