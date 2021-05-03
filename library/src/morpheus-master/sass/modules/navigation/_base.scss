@@ -899,12 +899,17 @@ body.is-logged-out{
 .all-sites-icon, .all-sites-label{
 	vertical-align: middle;
 }
+
 .all-sites-label {
 	//display: $top-header-text-display;
 	margin-left: $standard-space;
 	color: #FFF;
 	font-size: 16px;
+	&:before {
+		content: "My ";
+	}
 }
+
 .all-sites-icon
 {
 	/* Using !important here because CKEditor pulls in its own
