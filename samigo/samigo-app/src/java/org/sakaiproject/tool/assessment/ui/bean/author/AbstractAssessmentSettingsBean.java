@@ -2,6 +2,8 @@ package org.sakaiproject.tool.assessment.ui.bean.author;
 
 import java.text.DateFormat;
 import java.text.SimpleDateFormat;
+import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collection;
 import java.util.Date;
 import java.util.HashMap;
@@ -99,6 +101,43 @@ public abstract class AbstractAssessmentSettingsBean {
     return this.extendedTimes.size();
   }
 
+  public SelectItem[] getGroupsWithoutException() {
+    SelectItem[] groups = getGroupsForSiteWithNoGroup();
+    if (groups != null && groups.length > 0) {
+      List<SelectItem> groupList = new ArrayList(Arrays.asList(groups));
+      List<ExtendedTime> exTimes = getExtendedTimes();
+      if (exTimes != null && !exTimes.isEmpty()) {
+        List<String> groupsWithException = new ArrayList<>();
+        for (ExtendedTime exTime : exTimes) {
+          if (!StringUtils.isEmpty(exTime.getGroup())) {
+            groupsWithException.add(exTime.getGroup());
+          }
+        }
+        Iterator<SelectItem> iter = groupList.iterator();
+        while (iter.hasNext()) {
+          SelectItem item = iter.next();
+          if (groupsWithException.contains((String) item.getValue())) {
+            iter.remove();
+          }
+        }
+        groups = groupList.toArray(new SelectItem[0]);
+      }
+    }
+    return groups;
+  }
+
+  public SelectItem[] getGroupsForSiteWithNoGroup() {
+    SelectItem[] items = getGroupsForSite();
+    SelectItem[] itemsWithNoGroup = new SelectItem[items.length + 1];
+    itemsWithNoGroup[0] =
+        new SelectItem("", assessmentSettingMessages.getString("extendedTime_select_group"));
+    for (int i = 1; i <= items.length; i++) {
+      itemsWithNoGroup[i] = items[i - 1];
+    }
+
+    return itemsWithNoGroup;
+  }
+
   /**
    * Returns all groups for site
    *
@@ -132,6 +171,31 @@ public abstract class AbstractAssessmentSettingsBean {
       // No site available
     }
     return groupSelectItems;
+  }
+
+  public SelectItem[] getUsersWithoutException() {
+    SelectItem[] users = getUsersInSite();
+    if (users != null && users.length > 0) {
+      List<SelectItem> usersList = new ArrayList(Arrays.asList(users));
+      List<ExtendedTime> exTimes = getExtendedTimes();
+      if (exTimes != null && !exTimes.isEmpty()) {
+        List<String> usersWithException = new ArrayList<>();
+        for (ExtendedTime exTime : exTimes) {
+          if (!StringUtils.isEmpty(exTime.getUser())) {
+            usersWithException.add(exTime.getUser());
+          }
+        }
+        Iterator<SelectItem> iter = usersList.iterator();
+        while (iter.hasNext()) {
+          SelectItem item = iter.next();
+          if (usersWithException.contains((String) item.getValue())) {
+            iter.remove();
+          }
+        }
+        users = usersList.toArray(new SelectItem[0]);
+      }
+    }
+    return users;
   }
 
   /** @return */

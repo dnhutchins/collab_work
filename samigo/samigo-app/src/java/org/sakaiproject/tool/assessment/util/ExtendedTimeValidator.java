@@ -14,12 +14,7 @@
 package org.sakaiproject.tool.assessment.util;
 
 import java.text.MessageFormat;
-import java.util.ArrayList;
-import java.util.Collections;
 import java.util.Date;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Set;
 import javax.faces.application.FacesMessage;
 import javax.faces.context.FacesContext;
 import javax.faces.model.SelectItem;
@@ -77,159 +72,89 @@ public class ExtendedTimeValidator {
    */
   public boolean validateEntry(
       ExtendedTime entry, FacesContext context, AbstractAssessmentSettingsBean settings) {
-    return validateEntries(Collections.singletonList(entry), context, settings);
-  }
-
-  /**
-   * Validate a list of {@link ExtendedTime} entries.
-   *
-   * @param entries The {@link ExtendedTime} entries to validate
-   * @param context The {@link FacesContext}, in case validation errors are generated
-   * @param settings The SettingsBean, for quiz settings (either {@link AssessmentSettingsBean} or
-   *     {@link PublishedAssessmentSettingsBean})
-   * @return true if all entities are valid; false otherwise.
-   */
-  public boolean validateEntries(
-      List<ExtendedTime> entries, FacesContext context, AbstractAssessmentSettingsBean settings) {
     valid = true;
     settingsBean = settings;
-    List<String> users = new ArrayList<>(entries.size());
-    List<String> groups = new ArrayList<>(entries.size());
-    for (ExtendedTime entry : entries) {
-      String user = entry.getUser();
-      String group = entry.getGroup();
-      Date startDate = entry.getStartDate();
-      Date dueDate = entry.getDueDate();
-      String lateHandling = entry.getLateHandling();
-      Date retractDate = entry.getRetractDate();
+    String user = entry.getUser();
+    String group = entry.getGroup();
+    Date startDate = entry.getStartDate();
+    Date dueDate = entry.getDueDate();
+    String lateHandling = entry.getLateHandling();
+    Date retractDate = entry.getRetractDate();
 
-      if (startDate == null) {
-        startDate = getStartDate();
-      }
+    if (startDate == null) {
+      startDate = getStartDate();
+    }
 
-      if (StringUtils.isNotEmpty(user)) {
-        users.add(user);
-      }
+    // Name & group validation
+    if (StringUtils.isBlank(user) && StringUtils.isBlank(group)) {
+      addError(ERROR_KEY_USER_OR_GROUP_NOT_SET, entry, context);
+    }
 
-      if (StringUtils.isNotEmpty(group)) {
-        groups.add(group);
-      }
+    // Due date can't be before start date
+    if (dueDate != null && dueDate.before(startDate)) {
+      addError(ERROR_KEY_DUE_BEFORE_START, entry, context);
+      entry.setStartDate(new Date());
+    }
 
-      // Name & group validation
-      if (StringUtils.isBlank(user) && StringUtils.isBlank(group)) {
-        addError(ERROR_KEY_USER_OR_GROUP_NOT_SET, entry, context);
-      }
+    // Due date can't be in the past
+    if (dueDate != null && dueDate.before(new Date())) {
+      addError(ERROR_KEY_DUE_IN_PAST, entry, context);
+      entry.setStartDate(new Date());
+    }
 
-      // Due date can't be before start date
-      if (dueDate != null && dueDate.before(startDate)) {
-        addError(ERROR_KEY_DUE_BEFORE_START, entry, context);
+    boolean isEntryRetractEarlierThanAvailable = false;
+    if (StringUtils.equals(
+        lateHandling, AssessmentAccessControlIfc.ACCEPT_LATE_SUBMISSION.toString())) {
+      // Retract date can't be before now, or before start date
+      if ((retractDate != null && startDate != null && retractDate.before(startDate))
+          || (retractDate != null && retractDate.before(new Date()))) {
+        addError(ERROR_KEY_RETRACT_BEFORE_START, entry, context);
         entry.setStartDate(new Date());
+        isEntryRetractEarlierThanAvailable = true;
       }
 
-      // Due date can't be in the past
-      if (dueDate != null && dueDate.before(new Date())) {
-        addError(ERROR_KEY_DUE_IN_PAST, entry, context);
-        entry.setStartDate(new Date());
+      // if due date is null we cannot have late submissions
+      if (retractDate != null && dueDate == null) {
+        addError(ERROR_KEY_DUE_NULL_WITH_RETRACT, entry, context);
       }
 
-      boolean isEntryRetractEarlierThanAvailable = false;
-      if (StringUtils.equals(
-          lateHandling, AssessmentAccessControlIfc.ACCEPT_LATE_SUBMISSION.toString())) {
-        // Retract date can't be before now, or before start date
-        if ((retractDate != null && startDate != null && retractDate.before(startDate))
-            || (retractDate != null && retractDate.before(new Date()))) {
-          addError(ERROR_KEY_RETRACT_BEFORE_START, entry, context);
-          entry.setStartDate(new Date());
-          isEntryRetractEarlierThanAvailable = true;
-        }
-
-        // if due date is null we cannot have late submissions
-        if (retractDate != null && dueDate == null) {
-          addError(ERROR_KEY_DUE_NULL_WITH_RETRACT, entry, context);
-        }
-
-        // Retract date can't be before due date; push it to the due date
-        if (!isEntryRetractEarlierThanAvailable
-            && (retractDate != null && dueDate != null && retractDate.before(dueDate))) {
-          entry.setRetractDate(dueDate);
-        }
-      }
-
-      // If we aren't accepting late entries and there is no retract date, set it to the due date
-      if (StringUtils.equals(
-          lateHandling, AssessmentAccessControlIfc.NOT_ACCEPT_LATE_SUBMISSION.toString())) {
+      // Retract date can't be before due date; push it to the due date
+      if (!isEntryRetractEarlierThanAvailable
+          && (retractDate != null && dueDate != null && retractDate.before(dueDate))) {
         entry.setRetractDate(dueDate);
       }
-
-      // Due date can't be the same as start date
-      if (dueDate != null && dueDate.equals(startDate)) {
-        addError(ERROR_KEY_DUE_SAME_AS_START, entry, context);
-      }
-
-      // If time limit is all zeroes that means the time limit checkbox was checked but time wasn't
-      // set
-      if (entry.getTimeHours() != null
-          && entry.getTimeHours() == 0
-          && entry.getTimeMinutes() != null
-          && entry.getTimeMinutes() == 0) {
-        addError(ERROR_KEY_TIME_LIMIT_NOT_SET, entry, context);
-      }
-
-      // If time limit is set, ensure open window is not less than the time limit
-      boolean hasTimer = TimeLimitValidator.hasTimer(entry.getTimeHours(), entry.getTimeMinutes());
-      if (hasTimer) {
-        Date due = entry.getRetractDate() != null ? entry.getRetractDate() : entry.getDueDate();
-        boolean availableLongerThanTimer =
-            TimeLimitValidator.availableLongerThanTimer(
-                startDate, due, entry.getTimeHours(), entry.getTimeMinutes(), null, null, null);
-        if (!availableLongerThanTimer) {
-          addError(ERROR_KEY_OPEN_WINDOW_LESS_THAN_LIMIT, entry, context);
-        }
-      }
     }
 
-    // Check for duplicate users
-    Set<String> duplicateUsers = findDuplicates(users);
-    if (!duplicateUsers.isEmpty()) {
-      String dupUsers = "";
-      int count = 0;
-      int end = users.size();
-      for (String entry : duplicateUsers) {
-        if (count == 0) {
-          dupUsers = "'" + getUserName(entry) + "'";
-        } else if (count < (end - 1)) {
-          dupUsers = dupUsers + ", '" + getUserName(entry) + "'";
-        } else {
-          String and = ContextUtil.getLocalizedString(ASSESSMENT_SETTINGS_BUNDLE, MSG_KEY_AND);
-          dupUsers = dupUsers + ", " + and + " '" + getUserName(entry);
-        }
-
-        count++;
-      }
-
-      addError(MSG_KEY_DUP_USERS, context, new Object[] {dupUsers});
+    // If we aren't accepting late entries and there is no retract date, set it to the due date
+    if (StringUtils.equals(
+        lateHandling, AssessmentAccessControlIfc.NOT_ACCEPT_LATE_SUBMISSION.toString())) {
+      entry.setRetractDate(dueDate);
     }
 
-    // Check for duplicate groups
-    Set<String> duplicateGroups = findDuplicates(groups);
-    if (!duplicateGroups.isEmpty()) {
-      String dupGroups = "";
-      int count = 0;
-      int end = groups.size();
-      for (String entry : duplicateGroups) {
-        if (count == 0) {
-          dupGroups = "'" + getGroupName(entry) + "'";
-        } else if (count < (end - 1)) {
-          dupGroups = dupGroups + ", '" + getGroupName(entry) + "'";
-        } else {
-          String and = ContextUtil.getLocalizedString(ASSESSMENT_SETTINGS_BUNDLE, MSG_KEY_AND);
-          dupGroups = dupGroups + ", " + and + " '" + getGroupName(entry);
-        }
+    // Due date can't be the same as start date
+    if (dueDate != null && dueDate.equals(startDate)) {
+      addError(ERROR_KEY_DUE_SAME_AS_START, entry, context);
+    }
 
-        count++;
+    // If time limit is all zeroes that means the time limit checkbox was checked but time wasn't
+    // set
+    if (entry.getTimeHours() != null
+        && entry.getTimeHours() == 0
+        && entry.getTimeMinutes() != null
+        && entry.getTimeMinutes() == 0) {
+      addError(ERROR_KEY_TIME_LIMIT_NOT_SET, entry, context);
+    }
+
+    // If time limit is set, ensure open window is not less than the time limit
+    boolean hasTimer = TimeLimitValidator.hasTimer(entry.getTimeHours(), entry.getTimeMinutes());
+    if (hasTimer) {
+      Date due = entry.getRetractDate() != null ? entry.getRetractDate() : entry.getDueDate();
+      boolean availableLongerThanTimer =
+          TimeLimitValidator.availableLongerThanTimer(
+              startDate, due, entry.getTimeHours(), entry.getTimeMinutes(), null, null, null);
+      if (!availableLongerThanTimer) {
+        addError(ERROR_KEY_OPEN_WINDOW_LESS_THAN_LIMIT, entry, context);
       }
-
-      addError(MSG_KEY_DUP_GROUPS, context, new Object[] {dupGroups});
     }
 
     return valid;
@@ -244,21 +169,6 @@ public class ExtendedTimeValidator {
    */
   private void addError(String errorKey, ExtendedTime entry, FacesContext context) {
     String errorMsg = getError(errorKey, entry);
-    context.addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, errorMsg, null));
-    valid = false;
-  }
-
-  /**
-   * Utility method to add an error message to the {@link FacesContext}, using parameter
-   * replacement.
-   *
-   * @param errorKey the key of the error message to be added
-   * @param context the {@link FacesContext}
-   * @param replacements values to be injected into the error message
-   */
-  private void addError(String errorKey, FacesContext context, Object[] replacements) {
-    String errorMsg = ContextUtil.getLocalizedString(ASSESSMENT_SETTINGS_BUNDLE, errorKey);
-    errorMsg = MessageFormat.format(errorMsg, new Object[] {replacements});
     context.addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, errorMsg, null));
     valid = false;
   }
@@ -340,26 +250,6 @@ public class ExtendedTimeValidator {
     }
 
     return ContextUtil.getLocalizedString(ASSESSMENT_SETTINGS_BUNDLE, MSG_KEY_NAME_NOT_FOUND);
-  }
-
-  /**
-   * Find and return a {@link Set} of duplicates from the provided {@link List}
-   *
-   * @param list the {@link List} to scan for duplicates
-   * @return a {@link Set} containing any duplicates from the provided {@link List}
-   * @author Leonardo Canessa<masterbob+github@gmail.com>
-   */
-  private Set<String> findDuplicates(List<String> list) {
-    final Set<String> setToReturn = new HashSet<>();
-    final Set<String> set1 = new HashSet<>();
-
-    for (String value : list) {
-      if (!set1.add(value)) {
-        setToReturn.add(value);
-      }
-    }
-
-    return setToReturn;
   }
 
   /**

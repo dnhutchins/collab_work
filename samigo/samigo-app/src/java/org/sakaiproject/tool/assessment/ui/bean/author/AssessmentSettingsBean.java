@@ -1202,18 +1202,6 @@ public class AssessmentSettingsBean extends AbstractAssessmentSettingsBean imple
     return this.isRetractAfterDue;
   }
 
-  public SelectItem[] getGroupsForSiteWithNoGroup() {
-    SelectItem[] items = getGroupsForSite();
-    SelectItem[] itemsWithNoGroup = new SelectItem[items.length + 1];
-    itemsWithNoGroup[0] =
-        new SelectItem("", assessmentSettingMessages.getString("extendedTime_select_group"));
-    for (int i = 1; i <= items.length; i++) {
-      itemsWithNoGroup[i] = items[i - 1];
-    }
-
-    return itemsWithNoGroup;
-  }
-
   /**
    * Returns the total number of groups for this site
    *
