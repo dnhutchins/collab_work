@@ -55,7 +55,6 @@
 	<h:outputText id="exportq" value="#{questionPoolMessages.export}"/>
 	<f:param name="poolId" value="#{questionpool.currentPool.id}"/>
 </h:commandLink>
-<h:outputText  rendered="#{questionpool.importToAuthoring != 'true'}" value=" #{questionPoolMessages.separator} " />
 <h:outputLink id="printlink" rendered="#{questionpool.importToAuthoring != 'true'}" onclick="print(); return false;" title="#{questionPoolMessages.t_print}" >
 	<h:outputText id="printq" value="#{questionPoolMessages.print}"/>
 </h:outputLink>

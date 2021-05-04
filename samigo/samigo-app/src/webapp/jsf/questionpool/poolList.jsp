@@ -142,18 +142,12 @@
   <f:param name="outCome" value="poolList"/>
 </h:commandLink>
 
-<h:outputText value=" #{generalMessages.separator}" rendered="#{questionpool.importToAuthoring == 'false' && authorization.createQuestionPool}" />
-<h:outputText value="&#160;" escape="false" />
 
 <h:commandLink title="#{questionPoolMessages.t_importPool}" rendered="#{questionpool.importToAuthoring == 'false' && authorization.createQuestionPool}" id="import" immediate="true" action="importPool">
  <h:outputText value="#{questionPoolMessages.t_importPool}"/>
  <f:param name="qpid" value="0"/>
  <f:param name="outCome" value="poolList"/>
 </h:commandLink> 
-
-<!-- SAM-2049 -->
-<h:outputText value=" #{generalMessages.separator}" rendered="#{questionpool.importToAuthoring == 'false' && authorization.createQuestionPool}" />
-<h:outputText value="&#160;" escape="false" />
 
 <h:commandLink title="#{questionPoolMessages.t_transferPool}" rendered="#{questionpool.importToAuthoring == 'false' && authorization.createQuestionPool}" 
     id="transfer" immediate="true" action="#{questionpool.transferPool}">

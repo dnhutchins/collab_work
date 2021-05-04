@@ -126,9 +126,7 @@ $(window).load( function() {
          <f:actionListener type="org.sakaiproject.tool.assessment.ui.listener.author.AuthorPartListener" />
       </h:commandLink>
 
-      <h:outputText value=" #{authorMessages.separator} " rendered="#{assessmentBean.showPrintLink eq 'true'}"/>
-
-      <h:commandLink  title="#{commonMessages.action_preview}" action="beginAssessment" rendered="#{assessmentBean.assessmentId > 0}">
+      <h:commandLink  id="preview" title="#{commonMessages.action_preview}" action="beginAssessment" rendered="#{assessmentBean.assessmentId > 0}">
         <h:outputText value="#{commonMessages.action_preview}"/>
         <f:param name="assessmentId" value="#{assessmentBean.assessmentId}"/>
         <f:param name="publishedId" value="#{author.editPublishedAssessmentID}"/>
@@ -138,12 +136,10 @@ $(window).load( function() {
         <f:actionListener type="org.sakaiproject.tool.assessment.ui.listener.delivery.BeginDeliveryActionListener" />
       </h:commandLink>
 
-	<h:outputText value=" #{authorMessages.separator} " rendered="#{assessmentBean.showPrintLink eq 'true'}"/>
-	
-	<h:commandLink action="#{itemauthor.print}" rendered="#{assessmentBean.showPrintLink eq 'true' && assessmentBean.showPrintAssessment ne 'true'}">
+	<h:commandLink id="printn" action="#{itemauthor.print}" rendered="#{assessmentBean.showPrintLink eq 'true' && assessmentBean.showPrintAssessment ne 'true'}">
 		<h:outputText value="#{authorMessages.subnav_print}" escape="false" />
 	</h:commandLink>
-	<h:commandLink action="#{pdfAssessment.prepPDF}" rendered="#{assessmentBean.showPrintLink eq 'true' && assessmentBean.showPrintAssessment eq 'true'}">
+	<h:commandLink id="print" action="#{pdfAssessment.prepPDF}" rendered="#{assessmentBean.showPrintLink eq 'true' && assessmentBean.showPrintAssessment eq 'true'}">
 		<f:param name="assessmentId" value="#{assessmentBean.assessmentId}"/>
 		<f:param name="publishedId" value="#{author.editPublishedAssessmentID}"/>
 		<f:param name="actionString" value="editAssessment"/>
@@ -151,8 +147,6 @@ $(window).load( function() {
 		<h:outputText value="#{printMessages.print}" escape="false" />
 	</h:commandLink>
 
-    <h:outputText value=" #{authorMessages.separator} " />
-	
 	<h:commandLink title="#{authorMessages.t_settings}" id="editAssessmentSettings_editAssessment" action="editAssessmentSettings" immediate="true" rendered="#{author.isEditPendingAssessmentFlow && assessmentBean.assessmentId > 0}">
         <h:outputText value="#{commonMessages.settings_action}" />
 	    <f:param name="assessmentId" value="#{assessmentBean.assessmentId}"/>
@@ -170,8 +164,6 @@ $(window).load( function() {
 	    <f:actionListener type="org.sakaiproject.tool.assessment.ui.listener.author.SetFromPageAsEditAssessmentListener" />
     </h:commandLink>
     
-    <h:outputText value=" #{authorMessages.separator} " rendered="#{author.isEditPendingAssessmentFlow && assessmentBean.questionSize > 0}"/>
-
   	<h:commandLink title="#{commonMessages.publish_action}" id="editAssessmentSettings_editAssessment2" action="#{assessmentSettings.getOutcomePublish}" immediate="true" rendered="#{author.isEditPendingAssessmentFlow && assessmentBean.questionSize > 0}">
       <h:outputText value="#{commonMessages.publish_action}" />
       <f:param name="assessmentId" value="#{assessmentBean.assessmentId}"/>
@@ -264,30 +256,26 @@ $(window).load( function() {
       </h:panelGroup>
 
 	  <h:panelGroup rendered="#{!author.isEditPoolFlow}">
+        <t:div id="editPartSpinner" styleClass="allocatedSpinPlaceholder"></t:div>
 		<h:commandLink title="#{authorMessages.copy_to_pool}" id="copyToPool" immediate="true" action="#{questionpool.startCopyFromAssessment}" rendered="#{author.isEditPendingAssessmentFlow}">
           <h:outputText value="#{authorMessages.copy_to_pool}" rendered="#{partBean.sectionAuthorType!= null && partBean.sectionAuthorTypeString == '1'}"/>
           <f:param name="sectionId" value="#{partBean.sectionId}"/>
         </h:commandLink>
 
-		<h:outputText value=" #{authorMessages.separator} " rendered="#{partBean.sectionAuthorType!= null && partBean.sectionAuthorTypeString == '1' && author.isEditPendingAssessmentFlow}"/>
-
         <h:commandLink title="#{authorMessages.t_removeP}" action="confirmRemovePart" immediate="true"
           rendered="#{partBean.number ne 1 && author.isEditPendingAssessmentFlow}">
-          <h:outputText value="#{commonMessages.remove_action}" />
+          <h:outputText value="#{authorMessages.t_removeP}" />
           <!-- use this to set the sectionBean.sectionId in ConfirmRemovePartListener -->
           <f:param name="sectionId" value="#{partBean.sectionId}"/>
           <f:actionListener type="org.sakaiproject.tool.assessment.ui.listener.author.ConfirmRemovePartListener" />
         </h:commandLink>
 
-        <h:outputText value=" #{authorMessages.separator} " rendered="#{partBean.number ne 1 && author.isEditPendingAssessmentFlow}"/>
-
         <h:commandLink title="#{authorMessages.t_editP}" id="editPart" immediate="true" action="editPart" 
                        onclick="SPNR.insertSpinnerInPreallocated( null, null, 'assessmentForm:parts:#{partBean.number - 1}:editPartSpinner' );">
-          <h:outputText value="#{commonMessages.edit_action}" />
+          <h:outputText value="#{authorMessages.t_editP}" />
           <f:param name="sectionId" value="#{partBean.sectionId}"/>
           <f:actionListener type="org.sakaiproject.tool.assessment.ui.listener.author.EditPartListener" />
         </h:commandLink>
-        <t:div id="editPartSpinner" styleClass="allocatedSpinPlaceholder"></t:div>
 
       </h:panelGroup>
 	  
@@ -381,12 +369,11 @@ $(window).load( function() {
         </h:panelGroup>
           <h:panelGroup>
             <h:commandLink title="#{authorMessages.t_removeQ}" immediate="true" id="deleteitem" action="#{itemauthor.confirmDeleteItem}" rendered="#{author.isEditPendingAssessmentFlow}">
-              <h:outputText value="#{commonMessages.remove_action}" />
+              <h:outputText value="#{authorMessages.t_removeQ}" />
               <f:param name="itemid" value="#{question.itemData.itemIdString}"/>
             </h:commandLink>
-            <h:outputText value=" #{authorMessages.separator} " rendered="#{author.isEditPendingAssessmentFlow}"/>
             <h:commandLink title="#{authorMessages.t_editQ}" id="modify" action="#{itemauthor.doit}" immediate="true">
-              <h:outputText value="#{commonMessages.edit_action}" />
+              <h:outputText value="#{authorMessages.t_editQ}" />
               <f:actionListener
                   type="org.sakaiproject.tool.assessment.ui.listener.author.ItemModifyListener" />
               <f:param name="itemid" value="#{question.itemData.itemIdString}"/>

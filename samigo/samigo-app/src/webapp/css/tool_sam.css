@@ -111,14 +111,6 @@ h4.samigo-category-subhead-2 {
   padding:.3em
 }
 
-.navViewAction {
-background-color: var(--sakai-background-color-4);
-text-align:left;
-padding: 16px;
-vertical-align: bottom;
-font-size:1.2em
-}
-
 .textTable
 {vertical-align:top;margin-left:2em}
 

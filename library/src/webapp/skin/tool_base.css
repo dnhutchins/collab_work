@@ -251,13 +251,15 @@ span.abc a,span.abc a:link{
 
 /*navigator for a view's global actions (i.e. actions not associated with particular items)*/
 /*used in samigo - gradebook*/
-.navViewAction{
+/* Moving this to morpheus
+ * .navViewAction{
 	background-color: #CCC;
 	text-align: center;
 	font-size: .8em;
 	padding: .3em;
 	vertical-align: middle;
 }
+*/
 
 table.discTria img, .topicHeadings img,  .msgHeadings img{
 	vertical-align: text-top;

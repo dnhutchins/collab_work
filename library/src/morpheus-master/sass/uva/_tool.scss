@@ -1292,6 +1292,219 @@ body {
 	input#eventLogId\:filteredUser {
 		@include uva_base_textarea();
 	}
+
+	.navList {
+		a {
+			@include uva_tertiary_button();
+			display: inline-block;
+			font-size: 14px;
+			padding-top: 4px;
+			margin-right: 4px;
+			padding-bottom: 4px;
+			padding-right: 6px;
+		}
+		a[id$="copyToPool"] {
+			&:before {
+				content: "\f24d";
+				font: normal normal normal 14px/1 FontAwesome;
+				padding-right: 5px;
+				padding-left: 6px;
+			}
+		}
+		a[id$="editPart"] {
+			&:before {
+				content: "\f040";
+				font: normal normal normal 14px/1 FontAwesome;
+				padding-right: 5px;
+				padding-left: 6px;
+			}
+		}
+		a[id$="modify"] {
+			&:before {
+				content: "\f040";
+				font: normal normal normal 14px/1 FontAwesome;
+				padding-right: 5px;
+				padding-left: 6px;
+			}
+		}
+		a[id$="deleteitem"] {
+			&:before {
+				content: "\f1f8";
+				font: normal normal normal 14px/1 FontAwesome;
+				padding-right: 5px;
+				padding-left: 6px;
+			}
+		}
+		a[title="Remove Part"] {
+			&:before {
+				content: "\f1f8";
+				font: normal normal normal 14px/1 FontAwesome;
+				padding-right: 5px;
+				padding-left: 6px;
+			}
+		}
+	}
+
+	.navViewAction {
+		background-color: #efefef;
+		text-align: left;
+		padding: 5px;
+		vertical-align: middle;
+		border-radius: 10px;
+		padding-left: 12px;
+		a {
+			@include uva_tertiary_button();
+			display: inline-block;
+			font-size: 14px;
+			padding-top: 4px;
+			margin-right: 4px;
+			padding-bottom: 4px;
+			padding-right: 6px;
+		}
+		a#assessmentForm\:addPart {
+			&:before {
+				content: "";
+				font: normal normal normal 14px/1 FontAwesome;
+				padding-right: 5px;
+				padding-left: 6px;
+			}
+		}
+		a#assessmentForm\:preview {
+			&:before {
+				content: "";
+				font: normal normal normal 14px/1 FontAwesome;
+				padding-right: 5px;
+				padding-left: 6px;
+			}
+		}
+		a#assessmentForm\:print {
+			&:before {
+				content: "";
+				font: normal normal normal 14px/1 FontAwesome;
+				padding-right: 5px;
+				padding-left: 6px;
+			}
+		}
+		a#assessmentForm\:printn {
+			&:before {
+				content: "";
+				font: normal normal normal 14px/1 FontAwesome;
+				padding-right: 5px;
+				padding-left: 6px;
+			}
+		}
+		a#assessmentForm\:editAssessmentSettings_editAssessment {
+			&:before {
+				content: "";
+				font: normal normal normal 14px/1 FontAwesome;
+				padding-right: 5px;
+				padding-left: 6px;
+			}
+		}
+		a#assessmentForm\:editPublishedAssessmentSettings_editAssessment {
+			&:before {
+				content: "";
+				font: normal normal normal 14px/1 FontAwesome;
+				padding-right: 5px;
+				padding-left: 6px;
+			}
+		}
+		a#assessmentForm\:editAssessmentSettings_editAssessment2 {
+			&:before {
+				content: "\f087";
+				font: normal normal normal 14px/1 FontAwesome;
+				padding-right: 5px;
+				padding-left: 6px;
+			}
+		}
+		a#questionpool\:add {
+			&:before {
+				content: "";
+				font: normal normal normal 14px/1 FontAwesome;
+				padding-right: 5px;
+				padding-left: 6px;
+			}
+		}
+		a#questionpool\:import {
+			&:before {
+				content: "\f019";
+				font: normal normal normal 14px/1 FontAwesome;
+				padding-right: 5px;
+				padding-left: 6px;
+			}
+		}
+		a#questionpool\:transfer {
+			&:before {
+				content: "\f0ec";
+				font: normal normal normal 14px/1 FontAwesome;
+				padding-right: 5px;
+				padding-left: 6px;
+			}
+		}
+		a#previewPool\:exportlink {
+			&:before {
+				content: "\f093";
+				font: normal normal normal 14px/1 FontAwesome;
+				padding-right: 5px;
+				padding-left: 6px;
+			}
+		}
+		a#previewPool\:printlink {
+			&:before {
+				content: "";
+				font: normal normal normal 14px/1 FontAwesome;
+				padding-right: 5px;
+				padding-left: 6px;
+			}
+		}
+	}
+	a.printReturnLink {
+		@include uva_tertiary_button();
+                display: inline-block;
+                font-size: 14px;
+                padding-top: 4px;
+                margin-right: 4px;
+                padding-bottom: 4px;
+                padding-right: 6px;
+		&:before {
+			content: "\f053";
+			font: normal normal normal 14px/1 FontAwesome;
+			padding-right: 5px;
+			padding-left: 6px;
+		}
+	}
+	p.navViewAction {
+		&:before {
+			content: "Actions:";
+			font-size: 14px;
+			font-weight: bold;
+			margin-right: 4px;
+		}
+	}
+	table#assessmentForm\:parts {
+		input[type="text"] {
+			@include uva_base_textarea();
+		}
+	}
+	input#itemForm\:answerptr,
+	input#itemForm\:minPoints\:answerminptr,
+	input#itemForm\:markers,
+	input#itemForm\:timeallowed,
+        input#itemForm\:answerdsc	{
+		@include uva_base_textarea();
+	}
+	textarea#itemForm\:rowData,
+        textarea#itemForm\:columnData	{
+		@include uva_base_textareafull();
+	}
+	form#editform {
+		input[type="text"] {
+                        @include uva_base_textarea();
+                }
+		textarea {
+			@include uva_base_textareafull();
+		}
+	}
 }
 
 
