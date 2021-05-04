@@ -19,6 +19,7 @@ package org.sakaiproject.tool.assessment.data.dao.assessment;
 
 import java.io.Serializable;
 import java.util.Date;
+import java.util.Optional;
 import java.util.ResourceBundle;
 import lombok.*;
 import org.apache.commons.lang3.builder.EqualsBuilder;
@@ -32,6 +33,9 @@ import org.sakaiproject.tool.assessment.data.ifc.assessment.PublishedAssessmentI
 @NoArgsConstructor
 @AllArgsConstructor
 public class ExtendedTime implements Serializable {
+  private static int MINS_IN_HOUR = 60;
+  private static int SECONDS_IN_MIN = 60;
+
   private static final long serialVersionUID = 1L;
 
   private final ResourceBundle rb =
@@ -123,6 +127,12 @@ public class ExtendedTime implements Serializable {
 
   public boolean isTimeAssessment() {
     return timeHours != null && timeMinutes != null;
+  }
+
+  public Integer getTimeLimit() {
+    Integer hours = Optional.ofNullable(getTimeHours()).orElse(0);
+    Integer minutes = Optional.ofNullable(getTimeMinutes()).orElse(0);
+    return hours * MINS_IN_HOUR * SECONDS_IN_MIN + minutes * SECONDS_IN_MIN;
   }
 
   @Override

@@ -37,9 +37,6 @@ import org.sakaiproject.tool.assessment.services.assessment.PublishedAssessmentS
  */
 @Slf4j
 public class ExtendedTimeDeliveryService {
-  private static int MINS_IN_HOUR = 60;
-  private static int SECONDS_IN_MIN = 60;
-
   private String siteId;
   private AuthzGroupService authzGroupService;
 
@@ -106,9 +103,7 @@ public class ExtendedTimeDeliveryService {
         log.info("Group '{}' extended time settings found for user '{}'", group, agentId);
       }
 
-      this.timeLimit =
-          useMe.getTimeHours() * MINS_IN_HOUR * SECONDS_IN_MIN
-              + useMe.getTimeMinutes() * SECONDS_IN_MIN;
+      this.timeLimit = useMe.getTimeLimit();
       this.startDate = useMe.getStartDate();
       this.dueDate = useMe.getDueDate();
       this.retractDate = useMe.getRetractDate();
