@@ -93,13 +93,11 @@ public class ExtendedTimeValidator {
     // Due date can't be before start date
     if (dueDate != null && dueDate.before(startDate)) {
       addError(ERROR_KEY_DUE_BEFORE_START, entry, context);
-      entry.setStartDate(new Date());
     }
 
     // Due date can't be in the past
     if (dueDate != null && dueDate.before(new Date())) {
       addError(ERROR_KEY_DUE_IN_PAST, entry, context);
-      entry.setStartDate(new Date());
     }
 
     boolean isEntryRetractEarlierThanAvailable = false;
@@ -109,7 +107,6 @@ public class ExtendedTimeValidator {
       if ((retractDate != null && startDate != null && retractDate.before(startDate))
           || (retractDate != null && retractDate.before(new Date()))) {
         addError(ERROR_KEY_RETRACT_BEFORE_START, entry, context);
-        entry.setStartDate(new Date());
         isEntryRetractEarlierThanAvailable = true;
       }
 
