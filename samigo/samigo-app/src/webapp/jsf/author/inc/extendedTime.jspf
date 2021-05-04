@@ -29,7 +29,7 @@
                 </h:panelGroup>
         </h:panelGroup>
         <!-- Hide the time options until a radio button for user/group has been selected -->
-        <div id="extendedTimeOptions" style="display:none">
+        <div id="extendedTimeOptions">
             <h:panelGroup styleClass="form-group row" layout="block">
                 <h:outputLabel styleClass="col-md-2" for="newEntry-due_date" value="#{assessmentSettingsMessages.assessment_available}"/>
                 <h:panelGroup styleClass="col-md-4" layout="block">

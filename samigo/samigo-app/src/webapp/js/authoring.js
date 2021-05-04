@@ -600,29 +600,31 @@ function setBlockDivs()
 
 function showExtendedTimeOptions() {
   var options = $('div[id$="extendedTimeOptions"]');
-  options.show();
-  options.prop('disabled', false);
+  if (options.is(":hidden")) {
+    options.show();
+    options.removeProp('disabled');
 
-  // Grab the settings from assessments for exceptions, this is so we can grab
-  // any assessment settings that were updated/changed but not saved yet.
-  var assessmentStartDate = $('input[id$="startDate"]');
-  var assessmentEndDate = $('input[id$="endDate"]');
-  var assessmentTimedAssessment = $('input[id$="selTimeAssess"]');
-  var assessmentTimedMinutes = $('select[id$="timedMinutes"]');
-  var assessmentTimedHours = $('select[id$="timedHours"]');
-  var assessmentLateHandlingNo = $('input[id$="lateHandling:0"]');
-  var assessmentLateHandlingYes = $('input[id$="lateHandling:1"]');
-  var assessmentRetractDate = $('input[id$="retractDate"]');
-  $('input[id$="newEntry-start_date"]').val(assessmentStartDate.val());
-  $('input[id$="newEntry-due_date"]').val(assessmentEndDate.val());
-  $('input[id$="selTimeAssessException"]').prop('checked', assessmentTimedAssessment.prop('checked'));
-  $('select[id$="newEntry-mins"]').val(assessmentTimedMinutes.val());
-  $('select[id$="newEntry-hours"]').val(assessmentTimedHours.val());
-  $('input[id$="newEntry-late_handling:0"]').prop('checked', assessmentLateHandlingNo.prop('checked'));
-  $('input[id$="newEntry-late_handling:1"]').prop('checked', assessmentLateHandlingYes.prop('checked'));
-  $('input[id$="newEntry-retract_date"]').val(assessmentRetractDate.val());
-  checkUncheckTimeBox('selTimeAssessException', 'newEntry-hours', 'newEntry-mins');
-  checkLastHandling('newEntry-late_handling', 'newEntry-retract_date');
+    // Grab the settings from assessments for exceptions, this is so we can grab
+    // any assessment settings that were updated/changed but not saved yet.
+    var assessmentStartDate = $('input[id$="startDate"]');
+    var assessmentEndDate = $('input[id$="endDate"]');
+    var assessmentTimedAssessment = $('input[id$="selTimeAssess"]');
+    var assessmentTimedMinutes = $('select[id$="timedMinutes"]');
+    var assessmentTimedHours = $('select[id$="timedHours"]');
+    var assessmentLateHandlingNo = $('input[id$="lateHandling:0"]');
+    var assessmentLateHandlingYes = $('input[id$="lateHandling:1"]');
+    var assessmentRetractDate = $('input[id$="retractDate"]');
+    $('input[id$="newEntry-start_date"]').val(assessmentStartDate.val());
+    $('input[id$="newEntry-due_date"]').val(assessmentEndDate.val());
+    $('input[id$="selTimeAssessException"]').prop('checked', assessmentTimedAssessment.prop('checked'));
+    $('select[id$="newEntry-mins"]').val(assessmentTimedMinutes.val());
+    $('select[id$="newEntry-hours"]').val(assessmentTimedHours.val());
+    $('input[id$="newEntry-late_handling:0"]').prop('checked', assessmentLateHandlingNo.prop('checked'));
+    $('input[id$="newEntry-late_handling:1"]').prop('checked', assessmentLateHandlingYes.prop('checked'));
+    $('input[id$="newEntry-retract_date"]').val(assessmentRetractDate.val());
+    checkUncheckTimeBox('selTimeAssessException', 'newEntry-hours', 'newEntry-mins');
+    checkLastHandling('newEntry-late_handling', 'newEntry-retract_date');
+  }
 }
 
 function checkUncheckTimeBox(timedCheckBoxId, timedHourId, timedMinuteId){

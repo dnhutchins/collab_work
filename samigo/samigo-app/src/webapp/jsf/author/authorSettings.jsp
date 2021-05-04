@@ -213,13 +213,15 @@
               nSelectedText: nSelectedText
           });
 
-          // Don't hide the extended time options if we are trying to edit, we only want
-          // to do that for new entries, so that when the radio button for user or group
-          // is hit we can grab the latest assessment settings values
-          if(<h:outputText value="#{assessmentSettings.editingExtendedTime}"/>) {
+          // Hide the extended time options when we are coming to it on a fresh
+          // settings page (not when editing an exception or when viewing errors
+          // from a bad exception), we can determine this by checking if either
+          // of the user/group radio buttons is selected (pre-existing exceptions
+          // will autofill one of those values)
+          if(!$('input[id$="extendedEnableUser"]').prop('checked') && !$('input[id$="extendedEnableGroup"]').prop('checked')) {
             var options = $('div[id$="extendedTimeOptions"]');
-            options.show();
-            options.prop('disabled', false);
+            options.hide();
+            options.prop('disabled', true);
           }
         });
       </script>
