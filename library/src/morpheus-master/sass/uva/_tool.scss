@@ -1505,6 +1505,24 @@ body {
 			@include uva_base_textareafull();
 		}
 	}
+	form#assessmentSettingsAction {
+		input[type="text"] {
+			@include uva_base_textarea();
+		}
+		input[type="text"].hasDatepicker {
+			border-top-right-radius: 0px !important;
+			border-bottom-right-radius: 0px !important;
+		}
+		button.ui-datepicker-trigger {
+			border-top-left-radius: 0px !important;
+			border-bottom-left-radius: 0px !important;
+			left: -1px;
+			display: inline-block;
+			position: relative;
+			height: 35px;
+			vertical-align: top;
+		}
+	}
 }
 
 
