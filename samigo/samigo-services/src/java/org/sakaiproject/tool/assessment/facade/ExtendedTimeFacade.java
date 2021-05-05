@@ -107,8 +107,11 @@ public class ExtendedTimeFacade {
     List<ExtendedTime> oldExtendedTime;
     if (assFacade == null) {
       oldExtendedTime = extendedTimeQueries.getEntriesForPub(p);
+      log.info(
+          "Saving ExtendedTimes for published assessment '{}'", p.getAssessmentId().toString());
     } else {
       oldExtendedTime = extendedTimeQueries.getEntriesForAss(assFacade.getData());
+      log.info("Saving ExtendedTimes for assessment '{}'", assFacade.getAssessmentId().toString());
     }
 
     List<ExtendedTime> extraneousInOld = new ArrayList<>();
@@ -130,5 +133,6 @@ public class ExtendedTimeFacade {
     }
 
     extendedTimeQueries.updateEntries(newExtendedTime);
+    log.info("ExtendedTime save complete");
   }
 }
