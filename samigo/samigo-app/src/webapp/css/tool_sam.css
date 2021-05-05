@@ -595,12 +595,31 @@ span.author_mcLabelText {
 }
 
 #jqueryui-accordion .ui-accordion-content {
-    background-color: #efefef;
+    background-color: #e4e4e4;
+    border-left: 1px solid #ccc;
+    margin-left: 7px;
+    margin-right: 7px;
+    border-right: 1px solid #ccc;
+    border-bottom: 1px solid #ccc;
+    border-bottom-left-radius: 10px;
+    border-bottom-right-radius: 10px;
 }
+
+#jqueryui-accordion .ui-accordion-header:focus {
+    outline: 0;
+    box-shadow: 0px 0px 3px 3px #5b9dd9;
+    border: none;
+}
+
+#jqueryui-accordion .ui-accordion-header-active {
+    background-color: #0f2050;
+}
+
 #jqueryui-accordion .ui-accordion-header {
-    border-top-left-radius: 4px;
-    border-top-right-radius: 4px;
-    border: 1px solid #ddd;
+    border-radius: 10px;
+    height: 36px;
+    font-size: 17px;
+    border: 1px solid #ccc
 }
 
 .html {
@@ -1544,3 +1563,4 @@ span.feedbackText {
 span.feedbackText P {
     display:inline;
 }
+
