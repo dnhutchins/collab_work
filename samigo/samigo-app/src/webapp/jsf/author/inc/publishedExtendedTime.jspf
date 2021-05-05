@@ -4,31 +4,31 @@
     <h:panelGroup styleClass="col-md-10" layout="block">
         <h:panelGroup styleClass="form-group row" layout="block">
                 <h:panelGroup styleClass="col-md-2" layout="block">
-                    <h:selectOneRadio id="extendedEnableUser" group="userOrGroup" onclick="if(#{!publishedSettings.editingExtendedTime}) {showExtendedTimeOptions();}">
+                    <h:selectOneRadio id="extendedEnableUser" group="userOrGroup">
                         <f:selectItem itemLabel="#{assessmentSettingsMessages.extendedTimeUser}" />
                     </h:selectOneRadio>
                 </h:panelGroup>
                 <h:outputLabel styleClass="sr-only" for="newEntry-user" value="#{assessmentSettingsMessages.extendedTimeUser}"/>
                 <h:panelGroup styleClass="col-md-4" layout="block">
-                    <h:selectOneMenu id="newEntry-user" value="#{publishedSettings.extendedTime.user}">
+                    <!-- Show the extended time options when we have selected a user or group (onchange because the default value is the null option) -->
+                    <h:selectOneMenu id="newEntry-user" value="#{publishedSettings.extendedTime.user}" onchange="if(#{!publishedSettings.editingExtendedTime}) {showExtendedTimeOptions();}">
                         <f:selectItems value="#{publishedSettings.usersWithoutException}" />
                     </h:selectOneMenu>
                 </h:panelGroup>
         </h:panelGroup>
         <h:panelGroup styleClass="form-group row" layout="block">
                 <h:panelGroup styleClass="col-md-2" layout="block">
-                  <h:selectOneRadio id="extendedEnableGroup" group="userOrGroup" onclick="if(#{!publishedSettings.editingExtendedTime}) {showExtendedTimeOptions();}">
+                  <h:selectOneRadio id="extendedEnableGroup" group="userOrGroup">
                         <f:selectItem itemLabel="#{assessmentSettingsMessages.extendedTimeGroup}" />
                     </h:selectOneRadio>
                 </h:panelGroup>
                 <h:outputLabel styleClass="sr-only" for="newEntry-group" value="#{assessmentSettingsMessages.extendedTimeGroup}"/>
                 <h:panelGroup styleClass="col-md-4" layout="block">
-                    <h:selectOneMenu id="newEntry-group" value="#{publishedSettings.extendedTime.group}">
+                    <h:selectOneMenu id="newEntry-group" value="#{publishedSettings.extendedTime.group}" onchange="if(#{!publishedSettings.editingExtendedTime}) {showExtendedTimeOptions();}">
                         <f:selectItems value="#{publishedSettings.groupsWithoutException}" />
                     </h:selectOneMenu>
                 </h:panelGroup>
         </h:panelGroup>
-        <!-- Hide the time options until a radio button for user/group has been selected -->
         <div id="extendedTimeOptions">
             <h:panelGroup styleClass="form-group row" layout="block">
                 <h:outputLabel styleClass="col-md-2" for="newEntry-due_date" value="#{assessmentSettingsMessages.assessment_available}"/>
