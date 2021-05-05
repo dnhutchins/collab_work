@@ -83,6 +83,7 @@ public class ExtendedTimeValidator {
 
     if (startDate == null) {
       startDate = getStartDate();
+      entry.setStartDate(startDate);
     }
 
     // Name & group validation
