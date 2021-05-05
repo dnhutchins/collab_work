@@ -215,10 +215,10 @@
 
           // Hide the extended time options when we are coming to it on a fresh
           // settings page (not when editing an exception or when viewing errors
-          // from a bad exception), we can determine this by checking if either
-          // of the user/group radio buttons is selected (pre-existing exceptions
-          // will autofill one of those values)
-          if(!$('input[id$="extendedEnableUser"]').prop('checked') && !$('input[id$="extendedEnableGroup"]').prop('checked')) {
+          // from a bad exception), we can determine this by checking if the user
+          // radio button is selected and its value is empty (shows Select A User)
+          // since we set that as the default on a fresh page load.
+          if($('input[id$="extendedEnableUser"]').prop('checked') && $('select[id$="newEntry-user"]').val() === "") {
             var options = $('div[id$="extendedTimeOptions"]');
             options.hide();
             options.prop('disabled', true);

@@ -188,6 +188,17 @@
           $("#jqueryui-accordion-security").accordion({ heightStyle: "content",collapsible: true,active: false });
           // adjust the height of the iframe to accomodate the expansion from the accordion
           $("body").height($("body").outerHeight() + 900);
+
+          // Hide the extended time options when we are coming to it on a fresh
+          // settings page (not when editing an exception or when viewing errors
+          // from a bad exception), we can determine this by checking if the user
+          // radio button is selected and its value is empty (shows Select A User)
+          // since we set that as the default on a fresh page load.
+          if($('input[id$="extendedEnableUser"]').prop('checked') && $('select[id$="newEntry-user"]').val() === "") {
+            var options = $('div[id$="extendedTimeOptions"]');
+            options.hide();
+            options.prop('disabled', true);
+          }
         });
       </script>
 

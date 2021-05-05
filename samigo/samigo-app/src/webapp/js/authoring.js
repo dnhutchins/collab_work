@@ -335,17 +335,21 @@ $( document ).ready( function() {
     });
 
     // Setup extended time radios
+    var userRadioButton = $('#assessmentSettingsAction\\:extendedEnableUser');
+    var userValueDropdown = $('#assessmentSettingsAction\\:newEntry-user');
+    var groupRadioButton = $('#assessmentSettingsAction\\:extendedEnableGroup');
+    var groupValueDropdown = $('#assessmentSettingsAction\\:newEntry-group');
     $('input[name="assessmentSettingsAction\\:userOrGroup"]').change(function () {
         var $t = $(this);
         var $thisSelect;
         var $otherSelect;
 
         if($t.attr('id') === 'assessmentSettingsAction:extendedEnableUser') {
-            $thisSelect = $('#assessmentSettingsAction\\:newEntry-user');
-            $otherSelect = $('#assessmentSettingsAction\\:newEntry-group');
+            $thisSelect = userValueDropdown;
+            $otherSelect = groupValueDropdown;
         } else {
-            $thisSelect = $('#assessmentSettingsAction\\:newEntry-group');
-            $otherSelect = $('#assessmentSettingsAction\\:newEntry-user');
+            $thisSelect = groupValueDropdown;
+            $otherSelect = userValueDropdown;
         }
 
         $thisSelect.prop('disabled', false);
@@ -353,18 +357,24 @@ $( document ).ready( function() {
         $otherSelect.val('');
     });
 
-    if($('#assessmentSettingsAction\\:newEntry-user').val() === '') {
-        $('#assessmentSettingsAction\\:newEntry-user').prop('disabled', 'disabled');
-        $('#assessmentSettingsAction\\:extendedEnableUser').prop('checked', false);
+    if(userValueDropdown.val() === '') {
+      userValueDropdown.prop('disabled', 'disabled');
+      userRadioButton.prop('checked', false);
     } else {
-        $('#assessmentSettingsAction\\:extendedEnableUser').prop('checked', true);
+      userRadioButton.prop('checked', true);
     }
 
-    if($('#assessmentSettingsAction\\:newEntry-group').val() === '') {
-        $('#assessmentSettingsAction\\:newEntry-group').prop('disabled', 'disabled');
-        $('#assessmentSettingsAction\\:extendedEnableGroup').prop('checked', false);
+    if(groupValueDropdown.val() === '') {
+      groupValueDropdown.prop('disabled', 'disabled');
+      groupRadioButton.prop('checked', false);
     } else {
-        $('#assessmentSettingsAction\\:extendedEnableGroup').prop('checked', true);
+      groupRadioButton.prop('checked', true);
+    }
+
+    // If no radio button has been set, then select the user radio button so we have a default
+    if(!userRadioButton.prop('checked') && !groupRadioButton.prop('checked')) {
+      userRadioButton.prop('checked', true);
+      userValueDropdown.removeProp('disabled');
     }
 });
 
