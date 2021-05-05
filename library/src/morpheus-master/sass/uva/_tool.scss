@@ -1505,6 +1505,40 @@ body {
 			@include uva_base_textareafull();
 		}
 	}
+	a#expandLink {
+		        @include uva_tertiary_button();
+                        display: inline-block;
+                        font-size: 14px;
+                        padding-top: 4px;
+                        margin-right: 4px;
+                        padding-bottom: 4px;
+                        padding-right: 6px;
+			position: relative;
+			top: -8px;
+			&:before {
+                                content: "\f065";
+                                font: normal normal normal 14px/1 FontAwesome;
+                                padding-right: 5px;
+                                padding-left: 6px;
+                        }
+	}
+	a#collapseLink {
+		        @include uva_tertiary_button();
+                        display: inline-block;
+                        font-size: 14px;
+                        padding-top: 4px;
+                        margin-right: 4px;
+                        padding-bottom: 4px;
+                        padding-right: 6px;
+			position: relative;
+			top: -8px;
+			&:before {
+                                content: "\f066";
+                                font: normal normal normal 14px/1 FontAwesome;
+                                padding-right: 5px;
+                                padding-left: 6px;
+                        }
+	}
 	form#assessmentSettingsAction {
 		input[type="text"] {
 			@include uva_base_textarea();

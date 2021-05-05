@@ -597,8 +597,8 @@ span.author_mcLabelText {
 #jqueryui-accordion .ui-accordion-content {
     background-color: #e4e4e4;
     border-left: 1px solid #ccc;
-    margin-left: 7px;
-    margin-right: 7px;
+    margin-left: 1px;
+    margin-right: 1px;
     border-right: 1px solid #ccc;
     border-bottom: 1px solid #ccc;
     border-bottom-left-radius: 10px;
@@ -613,6 +613,8 @@ span.author_mcLabelText {
 
 #jqueryui-accordion .ui-accordion-header-active {
     background-color: #0f2050;
+    border-bottom-left-radius: 0px !important;
+    border-bottom-right-radius: 0px !important;
 }
 
 #jqueryui-accordion .ui-accordion-header {
