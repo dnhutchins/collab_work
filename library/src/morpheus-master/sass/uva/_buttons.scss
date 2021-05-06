@@ -20,9 +20,11 @@
 	background-color: #fff;
 	padding-left: 9px;
 	font-size: 15px;
+	text-align: left;
 	&:focus {
+		box-shadow: inset 0 1px 1px rgba(0,0,0,0.075), 0 0 8px rgba(102,175,233,0.6);
 		outline: 0;
-		box-shadow: 0px 0px 3px 3px #5b9dd9;
+		border: 1px solid #66afe9;
 	}
 	&[disabled],
 	&[readonly],
@@ -44,10 +46,12 @@
 	background-color: #fff;
 	padding-left: 9px;
 	font-size: 15px;
+	text-align: left;
 	resize: auto;
 	&:focus {
+		box-shadow: inset 0 1px 1px rgba(0,0,0,0.075), 0 0 8px rgba(102,175,233,0.6);
 		outline: 0;
-		box-shadow: 0px 0px 3px 3px #5b9dd9;
+		border: 1px solid #66afe9;
 	}
 	&[disabled],
 	&[readonly],
@@ -92,8 +96,9 @@
     }
   }
   &:focus {
-      box-shadow: 0px 0px $focus-outline-width $focus-outline-width $focus-outline-color !important;
-      outline: 0;
+	box-shadow: inset 0 1px 1px rgba(0,0,0,0.075), 0 0 8px rgba(102,175,233,0.6) !important;
+	outline: 0;
+	border: 1px solid #66afe9 !important;
   }
 
 }
@@ -728,7 +733,12 @@ body {
         @include uva_secondary_button();
       }
       input[type="submit"].active {
-        @include uva_primary_button();
+        @include uva_secondary_button();
+      }
+      td.act {
+	      input[type="submit"].active {
+		      @include uva_primary_button();
+	      }
       }
     }
 

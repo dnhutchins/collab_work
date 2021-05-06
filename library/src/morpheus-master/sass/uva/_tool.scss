@@ -1557,6 +1557,11 @@ body {
 			vertical-align: top;
 		}
 	}
+	div.samigo-container {
+		input[type="search"] {
+			@include uva_base_textarea();
+		}
+	}
 }
 
 
