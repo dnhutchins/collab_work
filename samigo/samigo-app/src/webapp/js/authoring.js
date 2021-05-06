@@ -637,6 +637,22 @@ function showExtendedTimeOptions() {
   }
 }
 
+function clearExtendedTime() {
+  var options = $('div[id$="extendedTimeOptions"]');
+  options.hide();
+  options.prop('disabled', true);
+  var userRadioButton = $('#assessmentSettingsAction\\:extendedEnableUser');
+  var userValueDropdown = $('#assessmentSettingsAction\\:newEntry-user');
+  var groupRadioButton = $('#assessmentSettingsAction\\:extendedEnableGroup');
+  var groupValueDropdown = $('#assessmentSettingsAction\\:newEntry-group');
+  userRadioButton.prop('checked', true);
+  userValueDropdown.removeProp('disabled');
+  userValueDropdown.val("");
+  groupRadioButton.prop('checked', false);
+  groupValueDropdown.prop('disabled', 'disabled');
+  groupValueDropdown.val("");
+}
+
 function checkUncheckTimeBox(timedCheckBoxId, timedHourId, timedMinuteId){
   var timedCheckBox = $('input[id$="' + timedCheckBoxId + '"]')[0];
   var timedHours = $('select[id$="' + timedHourId + '"]')[0];

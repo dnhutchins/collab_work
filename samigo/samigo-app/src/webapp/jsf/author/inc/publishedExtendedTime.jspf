@@ -75,6 +75,7 @@
             <h:panelGroup styleClass="form-group row" layout="block">
                 <h:panelGroup rendered="#{not publishedSettings.editingExtendedTime}">
                     <h:commandButton value="#{assessmentSettingsMessages.extendedTimeAdd}" id="extendedTimeAdd" action="#{publishedSettings.addExtendedTime}" />
+                    <h:commandButton value="#{assessmentSettingsMessages.extendedTimeClear}" id="extendedTimeClear" type="button" onclick="clearExtendedTime();" />
                 </h:panelGroup>
                 <h:panelGroup rendered="#{publishedSettings.editingExtendedTime}">
                     <h:commandButton value="#{assessmentSettingsMessages.extendedTimeEdit}" action="#{publishedSettings.saveEditedExtendedTime}" />
