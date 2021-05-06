@@ -617,21 +617,27 @@ function showExtendedTimeOptions() {
     // Grab the settings from assessments for exceptions, this is so we can grab
     // any assessment settings that were updated/changed but not saved yet.
     var assessmentStartDate = $('input[id$="startDate"]');
+    var assessmentStartDateHidden = $('input[id="startDateISO8601"]');
     var assessmentEndDate = $('input[id$="endDate"]');
+    var assessmentEndDateHidden = $('input[id="endDateISO8601"]');
     var assessmentTimedAssessment = $('input[id$="selTimeAssess"]');
     var assessmentTimedMinutes = $('select[id$="timedMinutes"]');
     var assessmentTimedHours = $('select[id$="timedHours"]');
     var assessmentLateHandlingNo = $('input[id$="lateHandling:0"]');
     var assessmentLateHandlingYes = $('input[id$="lateHandling:1"]');
     var assessmentRetractDate = $('input[id$="retractDate"]');
+    var assessmentRetractDateHidden = $('input[id="retractDateISO8601"]');
     $('input[id$="newEntry-start_date"]').val(assessmentStartDate.val());
+    $('input[id="newEntry-start_date-iso8601"]').val(assessmentStartDateHidden.val());
     $('input[id$="newEntry-due_date"]').val(assessmentEndDate.val());
+    $('input[id="newEntry-due_date-iso8601"]').val(assessmentEndDateHidden.val());
     $('input[id$="selTimeAssessException"]').prop('checked', assessmentTimedAssessment.prop('checked'));
     $('select[id$="newEntry-mins"]').val(assessmentTimedMinutes.val());
     $('select[id$="newEntry-hours"]').val(assessmentTimedHours.val());
     $('input[id$="newEntry-late_handling:0"]').prop('checked', assessmentLateHandlingNo.prop('checked'));
     $('input[id$="newEntry-late_handling:1"]').prop('checked', assessmentLateHandlingYes.prop('checked'));
     $('input[id$="newEntry-retract_date"]').val(assessmentRetractDate.val());
+    $('input[id="newEntry-retract_date-iso8601"]').val(assessmentRetractDateHidden.val());
     checkUncheckTimeBox('selTimeAssessException', 'newEntry-hours', 'newEntry-mins');
     checkLastHandling('newEntry-late_handling', 'newEntry-retract_date');
   }
