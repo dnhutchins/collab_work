@@ -38,12 +38,13 @@ public class ExtendedTime implements Serializable {
 
   private static final long serialVersionUID = 1L;
 
+  @ToString.Exclude
   private final ResourceBundle rb =
       ResourceBundle.getBundle("org.sakaiproject.tool.assessment.bundle.Messages");
 
   private Long id;
-  private AssessmentBaseIfc assessment;
-  private PublishedAssessmentIfc pubAssessment;
+  @ToString.Exclude private AssessmentBaseIfc assessment;
+  @ToString.Exclude private PublishedAssessmentIfc pubAssessment;
   private String user;
   private String group;
   private Date startDate;
@@ -78,6 +79,7 @@ public class ExtendedTime implements Serializable {
         source.timeMinutes);
   }
 
+  @ToString.Include
   public Long getAssessmentId() {
     if (assessment == null) {
       return null;
@@ -85,6 +87,7 @@ public class ExtendedTime implements Serializable {
     return assessment.getAssessmentBaseId();
   }
 
+  @ToString.Include
   public Long getPubAssessmentId() {
     if (pubAssessment == null) {
       return null;

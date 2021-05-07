@@ -111,27 +111,9 @@ public class ExtendedTimeQueries extends HibernateDaoSupport implements Extended
   /** {@inheritDoc} */
   public boolean updateEntry(ExtendedTime e) {
     if (e.getId() == null) {
-      log.info(
-          "Creating ExtendedTime: assessmentId: '"
-              + e.getAssessmentId()
-              + "' pubId: '"
-              + e.getPubAssessmentId()
-              + "' user: '"
-              + e.getUser()
-              + "' group: "
-              + e.getGroup());
+      log.info("Creating ExtendedTime: {}", e.toString());
     } else {
-      log.info(
-          "Updating ExtendedTime: id: '"
-              + e.getId()
-              + "' assessmentId: '"
-              + +e.getAssessmentId()
-              + "' pubId: '"
-              + e.getPubAssessmentId()
-              + "' user: '"
-              + e.getUser()
-              + "' group: "
-              + e.getGroup());
+      log.info("Updating ExtendedTime: {}", e.toString());
     }
     try {
       getHibernateTemplate().saveOrUpdate(e);
@@ -149,17 +131,7 @@ public class ExtendedTimeQueries extends HibernateDaoSupport implements Extended
 
   /** {@inheritDoc} */
   public boolean deleteEntry(final ExtendedTime e) {
-    log.info(
-        "Deleting ExtendedTime: id: '"
-            + e.getId()
-            + "' assessmentId: '"
-            + +e.getAssessmentId()
-            + "' pubId: '"
-            + e.getPubAssessmentId()
-            + "' user: '"
-            + e.getUser()
-            + "' group: "
-            + e.getGroup());
+    log.info("Deleting ExtendedTime: {}", e.toString());
 
     try {
       getHibernateTemplate().delete(getHibernateTemplate().merge(e));
