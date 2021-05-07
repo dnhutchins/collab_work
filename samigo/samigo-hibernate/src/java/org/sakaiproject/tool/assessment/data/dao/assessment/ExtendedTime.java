@@ -56,11 +56,11 @@ public class ExtendedTime implements Serializable {
   private Integer timeMinutes;
 
   public ExtendedTime(AssessmentBaseIfc ass) {
-    this.assessment = ass;
-  }
-
-  public ExtendedTime(PublishedAssessmentIfc pub) {
-    this.pubAssessment = pub;
+    if (ass instanceof PublishedAssessmentIfc) {
+      this.pubAssessment = (PublishedAssessmentIfc) ass;
+    } else {
+      this.assessment = ass;
+    }
   }
 
   public ExtendedTime(ExtendedTime source) {
