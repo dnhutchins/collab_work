@@ -1,0 +1,3 @@
+-- COL-7823 add column to track lateHandling for exceptions
+ALTER TABLE SAM_EXTENDEDTIME_T ADD COLUMN LATEHANDLING varchar(255) DEFAULT NULL;
+-- END COL-7823
