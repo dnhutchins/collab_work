@@ -748,7 +748,7 @@ function checkLastHandling(lateHandlingId, retractDateId) {
   } else {
     var retractDate = $('input[id*="' + retractDateId + '"]');
     $(retractDate).show();
-    $(retractDate).prop("disabled", false);
+    $(retractDate).removeProp('disabled');
     // The calendar button gets created dynamically so we use .next() to show it
     $(retractDate).next().show();
   }
