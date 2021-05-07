@@ -40,6 +40,7 @@ import org.sakaiproject.tool.assessment.api.SamigoApiFactory;
 import org.sakaiproject.tool.assessment.data.dao.assessment.AssessmentAccessControl;
 import org.sakaiproject.tool.assessment.data.dao.assessment.AssessmentFeedback;
 import org.sakaiproject.tool.assessment.data.dao.assessment.EvaluationModel;
+import org.sakaiproject.tool.assessment.data.dao.assessment.ExtendedTime;
 import org.sakaiproject.tool.assessment.data.dao.assessment.PublishedAccessControl;
 import org.sakaiproject.tool.assessment.data.dao.assessment.PublishedAssessmentData;
 import org.sakaiproject.tool.assessment.data.dao.assessment.PublishedEvaluationModel;
@@ -594,6 +595,15 @@ public class SavePublishedSettingsListener implements ActionListener {
             }
           }
         }
+      }
+    }
+
+    ExtendedTime entry = assessmentSettings.getExtendedTime();
+    if (!StringUtils.isEmpty(entry.getUser()) || !StringUtils.isEmpty(entry.getGroup())) {
+      if (!assessmentSettings.addExtendedTime()) {
+        // addExtendedTime() calls ExtendedTimeValidator().validateEntry() which adds the
+        // appropriate error messages to the FacesContext, meaning we don't have to do that here.
+        error = true;
       }
     }
 

@@ -36,6 +36,7 @@ import org.sakaiproject.component.cover.ServerConfigurationService;
 import org.sakaiproject.service.gradebook.shared.GradebookExternalAssessmentService;
 import org.sakaiproject.spring.SpringBeanLocator;
 import org.sakaiproject.tool.assessment.data.dao.assessment.AssessmentAccessControl;
+import org.sakaiproject.tool.assessment.data.dao.assessment.ExtendedTime;
 import org.sakaiproject.tool.assessment.data.ifc.assessment.AssessmentAccessControlIfc;
 import org.sakaiproject.tool.assessment.data.ifc.assessment.EvaluationModelIfc;
 import org.sakaiproject.tool.assessment.facade.AgentFacade;
@@ -514,6 +515,15 @@ public class ConfirmPublishAssessmentListener implements ActionListener {
       assessmentSettings.setPassword(
           formattedText.convertFormattedTextToPlaintext(
               StringUtils.trim(assessmentSettings.getPassword())));
+    }
+
+    ExtendedTime entry = assessmentSettings.getExtendedTime();
+    if (!StringUtils.isEmpty(entry.getUser()) || !StringUtils.isEmpty(entry.getGroup())) {
+      if (!assessmentSettings.addExtendedTime()) {
+        // addExtendedTime() calls ExtendedTimeValidator().validateEntry() which adds the
+        // appropriate error messages to the FacesContext, meaning we don't have to do that here.
+        error = true;
+      }
     }
 
     if (error) {
