@@ -150,12 +150,6 @@ public class SavePublishedSettingsListener implements ActionListener {
       return;
     }
 
-    ExtendedTimeFacade extendedTimeFacade =
-        PersistenceService.getInstance().getExtendedTimeFacade();
-    extendedTimeFacade.saveEntriesPub(
-        assessmentService.getBasicInfoOfPublishedAssessment(assessmentId.toString()),
-        assessmentSettings.getExtendedTimes());
-
     assessment.setLastModifiedBy(AgentFacade.getAgentString());
     assessment.setLastModifiedDate(new Date());
     assessmentService.saveAssessment(assessment);
