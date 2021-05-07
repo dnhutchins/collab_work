@@ -329,7 +329,11 @@
   line-height: inherit;
   margin-right: 4px;
 }
-#gradeTableWrapper th .gb-flag-equal-weight:before,
+#gradeTableWrapper th .gb-flag-equal-weight:before {
+  color: #000;
+  font-size: 1.25em;
+}
+
 #gradeTableWrapper th .gb-flag-extra-credit:before {
   color: #999;
 }
