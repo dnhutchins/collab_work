@@ -142,6 +142,14 @@ public class DeliveryActionListener implements ActionListener {
       String id = getPublishedAssessmentId(delivery);
       String agent = getAgentString();
 
+      log.info(
+          "User '{}' attempting to take assessment '{}' with time limit '{}', due date '{}' and retract date '{}'",
+          agent,
+          id,
+          delivery.getTimeLimitString(),
+          delivery.getDueDate(),
+          delivery.getRetractDate());
+
       // 2. get assessment from deliveryBean if id matches. otherwise, this is the 1st time
       // that DeliveryActionListener is called, so pull it from DB
       PublishedAssessmentFacade publishedAssessment = getPublishedAssessment(delivery, id);

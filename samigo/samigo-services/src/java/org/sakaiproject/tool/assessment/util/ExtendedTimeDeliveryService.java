@@ -97,10 +97,15 @@ public class ExtendedTimeDeliveryService {
       ExtendedTime useMe;
       if (extendedTime != null) {
         useMe = extendedTime;
-        log.info("User '{}' extended time settings found for user", agentId);
+        log.info(
+            "User '{}' extended time settings found for user for assessment '{}'", agentId, pubId);
       } else {
         useMe = groupExtendedTime;
-        log.info("Group '{}' extended time settings found for user '{}'", group, agentId);
+        log.info(
+            "Group '{}' extended time settings found for user '{}' for assessment '{}'",
+            group,
+            agentId,
+            pubId);
       }
 
       this.timeLimit = useMe.getTimeLimit();
