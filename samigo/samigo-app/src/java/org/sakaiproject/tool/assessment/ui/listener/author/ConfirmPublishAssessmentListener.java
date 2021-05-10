@@ -64,7 +64,8 @@ import org.sakaiproject.util.api.FormattedText;
  * @version $Id$
  */
 @Slf4j
-public class ConfirmPublishAssessmentListener implements ActionListener {
+public class ConfirmPublishAssessmentListener extends AbstractSaveAssessmentSettingsListener
+    implements ActionListener {
 
   // private static ContextUtil cu;
   private static final GradebookServiceHelper gbsHelper =
@@ -259,16 +260,8 @@ public class ConfirmPublishAssessmentListener implements ActionListener {
     final boolean autoSubmitEnabled =
         ServerConfigurationService.getBoolean("samigo.autoSubmit.enabled", true);
 
-    if (!assessmentSettings.getIsFeedbackAfterLatest()) {
-      String dateError =
-          ContextUtil.getLocalizedString(
-              "org.sakaiproject.tool.assessment.bundle.GeneralMessages",
-              "invalid_feedback_too_soon");
-      context.addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, dateError, null));
-      error = true;
-    }
     // if auto-submit is enabled, make sure late submission date is set
-    else if (assessmentSettings.getAutoSubmit() && retractDate == null) {
+    if (assessmentSettings.getAutoSubmit() && retractDate == null) {
       if (autoSubmitEnabled) {
         String dateError4 =
             ContextUtil.getLocalizedString(
@@ -378,39 +371,7 @@ public class ConfirmPublishAssessmentListener implements ActionListener {
         }
       }
 
-      // check feedback - if at specific time then time should be defined.
       if (assessmentSettings.getFeedbackDelivery().equals("2")) {
-        if (StringUtils.isBlank(assessmentSettings.getFeedbackDateString())) {
-          error = true;
-          String date_err =
-              ContextUtil.getLocalizedString(
-                  "org.sakaiproject.tool.assessment.bundle.AssessmentSettingsMessages",
-                  "date_error");
-          context.addMessage(null, new FacesMessage(date_err));
-        } else {
-          // TODO this logic should be refactored
-          if (StringUtils.isNotBlank(assessmentSettings.getFeedbackEndDateString())
-              && assessmentSettings
-                  .getFeedbackDate()
-                  .after(assessmentSettings.getFeedbackEndDate())) {
-            String feedbackDateErr =
-                ContextUtil.getLocalizedString(
-                    "org.sakaiproject.tool.assessment.bundle.GeneralMessages",
-                    "invalid_feedback_ranges");
-            context.addMessage(null, new FacesMessage(feedbackDateErr));
-            error = true;
-          }
-        }
-
-        if (!assessmentSettings.isValidFeedbackDate()) {
-          String feedbackDateErr =
-              ContextUtil.getLocalizedString(
-                  "org.sakaiproject.tool.assessment.bundle.GeneralMessages",
-                  "invalid_feedback_date");
-          context.addMessage(null, new FacesMessage(feedbackDateErr));
-          error = true;
-        }
-
         boolean scoreThresholdEnabled = assessmentSettings.getFeedbackScoreThresholdEnabled();
         // Check if the value is empty
         boolean scoreThresholdError =
@@ -524,6 +485,10 @@ public class ConfirmPublishAssessmentListener implements ActionListener {
         // appropriate error messages to the FacesContext, meaning we don't have to do that here.
         error = true;
       }
+    }
+
+    if (!validateSettings(context, assessmentSettings)) {
+      error = true;
     }
 
     if (error) {
