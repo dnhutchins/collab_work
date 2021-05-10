@@ -492,6 +492,46 @@
          </property>
     </bean>
 
+    <!-- job to replace all instances of a bridge-tool with an LTI tool -->
+    <bean id="org.sakaiproject.component.app.scheduler.jobs.replacebridge.ReplaceBridgeTool"
+          class="org.sakaiproject.component.app.scheduler.jobs.replacebridge.ReplaceBridgeTool">
+          <property name="sessionManager" ref="org.sakaiproject.tool.api.SessionManager" />
+          <property name="siteService" ref="org.sakaiproject.site.api.SiteService" />
+          <property name="toolManager" ref="org.sakaiproject.tool.api.ToolManager" />
+          <property name="ltiService" ref="org.sakaiproject.lti.api.LTIService" />
+    </bean>
+
+    <bean id="org.sakaiproject.api.app.scheduler.JobBeanWrapper.ReplaceBridgeTool"
+          class="org.sakaiproject.component.app.scheduler.jobs.SpringConfigurableJobBeanWrapper"
+          init-method="init">
+        <property name="beanId" value="org.sakaiproject.component.app.scheduler.jobs.replacebridge.ReplaceBridgeTool" />
+        <property name="jobName" value="Replace bridge tool with LTI tool" />
+        <property name="resourceBundleBase" value="org.sakaiproject.component.app.scheduler.jobs.replacebridge.Messages"/>
+        <property name="configurableJobProperties">
+           <set>
+               <bean id="tool.id" class="org.sakaiproject.component.app.scheduler.jobs.SpringConfigurableJobProperty">
+                    <property name="required" value="true"/>
+                    <property name="labelResourceKey" value="tool.id"/>
+                    <property name="descriptionResourceKey" value="tool.id.description"/>
+                    <property name="defaultValue" value=""/>
+               </bean>
+               <bean id="lti.tool.id" class="org.sakaiproject.component.app.scheduler.jobs.SpringConfigurableJobProperty">
+                    <property name="required" value="true"/>
+                    <property name="labelResourceKey" value="lti.tool.id"/>
+                    <property name="descriptionResourceKey" value="lti.tool.id.description"/>
+                    <property name="defaultValue" value=""/>
+               </bean>
+           </set>
+        </property>
+        <property name="configurableJobPropertyValidator">
+           <bean class="org.sakaiproject.component.app.scheduler.jobs.replacebridge.ReplaceBridgeToolConfigValidator"/>
+        </property>
+         <property name="schedulerManager">
+            <ref bean="org.sakaiproject.api.app.scheduler.SchedulerManager" />
+         </property>
+    </bean>
+
+
     <import resource="backfill-tool.xml"/>
     <import resource="cm-components.xml"/>
 </beans>

@@ -84,6 +84,12 @@
             <groupId>org.apache.commons</groupId>
             <artifactId>commons-collections4</artifactId>
         </dependency>
+
+        <dependency>
+            <groupId>org.sakaiproject.basiclti</groupId>
+            <artifactId>basiclti-api</artifactId>
+        </dependency>
+
 <!-- needed by hibernate unit tests -->
         <dependency>
             <groupId>org.hibernate</groupId>
