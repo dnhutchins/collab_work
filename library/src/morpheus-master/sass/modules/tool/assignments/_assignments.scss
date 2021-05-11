@@ -546,7 +546,95 @@
 		@include align-items(flex-end);
 		-webkit-flex-wrap: wrap;
 		flex-wrap: wrap;
-		grader-toggle { margin-left: 20px; }
+		grader-toggle {
+			float: right;
+
+			label {
+				margin: 0 5px;
+			}
+
+			/* COL-7926
+			 *  switch/slider styles borrow heavily from example found at
+			 *  https://www.w3schools.com/howto/howto_css_switch.asp
+			 */
+
+			.switch-outer {
+				border-radius: 0.75em;
+				color: #fff;
+				background: #102050;
+				padding: 0.5em;
+			}
+
+			.switch {
+				position: relative;
+				display: inline-block;
+				width: 84px;
+				height: 34px;
+				border: 2px solid #fff;
+				border-radius: 10px;
+				margin: 0px;
+			}
+
+			.switch input {
+				opacity: 0;
+				width: 0;
+				height: 0;
+			}
+
+			.slider {
+				position: absolute;
+				cursor: pointer;
+				top: 0;
+				left: 0;
+				right: 0;
+				bottom: 0;
+				-webkit-transition: .4s;
+				transition: .4s;
+				border-radius: 10px;
+			}
+
+			.slider::before {
+				position: absolute;
+				content: "";
+				height: 22px;
+				width: 36px;
+				left: 4px;
+				bottom: 4px;
+				background-color: #fff;
+				-webkit-transition: .4s;
+				transition: .4s;
+				border-radius: 5px;
+			}
+
+			.slider::after {
+				content: "Off";
+				color: #000;
+				position: absolute;
+				top: 5px;
+				left: 10px;
+				transition: .4s;
+			}
+
+			input:checked + .slider {
+				background-color: #243975;
+			}
+
+			input:checked + .slider::before {
+				box-shadow: 0 0 1px #102050;
+			}
+
+			input:checked + .slider::before,
+			input:checked + .slider::after {
+				-webkit-transform: translateX(36px);
+				-ms-transform: translateX(36px);
+				transform: translateX(36px);
+			}
+
+			input:checked + .slider::after {
+				content: "On";
+				left: 12px;
+			}
+		}
 	}
 
 	#honor-pledge-agreement {

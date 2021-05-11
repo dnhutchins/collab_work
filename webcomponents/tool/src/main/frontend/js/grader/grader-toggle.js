@@ -40,10 +40,13 @@ export class GraderToggle extends SakaiElement {
   render() {
 
     return html`
-      <label>
-        <input type="checkbox" ?checked=${this.checked} @click=${this.toggleChecked} />
-        ${this.i18n["use_grader"]}
-      </label>
+      <div class="switch-outer">
+        <label for="grader-toggle-checkbox">${this.i18n["use_grader"]}</label>
+        <label class="switch">
+          <input type="checkbox" role="switch" id="grader-toggle-checkbox" name="grader-toggle-checkbox" ?checked=${this.checked} @click=${this.toggleChecked} />
+          <span class="slider"></span>
+        </label>
+      </div>
     `;
   }
 
