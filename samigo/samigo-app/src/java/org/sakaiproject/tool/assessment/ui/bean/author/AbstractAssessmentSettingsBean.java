@@ -614,19 +614,36 @@ public abstract class AbstractAssessmentSettingsBean {
     }
   }
 
+  /**
+   * Get the latest of two dates (nulls aren't considered)
+   *
+   * @param a Date A
+   * @param b Date B
+   * @return the latest date ignoring nulls
+   */
+  private Date getLatestDate(Date a, Date b) {
+    return (a == null) ? b : (b == null ? a : (a.after(b) ? a : b));
+  }
+
+  /**
+   * Get the latest due/retract date between the core assessment and any exceptions
+   *
+   * @return the latest due/retract date between the core assessment and any exceptions
+   */
+  public Date getLatestSubmissionDate() {
+    Date latest = getLatestDate(dueDate, retractDate);
+    for (ExtendedTime entry : getExtendedTimes()) {
+      Date entryLatest = getLatestDate(entry.getDueDate(), entry.getRetractDate());
+      latest = getLatestDate(latest, entryLatest);
+    }
+    return latest;
+  }
+
   public boolean getIsFeedbackAfterLatest() {
     if (!this.feedbackDelivery.equals("2")) return true;
     if (this.feedbackDate == null) return false;
-    if (this.dueDate != null && this.retractDate != null) {
-      if (this.feedbackDate.compareTo(this.retractDate) < 0) {
-        return false;
-      }
-    } else if (this.dueDate != null) {
-      if (this.feedbackDate.compareTo(this.dueDate) < 0) {
-        return false;
-      }
-    }
-    return true;
+    Date latestSubmissionDate = getLatestSubmissionDate();
+    return feedbackDate.equals(latestSubmissionDate) || feedbackDate.after(latestSubmissionDate);
   }
 
   public void resetOriginalDateString() {

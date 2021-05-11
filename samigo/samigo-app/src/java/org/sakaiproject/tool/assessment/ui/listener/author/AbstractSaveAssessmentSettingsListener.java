@@ -1,10 +1,14 @@
 package org.sakaiproject.tool.assessment.ui.listener.author;
 
+import java.text.DateFormat;
+import java.text.MessageFormat;
+import java.text.SimpleDateFormat;
 import javax.faces.application.FacesMessage;
 import javax.faces.context.FacesContext;
 import org.apache.commons.lang3.StringUtils;
 import org.sakaiproject.tool.assessment.ui.bean.author.AbstractAssessmentSettingsBean;
 import org.sakaiproject.tool.assessment.ui.listener.util.ContextUtil;
+import org.sakaiproject.util.ResourceLoader;
 
 public abstract class AbstractSaveAssessmentSettingsListener {
 
@@ -39,6 +43,16 @@ public abstract class AbstractSaveAssessmentSettingsListener {
             ContextUtil.getLocalizedString(
                 "org.sakaiproject.tool.assessment.bundle.GeneralMessages",
                 "invalid_feedback_too_soon");
+        DateFormat displayFormat =
+            new SimpleDateFormat(
+                ContextUtil.getLocalizedString(
+                    "org.sakaiproject.tool.assessment.bundle.GeneralMessages",
+                    "output_data_picker"),
+                new ResourceLoader().getLocale());
+        feedbackDateErr =
+            MessageFormat.format(
+                feedbackDateErr,
+                displayFormat.format(assessmentSettings.getLatestSubmissionDate()));
         context.addMessage(null, new FacesMessage(feedbackDateErr));
         success = false;
       }
