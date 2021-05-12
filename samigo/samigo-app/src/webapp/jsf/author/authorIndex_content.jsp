@@ -91,10 +91,10 @@
 		<h:outputText escape="false" value="</span></a></li>" rendered="#{authorization.adminCoreAssessment}"/>
 
 		<h:outputText escape="false" value="<li><a href=\"#tabs-2\" onclick=\"resizeFrame();\">" rendered="#{authorization.adminPublishedAssessment}"/>
-		<h:outputText escape="false" value="#{authorFrontDoorMessages.assessment_pub}:" rendered="#{authorization.adminPublishedAssessment}"/>
+		<h:outputText escape="false" value="#{authorFrontDoorMessages.assessment_published_copies}:" rendered="#{authorization.adminPublishedAssessment}"/>
 		<h:outputText escape="false" value="<span class=\"samigo-tab-sub\">" rendered="#{authorization.adminPublishedAssessment}"/>
 		<h:outputText value="&#160;" escape="false" />
-		<h:outputText escape="false" value="#{authorFrontDoorMessages.assessment_pub_sub}" rendered="#{authorization.adminPublishedAssessment}"/>
+		<h:outputText escape="false" value="#{authorFrontDoorMessages.assessment_published_copies_sub}" rendered="#{authorization.adminPublishedAssessment}"/>
 		<h:outputText escape="false" value="</span></a></li>" rendered="#{authorization.adminPublishedAssessment}"/>
 	      </ul>
               <div id="tabs-1">
