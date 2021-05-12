@@ -1142,6 +1142,14 @@ public class AssignmentServiceImpl
             .filter(e -> !PROPERTIES_EXCLUDED_FROM_DUPLICATE_ASSIGNMENTS.contains(e.getKey()))
             .forEach(e -> properties.put(e.getKey(), e.getValue()));
 
+        // COL-8225 student reminder email option
+        //   assignments created before this option was available will not have the property defined
+        //   in such cases, set it to true so that the copies default to enabling it
+        //   no need to actually schedule it, as copies are always drafts
+        if (!properties.containsKey(NEW_ASSIGNMENT_REMINDER_EMAIL)) {
+          properties.put(NEW_ASSIGNMENT_REMINDER_EMAIL, "true");
+        }
+
         assignmentRepository.newAssignment(assignment);
         log.debug("Created duplicate assignment {} from {}", assignment.getId(), assignmentId);
 
@@ -4689,6 +4697,11 @@ public class AssignmentServiceImpl
           nProperties.remove(ResourceProperties.NEW_ASSIGNMENT_CHECK_ADD_DUE_DATE);
           nProperties.remove(AssignmentConstants.NEW_ASSIGNMENT_DUE_DATE_SCHEDULED);
           nProperties.remove(ResourceProperties.PROP_ASSIGNMENT_DUEDATE_CALENDAR_EVENT_ID);
+
+          // COL-8225 default the student reminder option to true if copying legacy assignment
+          if (!nProperties.containsKey(NEW_ASSIGNMENT_REMINDER_EMAIL)) {
+            nProperties.put(NEW_ASSIGNMENT_REMINDER_EMAIL, "true");
+          }
 
           if (!nAssignment.getDraft()) {
             Map<String, String> oProperties = oAssignment.getProperties();

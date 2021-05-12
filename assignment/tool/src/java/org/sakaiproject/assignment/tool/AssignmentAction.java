@@ -391,7 +391,6 @@ public class AssignmentAction extends PagedResourceActionII {
   private static final String NEW_ASSIGNMENT_PAST_DUE_DATE = "new_assignment_past_due_date";
   // close date
   private static final String NEW_ASSIGNMENT_ENABLECLOSEDATE = "new_assignment_enableclosedate";
-  private static final String NEW_ASSIGNMENT_REMINDER_EMAIL = "student_reminder_email";
   private static final String NEW_ASSIGNMENT_CLOSEMONTH = "new_assignment_closemonth";
   private static final String NEW_ASSIGNMENT_CLOSEDAY = "new_assignment_closeday";
   private static final String NEW_ASSIGNMENT_CLOSEYEAR = "new_assignment_closeyear";

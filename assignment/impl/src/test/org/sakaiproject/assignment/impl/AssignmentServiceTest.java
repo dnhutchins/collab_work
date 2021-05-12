@@ -712,6 +712,8 @@ public class AssignmentServiceTest extends AbstractTransactionalJUnit4SpringCont
     IntStream.range(0, 10).forEach(i -> properties.put("PROP_NAME_" + i, "PROP_VALUE_" + i));
     AssignmentServiceConstants.PROPERTIES_EXCLUDED_FROM_DUPLICATE_ASSIGNMENTS.forEach(
         p -> properties.put(p, p + "_VALUE"));
+    // COL-8225 set reminder property
+    properties.put(AssignmentConstants.NEW_ASSIGNMENT_REMINDER_EMAIL, "true");
     assignment.setProperties(properties);
 
     when(securityService.unlock(
