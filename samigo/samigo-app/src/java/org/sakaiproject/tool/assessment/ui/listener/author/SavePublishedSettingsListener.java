@@ -971,8 +971,21 @@ public class SavePublishedSettingsListener extends AbstractSaveAssessmentSetting
         long newCategoryId = NumberUtils.toLong(assessmentSettings.getCategorySelected(), -1);
         boolean isCategoryChanged =
             (currentCategoryId > 0 || newCategoryId > 0) && currentCategoryId != newCategoryId;
+
+        Boolean extraCredit = null;
+        Boolean released = null;
         if (isTitleChanged || isScoringTypeChanged || isCategoryChanged) {
           // Because GB use title instead of id, we remove and re-add to GB if title changes.
+          extraCredit =
+              gbsHelper.getExternalAssessmentExtraCredit(
+                  GradebookFacade.getGradebookUId(),
+                  assessment.getPublishedAssessmentId().toString(),
+                  g);
+          released =
+              gbsHelper.getExternalAssessmentReleased(
+                  GradebookFacade.getGradebookUId(),
+                  assessment.getPublishedAssessmentId().toString(),
+                  g);
           try {
             log.debug(
                 "before gbsHelper.removeGradebook(), isTitleChanged={}, isScoringTypeChanged={}, isCategoryChanged={}",
@@ -1013,7 +1026,11 @@ public class SavePublishedSettingsListener extends AbstractSaveAssessmentSetting
             }
 
             gbsHelper.addToGradebook(
-                (PublishedAssessmentData) assessment.getData(), newCategory, g);
+                (PublishedAssessmentData) assessment.getData(),
+                newCategory,
+                g,
+                extraCredit,
+                released);
 
             // any score to copy over? get all the assessmentGradingData and copy over
             GradingService gradingService = new GradingService();

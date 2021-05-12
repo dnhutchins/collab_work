@@ -262,7 +262,8 @@ public class RepublishAssessmentListener implements ActionListener {
         try {
           if (!gbItemExists) {
             log.debug("before gbsHelper.addToGradebook()");
-            gbsHelper.addToGradebook((PublishedAssessmentData) assessment.getData(), null, g);
+            gbsHelper.addToGradebook(
+                (PublishedAssessmentData) assessment.getData(), null, g, null, null);
           }
 
           // any score to copy over? get all the assessmentGradingData and copy over

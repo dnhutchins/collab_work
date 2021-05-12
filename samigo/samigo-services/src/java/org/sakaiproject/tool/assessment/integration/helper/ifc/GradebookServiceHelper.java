@@ -48,7 +48,9 @@ public interface GradebookServiceHelper extends Serializable {
   public boolean addToGradebook(
       PublishedAssessmentData publishedAssessment,
       Long categoryId,
-      GradebookExternalAssessmentService g)
+      GradebookExternalAssessmentService g,
+      Boolean extraCredit,
+      Boolean released)
       throws Exception;
 
   public boolean updateGradebook(
@@ -75,6 +77,12 @@ public interface GradebookServiceHelper extends Serializable {
       throws Exception;
 
   public Long getExternalAssessmentCategoryId(
+      String gradebookUId, String publishedAssessmentId, GradebookExternalAssessmentService g);
+
+  public Boolean getExternalAssessmentExtraCredit(
+      String gradebookUId, String publishedAssessmentId, GradebookExternalAssessmentService g);
+
+  public Boolean getExternalAssessmentReleased(
       String gradebookUId, String publishedAssessmentId, GradebookExternalAssessmentService g);
 
   public String getAppName();

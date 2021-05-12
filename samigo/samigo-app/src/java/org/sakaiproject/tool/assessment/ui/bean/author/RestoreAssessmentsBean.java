@@ -156,7 +156,9 @@ public class RestoreAssessmentsBean implements Serializable {
           gbsHelper.addToGradebook(
               (PublishedAssessmentData) assessment.getData(),
               assessment.getData().getCategoryId(),
-              g);
+              g,
+              null,
+              null);
         }
       }
     } catch (Exception e1) {

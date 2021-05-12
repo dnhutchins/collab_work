@@ -169,7 +169,9 @@ public class GradebookServiceHelperImpl implements GradebookServiceHelper {
   public boolean addToGradebook(
       PublishedAssessmentData publishedAssessment,
       Long categoryId,
-      GradebookExternalAssessmentService g)
+      GradebookExternalAssessmentService g,
+      Boolean extraCredit,
+      Boolean released)
       throws Exception {
     boolean added = false;
     String gradebookUId = GradebookFacade.getGradebookUId();
@@ -190,7 +192,9 @@ public class GradebookServiceHelperImpl implements GradebookServiceHelper {
             getAppName(), // Use the app name from sakai
             null,
             false,
-            categoryId);
+            categoryId,
+            extraCredit,
+            released);
         added = true;
       }
     }
@@ -317,6 +321,38 @@ public class GradebookServiceHelperImpl implements GradebookServiceHelper {
       } catch (AssessmentNotFoundException e) {
         log.info(
             "No category defined for publishedAssessmentId={} in gradebookUid={}",
+            publishedAssessmentId,
+            gradebookUId);
+      }
+    }
+    return null;
+  }
+
+  @Override
+  public Boolean getExternalAssessmentExtraCredit(
+      String gradebookUId, String publishedAssessmentId, GradebookExternalAssessmentService g) {
+    if (g.isGradebookDefined(gradebookUId)) {
+      try {
+        return g.getExternalAssessmentExtraCredit(gradebookUId, publishedAssessmentId);
+      } catch (AssessmentNotFoundException e) {
+        log.info(
+            "No external assessment defined for publishedAssessmentId={} in gradebookUid={}",
+            publishedAssessmentId,
+            gradebookUId);
+      }
+    }
+    return null;
+  }
+
+  @Override
+  public Boolean getExternalAssessmentReleased(
+      String gradebookUId, String publishedAssessmentId, GradebookExternalAssessmentService g) {
+    if (g.isGradebookDefined(gradebookUId)) {
+      try {
+        return g.getExternalAssessmentReleased(gradebookUId, publishedAssessmentId);
+      } catch (AssessmentNotFoundException e) {
+        log.info(
+            "No external assessment defined for publishedAssessmentId={} in gradebookUid={}",
             publishedAssessmentId,
             gradebookUId);
       }

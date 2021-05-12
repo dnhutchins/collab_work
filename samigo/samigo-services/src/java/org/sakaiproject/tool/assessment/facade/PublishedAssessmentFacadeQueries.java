@@ -850,7 +850,8 @@ public class PublishedAssessmentFacadeQueries extends HibernateDaoSupport
           && toGradebook != null
           && toGradebook.equals(EvaluationModelIfc.TO_DEFAULT_GRADEBOOK.toString())) {
         try {
-          gbsHelper.addToGradebook(publishedAssessment, publishedAssessment.getCategoryId(), g);
+          gbsHelper.addToGradebook(
+              publishedAssessment, publishedAssessment.getCategoryId(), g, null, null);
         } catch (Exception e) {
           log.error("Removing published assessment: " + e);
           delete(publishedAssessment);

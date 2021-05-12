@@ -846,7 +846,7 @@ public class GradebookExternalAssessmentServiceImpl extends BaseHibernateManager
   }
 
   @Override
-  public synchronized void addExternalAssessment(
+  public void addExternalAssessment(
       final String gradebookUid,
       final String externalId,
       final String externalUrl,
@@ -857,6 +857,37 @@ public class GradebookExternalAssessmentServiceImpl extends BaseHibernateManager
       String externalData,
       final Boolean ungraded,
       final Long categoryId)
+      throws GradebookNotFoundException, ConflictingAssignmentNameException,
+          ConflictingExternalIdException, AssignmentHasIllegalPointsException {
+    addExternalAssessment(
+        gradebookUid,
+        externalId,
+        externalUrl,
+        title,
+        points,
+        dueDate,
+        externalServiceDescription,
+        externalData,
+        ungraded,
+        categoryId,
+        null,
+        null);
+  }
+
+  @Override
+  public synchronized void addExternalAssessment(
+      final String gradebookUid,
+      final String externalId,
+      final String externalUrl,
+      final String title,
+      final Double points,
+      final Date dueDate,
+      final String externalServiceDescription,
+      String externalData,
+      final Boolean ungraded,
+      final Long categoryId,
+      final Boolean extraCredit,
+      final Boolean released)
       throws GradebookNotFoundException, ConflictingAssignmentNameException,
           ConflictingExternalIdException, AssignmentHasIllegalPointsException {
     // Ensure that the required strings are not empty
@@ -947,8 +978,15 @@ public class GradebookExternalAssessmentServiceImpl extends BaseHibernateManager
               if (persistedCategory != null) {
                 asn.setCategory(persistedCategory);
               }
-              // set released to be true to support selective release
-              asn.setReleased(true);
+              if (extraCredit != null) {
+                asn.setExtraCredit(extraCredit);
+              }
+              if (released != null) {
+                asn.setReleased(released);
+              } else {
+                // set released to be true to support selective release
+                asn.setReleased(true);
+              }
               if (ungraded != null) {
                 asn.setUngraded(ungraded);
               } else {
@@ -1239,6 +1277,27 @@ public class GradebookExternalAssessmentServiceImpl extends BaseHibernateManager
       categoryId = assignment.getCategory().getId();
     }
     return categoryId;
+  }
+
+  @Override
+  public Boolean getExternalAssessmentExtraCredit(
+      final String gradebookUId, final String externalId) {
+    final GradebookAssignment assignment = getExternalAssignment(gradebookUId, externalId);
+    if (assignment == null) {
+      throw new AssessmentNotFoundException(
+          "There is no assessment id=" + externalId + " in gradebook uid=" + gradebookUId);
+    }
+    return assignment.getIsExtraCredit();
+  }
+
+  @Override
+  public Boolean getExternalAssessmentReleased(final String gradebookUId, final String externalId) {
+    final GradebookAssignment assignment = getExternalAssignment(gradebookUId, externalId);
+    if (assignment == null) {
+      throw new AssessmentNotFoundException(
+          "There is no assessment id=" + externalId + " in gradebook uid=" + gradebookUId);
+    }
+    return assignment.isReleased();
   }
 
   /**

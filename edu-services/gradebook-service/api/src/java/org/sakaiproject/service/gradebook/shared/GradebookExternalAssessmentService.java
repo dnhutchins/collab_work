@@ -121,6 +121,45 @@ public interface GradebookExternalAssessmentService {
           InvalidCategoryException;
 
   /**
+   * This method is identical to {@link #addExternalAssessment(String, String, String, String,
+   * Double, Date, String, String, Boolean)} but allows you to also specify the associated Category
+   * for this assignment. If the gradebook is set up for categories and categoryId is null,
+   * assignment category will be unassigned
+   *
+   * @param gradebookUid
+   * @param externalId
+   * @param externalUrl
+   * @param title
+   * @param points
+   * @param dueDate
+   * @param externalServiceDescription
+   * @param externalData if there is some data that the external service wishes to store.
+   * @param ungraded
+   * @param categoryId
+   * @throws GradebookNotFoundException
+   * @throws ConflictingAssignmentNameException
+   * @throws ConflictingExternalIdException
+   * @throws AssignmentHasIllegalPointsException
+   * @throws InvalidCategoryException
+   */
+  public void addExternalAssessment(
+      String gradebookUid,
+      String externalId,
+      String externalUrl,
+      String title,
+      Double points,
+      Date dueDate,
+      String externalServiceDescription,
+      String externalData,
+      Boolean ungraded,
+      Long categoryId,
+      Boolean extraCredit,
+      Boolean released)
+      throws GradebookNotFoundException, ConflictingAssignmentNameException,
+          ConflictingExternalIdException, AssignmentHasIllegalPointsException,
+          InvalidCategoryException;
+
+  /**
    * @deprecated Replaced by {@link updateExternalAssessment(String, String, String, String, Double,
    *     Date, Boolean)}
    */
@@ -341,6 +380,24 @@ public interface GradebookExternalAssessmentService {
    * @return
    */
   public Long getExternalAssessmentCategoryId(String gradebookUId, String externalId);
+
+  /**
+   * Get the extra credit setting of a gradebook with the externalId given
+   *
+   * @param gradebookUId
+   * @param externalId
+   * @return
+   */
+  public Boolean getExternalAssessmentExtraCredit(String gradebookUId, String externalId);
+
+  /**
+   * Get the released setting of a gradebook with the externalId given
+   *
+   * @param gradebookUId
+   * @param externalId
+   * @return
+   */
+  public Boolean getExternalAssessmentReleased(String gradebookUId, String externalId);
 
   /**
    * Checks to see whether a gradebook has the categories option enabled.
