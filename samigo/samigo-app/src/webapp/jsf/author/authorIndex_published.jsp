@@ -251,7 +251,7 @@ $(document).ready(function () {
     <f:facet name="header">
       <h:panelGroup>
         <f:verbatim><a href="#" onclick="return false;"></f:verbatim>
-        <h:outputText value="#{authorFrontDoorMessages.select_action}"/>
+        <h:outputText value="#{authorFrontDoorMessages.actions_title}"/>
         <f:verbatim></a></f:verbatim>
       </h:panelGroup>
     </f:facet>
