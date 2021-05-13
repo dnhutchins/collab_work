@@ -34,6 +34,7 @@ import org.sakaiproject.tool.assessment.services.PersistenceService;
 import org.sakaiproject.tool.assessment.ui.listener.util.ContextUtil;
 import org.sakaiproject.tool.assessment.ui.listener.util.TimeUtil;
 import org.sakaiproject.tool.assessment.util.ExtendedTimeValidator;
+import org.sakaiproject.user.api.User;
 import org.sakaiproject.user.api.UserNotDefinedException;
 import org.sakaiproject.user.cover.UserDirectoryService;
 import org.sakaiproject.util.ResourceLoader;
@@ -662,15 +663,21 @@ public abstract class AbstractAssessmentSettingsBean {
     return name;
   }
 
-  public String getUserSortName(String userId) {
-    String name = "";
+  public String getExtendedEntryUserDisplayString(String userId) {
+    StringBuilder sb = new StringBuilder();
     if (!StringUtils.isEmpty(userId)) {
       try {
-        name = UserDirectoryService.getUser(userId).getSortName();
+        User user = UserDirectoryService.getUser(userId);
+        sb.append(user.getSortName());
+        if (!StringUtils.isEmpty(user.getEid())) {
+          sb.append(" (").append(user.getEid()).append(")");
+        } else {
+          sb.append(" (").append(userId).append(")");
+        }
       } catch (UserNotDefinedException e) {
         log.debug("Could not find user '{}' from assessment settings", userId);
       }
     }
-    return name;
+    return sb.toString();
   }
 }
