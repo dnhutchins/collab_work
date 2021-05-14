@@ -491,7 +491,7 @@ body {
         border: 4px dashed #DBDCDE !important;
         background: none !important;
         font-size: 16px;
-        min-height: 300px;
+        min-height: 150px;
         padding: 0;
         position: relative;
   
@@ -512,10 +512,13 @@ body {
             width: 200px;
             margin-left: -100px;
             left: 50%;
-            border: 1px solid #2F7FAB;
-            background-color: #2F7FAB;
-            color: #FFF;
-            padding: 4px 8px;
+	    height: 34px;
+            padding-top: 5px;
+	    @include uva_primary_button();
+            //border: 1px solid #2F7FAB;
+            //background-color: #2F7FAB;
+            //color: #FFF;
+            //padding: 4px 8px;
           }
           &:hover:before {
             background-color: #FFF;
@@ -1557,9 +1560,31 @@ body {
 			vertical-align: top;
 		}
 	}
+        form#detailsForm {
+		input[type="text"] {
+			height: 35px;
+			@include uva_base_textarea_no_unset();
+		}
+		input[type="text"].hasDatepicker {
+			border-top-right-radius: 0px !important;
+			border-bottom-right-radius: 0px !important;
+		}
+		button.ui-datepicker-trigger {
+			border-top-left-radius: 0px !important;
+			border-bottom-left-radius: 0px !important;
+			left: -1px;
+			display: inline-block;
+			position: relative;
+			height: 35px;
+			vertical-align: top;
+		}
+	}
 	input[type="search"] {
 		@include uva_base_textarea();
 		margin-left: 5px;
+	}
+	button.resources-dropdown {
+		@include uva_tertiary_button();
 	}
 
 }

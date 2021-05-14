@@ -12,6 +12,10 @@
 
 @mixin uva_base_textarea() {
 	all: unset;
+	@include uva_base_textarea_no_unset();
+}
+
+@mixin uva_base_textarea_no_unset() {
 	border: 1px solid #cccccc;
 	border-radius: 10px;
 	min-height: 33px;
