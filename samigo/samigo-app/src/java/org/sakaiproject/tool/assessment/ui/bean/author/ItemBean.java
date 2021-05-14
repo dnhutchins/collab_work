@@ -66,7 +66,11 @@ public class ItemBean implements Serializable {
   private String itemScoreDisplayFlag = "true";
   private Double itemMinScore;
   private double itemDiscount = 0.0d;
-  private String partialCreditFlag = "Default";
+
+  private String partialCreditFlag = PARTIAL_CREDIT_DEFAULT;
+  private static final String PARTIAL_CREDIT_DEFAULT = "Default";
+  private static final String PARTIAL_CREDIT_TRUE = "true";
+  private static final String PARTIAL_CREDIT_FALSE = "false";
   private String[] answers;
   private String[] answerLabels; //  such as A, B, C
   private String[]
@@ -1480,12 +1484,16 @@ public class ItemBean implements Serializable {
     String switchEvent = (String) event.getNewValue();
 
     if (Boolean.parseBoolean(switchEvent)) {
-      setPartialCreditFlag("true");
+      // Partial credit
+      setPartialCreditFlag(PARTIAL_CREDIT_TRUE);
       this.resetPartialCreditValues();
+      this.itemMinScore = null;
     } else if ("False".equalsIgnoreCase(switchEvent)) {
-      setPartialCreditFlag("false");
+      // Negative marking
+      setPartialCreditFlag(PARTIAL_CREDIT_FALSE);
+      this.itemMinScore = null;
     } else {
-      setPartialCreditFlag("Default");
+      setPartialCreditFlag(PARTIAL_CREDIT_DEFAULT);
     }
   }
 
@@ -1591,7 +1599,7 @@ public class ItemBean implements Serializable {
   }
 
   public String resetToDefaultGradingLogic() {
-    partialCreditFlag = "Default";
+    partialCreditFlag = PARTIAL_CREDIT_DEFAULT;
     // information about about the correct answer is not available here so
     // checking whether the answer is correct simply leads to NPE.
     for (AnswerBean answerBean : getMultipleChoiceAnswers()) {
@@ -1941,7 +1949,9 @@ public class ItemBean implements Serializable {
   }
 
   public void setItemMinScore(Double itemMinScore) {
-    this.itemMinScore = itemMinScore;
+    if (PARTIAL_CREDIT_DEFAULT.equals(this.partialCreditFlag)) {
+      this.itemMinScore = itemMinScore;
+    }
   }
 
   public String getItemScoreDisplayFlag() {
