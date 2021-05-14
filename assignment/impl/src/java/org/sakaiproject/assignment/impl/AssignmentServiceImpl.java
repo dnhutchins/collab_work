@@ -4781,6 +4781,12 @@ public class AssignmentServiceImpl
               nProperties.put(
                   ResourceProperties.NEW_ASSIGNMENT_CHECK_AUTO_ANNOUNCE, Boolean.TRUE.toString());
             }
+
+            // COL-8273 schedule the reminder where appropriate for published copies
+            if (BooleanUtils.toBoolean(nProperties.get(NEW_ASSIGNMENT_REMINDER_EMAIL))
+                && Instant.now().isBefore(nAssignment.getDueDate())) {
+              assignmentDueReminderService.scheduleDueDateReminder(nAssignment.getId());
+            }
           }
 
           // gradebook-integration link
