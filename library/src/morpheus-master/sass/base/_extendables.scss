@@ -77,14 +77,14 @@
 	color: $color;
 	
 	// display an icon indicating banner type on the left of the text
-	&:before {
-		content: '';
-		@extend .fa;
-		@extend .fa-fw;		// fixed width icons
-		@extend #{$icon};	// icon passed in through mixin's parameter
-		margin-right: $standard-space;	// space between icon and message text
-		color: $bordercolor;
-	}
+	//&:before {
+	//	content: '';
+	//	@extend .fa;
+	//	@extend .fa-fw;		// fixed width icons
+	//	@extend #{$icon};	// icon passed in through mixin's parameter
+	//	margin-right: $standard-space;	// space between icon and message text
+	//	color: $bordercolor;
+	//}
 	
 	// display a closing X on the right of the banner to indicate that the banner is dismissible
 	.dismiss {
