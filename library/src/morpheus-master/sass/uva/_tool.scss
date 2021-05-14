@@ -1146,8 +1146,7 @@ body {
       }
 
       #expandLink, #collapseLink {
-        display: inline !important;
-        margin-left: 8px;
+        display: inline;
       }
     }
   }
@@ -1585,6 +1584,10 @@ body {
 	}
 	button.resources-dropdown {
 		@include uva_tertiary_button();
+	}
+	input#redirectForm\:urlValue,
+        input[type="text"][id^="syllabusEdit"] {
+		@include uva_base_textarea();
 	}
 
 }

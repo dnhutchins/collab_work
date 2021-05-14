@@ -687,7 +687,7 @@ order to display them in the same cell they need to be wrapped in a h:panelGroup
 }
 
 .jsfFormTable td{
-	padding: .3em 0;
+	padding: .3em;
 	vertical-align: top;
 }
 
