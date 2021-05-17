@@ -287,28 +287,11 @@ $( document ).ready( function() {
     });
 
     $( function() {
-        // negValue should be 0 and minValue should be empty if using partial credit
-        var pcValue = $( "input[name='itemForm\\:partialCredit_NegativeMarking']:checked", "#itemForm" ).val();
-        if (pcValue == "true") {
-            var negField = $( "#itemForm\\:answerdsc" );
-            if (negField) {
-                var negValue = parseFloat(negField.val());
-                if (negValue > 0) {
-                    validationWarningSetDefault(negField, "0");
-                }
-            }
-
-            var minField = $( "#itemForm\\:minPoints\\:answerminptr" );
-            if (minField) {
-                var minValue = parseFloat(minField.val());
-                  //validationWarningSetDefault(minField, "");
-                  minField.val("");
-                  minField.parent().append("<div><small>* Option not available with Partial Credit.</small></div>");
-                  minField.prop("disabled", true);
-                  minField.css({"background-color": "#eee"});
-            }
-        }
-
+      if (document.querySelector("input[name='itemForm:partialCredit_NegativeMarking']:checked")) {
+        // This is the partial credit option
+        let minField = document.getElementById("itemForm:minPoints:answerminptr");
+        minField.value = "";
+      }
     });
 
     // Fix the input value and display for the correct answer in Multiple Choice when entering with partial credit enabled.
