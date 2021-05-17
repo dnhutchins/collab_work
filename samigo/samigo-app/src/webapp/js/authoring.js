@@ -222,6 +222,10 @@ function initCalcQuestion() {
 
 $( document ).ready( function() {
 
+    // Add aria-described by manually as our current JSF version doesn't support this
+    // nicely (should look into incorporating passthrough attributes at some point).
+    $( "#itemForm\\:minPoints\\:answerminptr").attr("aria-describedby", "answerminptr_info");
+
     // validation for points
     $( "#itemForm\\:answerptr" ).change( function() {
         var pointValue = parseFloat( $( this ).val() );

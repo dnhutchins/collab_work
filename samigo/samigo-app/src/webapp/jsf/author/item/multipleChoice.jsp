@@ -103,23 +103,24 @@
 
   <f:subview id="minPoints" rendered="#{itemauthor.allowMinScore}">
     <div class="form-group row">
-        <h:outputLabel for="answerminptr" value="#{authorMessages.answer_min_point_value}" styleClass="col-md-2" />
+        <div class="col-md-2">
+            <h:outputLabel id="answerminptr_label" for="answerminptr" value="#{authorMessages.answer_min_point_value}"/>
+            <small id="answerminptr_info">
+                <h:outputText value="#{authorMessages.answer_min_point_info}"/>
+            </small>
+        </div>
         <div class="col-md-2">
             <h:inputText
                 id="answerminptr"
                 value="#{itemauthor.currentItem.itemMinScore}"
                 size="6"
-                onchange="toggleNegativePointVal(this.value);"
                 styleClass=" form-control ConvertPoint"
                 disabled="#{itemauthor.currentItem.renderMinPointsWarning}">
               <f:validateDoubleRange />
             </h:inputText>
             <small>
-              <h:outputText value="#{authorMessages.answer_min_point_info}" rendered="#{!itemauthor.currentItem.renderMinPointsWarning}" />
-            </small>
-            <small>
-                <div><h:outputText
-                    styleClass="sak-banner-info"
+                <div role="alert">
+                  <h:outputText
                     value="#{authorMessages.answer_min_point_value_warning}"
                     rendered="#{itemauthor.currentItem.renderMinPointsWarning}" />
                 </div>
