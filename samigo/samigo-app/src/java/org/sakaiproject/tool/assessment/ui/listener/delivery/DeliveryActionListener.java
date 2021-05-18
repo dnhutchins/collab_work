@@ -676,7 +676,8 @@ public class DeliveryActionListener implements ActionListener {
       if (delivery.getAssessmentGradingId() == null) {
         // Probably an assessment preview
         log.warn(
-            "No assessmentGradingId available for preview or delivery: this failure will not be recorded in the T&Q event log");
+            "No assessmentGradingId available for preview or delivery: this failure will not be recorded in the T&Q event log",
+            e);
         throw e;
       }
 
