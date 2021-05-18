@@ -3068,6 +3068,13 @@ GbGradeTable.setupAccessiblityBits = function() {
     });
   };
 
+  function closeTableCaption() {
+    $('#gradeTableCaption').removeClass("maximized");
+    $('#gradeTableCaptionClose').attr('tabindex', '-1');
+    $('#gradeTableCaptionMoreInfoLink').attr('tabindex', '-1');
+    $('#captionToggle').focus();
+  }
+
   function setupTableCaption() {
     // handsontable does not support the <caption>
     // it causes rendering issues in Firefox.
@@ -3080,15 +3087,20 @@ GbGradeTable.setupAccessiblityBits = function() {
     $captionToggle.on("click", function(event) {
       event.preventDefault();
       $('#gradeTableCaption').toggleClass("maximized");
-    }).on("keyup", function(event) {
+      $('#gradeTableCaptionClose').attr('tabindex', '0');
+      $('#gradeTableCaptionMoreInfoLink').attr('tabindex', '0');
+      $('#gradeTableCaptionClose').focus();
+    });
+
+    $("#gradeTableCaption").on("keyup", function(event) {
       if (event.keyCode == 27) { //ESC
-        $('#gradeTableCaption').removeClass("maximized");
+        closeTableCaption();
       }
     });
 
-    $("#gradeTableCaption").on("click", function() {
-      $(this).closest("#gradeTableCaption").removeClass("maximized");
-      $captionToggle.focus();
+    $("#gradeTableCaptionClose").on("click", function(event) {
+      event.preventDefault();
+      closeTableCaption();
     });
   };
 

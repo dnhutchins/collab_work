@@ -587,6 +587,26 @@
     color: #666;
 }
 
+#gradeTableCaptionClose {
+  float: right;
+  height: 2em;
+  width: 1.5em;
+  position: absolute;
+  top: 0;
+  right: 0;
+  border: 0px !important;
+}
+
+#gradeTableCaptionClose::before {
+  font-family: 'gradebook-icons';
+  font-size: 1.7em;
+  color: #000;
+  content: '\f00d';
+  position: absolute;
+  top: 0.2em;
+  right: 0.35em;
+}
+
 /* For Webkit browsers, force the scrollbars to be visible
    (due to hidden scroll bars in OS X)
 */
