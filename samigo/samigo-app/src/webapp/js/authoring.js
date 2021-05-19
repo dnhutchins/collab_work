@@ -225,6 +225,7 @@ $( document ).ready( function() {
     // Add aria-described by manually as our current JSF version doesn't support this
     // nicely (should look into incorporating passthrough attributes at some point).
     $( "#itemForm\\:minPoints\\:answerminptr").attr("aria-describedby", "answerminptr_info");
+    $( "#itemForm\\:answerdsc" ).attr("aria-describedby", "answerdsc_info");
 
     // validation for points
     $( "#itemForm\\:answerptr" ).change( function() {
@@ -254,40 +255,48 @@ $( document ).ready( function() {
 
     // validation for minPoints
     $( "#itemForm\\:minPoints\\:answerminptr" ).change( function() {
-        var pointValue = parseFloat( $( "#itemForm\\:answerptr" ).val() );
-        var minValue = parseFloat( $( this ).val() );
+      var pointValue = parseFloat( $( "#itemForm\\:answerptr" ).val() );
+      var minValue = parseFloat( $( this ).val() );
+      if(minValue == null || minValue == "" || minValue == 0) {
+        // If minPoints have been removed, re-enable negative points
+        $("#itemForm\\:answerdsc").removeProp('disabled');
+        $("#answerdsc_warning").hide();
+      } else {
         // minValue should not be greater than pointValue
         if (minValue < 0 || minValue > pointValue) {
-            validationWarningSetDefault($( this ), "0")
+          validationWarningSetDefault($( this ), "0")
         } else {
-            // minValue is valid disable negative points
-            var negField = $( "#itemForm\\:answerdsc" );
-            if (negField) {
-                var negValue = parseFloat(negField.val());
-                if (negValue > 0) {
-                    validationWarningSetDefault(negField, "0");
-                }
-            }
+          // minValue is valid disable negative points
+          var negField = $("#itemForm\\:answerdsc");
+          if (negField) {
+            negField.prop('disabled', true);
+            $("#answerdsc_warning").show();
+          }
         }
+      }
     });
 
-    // validation for negative points
+    // validation for negative points, only on multiple choice and true/false questions
     $( "#itemForm\\:answerdsc" ).change( function() {
-        var pointValue = parseFloat( $( "#itemForm\\:answerptr" ).val() );
-        var negValue = parseFloat ( $( this ).val() );
+      var pointValue = parseFloat( $("#itemForm\\:answerptr").val() );
+      var negValue = parseFloat ( $( this ).val() );
+      if(negValue == null || negValue == "" || negValue == 0) {
+        // If negValue has been removed, re-enable min points
+        $("#itemForm\\:minPoints\\:answerminptr").removeProp('disabled');
+        $("#answerminptr_warning").hide();
+      } else {
         // minValue should not be equal to or greater than pointValue
         if (negValue < 0 || negValue > pointValue) {
-            validationWarningSetDefault($( this ), "0")
+          validationWarningSetDefault($( this ), "0")
         } else {
-            // negValue should 0 if using minPoints
-            var minField = $( "#itemForm\\:minPoints\\:answerminptr" );
-            if (minField) {
-                var minValue = parseFloat(minField.val());
-                if (minValue > 0) {
-                    validationWarningSetDefault(minField, "");
-                }
-            }
+          // negValue should be disabled if using minPoints
+          var minField = $("#itemForm\\:minPoints\\:answerminptr");
+          if (minField) {
+            minField.prop('disabled', true);
+            $("#answerminptr_warning").show();
+          }
         }
+      }
     });
 
     $( function() {

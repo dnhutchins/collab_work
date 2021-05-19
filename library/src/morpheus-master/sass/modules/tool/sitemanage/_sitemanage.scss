@@ -737,6 +737,10 @@
   color: #555;
 }
 
+.form-control-label[for$="answerminptr"],.form-control-label[for$="answerdsc"] {
+  display: block;
+}
+
 td.disabled{
   color: #555;
 }

@@ -95,14 +95,22 @@
 
     <!-- 1.2 MIN POINTS -->
     <f:subview id="minPoints" rendered="#{itemauthor.allowMinScore}">
-        <div class="form-group row">   
-            <h:outputLabel for="answerminptr" value="#{authorMessages.answer_min_point_value}" 
-                           styleClass="col-md-4 form-control-label"/>
+        <div class="form-group row">
+            <div class="col-md-4">
+                <h:outputLabel for="answerminptr" value="#{authorMessages.answer_min_point_value}"
+                               styleClass="form-control-label"/>
+                <span id="answerminptr_info">
+                    <h:outputText value="#{authorMessages.answer_min_point_info}"/>
+                </span>
+            </div>
             <div class="col-md-2">
                 <h:inputText id="answerminptr" value="#{itemauthor.currentItem.itemMinScore}" styleClass="form-control ConvertPoint">
                     <f:validateDoubleRange />
-                </h:inputText>    
-                <h:outputText value="#{authorMessages.answer_min_point_info}"/>
+                </h:inputText>
+                <!-- Hide by default and let authoring.js show it dynamically -->
+                <div id="answerminptr_warning" role="alert" style="display:none">
+                    <h:outputText value="#{authorMessages.answer_min_point_value_warning}" />
+                </div>
                 <h:message for="answerminptr" styleClass="validate"/>
             </div>
         </div>
@@ -110,14 +118,22 @@
 
     <!-- NEGATIVE POINT -->
     <div class="form-group row">
-        <h:outputLabel for="answerdsc" value="#{authorMessages.negative_point_value}" styleClass="col-md-4 form-control-label"/>
+        <div class="col-md-4">
+            <h:outputLabel for="answerdsc" value="#{authorMessages.negative_point_value}" styleClass="form-control-label"/>
+            <span id="answerdsc_info">
+                <h:outputText value="#{authorMessages.note_negative_point_value_question}" />
+            </span>
+        </div>
         <div class="col-md-2">
-            <h:inputText id="answerdsc" value="#{itemauthor.currentItem.itemDiscount}" 
+            <h:inputText id="answerdsc" value="#{itemauthor.currentItem.itemDiscount}"
                          required="true" styleClass="form-control ConvertPoint">
                         <f:validateDoubleRange/>
             </h:inputText>
+            <!-- Hide by default and let authoring.js show it dynamically -->
+            <div id="answerdsc_warning" role="alert" style="display:none">
+                <h:outputText value="#{authorMessages.negative_point_value_warning}" />
+            </div>
             <h:message for="answerdsc" styleClass="validate"/>
-            <h:outputText value="#{authorMessages.note_negative_point_value_question}" />
         </div>
     </div>
 
