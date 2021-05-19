@@ -141,19 +141,22 @@ public class DeliveryActionListener implements ActionListener {
       // set publishedId, note that id can be changed by isPreviewingMode()
       String id = getPublishedAssessmentId(delivery);
       String agent = getAgentString();
+      int action = delivery.getActionMode();
 
-      log.info(
-          "User '{}' attempting to take assessment '{}' with time limit '{}', due date '{}' and retract date '{}'",
-          agent,
-          id,
-          delivery.getTimeLimitString(),
-          delivery.getDueDate(),
-          delivery.getRetractDate());
+      if (DeliveryBean.TAKE_ASSESSMENT == action
+          || DeliveryBean.TAKE_ASSESSMENT_VIA_URL == action) {
+        log.info(
+            "User '{}' attempting to take assessment '{}' with time limit '{}', due date '{}' and retract date '{}'",
+            agent,
+            id,
+            delivery.getTimeLimitString(),
+            delivery.getDueDate(),
+            delivery.getRetractDate());
+      }
 
       // 2. get assessment from deliveryBean if id matches. otherwise, this is the 1st time
       // that DeliveryActionListener is called, so pull it from DB
       PublishedAssessmentFacade publishedAssessment = getPublishedAssessment(delivery, id);
-      int action = delivery.getActionMode();
       if (DeliveryBean.REVIEW_ASSESSMENT == action
           && AssessmentIfc.RETRACT_FOR_EDIT_STATUS.equals(publishedAssessment.getStatus())) {
         // Bug 1547: If this is during review and the assessment is retracted for edit now,
