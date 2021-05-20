@@ -292,12 +292,12 @@
    <samigo:wysiwyg rows="140" value="#{answer.text}" hasToggle="no" mode="author">
      <f:validateLength maximum="60000"/>
    </samigo:wysiwyg>
-			
-         <h:outputText value="#{commonMessages.feedback_optional}" rendered="#{itemauthor.target == 'questionpool' || (itemauthor.target != 'questionpool' && (author.isEditPendingAssessmentFlow && assessmentSettings.feedbackAuthoring ne '1') || (!author.isEditPendingAssessmentFlow && publishedSettings.feedbackAuthoring ne '1'))}" />
+
+   <h:outputLabel for="questionAnswerFeedback_#{answer.label}_textInput" value="#{commonMessages.answer_feedback} #{answer.label} #{commonMessages.feedback_optional}" rendered="#{itemauthor.target == 'questionpool' || (itemauthor.target != 'questionpool' && (author.isEditPendingAssessmentFlow && assessmentSettings.feedbackAuthoring ne '1') || (!author.isEditPendingAssessmentFlow && publishedSettings.feedbackAuthoring ne '1'))}" />
 
         <!-- WYSIWYG -->
   <h:panelGrid rendered="#{itemauthor.target == 'questionpool' || (itemauthor.target != 'questionpool' && (author.isEditPendingAssessmentFlow && assessmentSettings.feedbackAuthoring ne '1') || (!author.isEditPendingAssessmentFlow && publishedSettings.feedbackAuthoring ne '1'))}">
-         <samigo:wysiwyg identity="questionAnswerFeedback" rows="140" value="#{answer.feedback}" hasToggle="no" mode="author">
+         <samigo:wysiwyg identity="questionAnswerFeedback_#{answer.label}" rows="140" value="#{answer.feedback}" hasToggle="no" mode="author">
            <f:validateLength maximum="60000"/>
          </samigo:wysiwyg>
   </h:panelGrid>
