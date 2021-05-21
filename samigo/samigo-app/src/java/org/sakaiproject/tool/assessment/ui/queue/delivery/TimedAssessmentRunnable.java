@@ -192,7 +192,7 @@ public class TimedAssessmentRunnable implements Runnable {
               double minute = 1000 * 60;
               int eclipseTime =
                   (int)
-                      Math.ceil(
+                      Math.round(
                           ((submitDate.getTime() - eventLogData.getStartDate().getTime())
                               / minute));
               eventLogData.setEclipseTime(eclipseTime);
