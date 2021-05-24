@@ -265,9 +265,13 @@ public class PublishedAssessmentSettingsBean extends AbstractAssessmentSettingsB
         this.targetSelected = getTargetSelected(releaseTo);
         this.firstTargetSelected = getFirstTargetSelected(releaseTo);
 
-        this.setTimeLimit(accessControl.getTimeLimit()); // in seconds
-        if (getTimeLimit() != null && getTimeLimit() > 0) setTimeLimitDisplay(getTimeLimit());
-        else resetTimeLimitDisplay();
+        Integer timeLimit = accessControl.getTimeLimit(); // in seconds
+        this.setTimeLimit(timeLimit);
+        if (timeLimit != null && timeLimit > 0) {
+          setTimeLimitDisplay(timeLimit);
+        } else {
+          resetTimeLimitDisplay();
+        }
         if ((Integer.valueOf(1)).equals(accessControl.getTimedAssessment()))
           this.setTimedAssessment(true);
         this.autoSubmit = (Integer.valueOf(1)).equals(accessControl.getAutoSubmit());
