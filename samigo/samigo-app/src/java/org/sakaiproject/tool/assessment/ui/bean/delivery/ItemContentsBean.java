@@ -467,7 +467,7 @@ public class ItemContentsBean implements Serializable {
         if (getItemData().getTypeId().equals(TypeIfc.ESSAY_QUESTION)
             || getItemData().getTypeId().equals(TypeIfc.FILL_IN_BLANK)
             || getItemData().getTypeId().equals(TypeIfc.FILL_IN_NUMERIC) // SAM-330
-        ) {
+            || getItemData().getTypeId().equals(TypeIfc.CALCULATED_QUESTION)) {
           if (data.getAnswerText() != null && !data.getAnswerText().equals("")) {
             return false;
           }
