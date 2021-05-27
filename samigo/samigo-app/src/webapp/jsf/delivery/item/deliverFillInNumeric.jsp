@@ -133,11 +133,6 @@ var finFormatError = '<h:outputText value="#{deliveryMessages.fin_invalid_charac
 
 $( document ).ready(function() {
 
-  $('.fillInNumericInput').each( function() {
-    $(this).attr('data-toggle', 'popover'); 
-    $(this).attr('data-content', finFormatError);
-  });
-
   $('#takeAssessmentForm').submit(function() {
     $('.fillInNumericInput').each(function() {
       //If a part or an exam is submitted, validate all the FIN inputs and alert about the invalid ones to prevent a response loss.
