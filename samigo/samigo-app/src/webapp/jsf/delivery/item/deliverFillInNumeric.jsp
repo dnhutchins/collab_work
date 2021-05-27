@@ -27,10 +27,7 @@ should be included in file importing DeliveryMessages
 <!-- ATTACHMENTS -->
 <%@ include file="/jsf/delivery/item/attachment.jsp" %>
 
-<h:panelGroup styleClass="hasTooltip toolTipLink">
-	<h:outputText value="#{deliveryMessages.additional_instructions_label}" />
-</h:panelGroup>
-<h:panelGroup layout="block" id="div_accepted_instruction" style="display:none;">
+<h:panelGroup layout="block" id="div_accepted_instruction" styleClass="sak-banner-info">
 	<h:outputText value="#{deliveryMessages.fin_accepted_instruction} " escape="false" />
 	<f:verbatim><br /></f:verbatim>
 	<h:outputText value="#{deliveryMessages.fin_complex_note} " escape="false" />
@@ -131,28 +128,6 @@ should be included in file importing DeliveryMessages
 </h:panelGroup>
 
 <script>
-//Setup qtips
-window.onload = function() {
-	$('.hasTooltip').each(function() { // Notice the .each() loop, discussed below
-	    $(this).qtip({
-	        content: {
-	            text: $(this).next('div') // Use the "div" element after this for the content
-	        },
-	        position: {
-	          target: 'mouse', 
-	          adjust: {
-	            mouse: false
-	          }
-	       },
-	       style: {
-	         classes: 'qtip-tipped qtip-shadow qtipBodyContent',
-	       },
-	       show: 'click',
-	       hide: 'unfocus click'
-	      });
-	});
-};
-
 includeWebjarLibrary('mathjs');
 var finFormatError = '<h:outputText value="#{deliveryMessages.fin_invalid_characters_error}" escape="false"/>';
 
