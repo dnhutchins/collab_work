@@ -137,10 +137,6 @@ $( document ).ready(function() {
     });
   });
 
-  $('.fillInNumericInput').focus( function() {
-    $(this).popover();
-  });
-
   $('.fillInNumericInput').change( function() {
     validateFinInput(this);
   });
