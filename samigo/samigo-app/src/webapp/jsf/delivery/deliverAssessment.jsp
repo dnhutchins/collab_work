@@ -480,6 +480,10 @@ function clearAutosave() {
 
   <f:verbatim><br/></f:verbatim>
 
+<div class="sak-banner-error" style="display: none" id="fin-invalid-answer">
+  <h:outputText value="#{deliveryMessages.fin_invalid_answer_error_bottom}" escape="false" />
+</div>
+
 <!-- 1. special case: linear + no question to answer -->
 <h:panelGrid columns="2" border="0" rendered="#{delivery.pageContents.isNoParts && delivery.navigation eq '1'}">
   <h:panelGrid columns="1" width="100%" border="0" columnClasses="act">

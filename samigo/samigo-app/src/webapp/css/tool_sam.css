@@ -1566,3 +1566,10 @@ span.feedbackText P {
     display:inline;
 }
 
+.fin_invalid_error {
+	color:#860000;
+}
+
+.fin_invalid_error_input {
+	border:2px dashed #860000;
+}

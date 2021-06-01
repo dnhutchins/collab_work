@@ -33,6 +33,10 @@ should be included in file importing DeliveryMessages
 	<h:outputText value="#{deliveryMessages.fin_complex_example} " escape="false" />
 </h:panelGroup>
 
+<h:panelGroup layout="block" id="div_invalid_answer_error" styleClass="sak-banner-error" style="display: none">
+  <h:outputText value="#{deliveryMessages.fin_invalid_answer_error} " escape="false"/>
+</h:panelGroup>
+
 <h:outputText value="#{deliveryMessages.fin_invalid_characters_error} " escape="false" rendered="#{question.isInvalidFinInput}" styleClass="sak-banner-error"/>
 <f:verbatim><br /></f:verbatim>
 
@@ -60,6 +64,7 @@ should be included in file importing DeliveryMessages
       <h:panelGroup rendered="#{answer.hasInput && delivery.actionString !='gradeAssessment' && delivery.actionString !='reviewAssessment'}">
         <h:outputLabel styleClass="sr-only" for="fin" value="#{deliveryMessages.fin_sr_answer_label_part1} #{question.answerCounter}. #{deliveryMessages.fin_sr_answer_label_part2}" />
         <h:inputText size="20" value="#{answer.response}" onkeypress="return noenter()" id="fin" styleClass="fillInNumericInput"/>
+        <h:outputLabel id="fin_invalid_error_here" styleClass="sr-only" for="fin" style="display:none" value="#{deliveryMessages.fin_invalid_answer_error_here}" />
       </h:panelGroup>
       <h:outputText style="text-decoration: underline" rendered="#{delivery.actionString=='gradeAssessment' || delivery.actionString=='reviewAssessment'}"
          value="#{answer.response}"/>
@@ -126,7 +131,6 @@ should be included in file importing DeliveryMessages
 
 <script>
 includeWebjarLibrary('mathjs');
-var finFormatError = '<h:outputText value="#{deliveryMessages.fin_invalid_characters_error}" escape="false"/>';
 
 $( document ).ready(function() {
 
@@ -140,21 +144,6 @@ $( document ).ready(function() {
   $('.fillInNumericInput').change( function() {
     validateFinInput(this);
   });
-
-  $('.fillInNumericInput').keyup( throttle(function(){
-    // Do not validate on key up when the user is inserting a complex number or scientific notation or a real with sign.
-    if (this.value !== '' && 
-        (this.value.includes('+') ||
-        this.value.includes('-') ||
-        this.value.includes('{') ||
-        this.value.includes('}') ||
-        this.value.includes('e') ||
-        this.value.includes('E'))
-    ) {
-        return;
-    }
-    validateFinInput(this);
-  }));
 
 });
 </script>

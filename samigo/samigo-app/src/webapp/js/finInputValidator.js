@@ -32,13 +32,41 @@ var validateFinInput = function(input) {
     }
   }
 
+  // Super hacky way to get the ID of the error div that appears above the questions (needed due to the way jsp auto-creates IDs).
+  var lookupString = 'deliverFillInNumeric';
+  var errorId = input.id.split(lookupString, 1) + lookupString + ':div_invalid_answer_error';
+
   if (!isValidFinInput) {
     input.value = '';
-    alert(finFormatError);
+    if(errorId != null) {
+      // Add the class to show the dashed red border
+      $(input).addClass('fin_invalid_error_input');
+      // Show the error message above the inputs
+      $("[id='" + errorId + "']").show();
+      // Show the sr-only label, which will let a screen reader know there is an issue when they tab into the input
+      $("[id='" + input.id + "_invalid_error_here']").show();
+      // Show the error message at the bottom of the screen next to the Next/Save/Submit buttons
+      $("#fin-invalid-answer").show();
+    }
     return false;
+  } else {
+    if(errorId != null) {
+      $(input).removeClass('fin_invalid_error_input');
+      // We want to check for questions with multiple FIN inputs for a single question, then check
+      // if all those inputs are valid, that way we won't hide the invalid error that appears above
+      // the question if other inputs are still invalid.
+      var parentDiv = $(input).parent();
+      var invalidFinInputs = parentDiv.find("input[id$=':fin'].fin_invalid_error_input");
+      if(invalidFinInputs.length === 0) {
+        $("[id='" + errorId + "']").hide();
+      }
+      $("[id='" + input.id + "_invalid_error_here']").hide();
+      if($('.fin_invalid_error_input').length === 0) {
+        $("#fin-invalid-answer").hide();
+      }
+    }
+    return true;
   }
-
-  return true;
 }
 
 function throttle(f, delay) {
