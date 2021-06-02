@@ -116,7 +116,6 @@ public class AssessmentSettingsBean extends AbstractAssessmentSettingsBean imple
   // these are properties in AssessmentAccessControl
   private boolean feedbackScoreThresholdEnabled = false;
   @Getter @Setter private String feedbackScoreThreshold;
-  private boolean autoSubmit = false;
   private String assessmentFormat; // question (1)/part(2)/assessment(3) on separate page
   private String itemNavigation; // linear (1)or random (2)
   private String itemNumbering; // continuous between parts(1), restart between parts(2)
@@ -290,7 +289,7 @@ public class AssessmentSettingsBean extends AbstractAssessmentSettingsBean imple
         }
         if ((Integer.valueOf(1)).equals(accessControl.getTimedAssessment()))
           this.setTimedAssessment(true);
-        this.autoSubmit = (Integer.valueOf(1)).equals(accessControl.getAutoSubmit());
+        this.setAutoSubmit((Integer.valueOf(1)).equals(accessControl.getAutoSubmit()));
         if (accessControl.getAssessmentFormat() != null)
           this.assessmentFormat =
               accessControl
@@ -591,14 +590,6 @@ public class AssessmentSettingsBean extends AbstractAssessmentSettingsBean imple
 
   public void setReleaseTo(String releaseTo) {
     this.releaseTo = releaseTo;
-  }
-
-  public boolean getAutoSubmit() {
-    return autoSubmit;
-  }
-
-  public void setAutoSubmit(boolean autoSubmit) {
-    this.autoSubmit = autoSubmit;
   }
 
   public String getAssessmentFormat() {

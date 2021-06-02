@@ -429,7 +429,7 @@ public class SavePublishedSettingsListener extends AbstractSaveAssessmentSetting
         ServerConfigurationService.getBoolean("samigo.autoSubmit.enabled", true);
 
     // if auto-submit is enabled, make sure late submission date is set
-    if (assessmentSettings.getAutoSubmit() && retractDate == null && !retractNow) {
+    if (assessmentSettings.isAutoSubmit() && retractDate == null && !retractNow) {
       if (autoSubmitEnabled) {
         String dateError4 =
             ContextUtil.getLocalizedString(
@@ -441,7 +441,7 @@ public class SavePublishedSettingsListener extends AbstractSaveAssessmentSetting
     }
 
     // if auto-submit and late-submissions are disabled Set retract date to null
-    if (!assessmentSettings.getAutoSubmit()
+    if (!assessmentSettings.isAutoSubmit()
         && retractDate != null
         && assessmentSettings.getLateHandling() != null
         && AssessmentAccessControlIfc.NOT_ACCEPT_LATE_SUBMISSION
@@ -732,7 +732,7 @@ public class SavePublishedSettingsListener extends AbstractSaveAssessmentSetting
       control.setSubmissionsSaved(new Integer(assessmentSettings.getSubmissionsSaved()));
     }
 
-    if (assessmentSettings.getAutoSubmit())
+    if (assessmentSettings.isAutoSubmit())
       control.setAutoSubmit(AssessmentAccessControl.AUTO_SUBMIT);
     else {
       control.setAutoSubmit(AssessmentAccessControl.DO_NOT_AUTO_SUBMIT);

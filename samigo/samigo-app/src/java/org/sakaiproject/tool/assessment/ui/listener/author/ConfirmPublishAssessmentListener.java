@@ -261,7 +261,7 @@ public class ConfirmPublishAssessmentListener extends AbstractSaveAssessmentSett
         ServerConfigurationService.getBoolean("samigo.autoSubmit.enabled", true);
 
     // if auto-submit is enabled, make sure late submission date is set
-    if (assessmentSettings.getAutoSubmit() && retractDate == null) {
+    if (assessmentSettings.isAutoSubmit() && retractDate == null) {
       if (autoSubmitEnabled) {
         String dateError4 =
             ContextUtil.getLocalizedString(

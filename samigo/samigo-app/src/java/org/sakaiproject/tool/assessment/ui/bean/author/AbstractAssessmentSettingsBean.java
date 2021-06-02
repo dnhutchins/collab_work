@@ -69,6 +69,8 @@ public abstract class AbstractAssessmentSettingsBean {
   private Integer timedSeconds = 0;
   private boolean timedAssessment = false;
 
+  @Getter @Setter private boolean autoSubmit = false;
+
   @Getter @Setter private List<ExtendedTime> extendedTimes;
   private ExtendedTime extendedTime;
   private ExtendedTime transitoryExtendedTime;

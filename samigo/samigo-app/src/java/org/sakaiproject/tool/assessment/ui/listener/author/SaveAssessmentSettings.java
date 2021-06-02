@@ -113,7 +113,7 @@ public class SaveAssessmentSettings {
 
     if ("".equals(assessmentSettings.getRetractDateString())) {
       control.setRetractDate(null);
-    } else if (!assessmentSettings.getAutoSubmit()
+    } else if (!assessmentSettings.isAutoSubmit()
         && assessmentSettings.getRetractDate() != null
         && assessmentSettings.getLateHandling() != null
         && AssessmentAccessControlIfc.NOT_ACCEPT_LATE_SUBMISSION
@@ -196,7 +196,7 @@ public class SaveAssessmentSettings {
       control.setSubmissionsSaved(new Integer(assessmentSettings.getSubmissionsSaved()));
     }
 
-    if (assessmentSettings.getAutoSubmit())
+    if (assessmentSettings.isAutoSubmit())
       control.setAutoSubmit(AssessmentAccessControl.AUTO_SUBMIT);
     else {
       control.setAutoSubmit(AssessmentAccessControl.DO_NOT_AUTO_SUBMIT);
