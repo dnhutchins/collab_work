@@ -19,6 +19,7 @@ import javax.faces.application.FacesMessage;
 import javax.faces.context.FacesContext;
 import javax.faces.model.SelectItem;
 import org.apache.commons.lang3.StringUtils;
+import org.sakaiproject.component.cover.ServerConfigurationService;
 import org.sakaiproject.tool.assessment.data.dao.assessment.ExtendedTime;
 import org.sakaiproject.tool.assessment.data.ifc.assessment.AssessmentAccessControlIfc;
 import org.sakaiproject.tool.assessment.ui.bean.author.AbstractAssessmentSettingsBean;
@@ -49,6 +50,8 @@ public class ExtendedTimeValidator {
   public static final String ERROR_KEY_GROUP_SUBSTRING = "extended_time_error_group";
   public static final String ERROR_KEY_DUE_NULL_WITH_RETRACT =
       "extended_time_due_null_with_retract_date";
+  public static final String ERROR_KEY_RETRACT_AUTO_SUBMIT =
+      "extended_time_retract_required_with_auto_submit";
 
   public static final String MSG_KEY_AND = "extended_time_and";
   public static final String MSG_KEY_DUP_USERS = "extended_time_duplicate_users";
@@ -152,6 +155,15 @@ public class ExtendedTimeValidator {
               startDate, due, entry.getTimeHours(), entry.getTimeMinutes(), null, null, null);
       if (!availableLongerThanTimer) {
         addError(ERROR_KEY_OPEN_WINDOW_LESS_THAN_LIMIT, entry, context);
+      }
+    }
+
+    final boolean autoSubmitEnabled =
+        ServerConfigurationService.getBoolean("samigo.autoSubmit.enabled", true);
+
+    if (autoSubmitEnabled && settings.isAutoSubmit()) {
+      if (dueDate == null && retractDate == null) {
+        addError(ERROR_KEY_RETRACT_AUTO_SUBMIT, entry, context);
       }
     }
 
