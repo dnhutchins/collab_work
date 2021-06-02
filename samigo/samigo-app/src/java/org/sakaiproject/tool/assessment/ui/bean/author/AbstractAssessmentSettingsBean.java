@@ -322,7 +322,7 @@ public abstract class AbstractAssessmentSettingsBean {
   public boolean addExtendedTime() {
     ExtendedTime entry = this.extendedTime;
     FacesContext context = FacesContext.getCurrentInstance();
-    if (new ExtendedTimeValidator().validateEntry(entry, context, this)) {
+    if (ExtendedTimeValidator.validateEntry(entry, context, this)) {
       this.extendedTimes.add(this.extendedTime);
       resetExtendedTime();
       return true;

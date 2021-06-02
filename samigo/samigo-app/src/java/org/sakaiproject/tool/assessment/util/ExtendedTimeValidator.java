@@ -61,9 +61,6 @@ public class ExtendedTimeValidator {
   public static final String ASSESSMENT_SETTINGS_BUNDLE =
       "org.sakaiproject.tool.assessment.bundle.AssessmentSettingsMessages";
 
-  private AbstractAssessmentSettingsBean settingsBean;
-  private boolean valid;
-
   /**
    * Validate a single {@link ExtendedTime} entry.
    *
@@ -73,10 +70,9 @@ public class ExtendedTimeValidator {
    *     {@link PublishedAssessmentSettingsBean})
    * @return true if all entities are valid; false otherwise.
    */
-  public boolean validateEntry(
+  public static boolean validateEntry(
       ExtendedTime entry, FacesContext context, AbstractAssessmentSettingsBean settings) {
-    valid = true;
-    settingsBean = settings;
+    boolean valid = true;
     String user = entry.getUser();
     String group = entry.getGroup();
     Date startDate = entry.getStartDate();
@@ -85,23 +81,26 @@ public class ExtendedTimeValidator {
     Date retractDate = entry.getRetractDate();
 
     if (startDate == null) {
-      startDate = getStartDate();
+      startDate = settings.getStartDate();
       entry.setStartDate(startDate);
     }
 
     // Name & group validation
     if (StringUtils.isBlank(user) && StringUtils.isBlank(group)) {
-      addError(ERROR_KEY_USER_OR_GROUP_NOT_SET, entry, context);
+      addError(ERROR_KEY_USER_OR_GROUP_NOT_SET, entry, context, settings);
+      valid = false;
     }
 
     // Due date can't be before start date
     if (dueDate != null && dueDate.before(startDate)) {
-      addError(ERROR_KEY_DUE_BEFORE_START, entry, context);
+      addError(ERROR_KEY_DUE_BEFORE_START, entry, context, settings);
+      valid = false;
     }
 
     // Due date can't be in the past
     if (dueDate != null && dueDate.before(new Date())) {
-      addError(ERROR_KEY_DUE_IN_PAST, entry, context);
+      addError(ERROR_KEY_DUE_IN_PAST, entry, context, settings);
+      valid = false;
     }
 
     boolean isEntryRetractEarlierThanAvailable = false;
@@ -110,13 +109,15 @@ public class ExtendedTimeValidator {
       // Retract date can't be before now, or before start date
       if ((retractDate != null && startDate != null && retractDate.before(startDate))
           || (retractDate != null && retractDate.before(new Date()))) {
-        addError(ERROR_KEY_RETRACT_BEFORE_START, entry, context);
+        addError(ERROR_KEY_RETRACT_BEFORE_START, entry, context, settings);
+        valid = false;
         isEntryRetractEarlierThanAvailable = true;
       }
 
       // if due date is null we cannot have late submissions
       if (retractDate != null && dueDate == null) {
-        addError(ERROR_KEY_DUE_NULL_WITH_RETRACT, entry, context);
+        addError(ERROR_KEY_DUE_NULL_WITH_RETRACT, entry, context, settings);
+        valid = false;
       }
 
       // Retract date can't be before due date; push it to the due date
@@ -134,7 +135,8 @@ public class ExtendedTimeValidator {
 
     // Due date can't be the same as start date
     if (dueDate != null && dueDate.equals(startDate)) {
-      addError(ERROR_KEY_DUE_SAME_AS_START, entry, context);
+      addError(ERROR_KEY_DUE_SAME_AS_START, entry, context, settings);
+      valid = false;
     }
 
     // If time limit is all zeroes that means the time limit checkbox was checked but time wasn't
@@ -143,7 +145,8 @@ public class ExtendedTimeValidator {
         && entry.getTimeHours() == 0
         && entry.getTimeMinutes() != null
         && entry.getTimeMinutes() == 0) {
-      addError(ERROR_KEY_TIME_LIMIT_NOT_SET, entry, context);
+      addError(ERROR_KEY_TIME_LIMIT_NOT_SET, entry, context, settings);
+      valid = false;
     }
 
     // If time limit is set, ensure open window is not less than the time limit
@@ -154,7 +157,8 @@ public class ExtendedTimeValidator {
           TimeLimitValidator.availableLongerThanTimer(
               startDate, due, entry.getTimeHours(), entry.getTimeMinutes(), null, null, null);
       if (!availableLongerThanTimer) {
-        addError(ERROR_KEY_OPEN_WINDOW_LESS_THAN_LIMIT, entry, context);
+        addError(ERROR_KEY_OPEN_WINDOW_LESS_THAN_LIMIT, entry, context, settings);
+        valid = false;
       }
     }
 
@@ -163,7 +167,8 @@ public class ExtendedTimeValidator {
 
     if (autoSubmitEnabled && settings.isAutoSubmit()) {
       if (dueDate == null && retractDate == null) {
-        addError(ERROR_KEY_RETRACT_AUTO_SUBMIT, entry, context);
+        addError(ERROR_KEY_RETRACT_AUTO_SUBMIT, entry, context, settings);
+        valid = false;
       }
     }
 
@@ -177,10 +182,13 @@ public class ExtendedTimeValidator {
    * @param entry the {@link ExtendedTime} entry
    * @param context the {@link FacesContext}
    */
-  private void addError(String errorKey, ExtendedTime entry, FacesContext context) {
-    String errorMsg = getError(errorKey, entry);
+  private static void addError(
+      String errorKey,
+      ExtendedTime entry,
+      FacesContext context,
+      AbstractAssessmentSettingsBean settings) {
+    String errorMsg = getError(errorKey, entry, settings);
     context.addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, errorMsg, null));
-    valid = false;
   }
 
   /**
@@ -190,11 +198,12 @@ public class ExtendedTimeValidator {
    * @param entry the {@link ExtendedTime} entry which generated the error
    * @return the error message requested with parameter substitution
    */
-  private String getError(String key, ExtendedTime entry) {
+  private static String getError(
+      String key, ExtendedTime entry, AbstractAssessmentSettingsBean settings) {
     String errorString = ContextUtil.getLocalizedString(ASSESSMENT_SETTINGS_BUNDLE, key);
     String replacement = "";
-    String user = getUserName(entry.getUser());
-    String group = getGroupName(entry.getGroup());
+    String user = getUserName(entry.getUser(), settings.getUsersInSite());
+    String group = getGroupName(entry.getGroup(), settings.getGroupsForSite());
 
     boolean hasUser = false;
     if (StringUtils.isNotBlank(user)) {
@@ -225,8 +234,8 @@ public class ExtendedTimeValidator {
    * @return the name of the user ID supplied
    * @author Leonardo Canessa<masterbob+github@gmail.com>
    */
-  private String getUserName(String userId) {
-    return getName(userId, getUsersInSite());
+  private static String getUserName(String userId, SelectItem[] usersInSite) {
+    return getName(userId, usersInSite);
   }
 
   /**
@@ -236,8 +245,8 @@ public class ExtendedTimeValidator {
    * @return the name of the group ID supplied
    * @author Leonardo Canessa<masterbob+github@gmail.com>
    */
-  private String getGroupName(String groupId) {
-    return getName(groupId, getGroupsForSite());
+  private static String getGroupName(String groupId, SelectItem[] groupsForSite) {
+    return getName(groupId, groupsForSite);
   }
 
   /**
@@ -248,7 +257,7 @@ public class ExtendedTimeValidator {
    * @return the entry from the array with matches the parameter passed
    * @author Leonardo Canessa<masterbob+github@gmail.com>
    */
-  private String getName(String parameter, SelectItem[] entries) {
+  private static String getName(String parameter, SelectItem[] entries) {
     if (parameter == null || parameter.isEmpty()) {
       return "";
     }
@@ -260,32 +269,5 @@ public class ExtendedTimeValidator {
     }
 
     return ContextUtil.getLocalizedString(ASSESSMENT_SETTINGS_BUNDLE, MSG_KEY_NAME_NOT_FOUND);
-  }
-
-  /**
-   * Get the groups in the site from the appropriate SettingsBean.
-   *
-   * @return an array of {@link SelectItem} objects which contain the groups in the site
-   */
-  private SelectItem[] getGroupsForSite() {
-    return settingsBean.getGroupsForSite();
-  }
-
-  /**
-   * Get the users in the site from the appropriate SettingsBean.
-   *
-   * @return an array of {@link SelectItem} objects which contain the users in the site
-   */
-  private SelectItem[] getUsersInSite() {
-    return settingsBean.getUsersInSite();
-  }
-
-  /**
-   * Get the start date for the quiz from the appropriate SettingsBean.
-   *
-   * @return the start date for the quiz
-   */
-  private Date getStartDate() {
-    return settingsBean.getStartDate();
   }
 }
