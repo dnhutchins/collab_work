@@ -20,6 +20,7 @@ class SakaiSubmissionMessager extends SakaiElement {
 
     return {
       assignmentId: { attribute: "assignment-id", type: String },
+      externalAppName: { attribute: "external-app", type: String },
       groups: { type: Array },
       title: String,
       action: String,
@@ -64,6 +65,9 @@ class SakaiSubmissionMessager extends SakaiElement {
             <option value="2">${this.i18n["graded_students"]}
             <option value="3">${this.i18n["all_students"]}
           </select>
+        </div>
+        <div class="sm-score-block" style="display: ${(this.action === "1" && this.externalAppName === "Assignments") ? "block" : "none"}">
+          <div><label><input type="checkbox" @input=${this.includeSubmittedChanged} ?checked=${this.includeSubmitted} />${this.i18n["include_submitted_label"]} <span style="font-style: italic">${this.externalAppName}<span></label></div>
         </div>
         <div class="sm-score-block" style="display: ${this.action === "2" ? "block" : "none"}">
           <div><label>${this.i18n["min_score_label"]}<input type="text" size="6" @input=${this.minScoreChanged} /></label></div>
@@ -120,6 +124,11 @@ class SakaiSubmissionMessager extends SakaiElement {
     this.group = e.detail.value;
   }
 
+  includeSubmittedChanged(e) {
+    this.recipientsToCheck = [];
+    this.includeSubmitted = e.target.checked;
+  }
+
   reset() {
 
     this.groupId = "any";
@@ -132,6 +141,7 @@ class SakaiSubmissionMessager extends SakaiElement {
     this.minScore = "";
     this.maxScore = "";
     this.validationError = "";
+    this.includeSubmitted = true;
   }
 
   getFormData() {
@@ -141,6 +151,7 @@ class SakaiSubmissionMessager extends SakaiElement {
     formData.set("groupRef", this.group || "");
     formData.set("minScore", this.minScore || "");
     formData.set("maxScore", this.maxScore || "");
+    formData.set("includeSubmitted", this.includeSubmitted);
     formData.set("siteId", portal.siteId);
     formData.set("subject", this.subject);
     formData.set("body", this.body);

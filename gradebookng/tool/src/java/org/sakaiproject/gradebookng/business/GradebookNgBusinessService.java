@@ -3317,6 +3317,25 @@ public class GradebookNgBusinessService {
     return this.securityService.unlock("gradebook.editAssignments", siteRef);
   }
 
+  /**
+   * COL-7837 Check if specified user has submitted the item in the external tool
+   *
+   * @return true if so, false if not
+   */
+  public boolean isExternalAssignmentSubmitted(
+      final String siteId, final long assignmentId, final String studentUid) {
+    final Gradebook gradebook = getGradebook(siteId);
+    final Assignment a = this.getAssignment(siteId, assignmentId);
+
+    if (a != null && a.isExternallyMaintained()) {
+      if (this.gradebookExternalAssessmentService.isExternalAssignmentSubmitted(
+          gradebook.getUid(), a.getExternalId(), studentUid)) {
+        return true;
+      }
+    }
+    return false;
+  }
+
   /*
    *	UVa multi-roster support
    */

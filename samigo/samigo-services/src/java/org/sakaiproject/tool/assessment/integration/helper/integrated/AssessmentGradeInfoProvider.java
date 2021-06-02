@@ -194,6 +194,19 @@ public class AssessmentGradeInfoProvider
     return isAuthorized;
   }
 
+  // COL-7837 API impl to detect if a user has submitted a quiz or not
+  // NOTE: currently, samigo doesn't seem to leave any submitted assignments "ungraded" in
+  //   gradebook; it sends a "0" score until the instructor updates/enters one (assuming
+  //   no auto-grade) so, this method may be ultimately pointless
+  public boolean isAssignmentSubmitted(final String id, final String userId) {
+    PublishedAssessmentService publishedAssessmentService = new PublishedAssessmentService();
+    final int submissionCount = publishedAssessmentService.getTotalSubmission(userId, id);
+    if (submissionCount > 0) {
+      return true;
+    }
+    return false;
+  }
+
   public List<String> getExternalAssignmentsForCurrentUser(String gradebookUid) {
     List all =
         PersistenceService.getInstance()

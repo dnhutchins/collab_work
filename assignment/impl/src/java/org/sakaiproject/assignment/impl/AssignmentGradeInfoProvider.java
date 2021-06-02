@@ -29,6 +29,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.sakaiproject.assignment.api.AssignmentService;
 import org.sakaiproject.assignment.api.AssignmentServiceConstants;
 import org.sakaiproject.assignment.api.model.Assignment;
+import org.sakaiproject.assignment.api.model.AssignmentSubmission;
 import org.sakaiproject.authz.api.AuthzGroup;
 import org.sakaiproject.authz.api.AuthzGroupService;
 import org.sakaiproject.authz.api.SecurityAdvisor;
@@ -145,6 +146,26 @@ public class AssignmentGradeInfoProvider
               assignmentService.createAssignmentEntity(a).getReference());
     }
     return visible;
+  }
+
+  // COL-7837 determine if assignment has been submitted by given user
+  public boolean isAssignmentSubmitted(final String assignmentRef, final String userId) {
+    try {
+      final String assignmentId = getAssignment(assignmentRef).getId();
+      AssignmentSubmission s = assignmentService.getSubmission(assignmentId, userId);
+      if (s != null) {
+        if (s.getSubmitted() && s.getUserSubmission()) {
+          return true;
+        }
+      }
+    } catch (Exception e) {
+      log.warn(
+          "caught exception looking up user submission for assignment {}, student {}: {}",
+          assignmentRef,
+          userId,
+          e.getMessage());
+    }
+    return false;
   }
 
   public List<String> getExternalAssignmentsForCurrentUser(String gradebookUid) {

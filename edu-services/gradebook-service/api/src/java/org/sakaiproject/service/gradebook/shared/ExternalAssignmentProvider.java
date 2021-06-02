@@ -61,6 +61,14 @@ public interface ExternalAssignmentProvider {
   boolean isAssignmentVisible(String id, String userId);
 
   /**
+   * COL-7837 Check if the given assignment has been submitted by the given user.
+   *
+   * @param id The prefixed external ID as registered with Gradebook
+   * @param userId The internal user ID for the user to check
+   */
+  boolean isAssignmentSubmitted(String id, String userId);
+
+  /**
    * Retrieve all assignments for a gradebook that are marked as externally maintained and are
    * visible to the current user.
    *

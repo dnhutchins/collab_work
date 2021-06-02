@@ -318,6 +318,17 @@ public interface GradebookExternalAssessmentService {
       throws GradebookNotFoundException;
 
   /**
+   * COL-7837 Check with the appropriate external service if a specific assigmment has been
+   * submitted by a specific user. Will return false if no provider claims the assignment.
+   *
+   * @param gradebookUid The gradebook's unique identifier
+   * @param externalId The external assessment's external identifier
+   * @param userId The user ID to check
+   */
+  public boolean isExternalAssignmentSubmitted(
+      String gradebookUid, String externalId, String userId) throws GradebookNotFoundException;
+
+  /**
    * Retrieve all assignments for a gradebook that are marked as externally maintained and are
    * visible to the current user. Assignments may be included with a null providerAppKey, indicating
    * that the gradebook references the assignment, but no provider claims responsibility for it.

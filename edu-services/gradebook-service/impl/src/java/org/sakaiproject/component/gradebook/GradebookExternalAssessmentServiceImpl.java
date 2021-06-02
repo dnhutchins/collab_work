@@ -681,6 +681,30 @@ public class GradebookExternalAssessmentServiceImpl extends BaseHibernateManager
   }
 
   @Override
+  public boolean isExternalAssignmentSubmitted(
+      final String gradebookUid, final String externalId, final String userId)
+      throws GradebookNotFoundException {
+    final GradebookAssignment assignment = getExternalAssignment(gradebookUid, externalId);
+    // same "check all providers" logic, but this time we assume false unless a provider
+    // has the definition AND returns true (ie, when in doubt, assume not submitted)
+    boolean result = false;
+    if (assignment == null) {
+      log.info(
+          "No assignment found for external assignment check: gradebookUid="
+              + gradebookUid
+              + ", externalId="
+              + externalId);
+    } else {
+      for (final ExternalAssignmentProvider provider : getExternalAssignmentProviders().values()) {
+        if (provider.isAssignmentDefined(assignment.getExternalAppName(), externalId)) {
+          result = result || provider.isAssignmentSubmitted(externalId, userId);
+        }
+      }
+    }
+    return result;
+  }
+
+  @Override
   public Map<String, String> getExternalAssignmentsForCurrentUser(final String gradebookUid)
       throws GradebookNotFoundException {
 

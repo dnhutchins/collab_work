@@ -23,6 +23,7 @@ import java.util.stream.Collectors;
 import javax.servlet.http.HttpServletResponse;
 import lombok.Setter;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.BooleanUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.math.NumberUtils;
 import org.sakaiproject.authz.api.AuthzGroup;
@@ -227,6 +228,8 @@ public class GradebookNgEntityProvider extends AbstractEntityProvider
     final String groupRef = (String) params.get("groupRef");
     final String minScoreString = (String) params.get("minScore");
     final String maxScoreString = (String) params.get("maxScore");
+    final boolean includeSubmitted =
+        BooleanUtils.toBoolean((String) params.get("includeSubmitted"));
 
     // check params supplied are valid
     if (StringUtils.isBlank(siteId) || assignmentId == 0 || StringUtils.isEmpty(groupRef)) {
@@ -293,6 +296,7 @@ public class GradebookNgEntityProvider extends AbstractEntityProvider
               .filter(g -> g.getDateRecorded() != null)
               .map(g -> g.getStudentUid())
               .collect(Collectors.toSet());
+
     } else if (MESSAGE_UNGRADED.equals(action)) {
       recipients.removeAll(
           grades
@@ -300,6 +304,17 @@ public class GradebookNgEntityProvider extends AbstractEntityProvider
               .filter(g -> g.getDateRecorded() != null)
               .map(g -> g.getStudentUid())
               .collect(Collectors.toSet()));
+
+      if (!includeSubmitted) {
+        recipients =
+            recipients
+                .stream()
+                .filter(
+                    r ->
+                        !this.businessService.isExternalAssignmentSubmitted(
+                            siteId, assignmentId, r))
+                .collect(Collectors.toSet());
+      }
     }
 
     return recipients;
