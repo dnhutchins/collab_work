@@ -78,7 +78,6 @@ public class ExtendedTimeValidator {
     Date startDate = entry.getStartDate();
     Date dueDate = entry.getDueDate();
     String lateHandling = entry.getLateHandling();
-    Date retractDate = entry.getRetractDate();
 
     if (startDate == null) {
       startDate = settings.getStartDate();
@@ -113,7 +112,7 @@ public class ExtendedTimeValidator {
     final boolean autoSubmitEnabled =
         ServerConfigurationService.getBoolean("samigo.autoSubmit.enabled", true);
     if (autoSubmitEnabled && settings.isAutoSubmit()) {
-      if (retractDate == null) {
+      if (entry.getRetractDate() == null) {
         addError(ERROR_KEY_RETRACT_AUTO_SUBMIT, entry, context, settings);
         valid = false;
       }
@@ -123,22 +122,26 @@ public class ExtendedTimeValidator {
     if (StringUtils.equals(
         lateHandling, AssessmentAccessControlIfc.ACCEPT_LATE_SUBMISSION.toString())) {
       // Retract date can't be before now, or before start date
-      if ((retractDate != null && startDate != null && retractDate.before(startDate))
-          || (retractDate != null && retractDate.before(new Date()))) {
+      if ((entry.getRetractDate() != null
+              && startDate != null
+              && entry.getRetractDate().before(startDate))
+          || (entry.getRetractDate() != null && entry.getRetractDate().before(new Date()))) {
         addError(ERROR_KEY_RETRACT_BEFORE_START, entry, context, settings);
         valid = false;
         isEntryRetractEarlierThanAvailable = true;
       }
 
       // if due date is null we cannot have late submissions
-      if (retractDate != null && dueDate == null) {
+      if (entry.getRetractDate() != null && dueDate == null) {
         addError(ERROR_KEY_DUE_NULL_WITH_RETRACT, entry, context, settings);
         valid = false;
       }
 
       // Retract date can't be before due date; push it to the due date
       if (!isEntryRetractEarlierThanAvailable
-          && (retractDate != null && dueDate != null && retractDate.before(dueDate))) {
+          && (entry.getRetractDate() != null
+              && dueDate != null
+              && entry.getRetractDate().before(dueDate))) {
         entry.setRetractDate(dueDate);
       }
     }
