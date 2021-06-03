@@ -306,6 +306,13 @@ public class EntityUser implements User {
     throw new UnsupportedOperationException();
   }
 
+  public String getPath() {
+    if (user != null) {
+      return user.getPath();
+    }
+    throw new UnsupportedOperationException();
+  }
+
   public Element toXml(Document arg0, Stack arg1) {
     if (user != null) {
       return user.toXml(arg0, arg1);

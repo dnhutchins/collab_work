@@ -50,6 +50,7 @@ import org.sakaiproject.search.model.SearchBuilderItem;
 import org.sakaiproject.search.util.HTMLParser;
 import org.sakaiproject.site.api.SiteService;
 import org.sakaiproject.user.api.ContextualUserDisplayService;
+import org.sakaiproject.user.api.User;
 import org.sakaiproject.util.ResourceLoader;
 
 /** @author ieb */
@@ -648,5 +649,35 @@ public class MessageContentProducer implements EntityContentProducer {
 
   public void setSiteService(SiteService siteService) {
     this.siteService = siteService;
+  }
+
+  public String getMimeType(String ref) {
+    return "text/plain";
+  }
+
+  public String getDigesterClass(String ref) {
+    return this.getClass().getSimpleName();
+  }
+
+  /** @{inheritDoc} */
+  public String getAuthor(String reference) {
+    Reference ref = getReference(reference);
+    EntityProducer ep = getProducer(ref);
+    if (ep instanceof MessageService) {
+      try {
+        MessageService ms = (MessageService) ep;
+        Message m = ms.getMessage(ref);
+        MessageHeader mh = m.getHeader();
+        User author = mh.getFrom();
+        String r = author.getId();
+        log.debug("Message." + toolName + ".getAuthor" + reference + ":" + r);
+        return r;
+      } catch (IdUnusedException e) {
+        throw new RuntimeException(" Failed to get message content ", e);
+      } catch (PermissionException e) {
+        throw new RuntimeException(" Failed to get message content ", e);
+      }
+    }
+    throw new RuntimeException(" Not a Message Entity " + reference);
   }
 }

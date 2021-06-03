@@ -214,6 +214,30 @@ public class EntityBrokerManagerImpl implements EntityBrokerManager {
     return url;
   }
 
+  /**
+   * Creates the full path to an entity using the sakai {@link ServerConfigurationService}, (e.g.
+   * /direct/entity/123/)<br>
+   * <br>
+   * <b>Note:</b> the webapp name (relative URL path) of the direct servlet, of "/direct" is
+   * hardcoded into this method, and the {@link
+   * org.sakaiproject.entitybroker.util.servlet.DirectServlet} must be deployed there on this
+   * server.
+   *
+   * @param reference a globally unique reference to an entity, consists of the entity prefix and
+   *     optionally the local id
+   * @param viewKey the specific view type to get the URL for, can be null to determine the key
+   *     automatically
+   * @param extension the optional extension to add to the end, can be null to use no extension
+   * @return the full URL to a specific entity or space
+   */
+  public String getEntityPATH(String reference, String viewKey, String extension) {
+    // ensure this is a valid reference first
+    EntityReference ref = parseReference(reference);
+    EntityView view = makeEntityView(ref, viewKey, extension);
+    String url = makeFullPath(view.toString());
+    return url;
+  }
+
   /** Make a full URL (http://....) from just a path URL (/prefix/id.xml) */
   public String makeFullURL(String pathURL) {
     String serverUrl = "http://localhost:8080";
@@ -221,6 +245,12 @@ public class EntityBrokerManagerImpl implements EntityBrokerManager {
       serverUrl = externalIntegrationProvider.getServerUrl();
     }
     String url = serverUrl + getServletContext() + pathURL;
+    return url;
+  }
+
+  /** Make a full path (/....) from just a path component (/prefix/id.xml) */
+  public String makeFullPath(String pathURL) {
+    String url = getServletContext() + pathURL;
     return url;
   }
 

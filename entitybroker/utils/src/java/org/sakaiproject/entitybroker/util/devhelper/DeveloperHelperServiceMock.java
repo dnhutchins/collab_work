@@ -128,6 +128,19 @@ public class DeveloperHelperServiceMock extends AbstractDeveloperHelperService {
         + "?thing=value";
   }
 
+  public String getToolViewPath(
+      String toolRegistrationId,
+      String localView,
+      Map<String, String> parameters,
+      String locationReference) {
+    return locationReference
+        + "/page/pageId?toolstate-"
+        + toolRegistrationId
+        + "="
+        + localView
+        + "?thing=value";
+  }
+
   public String getUserRefFromUserEid(String userEid) {
     if (defaultUserEid.equals(userEid)) {
       return getUserRefFromUserId(defaultUserId);

@@ -1462,6 +1462,11 @@ public class RubricsServiceImpl implements RubricsService, EntityProducer, Entit
   }
 
   @Override
+  public String getEntityPath(Reference ref) {
+    return ref.getReference();
+  }
+
+  @Override
   public Entity getEntity(Reference reference) {
     return null;
   }

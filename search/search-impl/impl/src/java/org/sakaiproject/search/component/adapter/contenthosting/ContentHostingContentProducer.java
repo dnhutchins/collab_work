@@ -25,7 +25,6 @@ import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
-import lombok.extern.slf4j.Slf4j;
 import org.sakaiproject.component.api.ServerConfigurationService;
 import org.sakaiproject.content.api.ContentHostingService;
 import org.sakaiproject.content.api.ContentResource;
@@ -43,10 +42,13 @@ import org.sakaiproject.search.api.SearchService;
 import org.sakaiproject.search.api.StoredDigestContentProducer;
 import org.sakaiproject.search.model.SearchBuilderItem;
 import org.sakaiproject.site.api.SiteService;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
-@Slf4j
 public class ContentHostingContentProducer
     implements EntityContentProducer, StoredDigestContentProducer {
+
+  private static Logger log = LoggerFactory.getLogger(ContentHostingContentProducer.class);
 
   /** resolved dep */
   private SearchService searchService = null;
@@ -83,7 +85,7 @@ public class ContentHostingContentProducer
 
   public ContentHostingContentProducer() {
     customProperties = new ArrayList<String>();
-    customProperties.add("dc_created.http://purl.org/dc/terms/created");
+    /* customProperties.add("dc_created.http://purl.org/dc/terms/created");
     customProperties.add("Tdc_publisher.http://purl.org/dc/elements/1.1/publisher");
     customProperties.add("Tdc_audience.http://purl.org/dc/terms/audience");
     customProperties.add("Tdc_subject.http://purl.org/dc/elements/1.1/subject");
@@ -120,7 +122,7 @@ public class ContentHostingContentProducer
     customProperties.add("Tlom_relation.http://ltsc.ieee.org/xsd/lomv1.0/relation");
     customProperties.add("Tlom_reviewer.http://ltsc.ieee.org/xsd/lomv1.0/reviewer");
     // customProperties.add("lom_review_date.http://ltsc.ieee.org/xsd/lomv1.0/review_date");
-    customProperties.add("Tlom_review_comments.http://ltsc.ieee.org/xsd/lomv1.0/review_comments");
+    customProperties.add("Tlom_review_comments.http://ltsc.ieee.org/xsd/lomv1.0/review_comments"); */
   }
 
   public void init() {
@@ -168,6 +170,18 @@ public class ContentHostingContentProducer
     return false;
   }
 
+  public String getDigesterClass(String ref) {
+    ContentResource contentResource;
+    try {
+      Reference reference = entityManager.newReference(ref);
+      contentResource = contentHostingService.getResource(reference.getId());
+    } catch (Exception e) {
+      throw new RuntimeException("Failed to resolve resource " + ref, e);
+    }
+    ContentDigester cd = getDigester(contentResource);
+    return cd.getClass().getSimpleName();
+  }
+
   public Reader getContentReader(String ref) {
     boolean debug = log.isDebugEnabled();
     ContentResource contentResource;
@@ -189,12 +203,11 @@ public class ContentHostingContentProducer
     try {
       reader = digester.getContentReader(contentResource);
     } catch (Exception ex) {
-      log.debug("Failed to digest " + ref + " with " + digester, ex);
       log.warn("Failed to digest " + ref + " with " + digester + " cause: " + ex.getMessage());
       if (!digester.equals(defaultDigester)) {
         try {
           reader = defaultDigester.getContentReader(contentResource);
-          log.info("Digested " + ref + " into a Reader with Default Digester ");
+          log.debug("Digested " + ref + " into a Reader with Default Digester ");
         } catch (Exception ex2) {
           log.debug(
               "Failed to extract content from " + contentResource + " using " + defaultDigester,
@@ -225,7 +238,7 @@ public class ContentHostingContentProducer
 
   public String getContent(String ref, int minWordLenght) {
 
-    log.info("Digesting " + ref);
+    log.debug("Digesting " + ref);
 
     boolean debug = log.isDebugEnabled();
     ContentResource contentResource;
@@ -251,13 +264,13 @@ public class ContentHostingContentProducer
     } catch (Exception ex) {
       log.debug("Failed to digest " + ref + " with " + digester, ex);
       log.warn("Failed to digest " + ref + " with " + digester + " cause: " + ex);
-      if (debug) {
-        log.debug(ex.getMessage(), ex);
+      if (log.isDebugEnabled()) {
+        ex.printStackTrace();
       }
       if (!digester.equals(defaultDigester)) {
         try {
           content = defaultDigester.getContent(contentResource);
-          log.info(
+          log.debug(
               "Digested "
                   + ref
                   + " into "
@@ -325,6 +338,28 @@ public class ContentHostingContentProducer
     return title;
   }
 
+  public String getAuthor(String ref) {
+    boolean debug = log.isDebugEnabled();
+    ContentResource contentResource;
+    try {
+      Reference reference = entityManager.newReference(ref);
+      contentResource = contentHostingService.getResource(reference.getId());
+    } catch (Exception e) {
+      if (debug) {
+        log.debug("Failed To resolve Resource", e);
+      }
+
+      throw new RuntimeException("Failed to resolve resource ", e);
+    }
+    ResourceProperties rp = contentResource.getProperties();
+    String creatorProp = rp.getNamePropCreator();
+    String creator = rp.getProperty(creatorProp);
+    if (debug) {
+      log.debug("ContentHosting.getTitle" + ref + ":" + creator);
+    }
+    return creator;
+  }
+
   public boolean matches(String ref) {
     boolean debug = log.isDebugEnabled();
     try {
@@ -360,9 +395,7 @@ public class ContentHostingContentProducer
       if (debug) {
         log.debug("ContentHosting.getAction" + event + ":delete");
       }
-      if (isForIndexDelete(event.getResource())) {
-        return SearchBuilderItem.ACTION_DELETE;
-      }
+      return SearchBuilderItem.ACTION_DELETE;
     }
     if (debug) {
       log.debug("ContentHosting.getAction" + event + ":unknown");
@@ -386,7 +419,7 @@ public class ContentHostingContentProducer
   public String getUrl(String ref) {
     boolean debug = log.isDebugEnabled();
     Reference reference = entityManager.newReference(ref);
-    String url = reference.getUrl();
+    String url = reference.getPath();
     if (debug) {
       log.debug("ContentHosting.getAction" + ref + ":" + url);
     }
@@ -460,24 +493,9 @@ public class ContentHostingContentProducer
     this.defaultDigester = defaultDigester;
   }
 
-  private boolean isForIndexDelete(String ref) {
-    // nasty hack to not index dropbox without loading an entity from the DB
-    if (ref.length() > "/content".length()
-        && contentHostingService.isInDropbox(ref.substring("/content".length()))) {
-      return false;
-    }
-
-    return true;
-  }
-
   public boolean isForIndex(String ref) {
     ContentResource contentResource;
     try {
-      // nasty hack to not index dropbox without loading an entity from the DB
-      if (ref.length() > "/content".length()
-          && contentHostingService.isInDropbox(ref.substring("/content".length()))) {
-        return false;
-      }
       // filter out assignemt attachements
       String[] parts = ref.split("/");
       if (parts.length > 4
@@ -719,5 +737,17 @@ public class ContentHostingContentProducer
   /** @param siteService the siteService to set */
   public void setSiteService(SiteService siteService) {
     this.siteService = siteService;
+  }
+
+  @Override
+  public String getMimeType(String ref) {
+    try {
+      Reference reference = entityManager.newReference(ref);
+      ContentResource contentResource = contentHostingService.getResource(reference.getId());
+      String mimeType = contentResource.getContentType();
+      return mimeType;
+    } catch (Exception e) {
+      return "application/unknown";
+    }
   }
 }

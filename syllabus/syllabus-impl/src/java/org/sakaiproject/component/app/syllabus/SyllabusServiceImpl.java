@@ -125,7 +125,7 @@ public class SyllabusServiceImpl implements SyllabusService, EntityTransferrer {
     edit.addFunction(EVENT_SYLLABUS_DRAFT_NEW);
     edit.addFunction(EVENT_SYLLABUS_DRAFT_CHANGE);
 
-    edit.setResourceFilter(getAccessPoint(true));
+    edit.setResourceFilter(getAccessPoint(true, false));
 
     edit.setAction(new SiteEmailNotificationSyllabus());
 
@@ -279,6 +279,11 @@ public class SyllabusServiceImpl implements SyllabusService, EntityTransferrer {
 
   /** {@inheritDoc} */
   public String getEntityUrl(Reference ref) {
+    return null;
+  }
+
+  /** {@inheritDoc} */
+  public String getEntityPath(Reference ref) {
     return null;
   }
 
@@ -690,8 +695,12 @@ public class SyllabusServiceImpl implements SyllabusService, EntityTransferrer {
     this.notificationService = notificationService;
   }
 
-  protected String getAccessPoint(boolean relative) {
-    return (relative ? "" : ServerConfigurationService.getAccessUrl()) + m_relativeAccessPoint;
+  protected String getAccessPoint(boolean relative, boolean withAccessPath) {
+    String access_string =
+        relative
+            ? withAccessPath ? ServerConfigurationService.getAccessPath() : ""
+            : ServerConfigurationService.getAccessUrl();
+    return access_string + m_relativeAccessPoint;
   }
 
   public void postNewSyllabus(SyllabusData data) {
@@ -779,11 +788,15 @@ public class SyllabusServiceImpl implements SyllabusService, EntityTransferrer {
     }
 
     public String getUrl() {
-      return getAccessPoint(false) + "/" + m_id;
+      return getAccessPoint(false, false) + "/" + m_id;
+    }
+
+    public String getPath() {
+      return getAccessPoint(true, true) + "/" + m_id;
     }
 
     public String getReference() {
-      return getAccessPoint(true) + m_reference;
+      return getAccessPoint(true, false) + m_reference;
     }
 
     /** @inheritDoc */

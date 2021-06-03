@@ -128,6 +128,10 @@ public class Comment implements Entity {
     return getUrl();
   }
 
+  public String getPath() {
+    return null;
+  }
+
   public Element toXml(Document arg0, Stack arg1) {
     return null;
   }

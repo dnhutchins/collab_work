@@ -39,6 +39,13 @@ public interface Reference {
   void addUserAuthzGroup(Collection<String> rv, String id);
 
   /**
+   * Access the Path which can be used to access the referenced resource.
+   *
+   * @return The Path which can be used to access the referenced resource.
+   */
+  String getPath();
+
+  /**
    * Add the AuthzGroup for this user id, or for the user's type template, or for the general
    * template.
    *

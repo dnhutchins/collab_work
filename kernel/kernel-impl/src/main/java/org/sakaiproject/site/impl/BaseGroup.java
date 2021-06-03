@@ -160,6 +160,11 @@ public class BaseGroup implements Group, Identifiable {
   }
 
   /** @inheritDoc */
+  public String getPath() {
+    return null;
+  }
+
+  /** @inheritDoc */
   public String getReference() {
     return siteService.siteGroupReference(m_site.getId(), getId());
   }

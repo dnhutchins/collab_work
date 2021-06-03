@@ -57,7 +57,7 @@
 	-->
 	<filter-mapping>
 		<filter-name>sakai.request</filter-name>
-		<servlet-name>sakai.search</servlet-name>
+		<servlet-name>sakai.search.admin</servlet-name>
 		<dispatcher>REQUEST</dispatcher>
 		<dispatcher>FORWARD</dispatcher>
 		<dispatcher>INCLUDE</dispatcher>
@@ -74,7 +74,7 @@
 	The Search Controller 
 	-->
 	<servlet>
-		<servlet-name>sakai.search</servlet-name>
+		<servlet-name>sakai.search.admin</servlet-name>
 		<servlet-class>
 			org.sakaiproject.search.tool.ControllerServlet2
 		</servlet-class>
@@ -89,7 +89,7 @@
 	</servlet>
 	
 	<servlet-mapping>
-		<servlet-name>sakai.search</servlet-name>
+		<servlet-name>sakai.search.admin</servlet-name>
 		<url-pattern>/search/*</url-pattern>
 	</servlet-mapping>
 	<servlet-mapping>

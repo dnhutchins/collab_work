@@ -23,7 +23,6 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.Reader;
 import java.io.StringReader;
-import lombok.extern.slf4j.Slf4j;
 import org.apache.poi.poifs.eventfilesystem.POIFSReader;
 import org.apache.poi.poifs.eventfilesystem.POIFSReaderEvent;
 import org.apache.poi.poifs.eventfilesystem.POIFSReaderListener;
@@ -31,10 +30,12 @@ import org.apache.poi.poifs.filesystem.DocumentInputStream;
 import org.apache.poi.util.LittleEndian;
 import org.sakaiproject.content.api.ContentResource;
 import org.sakaiproject.search.api.SearchUtils;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /** @author ieb */
-@Slf4j
 public class PPTContentDigester extends BaseContentDigester {
+  private static Logger log = LoggerFactory.getLogger(PPTContentDigester.class);
 
   static {
     System.setProperty("org.apache.poi.util.POILogger", "org.apache.poi.util.NullLogger");

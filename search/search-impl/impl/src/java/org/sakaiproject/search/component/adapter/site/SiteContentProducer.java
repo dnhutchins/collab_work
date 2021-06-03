@@ -25,13 +25,11 @@ import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
-import lombok.extern.slf4j.Slf4j;
 import org.sakaiproject.component.api.ServerConfigurationService;
 import org.sakaiproject.entity.api.Entity;
 import org.sakaiproject.entity.api.EntityManager;
 import org.sakaiproject.entity.api.EntityProducer;
 import org.sakaiproject.entity.api.Reference;
-import org.sakaiproject.entity.api.ResourceProperties;
 import org.sakaiproject.event.api.Event;
 import org.sakaiproject.exception.IdUnusedException;
 import org.sakaiproject.search.api.EntityContentProducer;
@@ -42,10 +40,14 @@ import org.sakaiproject.search.model.SearchBuilderItem;
 import org.sakaiproject.search.util.HTMLParser;
 import org.sakaiproject.site.api.Site;
 import org.sakaiproject.site.api.SiteService;
+import org.sakaiproject.user.api.User;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /** @author ieb */
-@Slf4j
 public class SiteContentProducer implements EntityContentProducer {
+
+  private static final Logger log = LoggerFactory.getLogger(SiteContentProducer.class);
 
   private EntityManager entityManager;
 
@@ -124,10 +126,10 @@ public class SiteContentProducer implements EntityContentProducer {
     removeEvents.add(SiteService.SECURE_REMOVE_SITE);
 
     if ("true".equals(serverConfigurationService.getString("search.enable", "false"))) {
-      for (Iterator i = addEvents.iterator(); i.hasNext(); ) {
+      for (Iterator<String> i = addEvents.iterator(); i.hasNext(); ) {
         searchService.registerFunction((String) i.next());
       }
-      for (Iterator i = removeEvents.iterator(); i.hasNext(); ) {
+      for (Iterator<String> i = removeEvents.iterator(); i.hasNext(); ) {
         searchService.registerFunction((String) i.next());
       }
       searchIndexBuilder.registerEntityContentProducer(this);
@@ -157,9 +159,7 @@ public class SiteContentProducer implements EntityContentProducer {
   private Reference getReference(String reference) {
     try {
       Reference r = entityManager.newReference(reference);
-      if (log.isDebugEnabled()) {
-        log.debug("Site.getReference" + reference + ":" + r);
-      }
+      log.debug("Site.getReference" + reference + ":" + r);
       return r;
     } catch (Exception ex) {
       log.debug(ex.getMessage());
@@ -184,14 +184,14 @@ public class SiteContentProducer implements EntityContentProducer {
   public Integer getAction(Event event) {
     String evt = event.getEvent();
     if (evt == null) return SearchBuilderItem.ACTION_UNKNOWN;
-    for (Iterator i = addEvents.iterator(); i.hasNext(); ) {
-      String match = (String) i.next();
+    for (Iterator<String> i = addEvents.iterator(); i.hasNext(); ) {
+      String match = i.next();
       if (evt.equals(match)) {
         return SearchBuilderItem.ACTION_ADD;
       }
     }
-    for (Iterator i = removeEvents.iterator(); i.hasNext(); ) {
-      String match = (String) i.next();
+    for (Iterator<String> i = removeEvents.iterator(); i.hasNext(); ) {
+      String match = i.next();
       if (evt.equals(match)) {
         return SearchBuilderItem.ACTION_DELETE;
       }
@@ -224,24 +224,26 @@ public class SiteContentProducer implements EntityContentProducer {
         SiteService ss = (SiteService) ep;
         Site s = ss.getSite(ref.getId());
         StringBuilder sb = new StringBuilder();
-        SearchUtils.appendCleanString(s.getTitle(), sb);
-        sb.append(" ");
         for (HTMLParser hp = new HTMLParser(s.getShortDescription()); hp.hasNext(); ) {
-          SearchUtils.appendCleanString(hp.next(), sb);
+          String contentstr = hp.next();
+          // SearchUtils.appendCleanString(hp.next(), sb);
+          SearchUtils.appendCleanString(contentstr, sb);
           sb.append(" ");
         }
         for (HTMLParser hp = new HTMLParser(s.getDescription()); hp.hasNext(); ) {
-          SearchUtils.appendCleanString(hp.next(), sb);
+          String contentstr = hp.next();
+          // SearchUtils.appendCleanString(hp.next(), sb);
+          SearchUtils.appendCleanString(contentstr, sb);
           sb.append(" ");
         }
         return sb.toString();
 
       } catch (IdUnusedException e) {
-        throw new RuntimeException(" Failed to get message content ", e); // $NON-NLS-1$
+        throw new RuntimeException(" Failed to get message content ", e);
       }
     }
 
-    throw new RuntimeException(" Not a Message Entity " + reference); // $NON-NLS-1$
+    throw new RuntimeException(" Not a Message Entity " + reference);
   }
 
   /*
@@ -258,21 +260,20 @@ public class SiteContentProducer implements EntityContentProducer {
    *
    * @see org.sakaiproject.search.api.EntityContentProducer#getCustomProperties(java.lang.String)
    */
-  public Map getCustomProperties(String ref) {
-
-    Reference reference = getReference(ref);
-    Entity e = reference.getEntity();
-    ResourceProperties rp = e.getProperties();
-    Map<String, String> props = new HashMap<String, String>();
-    for (Iterator i = rp.getPropertyNames(); i.hasNext(); ) {
+  public Map<String, String> getCustomProperties(String ref) {
+    // Reference reference = getReference(ref);
+    // Entity e = reference.getEntity();
+    // ResourceProperties rp = e.getProperties();
+    Map<String, String> props = new HashMap<>();
+    /*for (Iterator i = rp.getPropertyNames(); i.hasNext(); ) {
       String key = (String) i.next();
       List l = rp.getPropertyList(key);
       StringBuilder sb = new StringBuilder();
       for (Iterator is = l.iterator(); is.hasNext(); ) {
         sb.append(is.next()).append(" ");
       }
-      props.put(key, sb.toString());
-    }
+      props.put(key, sb.toString().trim());
+    }*/
     return props;
   }
 
@@ -300,7 +301,7 @@ public class SiteContentProducer implements EntityContentProducer {
    *
    * @see org.sakaiproject.search.api.EntityContentProducer#getSiteContent(java.lang.String)
    */
-  public List getSiteContent(String context) {
+  public List<String> getSiteContent(String context) {
     List<String> all = new ArrayList<String>();
     try {
       Site s = siteService.getSite(context);
@@ -318,8 +319,8 @@ public class SiteContentProducer implements EntityContentProducer {
    *
    * @see org.sakaiproject.search.api.EntityContentProducer#getSiteContentIterator(java.lang.String)
    */
-  public Iterator getSiteContentIterator(String context) {
-    List l = getSiteContent(context);
+  public Iterator<String> getSiteContentIterator(String context) {
+    List<String> l = getSiteContent(context);
     return l.iterator();
   }
 
@@ -344,6 +345,18 @@ public class SiteContentProducer implements EntityContentProducer {
   /*
    * (non-Javadoc)
    *
+   * @see org.sakaiproject.search.api.EntityContentProducer#getAuthor(java.lang.String)
+   */
+  public String getAuthor(String ref) {
+    Reference reference = getReference(ref);
+    Site s = (Site) reference.getEntity();
+    User u = s.getCreatedBy();
+    return u.getId();
+  }
+
+  /*
+   * (non-Javadoc)
+   *
    * @see org.sakaiproject.search.api.EntityContentProducer#getSubType(java.lang.String)
    */
   public String getSubType(String ref) {
@@ -358,7 +371,7 @@ public class SiteContentProducer implements EntityContentProducer {
   public String getTitle(String ref) {
     Reference reference = getReference(ref);
     Site s = (Site) reference.getEntity();
-    return SearchUtils.appendCleanString(s.getTitle(), null).toString();
+    return SearchUtils.appendCleanString(s.getTitle(), null).toString().trim();
   }
 
   /*
@@ -387,7 +400,7 @@ public class SiteContentProducer implements EntityContentProducer {
    */
   public String getUrl(String ref) {
     Reference reference = getReference(ref);
-    return reference.getUrl();
+    return reference.getPath();
   }
 
   /*
@@ -407,9 +420,8 @@ public class SiteContentProducer implements EntityContentProducer {
   public boolean isForIndex(String ref) {
     Reference reference = getReference(ref);
     Site s = (Site) reference.getEntity();
-    // SAK-18545 its possible the site no longer exits
     if (s != null) {
-      return s.isPublished();
+      return true;
     }
     return false;
   }
@@ -437,5 +449,15 @@ public class SiteContentProducer implements EntityContentProducer {
    */
   public boolean matches(Event event) {
     return addEvents.contains(event.getEvent()) || removeEvents.contains(event.getEvent());
+  }
+
+  @Override
+  public String getMimeType(String ref) {
+    return "text/plain";
+  }
+
+  @Override
+  public String getDigesterClass(String ref) {
+    return this.getClass().getSimpleName();
   }
 }

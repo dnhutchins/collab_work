@@ -111,6 +111,11 @@ public class RWikiEntityImpl implements RWikiEntity {
     }
   }
 
+  /** {@inheritDoc} */
+  public String getPath() {
+    return getUrl();
+  }
+
   private String encode(String toEncode) {
     try {
       String encoded = URLEncoder.encode(toEncode, "UTF-8");

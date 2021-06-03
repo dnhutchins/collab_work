@@ -717,6 +717,13 @@ public class EntitySite implements Site {
     throw new UnsupportedOperationException();
   }
 
+  public String getPath() {
+    if (site != null) {
+      return site.getPath();
+    }
+    throw new UnsupportedOperationException();
+  }
+
   public void deleteGroup(Group arg0) throws AuthzRealmLockException {
     if (site != null) {
       site.deleteGroup(arg0);

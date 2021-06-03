@@ -204,6 +204,21 @@ public class ReferenceComponent implements Reference {
     return url;
   }
 
+  /**
+   * Access the path which can be used to access the referenced resource.
+   *
+   * @return The path which can be used to access the referenced resource.
+   */
+  public String getPath() {
+    String url = null;
+
+    if (m_service != null) {
+      url = m_service.getEntityPath(this);
+    }
+
+    return url;
+  }
+
   /** @return a description of the resource referenced. */
   public String getDescription() {
     String rv = "unknown";

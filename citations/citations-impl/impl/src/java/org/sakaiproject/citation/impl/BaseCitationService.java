@@ -2471,8 +2471,19 @@ public abstract class BaseCitationService implements CitationService {
       return getUrl(null);
     }
 
+    public String getPath() {
+      return getPath(null);
+    }
+
     public String getUrl(String rootProperty) {
-      return getAccessPoint(false)
+      return getAccessPoint(false, false)
+          + getAlternateReferenceRoot(rootProperty)
+          + Entity.SEPARATOR
+          + getId();
+    }
+
+    public String getPath(String rootProperty) {
+      return getAccessPoint(true, true)
           + getAlternateReferenceRoot(rootProperty)
           + Entity.SEPARATOR
           + getId();
@@ -3595,8 +3606,12 @@ public abstract class BaseCitationService implements CitationService {
    * @param relative if true, form within the access path only (i.e. starting with /content)
    * @return the partial URL that forms the root of calendar URLs.
    */
-  protected String getAccessPoint(boolean relative) {
-    return (relative ? "" : m_serverConfigurationService.getAccessUrl()) + m_relativeAccessPoint;
+  protected String getAccessPoint(boolean relative, boolean withAccessPath) {
+    String access_string =
+        relative
+            ? withAccessPath ? m_serverConfigurationService.getAccessPath() : ""
+            : m_serverConfigurationService.getAccessUrl();
+    return access_string + m_relativeAccessPoint;
   } // getAccessPoint
 
   /*
@@ -3732,6 +3747,16 @@ public abstract class BaseCitationService implements CitationService {
    * @see org.sakaiproject.entity.api.EntityProducer#getEntityUrl(org.sakaiproject.entity.api.Reference)
    */
   public String getEntityUrl(Reference ref) {
+
+    return null;
+  }
+
+  /*
+   * (non-Javadoc)
+   *
+   * @see org.sakaiproject.entity.api.EntityProducer#getEntityPath(org.sakaiproject.entity.api.Reference)
+   */
+  public String getEntityPath(Reference ref) {
 
     return null;
   }

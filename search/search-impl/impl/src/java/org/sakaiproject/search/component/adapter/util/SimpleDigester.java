@@ -28,11 +28,11 @@ import org.xml.sax.SAXException;
 /** @author ieb */
 public class SimpleDigester implements ContentHandler {
 
-  private Stack stack = new Stack();
+  private Stack<String> stack = new Stack<String>();
 
   private StringBuilder buffer = new StringBuilder();
 
-  private HashMap tags = new HashMap();
+  private HashMap<String, String> tags = new HashMap<String, String>();
 
   public static final String[] tagList = {
     "p", "\n", "div", "\n", "a", "\n", "span", " ", "td", "\n", "th", "\n", "li", "\n", "content",

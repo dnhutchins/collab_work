@@ -105,6 +105,14 @@ public class EntityBrokerEntityProducer implements EntityProducer {
 
   /*
    * (non-Javadoc)
+   * @see org.sakaiproject.entity.api.EntityProducer#getEntityPath(org.sakaiproject.entity.api.Reference)
+   */
+  public String getEntityPath(Reference ref) {
+    return entityBrokerManager.getEntityPATH(ref.getReference(), null, null);
+  }
+
+  /*
+   * (non-Javadoc)
    * @see org.sakaiproject.entity.api.EntityProducer#getEntityResourceProperties(org.sakaiproject.entity.api.Reference)
    */
   public ResourceProperties getEntityResourceProperties(Reference ref) {

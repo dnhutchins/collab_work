@@ -51,7 +51,8 @@
     </dependency>
     <dependency>
       <groupId>javax.servlet</groupId>
-      <artifactId>javax.servlet-api</artifactId>
+      <artifactId>servlet-api</artifactId>
+      <version>2.4</version>
     </dependency>
     <dependency>
       <groupId>org.springframework</groupId>
@@ -72,6 +73,7 @@
     <dependency>
       <groupId>org.sakaiproject.search</groupId>
       <artifactId>search-api</artifactId>
+      <type>jar</type>
     </dependency>
     <dependency>
         <groupId>org.sakaiproject.portal</groupId>
@@ -81,6 +83,7 @@
       <groupId>org.apache.velocity</groupId>
       <artifactId>velocity</artifactId>
       <version>${sakai.velocity.version}</version>
+      <type>jar</type>
     </dependency>
     <dependency>
       <groupId>velocity-tools</groupId>
@@ -88,40 +91,51 @@
       <version>1.4</version>
     </dependency>
     <dependency>
-      <groupId>org.sakaiproject.velocity</groupId>
-      <artifactId>sakai-velocity-util</artifactId>
-    </dependency>
-    <dependency>
       <groupId>commons-collections</groupId>
       <artifactId>commons-collections</artifactId>
+      <type>jar</type>
     </dependency>
     <dependency>
-        <groupId>org.apache.commons</groupId>
-        <artifactId>commons-lang3</artifactId>
-    </dependency>
-    <dependency>
-      <groupId>org.elasticsearch</groupId>
-      <artifactId>elasticsearch</artifactId>
-      <version>${sakai.elasticsearch.version}</version>
+      <groupId>junit</groupId>
+      <artifactId>junit</artifactId>
+      <version>3.8.1</version>
+      <type>jar</type>
       <scope>test</scope>
     </dependency>
     <dependency>
       <groupId>jmock</groupId>
       <artifactId>jmock</artifactId>
-      <version>1.2.0</version>
+      <version>1.1.0</version>
+      <type>jar</type>
       <scope>test</scope>
     </dependency>
     <dependency>
       <groupId>jmock</groupId>
       <artifactId>jmock-cglib</artifactId>
-      <version>1.2.0</version>
+      <version>1.1.0</version>
+      <type>jar</type>
       <scope>test</scope>
     </dependency>
     <dependency>
       <groupId>cglib</groupId>
-      <artifactId>cglib</artifactId>
-      <version>3.3.0</version>
+      <artifactId>cglib-full</artifactId>
+      <version>2.0.2</version>
+      <type>jar</type>
       <scope>test</scope>
     </dependency>
+    <dependency>
+      <groupId>org.sakaiproject.portal</groupId>
+      <artifactId>sakai-portal-impl</artifactId>
+      <version>20.2</version>
+    </dependency>
+    <dependency>
+      <groupId>org.sakaiproject.portal</groupId>
+      <artifactId>sakai-portal-api</artifactId>
+      <version>20.2</version>
+    </dependency>
+        <dependency>
+            <groupId>org.sakaiproject.edu-services.course-management</groupId>
+            <artifactId>coursemanagement-api</artifactId>
+        </dependency>
   </dependencies>
 </project>

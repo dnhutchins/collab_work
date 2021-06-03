@@ -22,14 +22,15 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.Reader;
 import java.io.StringReader;
-import lombok.extern.slf4j.Slf4j;
 import org.apache.poi.extractor.POITextExtractor;
 import org.apache.poi.ooxml.extractor.ExtractorFactory;
 import org.sakaiproject.content.api.ContentResource;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /** @author ieb */
-@Slf4j
 public class PoiContentDigester extends BaseContentDigester {
+  private static Logger log = LoggerFactory.getLogger(PoiContentDigester.class);
 
   static {
     System.setProperty("org.apache.poi.util.POILogger", "org.apache.poi.util.NullLogger");

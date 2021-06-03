@@ -75,13 +75,17 @@ public abstract class BasePreferencesService implements PreferencesService, Sing
    * @param relative if true, form within the access path only (i.e. starting with /content)
    * @return the partial URL that forms the root of resource URLs.
    */
-  protected String getAccessPoint(boolean relative) {
-    return (relative ? "" : serverConfigurationService().getAccessUrl()) + m_relativeAccessPoint;
+  protected String getAccessPoint(boolean relative, boolean withAccessPath) {
+    String access_string =
+        relative
+            ? withAccessPath ? serverConfigurationService().getAccessPath() : ""
+            : serverConfigurationService().getAccessUrl();
+    return access_string + m_relativeAccessPoint;
   }
 
   /** @inheritDoc */
   public String preferencesReference(String id) {
-    return getAccessPoint(true) + Entity.SEPARATOR + id;
+    return getAccessPoint(true, false) + Entity.SEPARATOR + id;
   }
 
   /**
@@ -91,7 +95,7 @@ public abstract class BasePreferencesService implements PreferencesService, Sing
    * @return The the preferences id extracted from a preferences reference.
    */
   protected String preferencesId(String ref) {
-    String start = getAccessPoint(true) + Entity.SEPARATOR;
+    String start = getAccessPoint(true, false) + Entity.SEPARATOR;
     int i = ref.indexOf(start);
     if (i == -1) return ref;
     String id = ref.substring(i + start.length());
@@ -486,6 +490,11 @@ public abstract class BasePreferencesService implements PreferencesService, Sing
   }
 
   /** @inheritDoc */
+  public String getEntityPath(Reference ref) {
+    return null;
+  }
+
+  /** @inheritDoc */
   public String archive(
       String siteId, Document doc, Stack stack, String archivePath, List attachments) {
     return "";
@@ -807,7 +816,12 @@ public abstract class BasePreferencesService implements PreferencesService, Sing
 
     /** @inheritDoc */
     public String getUrl() {
-      return getAccessPoint(false) + m_id;
+      return getAccessPoint(false, false) + m_id;
+    }
+
+    /** @inheritDoc */
+    public String getPath() {
+      return getAccessPoint(true, true) + m_id;
     }
 
     /** @inheritDoc */

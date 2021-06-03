@@ -32,20 +32,6 @@ import org.sakaiproject.exception.PermissionException;
  */
 public interface SearchBeanFactory {
 
-  public static final String SEARCH_BEAN_FACTORY_ATTR = SearchBean.class.getName();
-
-  /**
-   * create a search bean based on the request
-   *
-   * @param request
-   * @return
-   * @throws PermissionException
-   */
-  SearchBean newSearchBean(HttpServletRequest request) throws PermissionException;
-
-  SearchBean newSearchBean(HttpServletRequest request, String sortName, String filterName)
-      throws PermissionException;
-
   /**
    * Create a search admin bean based ont he request
    *
@@ -54,24 +40,6 @@ public interface SearchBeanFactory {
    * @throws PermissionException
    */
   SearchAdminBean newSearchAdminBean(HttpServletRequest request) throws PermissionException;
-
-  /**
-   * get a OpenSearchBean model
-   *
-   * @param request
-   * @return
-   * @throws PermissionException
-   */
-  OpenSearchBean newOpenSearchBean(HttpServletRequest request) throws PermissionException;
-
-  /**
-   * get a Sherlock SearchBean model
-   *
-   * @param request
-   * @return
-   * @throws PermissionException
-   */
-  SherlockSearchBean newSherlockSearchBean(HttpServletRequest request) throws PermissionException;
 
   /**
    * set the servlet context that this factory is associated with

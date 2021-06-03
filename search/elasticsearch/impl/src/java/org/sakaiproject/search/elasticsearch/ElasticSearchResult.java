@@ -1,73 +1,61 @@
-/**
- * Copyright (c) 2003-2017 The Apereo Foundation
- *
- * <p>Licensed under the Educational Community License, Version 2.0 (the "License"); you may not use
- * this file except in compliance with the License. You may obtain a copy of the License at
- *
- * <p>http://opensource.org/licenses/ecl2
- *
- * <p>Unless required by applicable law or agreed to in writing, software distributed under the
- * License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either
- * express or implied. See the License for the specific language governing permissions and
- * limitations under the License.
- */
 package org.sakaiproject.search.elasticsearch;
 
 import java.io.IOException;
-import java.io.StringReader;
 import java.io.UnsupportedEncodingException;
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
-import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.codec.binary.Base64;
-import org.apache.commons.text.StringEscapeUtils;
-import org.apache.lucene.analysis.Analyzer;
+import org.apache.commons.lang.StringEscapeUtils;
 import org.apache.lucene.analysis.TokenStream;
-import org.apache.lucene.analysis.core.StopAnalyzer;
-import org.apache.lucene.analysis.standard.StandardAnalyzer;
-import org.apache.lucene.index.Term;
-import org.apache.lucene.search.TermQuery;
-import org.apache.lucene.search.highlight.Highlighter;
-import org.apache.lucene.search.highlight.InvalidTokenOffsetsException;
-import org.apache.lucene.search.highlight.QueryScorer;
-import org.apache.lucene.search.highlight.Scorer;
-import org.apache.lucene.search.highlight.SimpleHTMLEncoder;
-import org.apache.lucene.search.highlight.SimpleHTMLFormatter;
-import org.apache.lucene.util.Version;
+import org.apache.lucene.analysis.tokenattributes.CharTermAttribute;
+import org.apache.lucene.analysis.tokenattributes.OffsetAttribute;
+import org.apache.lucene.analysis.tokenattributes.PositionIncrementAttribute;
+import org.elasticsearch.action.admin.indices.analyze.AnalyzeResponse.AnalyzeToken;
 import org.elasticsearch.search.SearchHit;
 import org.elasticsearch.search.SearchHitField;
-import org.elasticsearch.search.facet.terms.InternalTermsFacet;
-import org.elasticsearch.search.facet.terms.TermsFacet;
+import org.elasticsearch.search.fetch.subphase.highlight.HighlightField;
+import org.sakaiproject.exception.IdUnusedException;
 import org.sakaiproject.search.api.EntityContentProducer;
 import org.sakaiproject.search.api.PortalUrlEnabledProducer;
+import org.sakaiproject.search.api.SearchIndexBuilder;
 import org.sakaiproject.search.api.SearchResult;
 import org.sakaiproject.search.api.SearchService;
 import org.sakaiproject.search.api.TermFrequency;
+import org.sakaiproject.site.api.Site;
+import org.sakaiproject.site.api.SiteService;
+import org.sakaiproject.user.api.User;
+import org.sakaiproject.user.api.UserDirectoryService;
+import org.sakaiproject.user.api.UserNotDefinedException;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
  * Created by IntelliJ IDEA. User: jbush Date: 10/31/12 Time: 2:19 PM To change this template use
  * File | Settings | File Templates.
  */
-@Slf4j
 public class ElasticSearchResult implements SearchResult {
+  private static final Logger log = LoggerFactory.getLogger(ElasticSearchResult.class);
   private int index;
   private SearchHit hit;
   private String newUrl;
-  private InternalTermsFacet facet;
-  private ElasticSearchIndexBuilder searchIndexBuilder;
-  private static Analyzer analyzer =
-      new StandardAnalyzer(Version.LUCENE_36, StopAnalyzer.ENGLISH_STOP_WORDS_SET);
-  private String searchTerms;
+  private SearchIndexBuilder searchIndexBuilder;
+  private UserDirectoryService userDirectoryService;
+  private SiteService siteService;
+  private String randomUUIDString;
 
   public ElasticSearchResult(
       SearchHit hit,
-      InternalTermsFacet facet,
-      ElasticSearchIndexBuilder searchIndexBuilder,
-      String searchTerms) {
+      SearchIndexBuilder searchIndexBuilder,
+      UserDirectoryService userDirectoryService,
+      SiteService siteService,
+      String randomUUIDString) {
     this.hit = hit;
-    this.facet = facet;
     this.searchIndexBuilder = searchIndexBuilder;
-    this.searchTerms = searchTerms;
+    this.userDirectoryService = userDirectoryService;
+    this.siteService = siteService;
+    this.randomUUIDString = randomUUIDString;
   }
 
   @Override
@@ -81,23 +69,50 @@ public class ElasticSearchResult implements SearchResult {
   }
 
   @Override
+  public Map<String, List<String>> getHighlights() {
+    long start = System.currentTimeMillis();
+    HashMap<String, List<String>> highlights = new HashMap<>();
+    for (Map.Entry<String, HighlightField> entry : hit.getHighlightFields().entrySet()) {
+      List<String> highlightStrings = new ArrayList<>();
+      for (int i = 0; i < entry.getValue().fragments().length; i++)
+        highlightStrings.add(entry.getValue().fragments()[i].toString());
+      if (highlights.containsKey(entry.getKey())) {
+        highlights.get(entry.getKey()).addAll(highlightStrings);
+      } else {
+        highlights.put(entry.getKey(), highlightStrings);
+      }
+    }
+    log.debug(
+        "Search Profile ElasticSearchResult::getHighlights took:"
+            + (System.currentTimeMillis() - start)
+            + " Key:"
+            + randomUUIDString);
+    return highlights;
+  }
+
+  @Override
   public String[] getFieldNames() {
     return hit.getFields().keySet().toArray(new String[hit.getFields().size()]);
   }
 
   @Override
   public String[] getValues(String string) {
+    long start = System.currentTimeMillis();
     String[] values = new String[hit.getFields().size()];
     int i = 0;
     for (SearchHitField field : hit.getFields().values()) {
       values[i++] = field.getValue();
     }
+    log.debug(
+        "Search Profile ElasticSearchResult::getValues took:"
+            + (System.currentTimeMillis() - start)
+            + " Key:"
+            + randomUUIDString);
     return values;
   }
 
   @Override
   public Map<String, String[]> getValueMap() {
-    // TODO figure out what this is
     return new HashMap<String, String[]>();
   }
 
@@ -110,40 +125,39 @@ public class ElasticSearchResult implements SearchResult {
   }
 
   @Override
-  public String getTitle() {
-    return getFieldFromSearchHit(SearchService.FIELD_TITLE);
+  public String getSiteTitle() {
+    long start = System.currentTimeMillis();
+    try {
+      Site siteForTitle =
+          this.siteService.getSite((String) getFieldFromSearchHit(SearchService.FIELD_SITEID));
+      if (siteForTitle != null) {
+        log.debug(
+            "Search Profile ElasticSearchResult::getSiteTitle took:"
+                + (System.currentTimeMillis() - start)
+                + " Key:"
+                + randomUUIDString);
+        return siteForTitle.getTitle();
+      } else {
+        log.debug(
+            "Search Profile ElasticSearchResult::getSiteTitle took:"
+                + (System.currentTimeMillis() - start)
+                + " Key:"
+                + randomUUIDString);
+        return null;
+      }
+    } catch (IdUnusedException ex) {
+      log.debug(
+          "Search Profile ElasticSearchResult::getSiteTitle took:"
+              + (System.currentTimeMillis() - start)
+              + " Key:"
+              + randomUUIDString);
+      return null;
+    }
   }
 
   @Override
-  public String getSearchResult() {
-    try {
-      TermQuery query = new TermQuery(new Term("text", searchTerms));
-
-      Scorer scorer = new QueryScorer(query);
-      Highlighter hightlighter =
-          new Highlighter(new SimpleHTMLFormatter(), new SimpleHTMLEncoder(), scorer);
-      StringBuilder sb = new StringBuilder();
-      // contents no longer contains the digested contents, so we need to
-      // fetch it from the EntityContentProducer
-
-      String reference = getFieldFromSearchHit(SearchService.FIELD_REFERENCE);
-
-      if (reference != null) {
-
-        EntityContentProducer sep = searchIndexBuilder.newEntityContentProducer(reference);
-        if (sep != null) {
-          sb.append(sep.getContent(reference));
-        }
-      }
-      String text = sb.toString();
-      TokenStream tokenStream =
-          analyzer.tokenStream(SearchService.FIELD_CONTENTS, new StringReader(text));
-      return hightlighter.getBestFragments(tokenStream, text, 5, " ... "); // $NON-NLS-1$
-    } catch (IOException e) {
-      return e.getMessage(); // $NON-NLS-1$
-    } catch (InvalidTokenOffsetsException e) {
-      return e.getMessage();
-    }
+  public String getTitle() {
+    return getFieldFromSearchHit(SearchService.FIELD_TITLE);
   }
 
   @Override
@@ -153,22 +167,45 @@ public class ElasticSearchResult implements SearchResult {
 
   @Override
   public TermFrequency getTerms() throws IOException {
-    if (facet == null) {
-      return new ElasticSearchTermFrequency();
-    }
+    // if (facet == null) {
+    //    return new ElasticSearchTermFrequency();
+    // }
 
-    String[] terms = new String[facet.getEntries().size()];
-    int[] frequencies = new int[facet.getEntries().size()];
+    String[] terms = {"test1", "test2"}; // new String[facet.getEntries().size()];
+    int[] frequencies = {1, 2}; // new int[facet.getEntries().size()];
 
-    int i = 0;
+    // int i = 0;
 
-    for (TermsFacet.Entry termFacet : facet.getEntries()) {
-      terms[i] = termFacet.getTerm().string();
-      frequencies[i] = termFacet.getCount();
-      i++;
-    }
+    // for (TermsFacet.Entry termFacet : facet.getEntries()) {
+    //    terms[i] = termFacet.getTerm().string();
+    //    frequencies[i] = termFacet.getCount();
+    //    i++;
+    // }
 
     return new ElasticSearchTermFrequency(terms, frequencies);
+  }
+
+  @Override
+  public User getAuthor() {
+    long start = System.currentTimeMillis();
+    String userId = getFieldFromSearchHit(SearchService.FIELD_AUTHOR);
+    try {
+      User user = userDirectoryService.getUser(userId);
+      log.debug(
+          "Search Profile ElasticSearchResult::getAuthor took:"
+              + (System.currentTimeMillis() - start)
+              + " Key:"
+              + randomUUIDString);
+      return user;
+    } catch (UserNotDefinedException ex) {
+      log.debug(
+          "Search Profile ElasticSearchResult::getAuthor took:"
+              + (System.currentTimeMillis() - start)
+              + " Key:"
+              + randomUUIDString);
+      log.warn("User not found: " + ex.getId());
+      return null;
+    }
   }
 
   @Override
@@ -182,7 +219,7 @@ public class ElasticSearchResult implements SearchResult {
   }
 
   protected String getFieldFromSearchHit(String field) {
-    return searchIndexBuilder.getFieldFromSearchHit(field, hit);
+    return ElasticSearchIndexBuilder.getFieldFromSearchHit(field, hit);
   }
 
   @Override
@@ -191,22 +228,27 @@ public class ElasticSearchResult implements SearchResult {
   }
 
   @Override
+  public String getMime() {
+    return getFieldFromSearchHit(SearchService.FIELD_MIME);
+  }
+
+  @Override
   public void toXMLString(StringBuilder sb) {
     sb.append("<result");
     sb.append(" index=\"").append(getIndex()).append("\" ");
     sb.append(" score=\"").append(getScore()).append("\" ");
-    sb.append(" sid=\"").append(StringEscapeUtils.escapeXml11(getId())).append("\" ");
-    sb.append(" site=\"").append(StringEscapeUtils.escapeXml11(getSiteId())).append("\" ");
-    sb.append(" reference=\"").append(StringEscapeUtils.escapeXml11(getReference())).append("\" ");
+    sb.append(" sid=\"").append(StringEscapeUtils.escapeXml(getId())).append("\" ");
+    sb.append(" site=\"").append(StringEscapeUtils.escapeXml(getSiteId())).append("\" ");
+    sb.append(" reference=\"").append(StringEscapeUtils.escapeXml(getReference())).append("\" ");
     try {
       sb.append(" title=\"")
           .append(new String(Base64.encodeBase64(getTitle().getBytes("UTF-8")), "UTF-8"))
           .append("\" ");
     } catch (UnsupportedEncodingException e) {
-      sb.append(" title=\"").append(StringEscapeUtils.escapeXml11(getTitle())).append("\" ");
+      sb.append(" title=\"").append(StringEscapeUtils.escapeXml(getTitle())).append("\" ");
     }
-    sb.append(" tool=\"").append(StringEscapeUtils.escapeXml11(getTool())).append("\" ");
-    sb.append(" url=\"").append(StringEscapeUtils.escapeXml11(getUrl())).append("\" />");
+    sb.append(" tool=\"").append(StringEscapeUtils.escapeXml(getTool())).append("\" ");
+    sb.append(" url=\"").append(StringEscapeUtils.escapeXml(getUrl())).append("\" />");
   }
 
   @Override
@@ -264,5 +306,44 @@ public class ElasticSearchResult implements SearchResult {
     public int[] getFrequencies() {
       return frequencies;
     }
+  }
+
+  public class ElasticSearchTokenStream extends TokenStream {
+
+    public ElasticSearchTokenStream(List<AnalyzeToken> data) {
+      tokens = data;
+      reset();
+    }
+
+    private List<AnalyzeToken> tokens;
+    private int index;
+    private int lastpos = 0;
+
+    @Override
+    public void reset() {
+      index = 0;
+    }
+
+    @Override
+    public final boolean incrementToken() throws IOException {
+      clearAttributes();
+      if (index == tokens.size()) {
+        return false;
+      } else {
+        AnalyzeToken tkn = tokens.get(index);
+        offsetAtt.setOffset(tkn.getStartOffset(), tkn.getEndOffset());
+        posIncrAtt.setPositionIncrement(tkn.getPosition() - lastpos);
+        termAtt.setEmpty();
+        termAtt.append(tkn.getTerm());
+        lastpos = tkn.getPosition();
+        index++;
+        return true;
+      }
+    }
+
+    private final CharTermAttribute termAtt = addAttribute(CharTermAttribute.class);
+    private final OffsetAttribute offsetAtt = addAttribute(OffsetAttribute.class);
+    private final PositionIncrementAttribute posIncrAtt =
+        addAttribute(PositionIncrementAttribute.class);
   }
 }

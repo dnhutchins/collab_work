@@ -216,6 +216,13 @@ public class ChatMessage implements org.sakaiproject.entity.api.Entity {
   }
 
   /* (non-Javadoc)
+   * @see org.sakaiproject.entity.api.Entity#getPath()
+   */
+  public String getPath() {
+    return ServerConfigurationService.getAccessPath() + getReference();
+  }
+
+  /* (non-Javadoc)
    * @see org.sakaiproject.entity.api.Entity#getUrl(java.lang.String)
    */
   public String getUrl(String rootProperty) {

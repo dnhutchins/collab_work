@@ -558,6 +558,11 @@ public class PollListManagerImpl implements PollListManager, EntityTransferrer {
     return transferCopyEntities(fromContext, toContext, resourceIds, transferOptions);
   }
 
+  public String getEntityPath(Reference arg0) {
+    // TODO Auto-generated method stub
+    return null;
+  }
+
   public Map<String, String> transferCopyEntities(
       String fromContext,
       String toContext,

@@ -188,6 +188,10 @@ public class UserEditStub implements UserEdit {
     return null;
   }
 
+  public String getPath() {
+    return null;
+  }
+
   public String getUrl(String rootProperty) {
     return null;
   }

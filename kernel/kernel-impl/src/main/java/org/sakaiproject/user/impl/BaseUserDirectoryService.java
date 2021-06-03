@@ -201,8 +201,12 @@ public abstract class BaseUserDirectoryService implements UserDirectoryService, 
    * @param relative if true, form within the access path only (i.e. starting with /content)
    * @return the partial URL that forms the root of resource URLs.
    */
-  protected String getAccessPoint(boolean relative) {
-    return (relative ? "" : serverConfigurationService().getAccessUrl()) + m_relativeAccessPoint;
+  protected String getAccessPoint(boolean relative, boolean withAccessPath) {
+    String access_string =
+        relative
+            ? withAccessPath ? serverConfigurationService().getAccessPath() : ""
+            : serverConfigurationService().getAccessUrl();
+    return access_string + m_relativeAccessPoint;
   }
 
   /**
@@ -216,7 +220,7 @@ public abstract class BaseUserDirectoryService implements UserDirectoryService, 
     // clean up the id
     id = cleanId(id);
 
-    return getAccessPoint(true) + Entity.SEPARATOR + ((id == null) ? "" : id);
+    return getAccessPoint(true, false) + Entity.SEPARATOR + ((id == null) ? "" : id);
   }
 
   /**
@@ -226,7 +230,7 @@ public abstract class BaseUserDirectoryService implements UserDirectoryService, 
    * @return The the user id extracted from a user reference.
    */
   protected String userId(String ref) {
-    String start = getAccessPoint(true) + Entity.SEPARATOR;
+    String start = getAccessPoint(true, false) + Entity.SEPARATOR;
     int i = ref.indexOf(start);
     if (i == -1) return ref;
     String id = ref.substring(i + start.length());
@@ -1749,6 +1753,11 @@ public abstract class BaseUserDirectoryService implements UserDirectoryService, 
   }
 
   /** @inheritDoc */
+  public String getEntityPath(Reference ref) {
+    return null;
+  }
+
+  /** @inheritDoc */
   public String archive(
       String siteId, Document doc, Stack stack, String archivePath, List attachments) {
     return "";
@@ -2153,7 +2162,12 @@ public abstract class BaseUserDirectoryService implements UserDirectoryService, 
 
     /** @inheritDoc */
     public String getUrl() {
-      return getAccessPoint(false) + m_id;
+      return getAccessPoint(false, false) + m_id;
+    }
+
+    /** @inheritDoc */
+    public String getPath() {
+      return getAccessPoint(true, true) + m_id;
     }
 
     /** @inheritDoc */

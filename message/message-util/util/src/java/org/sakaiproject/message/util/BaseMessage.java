@@ -1339,6 +1339,41 @@ public abstract class BaseMessage implements MessageService, DoubleStorageUser {
   }
 
   /** {@inheritDoc} */
+  public String getEntityPath(Reference ref) {
+    // we could check that the type is one of the message services, but lets just assume it is so we
+    // don't need to know them here -ggolden
+
+    String path = null;
+
+    try {
+      // if this is a channel
+      if (REF_TYPE_CHANNEL.equals(ref.getSubType())) {
+        MessageChannel channel = getChannel(ref.getReference());
+        path = channel.getPath();
+      }
+
+      // otherwise a message
+      else if (REF_TYPE_MESSAGE.equals(ref.getSubType())) {
+        Message message = getMessage(ref);
+        path = message.getPath();
+      } else
+        log.warn(
+            "getPath(): unknown message ref subtype: "
+                + ref.getSubType()
+                + " in ref: "
+                + ref.getReference());
+    } catch (PermissionException e) {
+      log.warn("getPath(): " + e);
+    } catch (IdUnusedException e) {
+      log.warn("getPath(): " + e);
+    } catch (NullPointerException e) {
+      log.warn("getPath(): " + e);
+    }
+
+    return path;
+  }
+
+  /** {@inheritDoc} */
   public String archive(
       String siteId, Document doc, Stack stack, String archivePath, List attachments) {
     // prepare the buffer for the results log
@@ -1954,6 +1989,15 @@ public abstract class BaseMessage implements MessageService, DoubleStorageUser {
     public String getUrl() {
       return m_serverConfigurationService.getAccessUrl() + getReference();
     } // getUrl
+
+    /**
+     * Access the path which can be used to access the resource.
+     *
+     * @return The path which can be used to access the resource.
+     */
+    public String getPath() {
+      return m_serverConfigurationService.getAccessPath() + getReference();
+    } // getPath
 
     /**
      * Access the internal reference which can be used to access the resource from within the
@@ -2934,6 +2978,16 @@ public abstract class BaseMessage implements MessageService, DoubleStorageUser {
     public String getId() {
       return m_header.getId();
     } // getId
+
+    /**
+     * Access the path which can be used to access the resource.
+     *
+     * @return The path which can be used to access the resource.
+     */
+    public String getPath() {
+      if (m_channel == null) return "";
+      return m_serverConfigurationService.getAccessPath() + getReference();
+    } // getUrl
 
     /**
      * Access the URL which can be used to access the resource.

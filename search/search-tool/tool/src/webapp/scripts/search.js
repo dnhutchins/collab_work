@@ -203,3 +203,194 @@ function addSherlockButton(name,cat,updateURL,iconURL)
     }
   } 
 }
+
+function showTools(result) {
+	    $(".showHide"+result).show();
+	    $("#showLink"+result).hide();
+	    $("#hideLink"+result).show();
+}
+
+function hideTools(result) {
+	    $(".showHide"+result).hide();
+	    $("#showLink"+result).show();
+	    $("#hideLink"+result).hide();
+}
+
+
+$(function () {
+
+    var isHidden=false;
+    var target = $('<div id="sitesByTerm" />');
+    var hideShowBar = $('<span class="searchSpecificHide"></span>');
+    var hider = $('<i class="fa fa-caret-up"></i>&nbsp;&nbsp;&nbsp;Hide Site Selection&nbsp;&nbsp;&nbsp;<i class="fa fa-caret-up"></i>');
+    var shower = $('<i class="fa fa-caret-down"></i>&nbsp;&nbsp;&nbsp;Show Site Selection&nbsp;&nbsp;&nbsp;<i class="fa fa-caret-down"></i>');
+    var inner = $('<div id="searchSpecificInner" />');
+    var leftPane = $('<div class="leftPane" />');
+    var rightPane = $('<div class="rightPane" />');
+    var ResultCount=0;
+
+
+    inner.append(leftPane);
+    inner.append(rightPane);
+
+    hideShowBar.html(hider);  
+    target.append(hideShowBar);
+    target.append(inner);
+
+    // Setup hide/show for aggregated results with more than 3 tool results
+    $(".searchItem").each(function (mydiv){
+        var ToolCount=0;
+        $(this).append("<a id=\"hideLink"+ResultCount+"\" href=\"javascript:hideTools("+ResultCount+")\">Less...</a>");
+        $("#hideLink"+ResultCount).hide();
+        $(this.children).each(function (index){
+            if (ToolCount>3){
+                $(this).hide()
+                $(this).addClass("showHide"+ResultCount)
+            }
+            if (ToolCount == 4){
+                $(this).after("<a id=\"showLink"+ResultCount+"\" href=\"javascript:showTools("+ResultCount+")\">More...</a>")
+            }
+            ToolCount++
+        })
+    ResultCount++
+    })
+
+    // Group sites by term with appropriate checkboxes
+    $('.term', '#sitesByTerm').each(function (i, term) {
+        var title = $('h2', term);
+        var termType = $.trim($('.term-type', term).text());
+        var sites = $('.site', term).map(function () {
+            return {
+                siteid: $(this).find('.site-id').text(),
+                title: $(this).find('.site-title').text(),
+                description: $(this).find('.site-short-description').text()
+            };
+        }).toArray();
+
+        var term = $('<div class="term-section" />');
+
+        var title_elt = $('<div class="manage-searchable-entry term-entry" />');
+        title_elt.append($('<h3 class="title" />').text(title.text()));
+        title_elt.append($('<input type="checkbox" class="term-searchable searchable-checkbox">'));
+        term.append(title_elt);
+
+        $.each(sites, function (i, site) {
+            var item = $('<div class="manage-searchable-entry site-entry" />');
+            item.append($('<i class="fa site-entry-star" />'));
+
+            if ($('#selectedTabLabelValue').text().trim() == '2' && site.description) {
+                item.append($('<span class="title" />').text(site.description));
+            } else {
+                item.append($('<span class="title" />').text(site.title));
+            }
+        var isSelected = "";
+        if(lastSites.split(",").indexOf(site.siteid.trim()) > -1) {
+            isSelected = "checked";
+        }
+
+            item.append($('<input type="checkbox" class="site-searchable searchable-checkbox" '+isSelected+'>').data("site-id", site.siteid.trim()));
+
+            term.append(item);
+        });
+
+        if (termType === "course") {
+            leftPane.append(term);
+        } else {
+            rightPane.append(term);
+        }
+    });
+
+
+
+    var update_term_state = function (term) {
+        // If an entire section's sites are checked, check the title too
+        var checks = $('.site-searchable', term).map(function () { return $(this).prop('checked') }).toArray();
+        var allTermSitesChecked = (checks.indexOf(false) < 0);
+        $('.term-searchable', term).prop('checked', allTermSitesChecked);
+
+        // Apply our 'entry-searchable' styles to anything checked
+        $('.entry-searchable', term).removeClass('entry-searchable');
+        $('.searchable-checkbox:checked', term).closest('.manage-searchable-entry').addClass('entry-searchable');
+    }
+
+
+    // Set the initial state upon load
+    $('.term-section', target).each(function (i, term) {
+        update_term_state(term);
+    });
+
+    // Add the updated display to the DOM
+    $('#sitesByTerm').replaceWith(target);
+
+
+    if ($('#searchSpecific').prop("checked")) {
+        $('#searchSpecificInner').hide();
+        $('#sitesByTerm').show();
+        $('.searchSpecificHide').html(shower);
+        isHidden = true;
+    } else {
+        $('#sitesByTerm').hide();
+    }
+
+
+
+    $('.term-searchable').on('change', function () {
+        var setting = $(this).prop('checked');
+
+        var entry = $(this).closest('.manage-searchable-entry');
+        if ($(this).prop('checked')) {
+            entry.addClass('entry-searchable');
+        } else {
+            entry.removeClass('entry-searchable');
+        }
+
+        $(this).closest('.term-section').find('.site-searchable').prop('checked', setting);
+
+        return true;
+    });
+
+    $('.searchable-checkbox').on('change', function () {
+        var entry = $(this).closest('.manage-searchable-entry');
+        if ($(this).prop('checked')) {
+            entry.addClass('entry-searchable');
+        } else {
+            entry.removeClass('entry-searchable');
+        }
+
+        // We might need to check/uncheck the term's checkbox too
+        update_term_state($(this).closest('.term-section'));
+
+        return true;
+    });
+
+    $('#searchSite').click(function() { $('#sitesByTerm').slideUp(); });
+    $('#searchMine').click(function() { $('#sitesByTerm').slideUp(); });
+    $('#searchSpecific').click(function() { 
+        isHidden=false;
+        $('.searchSpecificHide').html(hider);
+        $('#sitesByTerm').slideDown();
+        $('#searchSpecificInner').slideDown();
+    });
+    $('.searchSpecificHide').click(function() {
+        if(isHidden) {
+            isHidden=false;
+            $('.searchSpecificHide').html(hider);
+            $('#searchSpecificInner').slideDown();
+        } else {
+            isHidden=true;
+            $('.searchSpecificHide').html(shower);
+            $('#searchSpecificInner').slideUp();
+        }
+    });
+
+    (function () {
+        // Populate the searchable input so our updates flow through
+        $('#searchable_sites_form').on('submit', function () {
+            $('.site-searchable:checked').each(function() {
+                $('#searchable_sites_form').append('<input type="hidden" name="sites" value="'+$(this).data("site-id").trim()+'">');
+            });
+            return true;
+        });
+    }());
+
+});

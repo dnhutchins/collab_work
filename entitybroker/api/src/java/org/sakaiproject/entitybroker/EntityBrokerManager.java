@@ -69,6 +69,24 @@ public interface EntityBrokerManager {
    */
   public String getEntityURL(String reference, String viewKey, String extension);
 
+  /**
+   * Creates the full path to an entity using the sakai {@link ServerConfigurationService}, (e.g.
+   * /direct/entity/123/)<br>
+   * <br>
+   * <b>Note:</b> the webapp name (relative URL path) of the direct servlet, of "/direct" is
+   * hardcoded into this method, and the {@link
+   * org.sakaiproject.entitybroker.util.servlet.DirectServlet} must be deployed there on this
+   * server.
+   *
+   * @param reference a globally unique reference to an entity, consists of the entity prefix and
+   *     optionally the local id
+   * @param viewKey the specific view type to get the URL for, can be null to determine the key
+   *     automatically
+   * @param extension the optional extension to add to the end, can be null to use no extension
+   * @return the full URL to a specific entity or space
+   */
+  public String getEntityPATH(String reference, String viewKey, String extension);
+
   /** Reduce code duplication and ensure custom templates are used */
   public EntityView makeEntityView(EntityReference ref, String viewKey, String extension);
 

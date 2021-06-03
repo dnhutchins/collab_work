@@ -349,6 +349,13 @@ public class EntityGroup implements Group {
     throw new UnsupportedOperationException();
   }
 
+  public String getPath() {
+    if (group != null) {
+      return group.getPath();
+    }
+    throw new UnsupportedOperationException();
+  }
+
   public String getUrl(String arg0) {
     if (group != null) {
       return group.getUrl(arg0);

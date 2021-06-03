@@ -1,78 +1,40 @@
-/**
- * Copyright (c) 2003-2017 The Apereo Foundation
- *
- * <p>Licensed under the Educational Community License, Version 2.0 (the "License"); you may not use
- * this file except in compliance with the License. You may obtain a copy of the License at
- *
- * <p>http://opensource.org/licenses/ecl2
- *
- * <p>Unless required by applicable law or agreed to in writing, software distributed under the
- * License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either
- * express or implied. See the License for the specific language governing permissions and
- * limitations under the License.
- */
 package org.sakaiproject.search.elasticsearch;
 
 import com.google.common.collect.ForwardingList;
-import java.util.*;
-import lombok.extern.slf4j.Slf4j;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Iterator;
+import java.util.List;
 import org.elasticsearch.action.search.SearchResponse;
 import org.elasticsearch.search.SearchHit;
-import org.elasticsearch.search.facet.terms.InternalTermsFacet;
 import org.sakaiproject.search.api.*;
-import org.sakaiproject.search.elasticsearch.filter.SearchItemFilter;
+import org.sakaiproject.site.api.SiteService;
+import org.sakaiproject.user.api.UserDirectoryService;
 
 /**
  * Created by IntelliJ IDEA. User: jbush Date: 10/31/12 Time: 2:19 PM To change this template use
  * File | Settings | File Templates.
  */
-@Slf4j
 public class ElasticSearchList extends ForwardingList<SearchResult> implements SearchList {
   private final List<SearchResult> results;
   private final SearchResponse response;
-  private final SearchItemFilter filter;
 
   public ElasticSearchList(
       String searchTerms,
       SearchResponse response,
       ElasticSearchService elasticSearchService,
       ElasticSearchIndexBuilder searchIndexBuilder,
+      UserDirectoryService userDirectoryService,
       String facetName,
-      SearchItemFilter filter) {
+      SiteService siteService,
+      String randomUUIDString) {
     this.response = response;
-    this.filter = filter;
     results = new ArrayList<SearchResult>();
-    List<String> references = new ArrayList<String>();
-    for (SearchHit hit : response.getHits()) {
-      references.add(searchIndexBuilder.getFieldFromSearchHit(SearchService.FIELD_REFERENCE, hit));
-    }
-
-    SearchResponse highlightedResponse = null;
-
-    try {
-      highlightedResponse =
-          elasticSearchService.search(
-              searchTerms,
-              new ArrayList<String>(),
-              0,
-              references.size(),
-              references,
-              searchIndexBuilder.getName());
-    } catch (Exception e) {
-      log.error("problem running hightlighted and facetted search: " + e.getMessage(), e);
-      return;
-    }
-
-    int i = 0;
-    for (SearchHit hit : highlightedResponse.getHits()) {
-      InternalTermsFacet facet = null;
-      if (searchIndexBuilder.getUseFacetting()) {
-        facet = (InternalTermsFacet) highlightedResponse.getFacets().facet(facetName);
-      }
+    for (SearchHit hit : this.response.getHits()) {
       ElasticSearchResult result =
-          new ElasticSearchResult(hit, facet, searchIndexBuilder, searchTerms);
-      result.setIndex(i++);
-      results.add(filter.filter(result));
+          new ElasticSearchResult(
+              hit, searchIndexBuilder, userDirectoryService, siteService, randomUUIDString);
+      results.add(result);
     }
   }
 

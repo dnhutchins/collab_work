@@ -1,172 +1,187 @@
-#header(true ${searchModel.searchTitle} )
-
-<script>
-  jQuery(document).ready(function() {
-
-      jQuery('#search').autocomplete({
-          source: function(request, response) {
-              jQuery.ajax({
-                  url: "/sakai-search-tool/xmlsearch/suggestion",
-                  dataType: "json",
-                  data: {
-                      term : request.term,
-                      s : 0,
-                      e : 10,
-                      ctx : '${currentSiteId}',
-                      q : jQuery('#search').val(),
-                      scope : jQuery('input:radio[name=scope]:checked').val()
-                  },
-                  success: function(data) { response(data); }
-              });
-          },
-          minLength: 2,
-          open: function(event, ui) { setMainFrameHeightNoScroll('${sakai_tool_placement_id}'); }
-
-      });
-  });
-
-
-</script>
-
+#header(false ${adminModel.title})
 <div class="portletBody">
-#if ( ${searchModel.hasAdmin()} && ${searchModel.searchServer} )  	
-   <ul class="navIntraTool actionToolBar">
-   	   <li>
-   	   	  <span class="current">${rlb.searchadmin_index_search}</span>
-   	   </li>
-	   <li>
-		  <span>
-		    <a href="${searchModel.toolUrl}/admin/index">${rlb.jsp_admin}</a>
-		  </span>
-	  </li>
-   </ul>
-#end
-#if (${searchModel.enabled} )
-	<div class="navPanel">
-		<div class="searchBox">
-			<form action="?#" method="get" class="inlineForm"  >  
-				<label for="search">
-					${rlb.jsp_search}  
-				</label>
-				<input type="hidden" name="panel" value="Main" />
-				<input type="text" id="search"  name="search" size="42" maxlength="1024" value="${searchModel.search}"/>
-				<input type="submit" name="sb" value="${rlb.jsp_search}" />
-				<br/>
-				<input id="searchSite" type="radio" name="scope" value="SITE" #if($searchModel.isScope('SITE')) checked="true" #end />
-				<label for="searchSite">${rlb.jsp_current_site}</label>
-				<input id="searchMine" type="radio" name="scope" value="MINE" #if($searchModel.isScope('MINE')) checked="true" #end />
-				<label for="searchMine">${rlb.jsp_all_my_sites}</label>
-			</form>
-			#if (${searchModel.hasSuggestion()})
-				<div>${rlb.jsp_did_u_mean}:  <a href="${searchModel.getSuggestionUrl()}">${searchModel.getSuggestion()}</a></div>
-			#end
-		</div>
-	</div>
-	<div class="searchHeader">
-	<span id="sherlockButtonHolder" >
-<!--
-	    <a href="#" id="addSherlockButton" >
-	    	<img src="/library/image/transparent.gif" 
-	    		border="0"   
-	    		title="${rlb.jsp_install_plugin}" 
-	    		alt="${rlb.jsp_install_plugin}" />
-	    </a>
--->
-	</span>
-	
- #if ( ${searchModel.hasResults()} ) 
-	<a href="${searchModel.rssURL}" target="rss" id="rssLink" >
-	     <img src="/library/image/transparent.gif" title="RSS" alt="RSS" border="0" />
-	</a>
-	${searchModel.searchFound}
- #end
 
-	</div>
-
- #if ( ${searchModel.hasResults()} ) 
-    <div class="searchPageContainer" >
-  #foreach ( $page in ${searchModel.pages} )
-							<a href="${page.url}" class="searchPage" >${page.name}</a>
-  #end
-    </div>
-    <div class="searchTabsContainer" >
-	   <div id="results" class="tabHeadOn" >        	
-		  <p class="tabhead" title="${rlb.jsp_results}" ><a href="#" onclick="selectTabs('tagsTab','tabOn','tabOff','resultsTab','tabOff','tabOn','tags','tabHeadOn','tabHeadOff','results','tabHeadOff','tabHeadOn'); setMainFrameHeightNoScroll('${sakai_tool_placement_id}'); return false;" >${rlb.jsp_results}</a></p>
-       </div>
-	   <div id="tags" class="tabHeadOff" >        	
-		  <p class="tabhead" title="${rlb.jsp_tags}" ><a href="#" onclick="selectTabs('tagsTab','tabOff','tabOn','resultsTab','tabOn','tabOff','tags','tabHeadOff','tabHeadOn','results','tabHeadOn','tabHeadOff'); setMainFrameHeightNoScroll('${sakai_tool_placement_id}'); return false;" >${rlb.jsp_tags}</a></p>
-    	</div>
-    </div>
-    <div class="searchResultsContainer" >
-		  <div id="resultsTab" class="tabOn" >
-
-	
-  #if ( ${searchModel.hasError()} ) 
-		  	<div class=\"alertMessage\" >${searchModel.errorMessage}</div>
-  #else
-  #if (${searchModel.getCensoredResultCount()} > 0) 
-  	<div class="searchItemsUnavailable">${searchModel.searchFoundCensored}</div> 
-  #end
-
- 	   <!--ls--> 
-   #foreach ( $result in ${searchModel.results} ) 
-	        <!--is-->
-	        <div class="searchItem" > 
-			#if (${result.isVisible()})
-	        <span class="searchTool">${result.tool}:</span>
-	 	     #if (${result.hasPortalUrl()})
-	        	<a href="${result.url}" target="_top" class="searchTopLink" >${result.title}</a>
-	        #else
-	        	<a href="${result.url}" target="searchresult" class="searchTopLink" >${result.title}</a>
-	        #end
-			      <div class="searchItemBody" >${result.searchResult}</div>
-             #if (${result.hasPortalUrl()})			      
-			      <a href="${result.url}" target="_top" class="searchBottonLink" >${result.url}</a>
-            #else
-                  <a href="${result.url}" target="searchresult" class="searchBottonLink" >${result.url}</a>
+    <div class="action-container">
+        #if ( ${adminModel.enabled} )
+            #if (${adminModel.getFailures().size()} > 0)
+                <div class="failures">
+                    #foreach ($failure in ${adminModel.getFailures()})
+                        <span>
+                            <b>FAILURE:</b>
+                            ${failure}</span>
+                    #end
+                </div>
             #end
-			 #if($searchModel.isScope('MINE'))
-	    			<br/><span class="searchSite">${rlb.jsp_site}: <a href="$result.siteURL" target="_top">${result.siteTitle}</a><span>
-	    		#end
-	    	 #else
-	    	 	<span class="searchTool">${result.title}</span>
-	    	 #end 
-			      </div>
-			
-			 	
+            #foreach( $option in ${adminModel.optons} )
+                <a class="btn btn-default" href="${option.url}" ${option.attributes}="${option.attributes}">${option.name}</a>
+            #end
+        #end
+    </div>
 
-			      <!--ie-->
-	  #end
-   <!--le--> 
-  #end
-  
-     </div>
-		  <div id="tagsTab" class="tabOff" >
-		  <div id="aboutTabs" >
-		     ${rlb.jsp_about_tags} 
-		  </div>
-		  
-  #foreach( $term in ${searchModel.terms} )
-		  <span style="font-size:${term.weight}em;" ><a href="${term.url}" >${term.name}</a></span>
-  #end    
-    </div>
-    </div>
-    <div class="searchPageContainer" >
-  #foreach ( $page in ${searchModel.pages} )
-		     <a href="${page.url}" class="searchPage" >${page.name}</a>
-  #end
-    </div>
-  #else
-   #if ( ${searchModel.foundNoResults()} )
-    <div class="searchResultsContainer" >
-		     ${rlb.jsp_no_results} 
-    </div>
-   #end
- #end
-#else
-    <p>
-    ${rlb.jsp_search_off_msg}
-    </p>
-#end
-</div>
-#footer()
+    #if ( ${adminModel.enabled} )
+        <p>
+            #set( $searchStatus = ${adminModel.getSearchStatus()} )
+            <p>${rlb.vm_searchadmin_last_loaded} ${adminModel.searchStatus.lastLoad} ${rlb.vm_searchadmin_in}
+                ${searchStatus.loadTime}</p>
+            <div class="table-responsive">
+                <table
+                    class="table table-striped table-bordered table-hover"
+                    summary="${rlb.searchadmin_index_master_control_records}">
+                    <tr class="status-info">
+                        <th>${rlb.searchadmin_index_indexer_status}
+                            <span class="status-${adminModel.indexHealthStatus}">${adminModel.indexHealthStatus}</span>
+                        </th>
+                        <th>
+                            <b>${rlb.searchadmin_index_name}:</b>
+                            ${adminModel.getIndexName()}
+                        </th>
+                        <th>
+                            <b>${rlb.searchadmin_index_shards}:</b>
+                            ${adminModel.getIndexShards()}
+                        </th>
+                        <th>
+                            <b>${rlb.searchadmin_index_replicas}:</b>
+                            ${adminModel.getIndexReplicas()}
+                        </th>
+                    </tr>
+                    <tr>
+                        <td colspan="4" style="padding: 0px;">
+                            <table class="cluster-info">
+                                <tr class="cluster-info-head">
+                                    <th>${rlb.searchadmin_index_total}</th>
+                                    <th>${rlb.searchadmin_index_digested}</th>
+                                    <th>${rlb.searchadmin_index_not_digested}</th>
+                                    <th>${rlb.searchadmin_index_sites_pending}</th>
+                                </tr>
+                                <tr class="cluster-info-data">
+                                    <td>${adminModel.indexStatus.total}</td>
+                                    <td>${adminModel.indexStatus.digested}</td>
+                                    <td>${adminModel.indexStatus.notDigested}</td>
+                                    <td>${adminModel.indexStatus.sitesPending}</td>
+                                </tr>
+                            </table>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td colspan="4" style="padding: 0px;">
+                            <table class="cluster-info">
+                                <tr class="cluster-info-head">
+                                    <th>Current Operations</th>
+                                    <th>Failed Operations</th>
+                                    <th>Pending Operations</th>
+                                </tr>
+                                <tr class="cluster-info-data">
+                                    <td>${adminModel.searchStatus.currentOps}</td>
+                                    <td>${adminModel.searchStatus.failedOps}</td>
+                                    <td>${adminModel.searchStatus.pendingOps}</td>
+                                </tr>
+                                <tr>
+                                    <td class="cluster-info-detail">
+                                        <div class="cluster-info-detail">
+                                            #foreach ($item in ${adminModel.searchStatus.currentList})
+                                                <span>$item</span>
+                                            #end
+                                        </div>
+                                    </td>
+                                    <td class="cluster-info-detail">
+                                        <div class="cluster-info-detail">
+                                            #foreach ($item in ${adminModel.searchStatus.failedList})
+                                                <span>$item</span>
+                                            #end
+                                        </div>
+                                    </td>
+                                    <td class="cluster-info-detail">
+                                        <div class="cluster-info-detail">
+                                            #foreach ($item in ${adminModel.searchStatus.pendingList})
+                                                <span>$item</span>
+                                            #end
+                                        </div>
+                                    </td>
+                                </tr>
+                            </table>
+                        </td>
+                    </tr>
+                </table>
+            </div>
+            <div class="table-responsive">
+                <table
+                    class="table table-striped table-bordered table-hover"
+                    summary="${rlb.searchadmin_index_cluster_tasks}">
+                    <tr class="status-info">
+                        <th colspan="5">${rlb.searchadmin_index_cluster_status}
+                            <span class="status-${adminModel.clusterHealthStatus}">${adminModel.clusterHealthStatus}</span></th>
+                    </tr>
+                    <tr>
+                        <td colspan="5" style="padding: 0px;">
+                            <table class="cluster-info">
+                                <tr class="cluster-info-head">
+                                    <th>Nodes</th>
+                                    <th>Active Shards</th>
+                                    <th>Initalizing Shards</th>
+                                    <th>Unassigned Shards</th>
+                                    <th>Relocating Shards</th>
+                                </tr>
+                                <tr class="cluster-info-data">
+                                    <td>${adminModel.clusterNodes}</td>
+                                    <td>${adminModel.clusterActiveShards}</td>
+                                    <td>${adminModel.clusterInitShards}</td>
+                                    <td>${adminModel.clusterUnassignedShards}</td>
+                                    <td>${adminModel.clusterRelocatingShards}</td>
+                                </tr>
+                            </table>
+                        </td>
+                    </tr>
+                    #set ($allTasks = ${adminModel.getClusterTasks()})
+                    #foreach( $node in $allTasks.entrySet() )
+                        <tr>
+                            <td colspan="5" class="tasks-node">
+                                <b>NODE:</b>
+                                ${node.key}</td>
+                        </tr>
+                        <tr class="tasks-head">
+                            <td width="10%">${rlb.searchadmin_index_task_id}</td>
+                            <td width="10%">${rlb.searchadmin_index_task_parent_id}</td>
+                            <td width="60%">${rlb.searchadmin_index_task_action}</td>
+                            <td width="10%">${rlb.searchadmin_index_task_type}</td>
+                            <td width="10%">${rlb.searchadmin_index_task_running_time}</td>
+                        </tr>
+                        #foreach($nodeTask in ${node.value.getNodeTasks()})
+                            <tr>
+                                <td>${nodeTask.getTaskId()}</td>
+                                <td>${nodeTask.getParentTaskId()}</td>
+                                <td>${nodeTask.getAction()}</td>
+                                <td>${nodeTask.getType()}</td>
+                                <td>${nodeTask.getRunningTimeMs()}</td>
+                            </tr>
+                        #end
+                    #end
+                </table>
+            </div>
+            <div class="table-responsive">
+                <table
+                    class="table table-striped table-bordered table-hover"
+                    summary="${rlb.searchadmin_index_list_index}">
+                    <tr>
+                        <th colspan="3">${rlb.searchadmin_index_indexer_workers}</th>
+                    </tr>
+                    <tr>
+                        <td>${rlb.searchadmin_index_worker_thread}</td>
+                        <td>${rlb.searchadmin_index_due_before}</td>
+                        <td>${rlb.searchadmin_index_status}</td>
+                    </tr>
+                    #foreach( $thread in ${adminModel.workerThreads} )
+                        <tr>
+                            <td>${thread.name}</td>
+                            <td>${thread.eta}</td>
+                            <td>${thread.status}</td>
+                        </tr>
+                    #end
+                </table>
+            </div>
+        </div>
+    #else
+        <p>
+            ${rlb.jsp_search_off_msg}
+        </p>
+    #end
+    #footer()

@@ -255,4 +255,16 @@ public class CommonsContentProducer implements EntityContentProducer {
   public String getContainer(String ref) {
     return CommonsReferenceReckoner.reckoner().reference(ref).reckon().getContext();
   }
+
+  public String getMimeType(String ref) {
+    return "text/plain";
+  }
+
+  public String getDigesterClass(String ref) {
+    return this.getClass().getSimpleName();
+  }
+
+  public String getAuthor(String ref) {
+    return null;
+  }
 }

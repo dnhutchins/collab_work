@@ -49,6 +49,7 @@ import org.apache.lucene.analysis.Analyzer;
 import org.apache.lucene.analysis.standard.StandardAnalyzer;
 import org.apache.lucene.document.Document;
 import org.apache.lucene.document.Field;
+import org.apache.lucene.document.StringField;
 import org.apache.lucene.index.DirectoryReader;
 import org.apache.lucene.index.IndexReader;
 import org.apache.lucene.index.IndexWriter;
@@ -60,7 +61,6 @@ import org.apache.lucene.search.Query;
 import org.apache.lucene.search.ScoreDoc;
 import org.apache.lucene.search.TopDocs;
 import org.apache.lucene.store.FSDirectory;
-import org.apache.lucene.util.Version;
 import org.hibernate.HibernateException;
 import org.hibernate.Session;
 import org.sakaiproject.api.app.help.Category;
@@ -223,7 +223,7 @@ public class HelpManagerImpl extends HibernateDaoSupport implements HelpManager 
     IndexReader reader = null;
     FSDirectory dir = null;
     try {
-      dir = FSDirectory.open(new File(luceneFolder));
+      dir = FSDirectory.open(new File(luceneFolder).toPath());
       reader = DirectoryReader.open(dir);
       IndexSearcher searcher = new IndexSearcher(reader);
 
@@ -253,7 +253,11 @@ public class HelpManagerImpl extends HibernateDaoSupport implements HelpManager 
         }
       }
       if (dir != null) {
-        dir.close();
+        try {
+          dir.close();
+        } catch (Exception ex) {
+          log.warn("Could not close dir: " + ex.getMessage());
+        }
       }
     }
     return results;
@@ -269,8 +273,8 @@ public class HelpManagerImpl extends HibernateDaoSupport implements HelpManager 
    */
   protected Set<Resource> searchResources(String queryStr, String defaultField)
       throws ParseException {
-    Analyzer analyzer = new StandardAnalyzer(Version.LUCENE_40);
-    QueryParser parser = new QueryParser(Version.LUCENE_40, defaultField, analyzer);
+    Analyzer analyzer = new StandardAnalyzer();
+    QueryParser parser = new QueryParser(defaultField, analyzer);
     Query query = parser.parse(queryStr);
     return searchResources(query);
   }
@@ -299,8 +303,7 @@ public class HelpManagerImpl extends HibernateDaoSupport implements HelpManager 
     Document doc = new Document();
     if (resource.getContexts() != null) {
       for (String context : resource.getContexts()) {
-        doc.add(
-            new Field("context", "\"" + context + "\"", Field.Store.YES, Field.Index.NOT_ANALYZED));
+        doc.add(new StringField("context", "\"" + context + "\"", Field.Store.YES));
       }
     }
 
@@ -375,12 +378,11 @@ public class HelpManagerImpl extends HibernateDaoSupport implements HelpManager 
       if (localFileIsFile) {
         resLocation = localFile.getPath();
       }
-      doc.add(new Field("location", resLocation, Field.Store.YES, Field.Index.NOT_ANALYZED));
+      doc.add(new StringField("location", resLocation, Field.Store.YES));
     }
 
     // doc.add(Field.Keyword("id", resource.getId().toString()));
-    doc.add(
-        new Field("id", resource.getId().toString(), Field.Store.YES, Field.Index.NOT_ANALYZED));
+    doc.add(new StringField("id", resource.getId().toString(), Field.Store.YES));
 
     if (getRestConfiguration().getOrganization().equals("sakai")) {
       Reader reader = new BufferedReader(new InputStreamReader(urlResource.openStream()));
@@ -395,7 +397,7 @@ public class HelpManagerImpl extends HibernateDaoSupport implements HelpManager 
       }
     }
     // doc.add(Field.Text("content", sb.toString()));
-    doc.add(new Field("content", sb.toString(), Field.Store.YES, Field.Index.ANALYZED));
+    doc.add(new StringField("content", sb.toString(), Field.Store.YES));
 
     return doc;
   }
@@ -701,9 +703,9 @@ public class HelpManagerImpl extends HibernateDaoSupport implements HelpManager 
       Date start = new Date();
       try {
         // writer = new IndexWriter(luceneIndexPath, new StandardAnalyzer(Version.LUCENE_40), true);
-        FSDirectory directory = FSDirectory.open(new File(luceneIndexPath));
-        IndexWriterConfig config =
-            new IndexWriterConfig(Version.LUCENE_40, new StandardAnalyzer(Version.LUCENE_40));
+        FSDirectory directory = FSDirectory.open(new File(luceneIndexPath).toPath());
+        Analyzer analyzer = new StandardAnalyzer();
+        IndexWriterConfig config = new IndexWriterConfig(analyzer);
 
         writer = new IndexWriter(directory, config);
       } catch (IOException e) {

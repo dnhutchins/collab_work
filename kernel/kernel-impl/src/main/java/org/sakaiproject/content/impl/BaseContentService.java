@@ -785,7 +785,8 @@ public abstract class BaseContentService
       edit.addFunction(EVENT_RESOURCE_WRITE);
 
       // set the filter to any site related resource
-      edit.setResourceFilter(getAccessPoint(true) + Entity.SEPARATOR + "group" + Entity.SEPARATOR);
+      edit.setResourceFilter(
+          getAccessPoint(true, false) + Entity.SEPARATOR + "group" + Entity.SEPARATOR);
       // %%% is this the best we can do? -ggolden
 
       // set the action
@@ -806,7 +807,7 @@ public abstract class BaseContentService
 
       // set the filter to any site related resource
       dbNoti.setResourceFilter(
-          getAccessPoint(true) + Entity.SEPARATOR + "group-user" + Entity.SEPARATOR);
+          getAccessPoint(true, false) + Entity.SEPARATOR + "group-user" + Entity.SEPARATOR);
       // %%% is this the best we can do? -ggolden
 
       // set the action
@@ -1276,8 +1277,12 @@ public abstract class BaseContentService
    * @param relative if true, form within the access path only (i.e. starting with /content)
    * @return the partial URL that forms the root of resource URLs.
    */
-  protected String getAccessPoint(boolean relative) {
-    return (relative ? "" : m_serverConfigurationService.getAccessUrl()) + m_relativeAccessPoint;
+  protected String getAccessPoint(boolean relative, boolean withAccessPath) {
+    String access_string =
+        relative
+            ? withAccessPath ? m_serverConfigurationService.getAccessPath() : ""
+            : m_serverConfigurationService.getAccessUrl();
+    return access_string + m_relativeAccessPoint;
   } // getAccessPoint
 
   /**
@@ -5952,6 +5957,35 @@ public abstract class BaseContentService
   } // getUrl
 
   /**
+   * Access the resource path from a resource id.
+   *
+   * @param id The resource id.
+   * @return The resource URL.
+   */
+  public String getPath(String id) {
+    // escape just the is part, not the access point
+    return getPath(
+        id, PROP_ALTERNATE_REFERENCE); // getAccessPoint(false) + Validator.escapeUrl(id);
+  } // getPath
+
+  /**
+   * Access the alternate URL which can be used to access the entity.
+   *
+   * @param id The resource id.
+   * @param rootProperty The name of the entity property whose value controls which alternate
+   *     reference URL is requested. If null, the native 'raw' URL is requested.
+   * @return The resource URL.
+   */
+  public String getPath(String id, String rootProperty) {
+    // escape just the is part, not the access point
+    // return getAccessPoint(false) + Validator.escapeUrl(id);
+    return m_serverConfigurationService.getAccessPath()
+        + getAlternateReferenceRoot(id, rootProperty)
+        + m_relativeAccessPoint
+        + Validator.escapeUrl(convertIdToUserEid(id));
+  } // getPath
+
+  /**
    * Compute an alternate root for a reference, based on the value of the specified property.
    *
    * @param rootProperty The property name.
@@ -5994,7 +6028,7 @@ public abstract class BaseContentService
    * @return The internal reference from a resource id.
    */
   public String getReference(String id) {
-    return getAccessPoint(true) + id;
+    return getAccessPoint(true, false) + id;
   } // getReference
 
   /**
@@ -6053,12 +6087,12 @@ public abstract class BaseContentService
     }
 
     // test for the root reference
-    else if (id.equals(getAccessPoint(true) + "/")) {
+    else if (id.equals(getAccessPoint(true, false) + "/")) {
       rv = true;
     }
 
     // test for the root URL
-    else if (id.equals(getAccessPoint(false) + "/")) {
+    else if (id.equals(getAccessPoint(false, false) + "/")) {
       rv = true;
     }
 
@@ -6698,6 +6732,14 @@ public abstract class BaseContentService
     if (!APPLICATION_ID.equals(ref.getType())) return null;
 
     return getUrl(convertIdToUserEid(ref.getId()));
+  }
+
+  /** {@inheritDoc} */
+  public String getEntityPath(Reference ref) {
+    // double check that it's mine
+    if (!APPLICATION_ID.equals(ref.getType())) return null;
+
+    return getPath(convertIdToUserEid(ref.getId()));
   }
 
   /** {@inheritDoc} */
@@ -10398,7 +10440,14 @@ public abstract class BaseContentService
      * @see org.sakaiproject.content.api.ContentEntity#getUrl(boolean)
      */
     public String getUrl(boolean relative) {
-      return getAccessPoint(relative) + Web.escapeUrl(convertIdToUserEid(m_id));
+      return getAccessPoint(relative, false) + Web.escapeUrl(convertIdToUserEid(m_id));
+    }
+
+    /* (non-Javadoc)
+     * @see org.sakaiproject.content.api.ContentEntity#getPath()
+     */
+    public String getPath() {
+      return getAccessPoint(true, true) + Web.escapeUrl(convertIdToUserEid(m_id));
     }
 
     /**
@@ -10418,7 +10467,7 @@ public abstract class BaseContentService
      *     system.
      */
     public String getReference() {
-      return getAccessPoint(true) + m_id;
+      return getAccessPoint(true, false) + m_id;
     } // getReference
 
     /** @inheritDoc */
@@ -11358,6 +11407,11 @@ public abstract class BaseContentService
     /** @inheritDoc */
     public String getUrl() {
       return getUrl(false, PROP_ALTERNATE_REFERENCE);
+    }
+
+    /** @inheritDoc */
+    public String getPath() {
+      return getUrl(true, PROP_ALTERNATE_REFERENCE);
     }
 
     /** @inheritDoc */

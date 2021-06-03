@@ -120,6 +120,11 @@ public class MockCalendarEventEdit implements CalendarEventEdit {
   }
 
   @Override
+  public String getPath() {
+    return null;
+  }
+
+  @Override
   public Element toXml(Document arg0, Stack arg1) {
     return null;
   }

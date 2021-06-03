@@ -261,6 +261,12 @@ public class KalturaEntityProducer implements EntityProducer, EntityTransferrer 
     return null;
   }
 
+  public String getEntityPath(Reference ref) {
+    log.debug("kaltura EP.getEntityPath(ref=" + ref + ")");
+
+    return null;
+  }
+
   public String getEntityDescription(Reference ref) {
     log.debug("kaltura EP.getEntityDescription(ref=" + ref + ")");
 

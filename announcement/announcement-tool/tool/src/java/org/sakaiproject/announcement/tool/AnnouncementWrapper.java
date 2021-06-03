@@ -198,6 +198,15 @@ public class AnnouncementWrapper implements AnnouncementMessage {
   /*
    * (non-Javadoc)
    *
+   * @see org.chefproject.core.Resource#getPath()
+   */
+  public String getPath() {
+    return announcementMesssage.getPath();
+  }
+
+  /*
+   * (non-Javadoc)
+   *
    * @see org.chefproject.core.Resource#getReference()
    */
   public String getReference() {

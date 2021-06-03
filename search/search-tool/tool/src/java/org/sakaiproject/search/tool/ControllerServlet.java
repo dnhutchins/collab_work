@@ -26,17 +26,18 @@ import javax.servlet.ServletException;
 import javax.servlet.http.HttpServlet;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
-import lombok.extern.slf4j.Slf4j;
 import org.sakaiproject.search.tool.api.SearchBeanFactory;
 import org.sakaiproject.tool.api.SessionManager;
 import org.sakaiproject.tool.api.Tool;
 import org.sakaiproject.tool.api.ToolSession;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.web.context.WebApplicationContext;
 import org.springframework.web.context.support.WebApplicationContextUtils;
 
 /** @author Ian Boston */
-@Slf4j
 public class ControllerServlet extends HttpServlet {
+  public static final Logger log = LoggerFactory.getLogger(ControllerServlet.class);
 
   /** Required for serialization... also to stop eclipse from giving me a warning! */
   private static final long serialVersionUID = 676743152200357708L;
@@ -65,7 +66,7 @@ public class ControllerServlet extends HttpServlet {
       ServletContext context = getServletContext();
       searchBeanFactory.setContext(context);
     } catch (Exception ex) {
-      int x = 1; // ignore
+      log.debug("Exception: " + ex.getMessage());
     }
     if (sessionManager == null) {
       sessionManager = (SessionManager) wac.getBean(SessionManager.class.getName());
@@ -111,27 +112,9 @@ public class ControllerServlet extends HttpServlet {
       response.sendRedirect(targetURL);
       return;
     }
-    if (TITLE_PANEL.equals(request.getParameter(PANEL))) {
-
-      String targetPage = "/WEB-INF/pages/title.jsp";
-      RequestDispatcher rd = request.getRequestDispatcher(targetPage);
-      rd.forward(request, response);
-
-    } else {
-      String path = request.getPathInfo();
-      if (path == null || path.length() == 0) {
-        path = "/index";
-      }
-      if (!path.startsWith("/")) {
-        path = "/" + path;
-      }
-
-      String targetPage = "/WEB-INF/pages" + path + ".jsp";
-
-      request.setAttribute(SearchBeanFactory.SEARCH_BEAN_FACTORY_ATTR, searchBeanFactory);
-      RequestDispatcher rd = request.getRequestDispatcher(targetPage);
-      rd.forward(request, response);
-    }
+    String targetPage = "/WEB-INF/pages/index.jsp";
+    RequestDispatcher rd = request.getRequestDispatcher(targetPage);
+    rd.forward(request, response);
 
     request.removeAttribute(Tool.NATIVE_URL);
   }

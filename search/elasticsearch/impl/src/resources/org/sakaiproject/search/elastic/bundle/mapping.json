@@ -1,68 +1,111 @@
 {
     "sakai_doc": {
         "_source": {
-            "enabled": false
+            "enabled": true
         },
-
         "properties": {
             "siteid": {
-                "type": "string",
-                "index": "not_analyzed",
-                "store": "yes"
+                "type": "keyword",
+                "index": "true",
+                "store": "true"
             },
             "title": {
-                "type": "string",
-                "store": "yes",
-                "term_vector" : "with_positions_offsets",
-                "search_analyzer": "str_search_analyzer",
-                "index_analyzer": "str_index_analyzer"
+                "type": "text",
+                "index": "true",
+                "store": "true",
+                "analyzer": "sakai_search_analyzer",
+                "search_analyzer": "sakai_search_analyzer",
+                "fields": {
+                    "literal": {
+                        "type": "text",
+                        "analyzer": "sakai_literal_analyzer"
+                    }
+                }
+            },
+            "autocomplete": {
+                "type": "completion",
+                "analyzer": "sakai_literal_analyzer",
+                "contexts": [
+                    {
+                        "name": "siteid",
+                        "type": "category",
+                        "path": "siteid"
+                    }
+                ]
             },
             "url": {
-                "type": "string",
-                "index": "not_analyzed",
-                "store": "yes"
+                "type": "keyword",
+                "index": "true",
+                "store": "true"
             },
             "reference": {
-                "type": "string",
-                "index": "not_analyzed",
-                "store": "yes"
+                "type": "keyword",
+                "index": "true",
+                "store": "true"
             },
             "id": {
-                "type": "string",
-                "index": "not_analyzed",
-                "store": "yes"
+                "type": "keyword",
+                "index": "true",
+                "store": "true"
             },
             "tool": {
-                "type": "string",
-                "index": "not_analyzed",
-                "store": "yes"
+                "type": "keyword",
+                "index": "true",
+                "store": "true"
+            },
+            "mime": {
+                "type": "keyword",
+                "index": "true",
+                "store": "true"
+            },
+            "digester": {
+                "type": "keyword",
+                "index": "true",
+                "store": "true"
+            },
+            "indexedBy": {
+                "type": "keyword",
+                "index": "true",
+                "store": "true"
             },
             "container": {
-                "type": "string",
-                "index": "not_analyzed",
-                "store": "yes"
+                "type": "keyword",
+                "index": "true",
+                "store": "true"
             },
             "type": {
-                "type": "string",
-                "index": "not_analyzed",
-                "store": "yes"
+                "type": "keyword",
+                "index": "true",
+                "store": "true"
             },
             "subtype": {
-                "type": "string",
-                "index": "not_analyzed",
-                "store": "yes"
+                "type": "keyword",
+                "index": "true",
+                "store": "true"
             },
             "indexed": {
                 "type": "boolean",
-                "index": "not_analyzed",
+                "index": "true",
                 "null_value": "false",
-                "store": "no"
+                "store": "false"
+            },
+            "loadsite": {
+                "type": "boolean",
+                "index": "true",
+                "null_value": "false",
+                "store": "true"
+            },
+            "author": {
+                "type": "keyword",
+                "index": "true",
+                "store": "true"
             },
             "contents": {
-                "type": "string",
-                "analyzer": "standard",
-                "index": "analyzed",
-                "store": "no"
+                "type": "text",
+                "index": "true",
+                "store": "false",
+                "analyzer": "sakai_main_analyzer",
+                "search_analyzer": "sakai_search_analyzer"
             }
         }
     }

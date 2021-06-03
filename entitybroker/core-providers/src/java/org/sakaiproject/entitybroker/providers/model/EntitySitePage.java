@@ -212,6 +212,14 @@ public class EntitySitePage implements SitePage {
   }
 
   @Override
+  public String getPath() {
+    if (sitePage != null) {
+      return sitePage.getPath();
+    }
+    throw new UnsupportedOperationException();
+  }
+
+  @Override
   public String getUrl(String rootProperty) {
     if (sitePage != null) {
       return sitePage.getUrl(rootProperty);

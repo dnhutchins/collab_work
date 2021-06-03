@@ -300,6 +300,16 @@ public class GenericCalendarImporter implements CalendarImporterService {
     /*
      * (non-Javadoc)
      *
+     * @see org.sakaiproject.service.legacy.entity.Resource#getPath()
+     */
+    public String getPath() {
+      // Stub routine only
+      return null;
+    }
+
+    /*
+     * (non-Javadoc)
+     *
      * @see org.sakaiproject.service.legacy.entity.Resource#getId()
      */
     public String getId() {

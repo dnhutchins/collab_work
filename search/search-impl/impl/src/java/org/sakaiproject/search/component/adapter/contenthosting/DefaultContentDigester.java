@@ -22,14 +22,16 @@ import java.io.InputStream;
 import java.io.Reader;
 import java.io.StringReader;
 import java.util.Properties;
-import lombok.extern.slf4j.Slf4j;
+import org.apache.tika.Tika;
 import org.sakaiproject.content.api.ContentResource;
 import org.sakaiproject.entity.api.ResourceProperties;
 import org.sakaiproject.search.api.SearchUtils;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /** @author ieb */
-@Slf4j
 public class DefaultContentDigester implements ContentDigester {
+  private static final Logger log = LoggerFactory.getLogger(DefaultContentDigester.class);
   private int maxDigestSize = 1024 * 1024 * 20;
   private Properties binaryTypes = null;
 
@@ -57,10 +59,16 @@ public class DefaultContentDigester implements ContentDigester {
       sb.append(rp.getProperty(ResourceProperties.PROP_DESCRIPTION)).append(" ");
 
       if (!isBinary(contentResource) && contentResource.getContentLength() < maxDigestSize) {
+        Tika tika = new Tika();
         try {
-          SearchUtils.appendCleanString(new String(contentResource.getContent(), "UTF-8"), sb);
-        } catch (Exception e) {
-          log.debug(e.getMessage());
+          String parsedString = tika.parseToString(contentResource.streamContent());
+          SearchUtils.appendCleanString(new String(parsedString.getBytes(), "UTF-8"), sb);
+        } catch (Throwable t) {
+          log.warn(
+              "Could not digest resource: "
+                  + contentResource.getPath()
+                  + " (Tika encountered a severe error)");
+          log.error(t.getMessage());
         }
       }
       return sb.toString();

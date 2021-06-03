@@ -149,6 +149,10 @@ public class AssessmentEntityProducer implements EntityTransferrer, EntityProduc
     return null;
   }
 
+  public String getEntityPath(Reference ref) {
+    return null;
+  }
+
   public ResourceProperties getEntityResourceProperties(Reference ref) {
     return null;
   }

@@ -21,28 +21,25 @@
  */
 package org.sakaiproject.search.entitybroker;
 
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
-import java.util.stream.Collectors;
-import lombok.Getter;
-import lombok.Setter;
-import lombok.extern.slf4j.Slf4j;
 import org.sakaiproject.entitybroker.EntityReference;
 import org.sakaiproject.entitybroker.EntityView;
 import org.sakaiproject.entitybroker.entityprovider.annotations.EntityCustomAction;
 import org.sakaiproject.entitybroker.entityprovider.capabilities.ActionsExecutable;
 import org.sakaiproject.entitybroker.entityprovider.capabilities.Describeable;
 import org.sakaiproject.entitybroker.entityprovider.capabilities.Outputable;
-import org.sakaiproject.entitybroker.entityprovider.extension.ActionReturn;
 import org.sakaiproject.entitybroker.entityprovider.extension.Formats;
 import org.sakaiproject.entitybroker.entityprovider.search.Restriction;
 import org.sakaiproject.entitybroker.entityprovider.search.Search;
 import org.sakaiproject.entitybroker.util.AbstractEntityProvider;
-import org.sakaiproject.exception.IdUnusedException;
 import org.sakaiproject.search.api.EntityContentProducer;
 import org.sakaiproject.search.api.InvalidSearchQueryException;
 import org.sakaiproject.search.api.SearchIndexBuilder;
+import org.sakaiproject.search.api.SearchList;
 import org.sakaiproject.search.api.SearchResult;
 import org.sakaiproject.search.api.SearchService;
 import org.sakaiproject.site.api.Site;
@@ -55,13 +52,9 @@ import org.sakaiproject.user.api.UserDirectoryService;
  * @author Adrian Fish (a.fish@lancaster.ac.uk)
  * @author Colin Hebert
  */
-@Setter
-@Slf4j
 public class SearchEntityProvider extends AbstractEntityProvider
     implements ActionsExecutable, Outputable, Describeable {
-
   private static final int DEFAULT_RESULT_COUNT = 10;
-
   private UserDirectoryService userDirectoryService;
   private SearchService searchService;
   private SearchIndexBuilder searchIndexBuilder;
@@ -78,7 +71,7 @@ public class SearchEntityProvider extends AbstractEntityProvider
   }
 
   /**
-   * Handled formats, such as JSON and XML
+   * Handled formats, such as JSon and XML
    *
    * @return formats supported
    */
@@ -95,8 +88,7 @@ public class SearchEntityProvider extends AbstractEntityProvider
    * @return a list of SearchResults
    */
   @EntityCustomAction(action = "search", viewKey = EntityView.VIEW_LIST)
-  public ActionReturn search(EntityReference ref, Search search) {
-
+  public List<SearchResultEntity> search(EntityReference ref, Search search) {
     try {
       // Get the query sent by the client
       String query = extractQuery(search.getRestrictionByProperty("searchTerms"));
@@ -105,20 +97,20 @@ public class SearchEntityProvider extends AbstractEntityProvider
       List<String> contexts = extractContexts(search.getRestrictionByProperty("contexts"));
 
       // Set the limit if it hasn't been set already
-      if (search.getLimit() < 0) {
-        search.setLimit(DEFAULT_RESULT_COUNT);
-      }
+      if (search.getLimit() < 0) search.setLimit(DEFAULT_RESULT_COUNT);
+
+      // Actual search
+      SearchList searchResults =
+          searchService.search(query, contexts, (int) search.getStart(), (int) search.getLimit());
 
       // Transforms SearchResult in a SearchResultEntity to avoid conflicts with the getId() method
       // (see SRCH-85)
-      List<SearchResultEntity> results =
-          searchService
-              .search(query, contexts, (int) search.getStart(), (int) search.getLimit())
-              .stream()
-              .map(r -> new SearchResultEntity(r))
-              .collect(Collectors.toList());
+      List<SearchResultEntity> results = new ArrayList<SearchResultEntity>(searchResults.size());
+      for (SearchResult result : searchResults) {
+        results.add(new SearchResultEntity(result));
+      }
 
-      return new ActionReturn(results);
+      return results;
     } catch (InvalidSearchQueryException e) {
       throw new IllegalArgumentException(e);
     }
@@ -129,14 +121,14 @@ public class SearchEntityProvider extends AbstractEntityProvider
    *
    * @return a list of supported tools
    */
-  @EntityCustomAction(action = "tools", viewKey = EntityView.VIEW_LIST)
+  @EntityCustomAction(action = "tools", viewKey = EntityView.VIEW_SHOW)
   public Set<String> getTools() {
-
-    return searchIndexBuilder
-        .getContentProducers()
-        .stream()
-        .map(EntityContentProducer::getTool)
-        .collect(Collectors.toSet());
+    List<EntityContentProducer> entityContentProducers = searchIndexBuilder.getContentProducers();
+    Set<String> tools = new HashSet<String>(entityContentProducers.size());
+    for (EntityContentProducer entityContentProducer : entityContentProducers) {
+      tools.add(entityContentProducer.getTool());
+    }
+    return tools;
   }
 
   /**
@@ -147,12 +139,16 @@ public class SearchEntityProvider extends AbstractEntityProvider
    * @throws IllegalArgumentException If no query has been provided
    */
   private String extractQuery(Restriction searchTermsRestriction) {
-
-    if (searchTermsRestriction == null) {
+    if (searchTermsRestriction == null)
       throw new IllegalArgumentException("No searchTerms supplied");
-    }
 
-    return String.join(" ", (String[]) searchTermsRestriction.getArrayValue());
+    StringBuilder searchQuery = new StringBuilder();
+    for (String term : (String[]) searchTermsRestriction.getArrayValue()) {
+      // Concatenate with spaces, if the user wants a coma separated value he can easily enter comas
+      // in his query.
+      searchQuery.append(term).append(' ');
+    }
+    return searchQuery.toString();
   }
 
   /**
@@ -162,10 +158,13 @@ public class SearchEntityProvider extends AbstractEntityProvider
    * @return A list of contexts (sites) where the search will be done
    */
   private List<String> extractContexts(Restriction contextsRestriction) {
-
-    return (contextsRestriction != null)
-        ? Arrays.asList((String[]) contextsRestriction.getArrayValue())
-        : getAllSiteIds();
+    List<String> contexts;
+    if (contextsRestriction != null)
+      contexts = Arrays.asList((String[]) contextsRestriction.getArrayValue());
+    else
+      // No contexts supplied. Get all the sites the current user is a member of
+      contexts = getAllSites();
+    return contexts;
   }
 
   /**
@@ -173,17 +172,36 @@ public class SearchEntityProvider extends AbstractEntityProvider
    *
    * @return a list of contexts (sites IDs) available for the current user
    */
-  private List<String> getAllSiteIds() {
-
-    List<String> siteIds =
-        siteService
-            .getSites(SiteService.SelectionType.ACCESS, null, null, null, null, null)
-            .stream()
-            .collect(Collectors.mapping(Site::getId, Collectors.toList()));
+  private List<String> getAllSites() {
+    List<Site> sites =
+        siteService.getSites(SiteService.SelectionType.ACCESS, null, null, null, null, null);
+    List<String> siteIds = new ArrayList<String>(sites.size());
+    for (Site site : sites) {
+      if (site != null && site.getId() != null) siteIds.add(site.getId());
+    }
 
     // Manually add the user's site
     siteIds.add(siteService.getUserSiteId(userDirectoryService.getCurrentUser().getId()));
     return siteIds;
+  }
+
+  // --------------------------
+  // Spring injected components
+  // --------------------------
+  public void setSearchService(SearchService searchService) {
+    this.searchService = searchService;
+  }
+
+  public void setSiteService(SiteService siteService) {
+    this.siteService = siteService;
+  }
+
+  public void setUserDirectoryService(UserDirectoryService userDirectoryService) {
+    this.userDirectoryService = userDirectoryService;
+  }
+
+  public void setSearchIndexBuilder(SearchIndexBuilder searchIndexBuilder) {
+    this.searchIndexBuilder = searchIndexBuilder;
   }
 
   /**
@@ -195,22 +213,10 @@ public class SearchEntityProvider extends AbstractEntityProvider
    * Can also filter which parts of the query are accessible to a remote user.
    */
   public class SearchResultEntity {
-
     private final SearchResult searchResult;
-    @Getter private String siteTitle;
-    @Getter private String siteUrl;
 
     private SearchResultEntity(SearchResult searchResult) {
       this.searchResult = searchResult;
-
-      String siteId = searchResult.getSiteId();
-      try {
-        Site site = siteService.getSite(siteId);
-        this.siteTitle = site.getTitle();
-        this.siteUrl = site.getUrl();
-      } catch (IdUnusedException e) {
-        log.error("No site found for id {}", siteId);
-      }
     }
 
     public String getReference() {
@@ -223,10 +229,6 @@ public class SearchEntityProvider extends AbstractEntityProvider
 
     public float getScore() {
       return searchResult.getScore();
-    }
-
-    public String getSearchResult() {
-      return searchResult.getSearchResult();
     }
 
     public String getTitle() {

@@ -92,8 +92,12 @@ public abstract class BaseNotificationService
    * @param relative if true, form within the access path only (i.e. starting with /content)
    * @return the partial URL that forms the root of resource URLs.
    */
-  protected String getAccessPoint(boolean relative) {
-    return (relative ? "" : serverConfigurationService().getAccessUrl()) + m_relativeAccessPoint;
+  protected String getAccessPoint(boolean relative, boolean withAccessPath) {
+    String access_string =
+        relative
+            ? withAccessPath ? serverConfigurationService().getAccessPath() : ""
+            : serverConfigurationService().getAccessUrl();
+    return access_string + m_relativeAccessPoint;
   }
 
   /** @return the ComponentManager collaborator */
@@ -114,7 +118,7 @@ public abstract class BaseNotificationService
    * @return The the notification id extracted from a notification reference.
    */
   protected String notificationId(String ref) {
-    String start = getAccessPoint(true) + Entity.SEPARATOR;
+    String start = getAccessPoint(true, false) + Entity.SEPARATOR;
     int i = ref.indexOf(start);
     if (i == -1) return ref;
     String id = ref.substring(i + start.length());
@@ -128,7 +132,17 @@ public abstract class BaseNotificationService
    * @return The the external URL which can be used to access the resource from outside the system.
    */
   protected String notificationUrl(String id) {
-    return getAccessPoint(false) + Entity.SEPARATOR + id;
+    return getAccessPoint(false, false) + Entity.SEPARATOR + id;
+  }
+
+  /**
+   * Access the external path which can be used to access the resource from outside the system.
+   *
+   * @param id The notification id.
+   * @return The the external URL which can be used to access the resource from outside the system.
+   */
+  protected String notificationPath(String id) {
+    return getAccessPoint(true, false) + Entity.SEPARATOR + id;
   }
 
   /** @return the EventTrackingService collaborator. */
@@ -289,7 +303,7 @@ public abstract class BaseNotificationService
 
   /** @inheritDoc */
   public String notificationReference(String id) {
-    return getAccessPoint(true) + Entity.SEPARATOR + id;
+    return getAccessPoint(true, false) + Entity.SEPARATOR + id;
   }
 
   /** @inheritDoc */
@@ -879,6 +893,11 @@ public abstract class BaseNotificationService
     /** @inheritDoc */
     public String getUrl() {
       return notificationUrl(m_id);
+    }
+
+    /** @inheritDoc */
+    public String getPath() {
+      return notificationPath(m_id);
     }
 
     /** @inheritDoc */

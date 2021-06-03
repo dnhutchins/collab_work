@@ -615,7 +615,12 @@ public class BaseAuthzGroup implements AuthzGroup {
 
   /** {@inheritDoc} */
   public String getUrl() {
-    return baseAuthzGroupService.getAccessPoint(false) + m_id;
+    return baseAuthzGroupService.getAccessPoint(false, false) + m_id;
+  }
+
+  /** {@inheritDoc} */
+  public String getPath() {
+    return baseAuthzGroupService.getAccessPoint(true, true) + m_id;
   }
 
   /** {@inheritDoc} */

@@ -685,6 +685,23 @@ public class LessonBuilderEntityProducer extends AbstractEntityProvider
   }
 
   /** {@inheritDoc} */
+  public String getEntityPath(Reference ref) {
+    // Just return a path to the top of the page based on the item's pageId and toolId
+    long id = idFromRef(ref.getReference());
+    SimplePageItem item = simplePageToolDao.findItem(id);
+    String path = "";
+    if (item != null) {
+      path = item.getPath();
+      if (path == null || "".equals(path)) {
+        // Return a default as portal tool page for now
+        SimplePage currentPage = simplePageToolDao.getPage(item.getPageId());
+        path = "/site/" + currentPage.getSiteId() + "/page/" + currentPage.getToolId();
+      }
+    }
+    return path;
+  }
+
+  /** {@inheritDoc} */
   public HttpAccess getHttpAccess() {
     // not for now
     return lessonBuilderAccessAPI.getHttpAccess();

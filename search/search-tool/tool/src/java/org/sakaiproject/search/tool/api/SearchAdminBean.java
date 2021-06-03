@@ -19,11 +19,10 @@
 package org.sakaiproject.search.tool.api;
 
 import java.util.List;
-import java.util.Set;
 import org.sakaiproject.exception.PermissionException;
 import org.sakaiproject.search.api.SearchStatus;
 import org.sakaiproject.search.tool.model.AdminOption;
-import org.sakaiproject.search.tool.model.MasterRecord;
+import org.sakaiproject.search.tool.model.IndexStatusRecord;
 import org.sakaiproject.search.tool.model.Segment;
 import org.sakaiproject.search.tool.model.WorkerThread;
 
@@ -80,24 +79,6 @@ public interface SearchAdminBean {
   String getIndexDocuments(String rowFormat);
 
   /**
-   * get a list of Global Master documents
-   *
-   * @param rowFormat
-   * @return
-   * @deprecated
-   */
-  String getGlobalMasterDocuments(String rowFormat);
-
-  /**
-   * get a list of Site Master Documents
-   *
-   * @param rowFormat
-   * @return
-   * @deprecated
-   */
-  String getSiteMasterDocuments(String rowFormat);
-
-  /**
    * get feedback from the command
    *
    * @return
@@ -111,41 +92,33 @@ public interface SearchAdminBean {
    */
   String getSegmentInfo(String rowFormat);
 
-  /** @return all of the names of the different index builders */
-  Set<String> getIndexBuilderNames();
+  /**
+   * get a list of options for the admin user
+   *
+   * @return
+   */
+  List<AdminOption> getOptons();
 
   /**
-   * @return get a list of options for the admin user that only apply to the default index or to all
-   *     index builders
+   * get the cluster health status
+   *
+   * @return
    */
-  List<AdminOption> getDefaultOptions();
-
-  /**
-   * @return get a list of options for the admin user that only apply to the one index builder at a
-   *     time (requires selecting which index builder to use)
-   */
-  List<AdminOption> getIndexSpecificOptions();
+  String getClusterHealthStatus();
 
   /**
    * get the search status
    *
    * @return
    */
-  List<SearchStatus> getSearchStatus();
+  SearchStatus getSearchStatus();
 
   /**
    * get a list of master objects
    *
    * @return
    */
-  List<MasterRecord> getGlobalMasterRecords();
-
-  /**
-   * get a list of site master records
-   *
-   * @return
-   */
-  List<MasterRecord> getSiteMasterRecords();
+  IndexStatusRecord getIndexStatus();
 
   /**
    * get a list of segments

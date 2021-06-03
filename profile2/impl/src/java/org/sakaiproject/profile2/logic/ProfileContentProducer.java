@@ -34,7 +34,6 @@ import org.sakaiproject.event.api.Event;
 import org.sakaiproject.profile2.model.ProfilePrivacy;
 import org.sakaiproject.profile2.util.ProfileConstants;
 import org.sakaiproject.search.api.EntityContentProducer;
-import org.sakaiproject.search.api.EntityContentProducerEvents;
 import org.sakaiproject.search.api.SearchIndexBuilder;
 import org.sakaiproject.search.model.SearchBuilderItem;
 import org.sakaiproject.user.api.User;
@@ -44,7 +43,7 @@ import org.sakaiproject.user.api.UserNotDefinedException;
 /** */
 @Setter
 @Slf4j
-public class ProfileContentProducer implements EntityContentProducer, EntityContentProducerEvents {
+public class ProfileContentProducer implements EntityContentProducer {
 
   private static final String PROFILE = "profile";
   private static final String TYPE = "type";
@@ -239,6 +238,18 @@ public class ProfileContentProducer implements EntityContentProducer, EntityCont
   public boolean matches(String ref) {
     log.debug("matches: {}", ref);
     return splitAndValidate(ref) != null;
+  }
+
+  public String getMimeType(String ref) {
+    return "text/plain";
+  }
+
+  public String getDigesterClass(String ref) {
+    return this.getClass().getSimpleName();
+  }
+
+  public String getAuthor(String reference) {
+    return null;
   }
 
   private String[] splitAndValidate(String ref) {

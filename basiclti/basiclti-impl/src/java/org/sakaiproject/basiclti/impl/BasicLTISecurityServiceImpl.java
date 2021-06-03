@@ -651,6 +651,11 @@ public class BasicLTISecurityServiceImpl implements EntityProducer {
   }
 
   /** {@inheritDoc} */
+  public String getEntityPath(Reference ref) {
+    return ref.getReference();
+  }
+
+  /** {@inheritDoc} */
   public String getLabel() {
     return "basiclti";
   }

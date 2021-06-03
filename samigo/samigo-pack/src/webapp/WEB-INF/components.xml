@@ -348,21 +348,21 @@
         <property name="developerHelperService" ref="org.sakaiproject.entitybroker.DeveloperHelperService" />
     </bean>
 
-    <bean id="org.sakaiproject.samigo.search.ItemContentProducer"
+    <!--bean id="org.sakaiproject.samigo.search.ItemContentProducer"
              class="org.sakaiproject.samigo.search.ItemContentProducer"
              init-method="init">
        <property name="entityManager"><ref bean="org.sakaiproject.entity.api.EntityManager" /></property>
        <property name="searchService"><ref bean="org.sakaiproject.search.api.SearchService"/></property>
        <property name="searchIndexBuilder"><ref bean="org.sakaiproject.samigo.search.QuestionElasticSearchIndexBuilder" /></property>
-    </bean>
+    </bean-->
 
-    <bean id="org.sakaiproject.samigo.search.PublishedItemContentProducer"
+    <!--bean id="org.sakaiproject.samigo.search.PublishedItemContentProducer"
           class="org.sakaiproject.samigo.search.PublishedItemContentProducer"
           init-method="init">
         <property name="entityManager"><ref bean="org.sakaiproject.entity.api.EntityManager" /></property>
         <property name="searchService"><ref bean="org.sakaiproject.search.api.SearchService"/></property>
         <property name="searchIndexBuilder"><ref bean="org.sakaiproject.samigo.search.QuestionElasticSearchIndexBuilder" /></property>
-    </bean>
+    </bean-->
 
    <!--  Add a job to auto-submit assessments -->
    <bean id="AutoSubmitAssessments"
@@ -508,13 +508,13 @@
         </property>
     </bean>
 
-    <bean id="org.sakaiproject.samigo.search.QuestionElasticSearchIndexBuilder"
+    <!--bean id="org.sakaiproject.samigo.search.QuestionElasticSearchIndexBuilder"
           class="org.sakaiproject.samigo.search.QuestionElasticSearchIndexBuilder"
           destroy-method="destroy">
-        <!-- No internal defaulting on indexName nor name b/c we really cannot have multiple index builders falling
+        < No internal defaulting on indexName nor name b/c we really cannot have multiple index builders falling
         back to the same values in either of those fields. But there is such a thing as a historical default at least
         for indexName, and some functionality is potentially keyed off the default builder name, so we keep those two
-        *values* in code, even though their assignment occurs here in config. -->
+        *values* in code, even though their assignment occurs here in config. >
         <property name="indexName" value="questions_index"/>
         <property name="name" value="questions" />
         <property name="eventTrackingService"><ref bean="org.sakaiproject.event.api.EventTrackingService"/></property>
@@ -522,6 +522,6 @@
         <property name="securityService"><ref bean="org.sakaiproject.authz.api.SecurityService" /></property>
         <property name="serverConfigurationService"><ref bean="org.sakaiproject.component.api.ServerConfigurationService"/></property>
         <property name="filter"><ref bean="org.sakaiproject.search.elasticsearch.filter.impl.SearchSecurityFilter"/></property>
-    </bean>
+    </bean-->
  </beans>
 

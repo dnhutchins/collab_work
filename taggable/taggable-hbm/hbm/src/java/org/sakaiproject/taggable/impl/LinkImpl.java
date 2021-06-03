@@ -213,6 +213,11 @@ public class LinkImpl implements Link, Serializable {
     return null;
   }
 
+  public String getPath() {
+    // TODO Auto-generated method stub
+    return null;
+  }
+
   public String getReference() {
     StringBuffer sb = new StringBuffer(TaggingManager.REFERENCE_ROOT);
     sb.append(Entity.SEPARATOR);

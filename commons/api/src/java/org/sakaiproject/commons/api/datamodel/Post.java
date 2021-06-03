@@ -127,6 +127,10 @@ public class Post implements Entity {
     return getUrl();
   }
 
+  public String getPath() {
+    return null;
+  }
+
   /**
    * @see org.sakaiproject.entity.api.Entity#toXml()
    * @return

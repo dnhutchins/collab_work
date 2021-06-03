@@ -1265,6 +1265,14 @@ public class RWikiObjectServiceImpl implements RWikiObjectService {
     return eh.getUrl(entity);
   }
 
+  /**
+   * {@inheritDoc} The format of the path is controlled by a MessageFormat String injected into
+   * urlFormat. The parameters are 0 = global Page Name
+   */
+  public String getEntityPath(Reference ref) {
+    return getEntityUrl(ref);
+  }
+
   /** {@inheritDoc} */
   public Collection getEntityAuthzGroups(Reference ref, String userId) {
     checkReference(ref);

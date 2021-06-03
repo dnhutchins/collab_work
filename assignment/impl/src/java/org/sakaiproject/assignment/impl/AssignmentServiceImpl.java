@@ -518,6 +518,11 @@ public class AssignmentServiceImpl
   }
 
   @Override
+  public String getEntityPath(Reference reference) {
+    return getEntity(reference).getPath();
+  }
+
+  @Override
   public Optional<String> getEntityUrl(Reference ref, Entity.UrlType urlType) {
 
     try {

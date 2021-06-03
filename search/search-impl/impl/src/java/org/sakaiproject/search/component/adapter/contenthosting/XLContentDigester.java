@@ -25,19 +25,20 @@ import java.io.InputStream;
 import java.io.Reader;
 import java.io.Writer;
 import java.util.Iterator;
-import lombok.extern.slf4j.Slf4j;
 import org.apache.poi.hssf.usermodel.HSSFCell;
+import org.apache.poi.hssf.usermodel.HSSFRow;
+import org.apache.poi.hssf.usermodel.HSSFSheet;
 import org.apache.poi.hssf.usermodel.HSSFWorkbook;
 import org.apache.poi.poifs.filesystem.POIFSFileSystem;
 import org.apache.poi.ss.usermodel.Cell;
 import org.apache.poi.ss.usermodel.Row;
-import org.apache.poi.ss.usermodel.Sheet;
-import org.apache.poi.ss.usermodel.Workbook;
 import org.sakaiproject.content.api.ContentResource;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /** @author ieb */
-@Slf4j
 public class XLContentDigester extends BaseContentDigester {
+  private static Logger log = LoggerFactory.getLogger(XLContentDigester.class);
 
   static {
     System.setProperty("org.apache.poi.util.POILogger", "org.apache.poi.util.NullLogger");
@@ -63,19 +64,19 @@ public class XLContentDigester extends BaseContentDigester {
       contentStream = contentResource.streamContent();
 
       POIFSFileSystem fs = new POIFSFileSystem(contentStream);
-      Workbook workbook = new HSSFWorkbook(fs);
+      HSSFWorkbook workbook = new HSSFWorkbook(fs);
 
       for (int i = 0; i < workbook.getNumberOfSheets(); i++) {
-        Sheet sheet = workbook.getSheetAt(i);
+        HSSFSheet sheet = workbook.getSheetAt(i);
 
         Iterator<Row> rows = sheet.rowIterator();
         while (rows.hasNext()) {
-          Row row = rows.next();
+          HSSFRow row = (HSSFRow) rows.next();
 
           Iterator<Cell> cells = row.cellIterator();
           while (cells.hasNext()) {
             HSSFCell cell = (HSSFCell) cells.next();
-            switch (cell.getCellTypeEnum()) {
+            switch (cell.getCellType()) {
               case NUMERIC:
                 String num = Double.toString(cell.getNumericCellValue()).trim();
                 if (num.length() > 0) {
@@ -92,6 +93,7 @@ public class XLContentDigester extends BaseContentDigester {
           }
         }
       }
+      workbook.close();
 
     } catch (Exception e) {
       throw new RuntimeException("Failed to read content for indexing ", e);

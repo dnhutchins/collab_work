@@ -22,18 +22,19 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.Reader;
 import java.io.StringReader;
-import lombok.extern.slf4j.Slf4j;
 import org.apache.tika.metadata.Metadata;
 import org.apache.tika.parser.AutoDetectParser;
 import org.apache.tika.parser.ParseContext;
 import org.apache.tika.parser.Parser;
 import org.apache.tika.sax.BodyContentHandler;
 import org.sakaiproject.content.api.ContentResource;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.xml.sax.ContentHandler;
 
 /** @author stephen.marquard@uct.ac.za */
-@Slf4j
 public class TikaContentDigester extends BaseContentDigester {
+  private static Logger log = LoggerFactory.getLogger(TikaContentDigester.class);
 
   /*
    * (non-Javadoc)
@@ -57,8 +58,15 @@ public class TikaContentDigester extends BaseContentDigester {
       metadata.set(Metadata.CONTENT_TYPE, contentResource.getContentType());
       ContentHandler handler = new BodyContentHandler();
       Parser parser = new AutoDetectParser();
-
-      parser.parse(contentStream, handler, metadata, new ParseContext());
+      try {
+        parser.parse(contentStream, handler, metadata, new ParseContext());
+      } catch (Throwable t) {
+        log.warn(
+            "Could not digest resource: "
+                + contentResource.getPath()
+                + " (Tika encountered a severe error)");
+        log.error(t.getMessage());
+      }
       return handler.toString();
     } catch (Exception e) {
       log.debug("Cannot index", e);

@@ -63,6 +63,10 @@ public class EntityBrokerEntity implements Entity {
     return entityBrokerManager.getEntityURL(reference.getReference(), null, null);
   }
 
+  public String getPath() {
+    return entityBrokerManager.getEntityURL(reference.getReference(), null, null);
+  }
+
   public String getUrl(String rootProperty) {
     return entityBrokerManager.getEntityURL(reference.getReference(), null, null);
   }

@@ -1,16 +1,23 @@
 /**
- * Copyright (c) 2003-2016 The Apereo Foundation
+ * ******************************************************************************** $URL$ $Id$
+ * **********************************************************************************
+ *
+ * <p>Copyright (c) 2007, 2008 The Sakai Foundation
  *
  * <p>Licensed under the Educational Community License, Version 2.0 (the "License"); you may not use
  * this file except in compliance with the License. You may obtain a copy of the License at
  *
- * <p>http://opensource.org/licenses/ecl2
+ * <p>http://www.opensource.org/licenses/ECL-2.0
  *
  * <p>Unless required by applicable law or agreed to in writing, software distributed under the
  * License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either
  * express or implied. See the License for the specific language governing permissions and
  * limitations under the License.
+ *
+ * <p>********************************************************************************
  */
+
+/** */
 package org.sakaiproject.chat2.model.impl;
 
 import java.io.Reader;
@@ -20,7 +27,6 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import lombok.extern.slf4j.Slf4j;
 import org.sakaiproject.chat2.model.ChatChannel;
 import org.sakaiproject.chat2.model.ChatManager;
 import org.sakaiproject.chat2.model.ChatMessage;
@@ -37,17 +43,21 @@ import org.sakaiproject.search.api.SearchIndexBuilder;
 import org.sakaiproject.search.api.SearchService;
 import org.sakaiproject.search.api.SearchUtils;
 import org.sakaiproject.search.model.SearchBuilderItem;
+import org.sakaiproject.site.api.Site;
 import org.sakaiproject.site.api.SiteService;
+import org.sakaiproject.site.api.ToolConfiguration;
 import org.sakaiproject.user.api.ContextualUserDisplayService;
 import org.sakaiproject.user.api.User;
 import org.sakaiproject.user.api.UserNotDefinedException;
 import org.sakaiproject.user.cover.UserDirectoryService;
 import org.sakaiproject.util.ResourceLoader;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /** @author chrismaurer */
-@Slf4j
 public class ChatContentProducer implements EntityContentProducer {
 
+  protected final Logger logger = LoggerFactory.getLogger(getClass());
   private SearchService searchService = null;
   private SearchIndexBuilder searchIndexBuilder = null;
   private EntityManager entityManager = null;
@@ -66,13 +76,9 @@ public class ChatContentProducer implements EntityContentProducer {
   }
 
   protected void init() throws Exception {
-    log.info("init()");
+    logger.info("init()");
 
-    if ("true"
-        .equals(
-            ServerConfigurationService.getString( // $NON-NLS-1$
-                "search.enable", "false"))) // $NON-NLS-1$ //$NON-NLS-2$
-    {
+    if ("true".equals(ServerConfigurationService.getString("search.enable", "false"))) {
       for (Iterator i = addEvents.iterator(); i.hasNext(); ) {
         getSearchService().registerFunction((String) i.next());
       }
@@ -89,7 +95,7 @@ public class ChatContentProducer implements EntityContentProducer {
 
   /** Destroy */
   protected void destroy() {
-    log.info("destroy()");
+    logger.info("destroy()");
   }
 
   private Reference getReference(String reference) {
@@ -117,6 +123,29 @@ public class ChatContentProducer implements EntityContentProducer {
   /** {@inheritDoc} */
   public boolean canRead(String reference) {
     Reference ref = getReference(reference);
+
+    try {
+      final String siteId = ref.getContext();
+      final Site sit = siteService.getSite(siteId);
+
+      if (sit != null) {
+        final ToolConfiguration wikiToolC = sit.getToolForCommonId("sakai.chat");
+        String visibility = "true";
+        try {
+          visibility = wikiToolC.getConfig().getProperty("sakai-portal:visible");
+        } catch (Exception e) {
+          logger.debug("Exception getting visibility property of tool: " + e);
+        }
+        if (visibility.equals("false")) {
+          return false;
+        }
+      } else {
+        logger.debug("Site was null");
+      }
+    } catch (Exception e) {
+      logger.debug("Exception checking visibility of tool: " + e);
+    }
+
     EntityProducer ep = getProducer(ref);
     if (ep instanceof ChatEntityProducer) {
       try {
@@ -153,7 +182,6 @@ public class ChatContentProducer implements EntityContentProducer {
     List all = new ArrayList();
     List l = getChatManager().getContextChannels(null, false);
     for (Iterator i = l.iterator(); i.hasNext(); ) {
-
       try {
         ChatChannel c = (ChatChannel) i.next();
 
@@ -167,7 +195,7 @@ public class ChatContentProducer implements EntityContentProducer {
           all.add(m.getReference());
         }
       } catch (Exception ex) {
-        log.error("Got error on channel ", ex); // $NON-NLS-1$
+        logger.error("Got error on channel ", ex);
       }
     }
     return all;
@@ -187,7 +215,7 @@ public class ChatContentProducer implements EntityContentProducer {
     try {
       sender = UserDirectoryService.getUser(user);
     } catch (UserNotDefinedException e) {
-      log.error(e.getMessage(), e);
+      logger.error(e.getMessage());
       return user;
     }
     if (contextualUserDisplayService == null) {
@@ -211,42 +239,20 @@ public class ChatContentProducer implements EntityContentProducer {
       try {
         ChatEntityProducer ms = (ChatEntityProducer) ep;
         ChatMessage m = ms.getMessage(ref);
-        // MessageHeader mh = m.getHeader();
         StringBuilder sb = new StringBuilder();
-        // Class c = mh.getClass();
-
-        sb.append(getMessageFromBundle("chat_header")); // $NON-NLS-1$
-        sb.append(getMessageFromBundle("chat_from"));
         String context = m.getChatChannel().getContext();
-        SearchUtils.appendCleanString(
-            getMessageOwnerDisplayName(m.getOwner(), context), sb); // $NON-NLS-1$
-        sb.append("\n"); // $NON-NLS-1$
-        sb.append(getMessageFromBundle("chat_body")); // $NON-NLS-1$
         SearchUtils.appendCleanString(m.getBody(), sb);
 
-        // Chat messages do not contain html so this should be ignored...chmaurer
-        /*
-        for ( HTMLParser hp = new HTMLParser(mBody); hp.hasNext(); ) {
-           SearchUtils.appendCleanString(hp.next(), sb);
-           sb.append(" ");
-        }
-        */
-
-        sb.append("\n"); // $NON-NLS-1$
-        log.debug(
-            "Message Content for {} is {}",
-            ref.getReference(), // $NON-NLS-1$ //$NON-NLS-2$
-            sb.toString());
+        logger.debug("Message Content for " + ref.getReference() + " is " + sb.toString());
 
         return sb.toString();
       } catch (IdUnusedException e) {
-        throw new RuntimeException(" Failed to get message content ", e); // $NON-NLS-1$
+        throw new RuntimeException(" Failed to get message content ", e);
       } catch (PermissionException e) {
-        throw new RuntimeException(" Failed to get message content ", e); // $NON-NLS-1$
+        throw new RuntimeException(" Failed to get message content ", e);
       }
     }
-
-    throw new RuntimeException(" Not a Message Entity " + reference); // $NON-NLS-1$
+    throw new RuntimeException(" Not a Message Entity " + reference);
   }
 
   /** {@inheritDoc} */
@@ -290,8 +296,8 @@ public class ChatContentProducer implements EntityContentProducer {
           all.add(m.getReference());
         }
       } catch (Exception ex) {
-        log.warn("Failed to get channel {}", c.getId()); // $NON-NLS-1$
-        log.error(ex.getMessage(), ex);
+        ex.printStackTrace();
+        logger.warn("Failed to get channel " + c.getId());
       }
     }
     return all;
@@ -327,8 +333,8 @@ public class ChatContentProducer implements EntityContentProducer {
               return true;
             }
           } catch (Exception ex) {
-            log.warn("Failed to get channel {}", c.getId()); // $NON-NLS-1$
-            log.error(ex.getMessage(), ex);
+            ex.printStackTrace();
+            logger.warn("Failed to get channel " + c.getId());
           }
         }
         return false;
@@ -340,7 +346,7 @@ public class ChatContentProducer implements EntityContentProducer {
       }
 
       public void remove() {
-        throw new UnsupportedOperationException("Remove not implemented"); // $NON-NLS-1$
+        throw new UnsupportedOperationException("Remove not implemented");
       }
     };
   }
@@ -371,20 +377,36 @@ public class ChatContentProducer implements EntityContentProducer {
       try {
         ChatEntityProducer ms = (ChatEntityProducer) ep;
         ChatMessage m = ms.getMessage(ref);
-        String subject = getMessageFromBundle("chat_message"); // $NON-NLS-1$
         String title =
-            subject
-                + getMessageFromBundle("chat_from") // $NON-NLS-1$
+            getMessageFromBundle("chat_from")
                 + getMessageOwnerDisplayName(m.getOwner(), m.getChatChannel().getContext());
         return SearchUtils.appendCleanString(title, null).toString();
-
       } catch (IdUnusedException e) {
-        throw new RuntimeException(" Failed to get message content ", e); // $NON-NLS-1$
+        throw new RuntimeException(" Failed to get message content ", e);
       } catch (PermissionException e) {
-        throw new RuntimeException(" Failed to get message content ", e); // $NON-NLS-1$
+        throw new RuntimeException(" Failed to get message content ", e);
       }
     }
-    throw new RuntimeException(" Not a Message Entity " + reference); // $NON-NLS-1$
+    throw new RuntimeException(" Not a Message Entity " + reference);
+  }
+
+  /** {@inheritDoc} */
+  public String getAuthor(String reference) {
+    Reference ref = getReference(reference);
+    EntityProducer ep = getProducer(ref);
+    if (ep instanceof ChatEntityProducer) {
+      try {
+        ChatEntityProducer ms = (ChatEntityProducer) ep;
+        ChatMessage m = ms.getMessage(ref);
+        String author = m.getOwner();
+        return author;
+      } catch (IdUnusedException e) {
+        throw new RuntimeException(" Failed to get message content ", e);
+      } catch (PermissionException e) {
+        throw new RuntimeException(" Failed to get message content ", e);
+      }
+    }
+    throw new RuntimeException(" Not a Message Entity " + reference);
   }
 
   /** {@inheritDoc} */
@@ -404,7 +426,7 @@ public class ChatContentProducer implements EntityContentProducer {
   /** {@inheritDoc} */
   public String getUrl(String reference) {
     Reference ref = getReference(reference);
-    return ref.getUrl();
+    return ref.getPath();
   }
 
   /** {@inheritDoc} */
@@ -422,16 +444,14 @@ public class ChatContentProducer implements EntityContentProducer {
         ChatEntityProducer cep = (ChatEntityProducer) ep;
         ChatMessage m = cep.getMessage(ref);
         if (m == null) {
-          log.debug("Rejected null message {}", ref.getReference()); // $NON-NLS-1$
+          logger.debug("Rejected null message " + ref.getReference());
           return false;
         }
       } catch (IdUnusedException e) {
-        log.debug(
-            "Rejected Missing message or Collection {}", // $NON-NLS-1$
-            ref.getReference());
+        logger.debug("Rejected Missing message or Collection " + ref.getReference());
         return false;
       } catch (PermissionException e) {
-        log.warn("Rejected private message {}", ref.getReference()); // $NON-NLS-1$
+        logger.warn("Rejected private message " + ref.getReference());
         return false;
       }
       return true;
@@ -501,5 +521,15 @@ public class ChatContentProducer implements EntityContentProducer {
 
   public void setSearchIndexBuilder(SearchIndexBuilder searchIndexBuilder) {
     this.searchIndexBuilder = searchIndexBuilder;
+  }
+
+  @Override
+  public String getMimeType(String ref) {
+    return "text/plain";
+  }
+
+  @Override
+  public String getDigesterClass(String ref) {
+    return this.getClass().getSimpleName();
   }
 }

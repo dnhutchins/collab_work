@@ -21,9 +21,6 @@ package org.sakaiproject.tool.assessment.ui.listener.author;
 import javax.faces.event.AbortProcessingException;
 import javax.faces.event.ActionEvent;
 import javax.faces.event.ActionListener;
-import org.sakaiproject.tool.assessment.ui.bean.author.ItemAuthorBean;
-import org.sakaiproject.tool.assessment.ui.bean.author.SearchQuestionBean;
-import org.sakaiproject.tool.assessment.ui.listener.util.ContextUtil;
 
 /**
  * Title: CancelSearchQuestion
@@ -41,12 +38,12 @@ public class CancelSearchQuestion implements ActionListener {
    * @throws AbortProcessingException
    */
   public void processAction(ActionEvent ae) throws AbortProcessingException {
-    SearchQuestionBean searchQuestionBean =
-        (SearchQuestionBean) ContextUtil.lookupBean("searchQuestionBean");
-    if (!(searchQuestionBean.isComesFromPool())) {
-      ItemAuthorBean itemauthorbean = (ItemAuthorBean) ContextUtil.lookupBean("itemauthor");
-      itemauthorbean.setItemTypeString("");
-    }
-    searchQuestionBean.setLastSearchType("");
+    // SearchQuestionBean searchQuestionBean =
+    //    (SearchQuestionBean) ContextUtil.lookupBean("searchQuestionBean");
+    // if (!(searchQuestionBean.isComesFromPool())) {
+    //  ItemAuthorBean itemauthorbean = (ItemAuthorBean) ContextUtil.lookupBean("itemauthor");
+    //  itemauthorbean.setItemTypeString("");
+    // }
+    // searchQuestionBean.setLastSearchType("");
   }
 }

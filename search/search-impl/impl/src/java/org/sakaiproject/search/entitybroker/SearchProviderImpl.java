@@ -24,15 +24,15 @@ package org.sakaiproject.search.entitybroker;
 import java.io.Reader;
 import java.util.Iterator;
 import java.util.Map;
-import lombok.extern.slf4j.Slf4j;
 import org.sakaiproject.entitybroker.entityprovider.extension.QuerySearch;
 import org.sakaiproject.entitybroker.entityprovider.extension.SearchContent;
 import org.sakaiproject.entitybroker.entityprovider.extension.SearchProvider;
 import org.sakaiproject.entitybroker.entityprovider.extension.SearchResults;
 import org.sakaiproject.event.api.Event;
 import org.sakaiproject.search.api.EntityContentProducer;
-import org.sakaiproject.search.api.SearchIndexBuilder;
 import org.sakaiproject.search.api.SearchService;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
  * This provides the hook between the entitybroker system and this search system and allows EB
@@ -50,11 +50,11 @@ import org.sakaiproject.search.api.SearchService;
  *
  * @author Aaron Zeckoski (azeckoski @ gmail.com)
  */
-@Slf4j
 public class SearchProviderImpl implements SearchProvider, EntityContentProducer {
 
+  private static final Logger log = LoggerFactory.getLogger(SearchProviderImpl.class);
+
   private SearchService searchService;
-  private SearchIndexBuilder searchIndexBuilder;
 
   public void init() {
     log.info("SEARCH PROVIDER INIT");
@@ -65,13 +65,13 @@ public class SearchProviderImpl implements SearchProvider, EntityContentProducer
   // **************************************************
 
   public boolean add(String reference, SearchContent content) {
-    // FIXME search seems to NOT have any way to simply force something into the indexes... this is
+    // TODO search seems to NOT have any way to simply force something into the indexes... this is
     // going to be a big pain -AZ
     return false;
   }
 
   public boolean remove(String reference) {
-    // FIXME search seems to NOT have any way to simply force something out of the indexes... this
+    // TODO search seems to NOT have any way to simply force something out of the indexes... this
     // is going to be a big pain -AZ
     return false;
   }
@@ -153,6 +153,11 @@ public class SearchProviderImpl implements SearchProvider, EntityContentProducer
     return null;
   }
 
+  public String getAuthor(String reference) {
+    // TODO Auto-generated method stub
+    return null;
+  }
+
   public String getTool() {
     // TODO Auto-generated method stub
     return null;
@@ -196,7 +201,13 @@ public class SearchProviderImpl implements SearchProvider, EntityContentProducer
     this.searchService = searchService;
   }
 
-  public void setSearchIndexBuilder(SearchIndexBuilder searchIndexBuilder) {
-    this.searchIndexBuilder = searchIndexBuilder;
+  @Override
+  public String getMimeType(String ref) {
+    return null;
+  }
+
+  @Override
+  public String getDigesterClass(String ref) {
+    return this.getClass().getSimpleName();
   }
 }

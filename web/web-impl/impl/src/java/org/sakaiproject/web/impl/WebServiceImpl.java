@@ -216,6 +216,11 @@ public class WebServiceImpl implements WebService, EntityTransferrer {
     return null;
   }
 
+  public String getEntityPath(Reference ref) {
+    // TODO Auto-generated method stub
+    return null;
+  }
+
   public HttpAccess getHttpAccess() {
     // TODO Auto-generated method stub
     return null;

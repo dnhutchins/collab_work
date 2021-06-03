@@ -145,8 +145,12 @@ public abstract class BaseCalendarService
    * @param relative if true, form within the access path only (i.e. starting with /content)
    * @return the partial URL that forms the root of calendar URLs.
    */
-  protected String getAccessPoint(boolean relative) {
-    return (relative ? "" : m_serverConfigurationService.getAccessUrl()) + m_relativeAccessPoint;
+  protected String getAccessPoint(boolean relative, boolean withAccessPath) {
+    String access_string =
+        relative
+            ? withAccessPath ? m_serverConfigurationService.getAccessPath() : ""
+            : m_serverConfigurationService.getAccessUrl();
+    return access_string + m_relativeAccessPoint;
   } // getAccessPoint
 
   /**
@@ -183,7 +187,7 @@ public abstract class BaseCalendarService
    *     system.
    */
   public String calendarReference(String context, String id) {
-    return getAccessPoint(true)
+    return getAccessPoint(true, false)
         + Entity.SEPARATOR
         + REF_TYPE_CALENDAR
         + Entity.SEPARATOR
@@ -201,7 +205,7 @@ public abstract class BaseCalendarService
       String userName,
       TimeRange dailyTimeRange,
       boolean reverseOrder) {
-    return getAccessPoint(true)
+    return getAccessPoint(true, false)
         + Entity.SEPARATOR
         + REF_TYPE_CALENDAR_PDF
         + Entity.SEPARATOR
@@ -240,13 +244,13 @@ public abstract class BaseCalendarService
     if (!aliasList.isEmpty()) alias = ((Alias) aliasList.get(0)).getId();
 
     if (alias != null)
-      return getAccessPoint(true)
+      return getAccessPoint(true, false)
           + Entity.SEPARATOR
           + REF_TYPE_CALENDAR_ICAL
           + Entity.SEPARATOR
           + alias;
     else
-      return getAccessPoint(true)
+      return getAccessPoint(true, false)
           + Entity.SEPARATOR
           + REF_TYPE_CALENDAR_ICAL
           + Entity.SEPARATOR
@@ -257,7 +261,7 @@ public abstract class BaseCalendarService
 
   /** @inheritDoc */
   public String calendarSubscriptionReference(String context, String id) {
-    return getAccessPoint(true)
+    return getAccessPoint(true, false)
         + Entity.SEPARATOR
         + REF_TYPE_CALENDAR_SUBSCRIPTION
         + Entity.SEPARATOR
@@ -301,7 +305,7 @@ public abstract class BaseCalendarService
    *     system.
    */
   public String eventReference(String context, String calendarId, String id) {
-    return getAccessPoint(true)
+    return getAccessPoint(true, false)
         + Entity.SEPARATOR
         + REF_TYPE_EVENT
         + Entity.SEPARATOR
@@ -323,7 +327,7 @@ public abstract class BaseCalendarService
    *     within the system.
    */
   public String eventSubscriptionReference(String context, String calendarId, String id) {
-    return getAccessPoint(true)
+    return getAccessPoint(true, false)
         + Entity.SEPARATOR
         + REF_TYPE_EVENT_SUBSCRIPTION
         + Entity.SEPARATOR
@@ -1414,6 +1418,43 @@ public abstract class BaseCalendarService
   }
 
   /** {@inheritDoc} */
+  public String getEntityPath(Reference ref) {
+    // double check that it's mine
+    if (!APPLICATION_ID.equals(ref.getType())) return null;
+
+    String path = null;
+
+    try {
+      // if this is a calendar
+      if (REF_TYPE_CALENDAR.equals(ref.getSubType())
+          || REF_TYPE_CALENDAR_PDF.equals(ref.getSubType())) {
+        Calendar cal = getCalendar(ref.getReference());
+        path = cal.getPath();
+      }
+
+      // otherwise a event
+      else if (REF_TYPE_EVENT.equals(ref.getSubType())) {
+        Calendar cal = getCalendar(calendarReference(ref.getContext(), ref.getContainer()));
+        CalendarEvent event = cal.getEvent(ref.getId());
+        path = event.getPath();
+      } else
+        log.warn(
+            "getEntityPath(): unknown calendar ref subtype: "
+                + ref.getSubType()
+                + " in ref: "
+                + ref.getReference());
+    } catch (PermissionException e) {
+      log.warn(".getEntityPath(): " + e);
+    } catch (IdUnusedException e) {
+      log.warn(".getEntityPath(): " + e);
+    } catch (NullPointerException e) {
+      log.warn(".getEntityPath(): " + e);
+    }
+
+    return path;
+  }
+
+  /** {@inheritDoc} */
   public String archive(
       String siteId, Document doc, Stack stack, String archivePath, List attachments) {
     // prepare the buffer for the results log
@@ -2014,11 +2055,23 @@ public abstract class BaseCalendarService
      * @return The URL which can be used to access the resource.
      */
     public String getUrl() {
-      return getAccessPoint(false)
+      return getAccessPoint(false, false)
           + SEPARATOR
           + getId()
           + SEPARATOR; // %%% needs fixing re: context
     } // getUrl
+
+    /**
+     * Access the path which can be used to access the resource.
+     *
+     * @return The path which can be used to access the resource.
+     */
+    public String getPath() {
+      return getAccessPoint(true, true)
+          + SEPARATOR
+          + getId()
+          + SEPARATOR; // %%% needs fixing re: context
+    } // getPath
 
     /**
      * Access the internal reference which can be used to access the resource from within the
@@ -3646,6 +3699,15 @@ public abstract class BaseCalendarService
     } // getUrl
 
     /**
+     * Access the path which can be used to access the resource.
+     *
+     * @return The path which can be used to access the resource.
+     */
+    public String getPath() {
+      return m_calendar.getPath() + getId();
+    } // getPath
+
+    /**
      * Access the internal reference which can be used to access the resource from within the
      * system.
      *
@@ -4789,7 +4851,7 @@ public abstract class BaseCalendarService
     // TODO: Currently not sure whether alias handling will be required for this or not.
     OpaqueUrl opaqUrl =
         m_opaqueUrlDao.getOpaqueUrl(m_sessionManager.getCurrentSessionUserId(), ref.getReference());
-    return getAccessPoint(true)
+    return getAccessPoint(true, false)
         + Entity.SEPARATOR
         + REF_TYPE_CALENDAR_OPAQUEURL
         + Entity.SEPARATOR

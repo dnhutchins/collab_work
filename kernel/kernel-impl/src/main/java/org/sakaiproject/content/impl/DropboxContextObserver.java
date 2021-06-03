@@ -101,6 +101,11 @@ public class DropboxContextObserver implements EntityProducer, ContextObserver {
     return null;
   }
 
+  public String getEntityPath(Reference ref) {
+    // TODO Auto-generated method stub
+    return null;
+  }
+
   public String getLabel() {
     // TODO Auto-generated method stub
     return null;

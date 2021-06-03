@@ -90,6 +90,11 @@ public class AssignmentEntity implements Entity {
   }
 
   @Override
+  public String getPath() {
+    return null;
+  }
+
+  @Override
   public String getReference() {
     return (reference != null) ? reference.getReference() : null;
   }

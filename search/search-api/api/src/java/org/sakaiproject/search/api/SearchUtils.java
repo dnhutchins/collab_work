@@ -27,64 +27,6 @@ public class SearchUtils {
   /**
    * @param string
    * @param sb
-   * @param minWordLength
-   * @return
-   */
-  public static StringBuilder filterWordLengthIgnore(
-      String string, StringBuilder sb, int minWordLength) {
-    if (sb == null) {
-      sb = new StringBuilder();
-    }
-    if (true) {
-      sb.append(string);
-      return sb;
-    }
-    if (minWordLength == -1) {
-      sb.append(string);
-      return sb;
-    }
-    char[] content = string.toCharArray();
-    int startOfWord = -1;
-    boolean symbol = false;
-    for (int i = 0; i < content.length; i++) {
-      // only take words longer than 3 charaters
-      // if ( isIdiom(content[i]) ) {
-      // symbol = true;
-      // }
-      if (Character.isWhitespace(content[i])) {
-        if (startOfWord != -1 && (symbol || (i - startOfWord) > minWordLength)) {
-          if (!symbol || Character.isWhitespace(content[startOfWord])) {
-            content[startOfWord] = ' ';
-          } else if ((sb.length() > 0) && sb.charAt(sb.length() - 1) != ' ') {
-            sb.append(' ');
-          }
-          String word = new String(content, startOfWord, i - startOfWord);
-          sb.append(word);
-        }
-        symbol = false;
-        startOfWord = i;
-      } else {
-        if (startOfWord == -1) {
-          startOfWord = i - 1;
-          if (startOfWord == -1) {
-            startOfWord = 0;
-          }
-        }
-      }
-    }
-    if (startOfWord != -1 && (content.length - startOfWord - 1) > minWordLength) {
-      if (Character.isWhitespace(content[startOfWord])) {
-        content[startOfWord] = ' ';
-      }
-      String word = new String(content, startOfWord, content.length - startOfWord);
-      sb.append(word).append(" ");
-    }
-    return sb;
-  }
-
-  /**
-   * @param string
-   * @param sb
    */
   public static StringBuilder appendCleanString(String string, StringBuilder sb) {
     if (string == null) {

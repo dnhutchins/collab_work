@@ -35,7 +35,6 @@ import org.sakaiproject.tool.assessment.ui.bean.author.ImageMapItemBean;
 import org.sakaiproject.tool.assessment.ui.bean.author.ItemAuthorBean;
 import org.sakaiproject.tool.assessment.ui.bean.author.ItemBean;
 import org.sakaiproject.tool.assessment.ui.bean.author.MatchItemBean;
-import org.sakaiproject.tool.assessment.ui.bean.author.SearchQuestionBean;
 import org.sakaiproject.tool.assessment.ui.bean.delivery.SectionContentsBean;
 import org.sakaiproject.tool.assessment.ui.bean.questionpool.QuestionPoolBean;
 import org.sakaiproject.tool.assessment.ui.listener.util.ContextUtil;
@@ -238,7 +237,7 @@ public class StartCreateItemListener implements ValueChangeListener, ActionListe
           }
 
           break;
-        case 17:
+          /*case 17:
           SearchQuestionBean searchQuestionBean =
               (SearchQuestionBean) ContextUtil.lookupBean("searchQuestionBean");
           nextpage = "searchQuestion";
@@ -258,7 +257,7 @@ public class StartCreateItemListener implements ValueChangeListener, ActionListe
               }
             }
           }
-          break;
+          break;*/
         case 100:
           ToolSession currentToolSession = SessionManager.getCurrentToolSession();
           currentToolSession.setAttribute(

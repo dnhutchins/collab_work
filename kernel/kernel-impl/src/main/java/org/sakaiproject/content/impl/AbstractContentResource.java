@@ -89,6 +89,10 @@ public class AbstractContentResource implements ContentResource {
     return wrapped.getUrl(relative);
   }
 
+  public String getPath() {
+    return wrapped.getUrl(true);
+  }
+
   public Collection getGroups() {
     return wrapped.getGroups();
   }

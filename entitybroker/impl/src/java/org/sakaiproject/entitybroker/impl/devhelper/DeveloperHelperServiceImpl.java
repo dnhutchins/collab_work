@@ -381,6 +381,23 @@ public class DeveloperHelperServiceImpl extends AbstractDeveloperHelperService {
       String localView,
       Map<String, String> parameters,
       String locationReference) {
+    return getToolViewURL(toolRegistrationId, localView, parameters, locationReference, false);
+  }
+
+  public String getToolViewPath(
+      String toolRegistrationId,
+      String localView,
+      Map<String, String> parameters,
+      String locationReference) {
+    return getToolViewURL(toolRegistrationId, localView, parameters, locationReference, true);
+  }
+
+  public String getToolViewURL(
+      String toolRegistrationId,
+      String localView,
+      Map<String, String> parameters,
+      String locationReference,
+      boolean relative) {
     if (toolRegistrationId == null || "".equals(toolRegistrationId)) {
       throw new IllegalArgumentException(
           "toolRegistrationId must be set and cannot be null or blank");

@@ -370,6 +370,10 @@ public class SimplePageItemImpl implements SimplePageItem {
     }
   }
 
+  public String getPath() {
+    return getURL();
+  }
+
   // for resource and inline, go through our own /access/lessonbuilder.
   // two advantages: we can do some level of availability checking, although user can still fake the
   // URL

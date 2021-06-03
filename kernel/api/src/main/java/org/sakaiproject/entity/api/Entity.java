@@ -39,6 +39,13 @@ public interface Entity {
   String getUrl();
 
   /**
+   * Access the relative URL which can be used to access the entity.
+   *
+   * @return The URL which can be used to access the entity.
+   */
+  String getPath();
+
+  /**
    * Access the internal reference which can be used to access the entity from within the system.
    *
    * @return The the internal reference which can be used to access the entity from within the

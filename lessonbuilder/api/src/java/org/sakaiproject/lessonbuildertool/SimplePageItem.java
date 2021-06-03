@@ -146,6 +146,8 @@ public interface SimplePageItem {
 
   public String getURL();
 
+  public String getPath();
+
   public String getItemURL(String siteId, String owner);
 
   public void setAnonymous(Boolean anon);

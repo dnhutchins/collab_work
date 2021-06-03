@@ -84,8 +84,12 @@ public abstract class BaseAliasService implements AliasService, SingleStorageUse
    * @param relative if true, form within the access path only (i.e. starting with /content)
    * @return the partial URL that forms the root of resource URLs.
    */
-  protected String getAccessPoint(boolean relative) {
-    return (relative ? "" : serverConfigurationService().getAccessUrl()) + m_relativeAccessPoint;
+  protected String getAccessPoint(boolean relative, boolean withAccessPath) {
+    String access_string =
+        relative
+            ? withAccessPath ? serverConfigurationService().getAccessPath() : ""
+            : serverConfigurationService().getAccessUrl();
+    return access_string + m_relativeAccessPoint;
   } // getAccessPoint
 
   /**
@@ -96,7 +100,7 @@ public abstract class BaseAliasService implements AliasService, SingleStorageUse
    *     system.
    */
   public String aliasReference(String id) {
-    return getAccessPoint(true) + Entity.SEPARATOR + id;
+    return getAccessPoint(true, false) + Entity.SEPARATOR + id;
   } // aliasReference
 
   /**
@@ -106,7 +110,7 @@ public abstract class BaseAliasService implements AliasService, SingleStorageUse
    * @return The the alias id extracted from a alias reference.
    */
   protected String aliasId(String ref) {
-    String start = getAccessPoint(true) + Entity.SEPARATOR;
+    String start = getAccessPoint(true, false) + Entity.SEPARATOR;
     int i = ref.indexOf(start);
     if (i == -1) return ref;
     String id = ref.substring(i + start.length());
@@ -764,6 +768,11 @@ public abstract class BaseAliasService implements AliasService, SingleStorageUse
   }
 
   /** {@inheritDoc} */
+  public String getEntityPath(Reference ref) {
+    return null;
+  }
+
+  /** {@inheritDoc} */
   public String archive(
       String siteId, Document doc, Stack stack, String archivePath, List attachments) {
     return "";
@@ -1288,8 +1297,17 @@ public abstract class BaseAliasService implements AliasService, SingleStorageUse
      * @return The URL which can be used to access the resource.
      */
     public String getUrl() {
-      return getAccessPoint(false) + m_id;
+      return getAccessPoint(false, false) + m_id;
     } // getUrl
+
+    /**
+     * Access the path which can be used to access the resource.
+     *
+     * @return The path which can be used to access the resource.
+     */
+    public String getPath() {
+      return getAccessPoint(true, true) + m_id;
+    } // getPath
 
     /**
      * Access the internal reference which can be used to access the resource from within the

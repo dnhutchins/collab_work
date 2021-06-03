@@ -21,7 +21,6 @@ package org.sakaiproject.search.api;
 import java.io.Reader;
 import java.util.Iterator;
 import java.util.Map;
-import org.sakaiproject.entity.api.Entity;
 import org.sakaiproject.event.api.Event;
 import org.sakaiproject.search.model.SearchBuilderItem;
 
@@ -32,6 +31,7 @@ import org.sakaiproject.search.model.SearchBuilderItem;
  * @author ieb
  */
 public interface EntityContentProducer {
+
   /**
    * Should the consumer use the reader or is it OK to use a memory copy of the content
    *
@@ -74,18 +74,6 @@ public interface EntityContentProducer {
   String getUrl(String reference);
 
   /**
-   * Gets the url that displays the entity. You can specify a UrlType depending on what kind of link
-   * you want.
-   *
-   * @param reference
-   * @param EntityUrlType
-   * @return The url as a String
-   */
-  default String getUrl(String reference, Entity.UrlType urlType) {
-    return this.getUrl(reference);
-  }
-
-  /**
    * If the reference matches this EntityContentProducer return true
    *
    * @param reference
@@ -121,8 +109,7 @@ public interface EntityContentProducer {
    * get the site ID from the resource Name
    *
    * @param reference
-   * @return the site ID or {@code null} if a site ID is not present or this provider does not
-   *     manage site-specific content
+   * @return
    */
   String getSiteId(String reference);
 
@@ -130,8 +117,7 @@ public interface EntityContentProducer {
    * Get the site content as an iterator
    *
    * @param context
-   * @return an iterator over all content associted with the given site ID, or an empty iterator if
-   *     this provider does not manage site-specific content
+   * @return
    */
   Iterator<String> getSiteContentIterator(String context);
 
@@ -194,4 +180,22 @@ public interface EntityContentProducer {
    * @return
    */
   String getContainer(String ref);
+
+  /**
+   * @param ref
+   * @return
+   */
+  String getAuthor(String ref);
+
+  /**
+   * @param ref
+   * @return
+   */
+  String getMimeType(String ref);
+
+  /**
+   * @param ref
+   * @return
+   */
+  String getDigesterClass(String ref);
 }

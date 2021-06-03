@@ -447,8 +447,12 @@ public abstract class BaseDigestService implements DigestService, SingleStorageU
    * @param relative if true, form within the access path only (i.e. starting with /content)
    * @return the partial URL that forms the root of resource URLs.
    */
-  protected String getAccessPoint(boolean relative) {
-    return (relative ? "" : serverConfigurationService.getAccessUrl()) + m_relativeAccessPoint;
+  protected String getAccessPoint(boolean relative, boolean withAccessPath) {
+    String access_string =
+        relative
+            ? withAccessPath ? serverConfigurationService.getAccessPath() : ""
+            : serverConfigurationService.getAccessUrl();
+    return access_string + m_relativeAccessPoint;
   }
 
   /**
@@ -459,7 +463,7 @@ public abstract class BaseDigestService implements DigestService, SingleStorageU
    *     system.
    */
   public String digestReference(String id) {
-    return getAccessPoint(true) + Entity.SEPARATOR + id;
+    return getAccessPoint(true, false) + Entity.SEPARATOR + id;
   }
 
   /**
@@ -469,7 +473,7 @@ public abstract class BaseDigestService implements DigestService, SingleStorageU
    * @return The the digest id extracted from a digest reference.
    */
   protected String digestId(String ref) {
-    String start = getAccessPoint(true) + Entity.SEPARATOR;
+    String start = getAccessPoint(true, false) + Entity.SEPARATOR;
     int i = ref.indexOf(start);
     if (i == -1) return ref;
     String id = ref.substring(i + start.length());
@@ -949,7 +953,12 @@ public abstract class BaseDigestService implements DigestService, SingleStorageU
 
     /** @inheritDoc */
     public String getUrl() {
-      return getAccessPoint(false) + m_id;
+      return getAccessPoint(false, false) + m_id;
+    }
+
+    /** @inheritDoc */
+    public String getPath() {
+      return getAccessPoint(true, true) + m_id;
     }
 
     /** @inheritDoc */

@@ -21,8 +21,6 @@ package org.sakaiproject.search.api;
 import java.io.IOException;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
-import org.elasticsearch.action.search.SearchResponse;
 import org.sakaiproject.search.model.SearchBuilderItem;
 
 /**
@@ -81,6 +79,12 @@ public interface SearchService extends Diagnosable {
   /** Search Field The tool type of the entity */
   public static final String FIELD_TYPE = "type";
 
+  /** Search Field The mime type of the entity */
+  public static final String FIELD_MIME = "mime";
+
+  /** Search Field The digester used for the entity */
+  public static final String FIELD_DIGESTER = "digester";
+
   /** Search Field The Sakai id of the entity */
   // public static final String FIELD_ID = "id";
 
@@ -96,17 +100,51 @@ public interface SearchService extends Diagnosable {
 
   public static final String FIELD_INDEXED = "indexed";
 
+  public static final String FIELD_LOADSITE = "loadsite";
+
+  public static final String FIELD_INDEXEDBY = "indexedBy";
+
+  public static final String FIELD_AUTHOR = "author";
+
   /**
    * Perform a search, return results in a list.
    *
    * @param searchTerms the search terms
    * @param contexts a list of contexts in which to perform the search
-   * @param searchEnd
-   * @param searchStart
+   * @param pageSize The size of pages
+   * @param pageRequested The page being requested
    * @return
    * @throws InvalidSearchQueryException if unable to parse the query
    */
-  SearchList search(String searchTerms, List<String> contexts, int searchStart, int searchEnd)
+  SearchList search(String searchTerms, List<String> contexts, int pageRequested, int pageSize)
+      throws InvalidSearchQueryException;
+
+  /**
+   * Perform an aggregated search, return results in a list.
+   *
+   * @param searchTerms the search terms
+   * @param contexts a list of contexts in which to perform the search
+   * @param pageSize The size of pages
+   * @param pageRequested The page being requested
+   * @return
+   * @throws InvalidSearchQueryException if unable to parse the query
+   */
+  SearchAggregatedList searchAggregated(
+      String searchTerms, List<String> contexts, int pageRequested, int pageSize)
+      throws InvalidSearchQueryException;
+
+  /**
+   * Perform an aggregated search, return results in a list.
+   *
+   * @param searchTerms the search terms
+   * @param contexts a list of contexts in which to perform the search
+   * @param pageSize The size of pages
+   * @param pageRequested The page being requested
+   * @return
+   * @throws InvalidSearchQueryException if unable to parse the query
+   */
+  SearchAggregatedList searchAggregated(
+      String searchTerms, List<String> contexts, int pageRequested, int pageSize, int aggSize)
       throws InvalidSearchQueryException;
 
   /**
@@ -117,8 +155,8 @@ public interface SearchService extends Diagnosable {
    *
    * @param searchTerms A search string
    * @param contexts A list of contexts
-   * @param start starting from
-   * @param end ending at
+   * @param pageRequested The page being requested
+   * @param pageSize The size of pages
    * @param filterName a lucene filter
    * @param sorterName a lucene sorter
    * @return
@@ -127,73 +165,19 @@ public interface SearchService extends Diagnosable {
   public SearchList search(
       String searchTerms,
       List<String> contexts,
-      int start,
-      int end,
+      int pageRequested,
+      int pageSize,
       String filterName,
       String sorterName)
       throws InvalidSearchQueryException;
 
   /**
-   * This is the same as standard search, but the caller can specify the logical name of the index
-   * builder which should execute the search.
+   * Check if reference can be read by current user
    *
-   * @param searchTerms A search string
-   * @param contexts A list of contexts
-   * @param start starting from
-   * @param end ending at
-   * @param indexBuilderName logical index builder name or {@code null} to fall back to default
+   * @param reference
    * @return
-   * @throws InvalidSearchQueryException if unable to parse the query
    */
-  SearchList search(
-      String searchTerms, List<String> contexts, int start, int end, String indexBuilderName)
-      throws InvalidSearchQueryException;
-
-  /**
-   * This is the same as standard search, but the caller can specify the logical name of the index
-   * builder which should execute the search and pass a more complex information in the search
-   * Terms.
-   *
-   * @param searchTerms A Map where we can define more information for the search
-   * @param contexts A list of contexts
-   * @param start starting from
-   * @param end ending at
-   * @param indexBuilderName logical index builder name or {@code null} to fall back to default
-   * @param additionalSearchInformation extra parameters to construct more advanced queries
-   * @return
-   * @throws InvalidSearchQueryException if unable to parse the query
-   */
-  SearchList search(
-      String searchTerms,
-      List<String> contexts,
-      int start,
-      int end,
-      String indexBuilderName,
-      Map<String, String> additionalSearchInformation)
-      throws InvalidSearchQueryException;
-
-  /**
-   * This is the same as standard search, but the caller can specify the logical name of the index
-   * builder which should execute the search and pass a more complex information in the search
-   * Terms. In this case we return the SearchResponse directly
-   *
-   * @param searchTerms A Map where we can define more information for the search
-   * @param contexts A list of contexts
-   * @param start starting from
-   * @param end ending at
-   * @param indexBuilderName logical index builder name or {@code null} to fall back to default
-   * @param additionalSearchInformation extra parameters to construct more advanced queries
-   * @return
-   * @throws InvalidSearchQueryException if unable to parse the query
-   */
-  SearchResponse searchResponse(
-      String searchTerms,
-      List<String> contexts,
-      int start,
-      int end,
-      String indexBuilderName,
-      Map<String, String> additionalSearchInformation)
-      throws InvalidSearchQueryException;
+  boolean canRead(String reference);
 
   /**
    * Adds a function for the SearchService to respond to and route to the index builder.
@@ -210,22 +194,11 @@ public interface SearchService extends Diagnosable {
   /** Trigger an refresh of the whole index */
   void refreshInstance();
 
-  /**
-   * Trigger a refresh of the named index
-   *
-   * @param indexBuilderName the name of the index to refresh
-   */
-  void refreshIndex(String indexBuilderName);
-
   /** trigger a rebuild of the whole index */
   void rebuildInstance();
 
-  /**
-   * Trigger a rebuild of the named index
-   *
-   * @param indexBuilderName the name of the index to rebuild
-   */
-  void rebuildIndex(String indexBuilderName);
+  /** trigger a rebuild of the whole index incrementally */
+  void rebuildInstanceIncremental();
 
   /**
    * Refresh the current site only
@@ -270,25 +243,25 @@ public interface SearchService extends Diagnosable {
   List<SearchBuilderItem> getAllSearchItems();
 
   /**
-   * get the master itemf to sthe site
+   * get cluster health status
    *
    * @return
    */
-  List<SearchBuilderItem> getSiteMasterSearchItems();
+  public SearchClusterStatus getClusterStatus();
 
   /**
-   * get the global master items
+   * get the status of the indexing progress
    *
    * @return
    */
-  List<SearchBuilderItem> getGlobalMasterSearchItems();
+  Map<String, String> getIndexStatus();
 
   /**
    * Get the status of the search engine
    *
    * @return
    */
-  List<SearchStatus> getSearchStatus();
+  SearchStatus getSearchStatus();
 
   /**
    * force the removal of the worker lock
@@ -297,7 +270,7 @@ public interface SearchService extends Diagnosable {
    */
   boolean removeWorkerLock();
 
-  List getSegmentInfo();
+  List<Object[]> getSegmentInfo();
 
   /** Force a reload regardless of if the index has changed */
   void forceReload();
@@ -311,14 +284,6 @@ public interface SearchService extends Diagnosable {
    */
   TermFrequency getTerms(int documentId) throws IOException;
 
-  /**
-   * generates a block of XML representing the search results
-   *
-   * @param parameterMap
-   * @return
-   */
-  String searchXML(Map parameterMap);
-
   /** @return */
   boolean isEnabled();
 
@@ -331,36 +296,12 @@ public interface SearchService extends Diagnosable {
   public String getDigestStoragePath();
 
   /**
-   * Get a suggestion for spelling errors etc
-   *
-   * @param searchString
-   * @return a suggestion
-   */
-  public String getSearchSuggestion(String searchString);
-
-  public String[] getSearchSuggestions(String searchString, String currentSite, boolean allMySites);
-
-  /**
-   * Same as {@link #getSearchSuggestions(String, String, boolean)}, but can specify the logical
-   * name of the index builder which should execute the search.
-   *
-   * @param searchString the search terms
-   * @param currentSite the user's current site. Will search only this site if not {@code null} and
-   *     {@code allMySites} is false
-   * @param allMySites if true, will search all of the current user's sites
-   * @param indexBuilderName logical index builder name or {@code null} to fall back to default
-   * @return
-   */
-  String[] getSearchSuggestions(
-      String searchString, String currentSite, boolean allMySites, String indexBuilderName);
-
-  /**
    * SRCH-96 whether the current server is of search server or not
    *
    * @return
    */
   boolean isSearchServer();
 
-  /** @return the list of search index builder names */
-  Set<String> getIndexBuilderNames();
+  /** Rebuild the client */
+  void reconnectClient();
 }

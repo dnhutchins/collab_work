@@ -669,6 +669,18 @@ public class BaseSitePage implements SitePage, Identifiable {
   }
 
   /** @inheritDoc */
+  public String getPath() {
+    String path = null;
+    if (m_site == null) {
+      path = siteService.sitePageReference(m_siteId, m_id);
+    } else {
+
+      path = siteService.sitePageReference(m_site.getId(), m_id);
+    }
+    return path;
+  }
+
+  /** @inheritDoc */
   public String getReference() {
     if (m_site == null) {
       return siteService.sitePageReference(m_siteId, m_id);

@@ -134,6 +134,10 @@ public class ReportDefEntityProducer
     return null;
   }
 
+  public String getEntityPath(Reference ref) {
+    return null;
+  }
+
   public String getEntityUrl(Reference ref) {
     return null;
   }

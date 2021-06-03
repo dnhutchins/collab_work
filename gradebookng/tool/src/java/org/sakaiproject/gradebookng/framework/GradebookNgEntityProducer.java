@@ -106,6 +106,11 @@ public class GradebookNgEntityProducer implements EntityProducer, EntityTransfer
   }
 
   @Override
+  public String getEntityPath(final Reference ref) {
+    return null;
+  }
+
+  @Override
   public Entity getEntity(final Reference ref) {
     return null;
   }

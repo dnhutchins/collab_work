@@ -1,87 +1,67 @@
-/**
- * Copyright (c) 2003-2017 The Apereo Foundation
- *
- * <p>Licensed under the Educational Community License, Version 2.0 (the "License"); you may not use
- * this file except in compliance with the License. You may obtain a copy of the License at
- *
- * <p>http://opensource.org/licenses/ecl2
- *
- * <p>Unless required by applicable law or agreed to in writing, software distributed under the
- * License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either
- * express or implied. See the License for the specific language governing permissions and
- * limitations under the License.
- */
 package org.sakaiproject.search.elasticsearch;
 
-import static org.elasticsearch.common.settings.ImmutableSettings.settingsBuilder;
-import static org.elasticsearch.node.NodeBuilder.nodeBuilder;
+import static org.elasticsearch.index.query.QueryBuilders.boolQuery;
+import static org.elasticsearch.index.query.QueryBuilders.termQuery;
 
-import com.google.common.collect.Lists;
-import com.google.common.collect.Maps;
+import io.netty.util.ThreadDeathWatcher;
+import io.netty.util.concurrent.GlobalEventExecutor;
 import java.io.IOException;
-import java.io.PrintWriter;
-import java.io.StringWriter;
-import java.security.GeneralSecurityException;
-import java.security.MessageDigest;
+import java.net.InetAddress;
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collection;
 import java.util.Collections;
 import java.util.HashMap;
-import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
-import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.atomic.AtomicReference;
-import java.util.function.Consumer;
-import java.util.stream.Collectors;
-import lombok.extern.slf4j.Slf4j;
-import org.apache.commons.text.StringEscapeUtils;
-import org.elasticsearch.action.admin.cluster.node.info.NodeInfo;
-import org.elasticsearch.action.admin.cluster.node.info.NodesInfoRequest;
-import org.elasticsearch.action.admin.cluster.node.info.NodesInfoResponse;
-import org.elasticsearch.action.admin.cluster.node.stats.NodeStats;
-import org.elasticsearch.action.admin.cluster.node.stats.NodesStatsRequest;
-import org.elasticsearch.action.admin.cluster.node.stats.NodesStatsResponse;
+import java.util.UUID;
+import java.util.concurrent.TimeUnit;
+import org.elasticsearch.action.admin.indices.analyze.AnalyzeRequestBuilder;
+import org.elasticsearch.action.admin.indices.analyze.AnalyzeResponse;
+import org.elasticsearch.action.admin.indices.analyze.AnalyzeResponse.AnalyzeToken;
+import org.elasticsearch.action.search.SearchRequestBuilder;
 import org.elasticsearch.action.search.SearchResponse;
-import org.elasticsearch.action.search.ShardSearchFailure;
-import org.elasticsearch.client.Client;
-import org.elasticsearch.common.collect.Sets;
-import org.elasticsearch.common.lang3.StringUtils;
-import org.elasticsearch.common.lang3.tuple.ImmutablePair;
-import org.elasticsearch.common.lang3.tuple.Pair;
-import org.elasticsearch.common.settings.ImmutableSettings;
+import org.elasticsearch.client.ClusterAdminClient;
+import org.elasticsearch.client.transport.TransportClient;
+import org.elasticsearch.common.SuppressForbidden;
+import org.elasticsearch.common.network.NetworkModule;
+import org.elasticsearch.common.settings.Settings;
+import org.elasticsearch.common.transport.InetSocketTransportAddress;
+import org.elasticsearch.index.query.BoolQueryBuilder;
+import org.elasticsearch.index.reindex.ReindexPlugin;
+import org.elasticsearch.join.ParentJoinPlugin;
 import org.elasticsearch.node.Node;
-import org.elasticsearch.search.SearchHit;
-import org.elasticsearch.search.aggregations.InternalAggregations;
-import org.elasticsearch.search.facet.InternalFacets;
-import org.elasticsearch.search.internal.InternalSearchHit;
-import org.elasticsearch.search.internal.InternalSearchHits;
-import org.elasticsearch.search.internal.InternalSearchResponse;
-import org.elasticsearch.search.suggest.Suggest;
+import org.elasticsearch.percolator.PercolatorPlugin;
+import org.elasticsearch.plugins.Plugin;
+import org.elasticsearch.script.mustache.MustachePlugin;
+import org.elasticsearch.search.builder.SearchSourceBuilder;
+import org.elasticsearch.transport.Netty4Plugin;
+import org.elasticsearch.transport.client.PreBuiltTransportClient;
 import org.sakaiproject.component.api.ServerConfigurationService;
-import org.sakaiproject.event.api.Event;
-import org.sakaiproject.event.api.Notification;
+import org.sakaiproject.event.api.EventTrackingService;
 import org.sakaiproject.event.api.NotificationEdit;
 import org.sakaiproject.event.api.NotificationService;
 import org.sakaiproject.search.api.EntityContentProducer;
 import org.sakaiproject.search.api.InvalidSearchQueryException;
+import org.sakaiproject.search.api.SearchAggregatedList;
+import org.sakaiproject.search.api.SearchClusterStatus;
 import org.sakaiproject.search.api.SearchList;
-import org.sakaiproject.search.api.SearchResult;
 import org.sakaiproject.search.api.SearchService;
 import org.sakaiproject.search.api.SearchStatus;
-import org.sakaiproject.search.api.SiteSearchIndexBuilder;
 import org.sakaiproject.search.api.TermFrequency;
-import org.sakaiproject.search.elasticsearch.filter.SearchItemFilter;
 import org.sakaiproject.search.model.SearchBuilderItem;
-import org.sakaiproject.thread_local.api.ThreadLocalManager;
+import org.sakaiproject.site.api.Site;
+import org.sakaiproject.site.api.SiteService;
 import org.sakaiproject.tool.api.SessionManager;
-import org.sakaiproject.user.api.User;
 import org.sakaiproject.user.api.UserDirectoryService;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.util.ClassUtils;
 
 /**
  * Drop in replacement for sakai's legacy search service which uses {@link <a
- * href="http://elasticsearch.org">elasticsearch</a>}. This service runs embedded in Sakai it does
- * not require a standalone search server. Like the legacy search service docs are indexed by
+ * href="http://elasticsearch.org">elasticsearch</a>}. This service runs external to Sakai it
+ * requires a standalone search server. Like the legacy search service docs are indexed by
  * notification sent via the event service. This handoff simply puts the reference and associated
  * metadata into ES. A timer task runs and looks for docs that do not have content, and then digests
  * the content and stores that in the ES index. This task is necessary to off load this work from
@@ -93,52 +73,50 @@ import org.sakaiproject.user.api.UserDirectoryService;
  * <p>Any elasticsearch properties are automatically fed to initialization by looking for properties
  * that start with "elasticsearch." For example to enable the REST access set the following in
  * sakai.properties:
- *
- * <p>
- *
- * <pre>
- *    elasticsearch.http.enabled=true
- *    elasticsearch.http.port=9201
- * </pre>
- *
- * <p>
  */
-@Slf4j
 public class ElasticSearchService implements SearchService {
+  private static final Logger log = LoggerFactory.getLogger(ElasticSearchService.class);
 
   /* constant config */
-  private static final String PENDING_INDEX_BUILDER_REGISTRATION =
-      ElasticSearchService.class.getName() + ".pendingIndexBuilderRegistration";
-  private static final ElasticSearchIndexBuilder NO_OP_INDEX_BUILDER =
-      new NoOpElasticSearchIndexBuilder();
+  public static final String CONFIG_PROPERTY_PREFIX = "elasticsearch.";
+  public static final String SAKAI_DOC_TYPE = "sakai_doc";
+  public static final String FACET_NAME = "tag";
 
-  /* ElasticSearch handles and configs */
+  /* ElasticSearch handles */
   private Node node;
-  private Client client;
+  private TransportClient client;
 
-  private boolean localNode = false;
-
-  /**
-   * set this to true if you intend to run an ElasticSearch cluster that is external to Sakai this
-   * instructs ES to not store any data on the local node but only act as a client
-   */
-  private boolean clientNode = false;
+  /* Prefilter script params */
+  private String prefilterApi = "";
+  private String prefilterPort = "";
+  private String prefilterProtocol = "";
+  private String prefilterQuery = "";
+  private String prefilterField = "";
+  private String serverId = "";
+  private ElasticSearchQueryFactory elasticSearchQueryFactory;
 
   /* injected dependencies */
-  private List<String> triggerFunctions = Lists.newArrayListWithCapacity(0);
+  private NotificationEdit notification;
+  private List<String> triggerFunctions;
   private NotificationService notificationService;
+  private EventTrackingService eventTrackingService;
   private ServerConfigurationService serverConfigurationService;
-  private ThreadLocalManager threadLocalManager;
+  private ElasticSearchIndexBuilder indexBuilder;
+  private SiteService siteService;
+
+  /** dependency */
   private UserDirectoryService userDirectoryService;
+
+  /** dependency */
   private SessionManager sessionManager;
 
-  /* internal caches and configs */
-  private ConcurrentHashMap<String, ElasticSearchIndexBuilderRegistration> indexBuilders =
-      new ConcurrentHashMap<>();
-  private InternalEventRegistrar eventRegistrar = new InternalEventRegistrar();
-  private Set<String> globalContentFunctions = Sets.newConcurrentHashSet();
-  /** used in searchXML() to maintain backwards compatibility */
-  private String sharedKey = null;
+  /**
+   * set to true to force an index rebuild at startup time, defaults to false. This is probably
+   * something you never want to use, other than in development or testing
+   */
+  private boolean rebuildIndexOnStartup = false;
+
+  private ElasticSearchSettings esSettings;
 
   /** Register a notification action to listen to events and modify the search index */
   public void init() {
@@ -146,609 +124,311 @@ public class ElasticSearchService implements SearchService {
       log.info("ElasticSearch is not enabled. Set search.enable=true to change that.");
       return;
     }
+
+    prefilterApi =
+        serverConfigurationService.getString("search.prefilter.api", "/api/search/checkAccess");
+    prefilterPort = serverConfigurationService.getString("search.prefilter.port", "8080");
+    prefilterProtocol = serverConfigurationService.getString("search.prefilter.protocol", "http");
+    prefilterQuery = serverConfigurationService.getString("search.prefilter.query", "reference");
+    prefilterField = serverConfigurationService.getString("search.prefilter.field", "reference");
+    serverId = System.getProperty("sakai.serverId");
+
+    elasticSearchQueryFactory =
+        new ElasticSearchQueryFactory(
+            prefilterProtocol,
+            prefilterPort,
+            prefilterApi,
+            prefilterQuery,
+            prefilterField,
+            serverId);
+
+    log.info("Initializing ElasticSearch...");
+
+    System.setProperty("es.set.netty.runtime.available.processors", "false");
+
+    esSettings = new ElasticSearchSettings(serverConfigurationService);
+
     initializeElasticSearch();
+
+    log.debug("Register a notification to trigger indexation on new elements");
+
+    // register a transient notification for resources
+    notification = notificationService.addTransientNotification();
+
+    // add all the functions that are registered to trigger search index modification
+    notification.setFunction(SearchService.EVENT_TRIGGER_SEARCH);
+    for (String function : triggerFunctions) {
+      notification.addFunction(function);
+    }
+
+    // set the filter to any site related resource
+    notification.setResourceFilter("/");
+
+    // set the action
+    notification.setAction(new SearchNotificationAction(indexBuilder));
   }
 
   protected void initializeElasticSearch() {
-    final Map<String, String> properties = initializeElasticSearchSettingsProperties();
-    this.node = initializeElasticSearchNode(properties);
-    this.client = initializeElasticSearchClient(this.node);
-  }
 
-  protected Map<String, String> initializeElasticSearchSettingsProperties() {
-    final Map<String, String> properties = Maps.newHashMap();
+    buildClient();
 
-    // load anything set into the ServerConfigurationService that starts with "elasticsearch."
-    for (ServerConfigurationService.ConfigItem configItem :
-        serverConfigurationService.getConfigData().getItems()) {
-      if (configItem
-          .getName()
-          .startsWith(ElasticSearchConstants.CONFIG_PROPERTY_PREFIX + "index.")) {
-        continue;
-      }
-      if (configItem.getName().startsWith(ElasticSearchConstants.CONFIG_PROPERTY_PREFIX)) {
-        properties.put(
-            configItem.getName().replaceFirst(ElasticSearchConstants.CONFIG_PROPERTY_PREFIX, ""),
-            configItem.getValue().toString());
-      }
-    }
+    indexBuilder.setIndexName(esSettings.getIndexName());
 
-    // these properties are required at an minimum, assure they are set to reasonable defaults.
-    if (!properties.containsKey("node.name")) {
-      properties.put("node.name", serverConfigurationService.getServerId());
-    }
-    if (!properties.containsKey("cluster.name")) {
-      properties.put("cluster.name", serverConfigurationService.getServerName());
-    }
-    if (!properties.containsKey("script.disable_dynamic")) {
-      properties.put("script.disable_dynamic", "true");
-    }
-
-    if (!properties.containsKey("path.data")) {
-      properties.put(
-          "path.data",
-          serverConfigurationService.getSakaiHomePath()
-              + "/elasticsearch/"
-              + properties.get("node.name"));
-    }
-
-    log.info("Setting ElasticSearch storage area to [" + properties.get("path.data") + "]");
-
-    return properties;
-  }
-
-  protected String getNodeName() {
-    if (this.node == null) {
-      return null;
-    }
-    return this.node.settings().get("node.name");
-  }
-
-  protected Node initializeElasticSearchNode(Map<String, String> properties) {
-    ImmutableSettings.Builder settings = settingsBuilder().put(properties);
-
-    return nodeBuilder().client(clientNode).settings(settings).local(localNode).node();
-  }
-
-  protected Client initializeElasticSearchClient(Node node) {
-    return node.client();
-  }
-
-  public void registerIndexBuilder(ElasticSearchIndexBuilder indexBuilder) {
-    if (!isEnabled()) {
-      log.info(
-          "ElasticSearch is not enabled. Skipping registration request from index builder ["
-              + indexBuilder.getName()
-              + "]. Set search.enable=true to change that.");
-      return;
-    }
-
-    String indexBuilderName = null;
-    ElasticSearchIndexBuilderRegistration registration = null;
-    synchronized (this.indexBuilders) {
-      try {
-        indexBuilderName = indexBuilder.getName();
-        if (this.indexBuilders.containsKey(indexBuilderName)) {
-          log.error(
-              "Skipping duplicate registration request from index builder ["
-                  + indexBuilder.getName()
-                  + "]. Including stack trace for diagnostic purposes",
-              new RuntimeException("Diagnostic"));
-          return;
-        } else {
-          registration = new ElasticSearchIndexBuilderRegistration(indexBuilder);
-        }
-
-        // Content providers are registered with index builders outside of the DI framework, so a
-        // builder's
-        // providers may not have registered themselves when the builder registers itself with the
-        // search
-        // service here. So we let the provider determine when to wire up its events. And that may
-        // happen
-        // repeatedly, as provider registrations trickle in.
-        //
-        // Historically, content providers registered their events directly with the search service
-        // (SearchService.registerFunction()) during startup. The global index builder was injected
-        // into the
-        // search service via DI and was configured as the listener for all events hitting the
-        // search service.
-        // That approach works less well now that we support multiple index builders because not all
-        // builders
-        // will be interested in all events. Builders can certainly filter out events they don't
-        // care about,
-        // but it is far better to never deliver them in the first place. Rather than require
-        // modifications
-        // to all content providers in the wild, though, we allow a mixed model here. Globally
-        // registered "functions" will still broadcast to all builders, but new content providers
-        // are
-        // encouraged to scope their events to their index builder. The index builder is then
-        // responsible
-        // for keeping its total set of event registrations up to date via the
-        // ElasticSearchIndexBuilderEventRegistrar passed into its initialize() method below.
-        //
-        // The thread local stuff is to work around scenarios where indexBuilder.initialize() calls
-        // back
-        // to eventRegistrar.updateEventsFor() immediately such that the index builder registration
-        // hasn't been
-        // put into the indexBuilders map. We want to delay the latter until the index builder is
-        // fully
-        // initialized, e.g. so we don't return a partially initialized builder to
-        // indexBuilderByNameOrDefault()
-        // in a search request.
-        threadLocalManager.set(PENDING_INDEX_BUILDER_REGISTRATION, registration);
-        indexBuilder.initialize(eventRegistrar, client);
-        this.indexBuilders.put(indexBuilderName, registration);
-      } catch (Exception e) {
-        log.error("Failed to initialize index builder [" + indexBuilderName + "]", e);
-        indexBuilders.remove(indexBuilderName);
-      } finally {
-        threadLocalManager.set(PENDING_INDEX_BUILDER_REGISTRATION, null);
-      }
+    // init index and kick off rebuild if necessary
+    if (rebuildIndexOnStartup) {
+      indexBuilder.rebuildIndex();
+    } else {
+      indexBuilder.assureIndex();
     }
   }
 
-  private class InternalEventRegistrar implements ElasticSearchIndexBuilderEventRegistrar {
-    @Override
-    public void updateEventsFor(ElasticSearchIndexBuilder indexBuilder) {
-      // Could get fancy with this and only lock on the index builder once retrieved. let's go with
-      // coarse grained locking on the entire collection just to be sure to avoid any subtle
-      // double-checked
-      // locking issues.
-      synchronized (ElasticSearchService.this.indexBuilders) {
-        // games w atomicreference just so we can reference registration from lambdas
-        AtomicReference<ElasticSearchIndexBuilderRegistration> registrationHolder =
-            new AtomicReference<>(indexBuilders.get(indexBuilder.getName()));
-        if (registrationHolder.get() == null) {
-          registrationHolder.set(
-              (ElasticSearchIndexBuilderRegistration)
-                  threadLocalManager.get(PENDING_INDEX_BUILDER_REGISTRATION));
-        }
-        if (registrationHolder.get() == null) {
-          return;
-        }
-        final ElasticSearchIndexBuilderRegistration registration = registrationHolder.get();
-        if (registration.notification == null) {
-          log.debug(
-              "Register a notification to trigger indexation on new elements by index builder ["
-                  + indexBuilder.getName()
-                  + "]");
-          // register a transient notification for resources
-          final NotificationEdit notification = notificationService.addTransientNotification();
-          registration.notification = notification;
-
-          notification.setResourceFilter(indexBuilder.getEventResourceFilter());
-
-          // Add all the functions that are registered to trigger search index modification
-          // triggerFunctions is injected via DI and is effectively read-only after startup,
-          // so we only set those functions on the notification once, when it is created
-          triggerFunctions.forEach(s -> registerNoDuplicates(s, registration.notification));
-          registerNoDuplicates(SearchService.EVENT_TRIGGER_SEARCH, registration.notification);
-
-          // globalContentFunctions are registered dynamically as legacy content producers are
-          // initialized,
-          // but these registrations are propagated immediately to any registered index builders
-          // (see handleNewGlobalContentFunction() below), so we only need to register the entire
-          // collection
-          // once here, when the index builder's notification is first built.
-          globalContentFunctions.forEach(s -> registerNoDuplicates(s, registration.notification));
-
-          // set the action
-          notification.setAction(new SearchNotificationAction(indexBuilder));
-        }
-
-        indexBuilder
-            .getTriggerFunctions()
-            .forEach(s -> registerNoDuplicates((String) s, registration.notification));
-        indexBuilder
-            .getContentFunctions()
-            .forEach(s -> registerNoDuplicates((String) s, registration.notification));
-      }
-    }
-
-    private void handleNewGlobalContentFunction(String function) {
-      log.info("Register " + function + " as a trigger for the search service");
-
-      if (!isEnabled()) {
-        log.debug("ElasticSearch is not enabled. Set search.enable=true to change that.");
-        return;
-      }
-
-      synchronized (ElasticSearchService.this.indexBuilders) {
-        globalContentFunctions.add(function);
-        ElasticSearchService.this.indexBuilders.forEach(
-            (k, v) -> registerNoDuplicates(function, v.notification));
-      }
-    }
-
-    private void registerNoDuplicates(String function, NotificationEdit notification) {
-      if (!(notification.containsFunction(function))) {
-        notification.addFunction(function);
-      }
-    }
+  public boolean canRead(String reference) {
+    EntityContentProducer ecp = indexBuilder.newEntityContentProducer(reference);
+    return ecp != null ? ecp.canRead(reference) : false;
   }
 
-  @Override
-  public SearchList search(
+  public void buildClient() {
+    try {
+      String searchEndpoint =
+          serverConfigurationService.getString("search.server.hostname", "localhost");
+      client = new SakaiTransportClient(esSettings.getSettings());
+      client.addTransportAddress(
+          new InetSocketTransportAddress(InetAddress.getByName(searchEndpoint), 9300));
+      ;
+    } catch (java.net.UnknownHostException ex) {
+      log.warn("Could not get elasticsearch client: " + ex.getMessage());
+    } catch (Exception ex) {
+      throw ex;
+    }
+
+    // initialized indexBuilder with references it needs
+    indexBuilder.setClient(client);
+  }
+
+  public SearchResponse search(
       String searchTerms,
       List<String> siteIds,
-      int start,
-      int end,
-      String filterName,
-      String sorterName)
+      int pageRequested,
+      int pageSize,
+      List<String> references)
       throws InvalidSearchQueryException {
-    return search(searchTerms, siteIds, start, end);
+    return search(searchTerms, siteIds, pageRequested, pageSize, null, null, references);
   }
 
-  @Override
-  public SearchList search(String searchTerms, List<String> siteIds, int searchStart, int searchEnd)
-      throws InvalidSearchQueryException {
-    Pair<SearchResponse, ElasticSearchIndexBuilder> result =
-        search(searchTerms, null, siteIds, searchStart, searchEnd, null, null, new ArrayList<>());
-    return new ElasticSearchList(
-        searchTerms.toLowerCase(),
-        result.getLeft(),
-        this,
-        result.getRight(),
-        result.getRight().getFacetName(),
-        result.getRight().getFilter());
-  }
-
-  @Override
-  public SearchList search(
+  public SearchResponse search(
       String searchTerms,
       List<String> siteIds,
-      int searchStart,
-      int searchEnd,
-      String indexBuilderName)
-      throws InvalidSearchQueryException {
-    Pair<SearchResponse, ElasticSearchIndexBuilder> result =
-        search(
-            searchTerms,
-            indexBuilderName,
-            siteIds,
-            searchStart,
-            searchEnd,
-            null,
-            null,
-            new ArrayList<>());
-    return new ElasticSearchList(
-        searchTerms.toLowerCase(),
-        result.getLeft(),
-        this,
-        result.getRight(),
-        result.getRight().getFacetName(),
-        result.getRight().getFilter());
-  }
-
-  @Override
-  public SearchList search(
-      String searchTerms,
-      List<String> siteIds,
-      int searchStart,
-      int searchEnd,
-      String indexBuilderName,
-      Map<String, String> additionalSearchInformation)
-      throws InvalidSearchQueryException {
-    Pair<SearchResponse, ElasticSearchIndexBuilder> result =
-        search(
-            searchTerms,
-            indexBuilderName,
-            siteIds,
-            searchStart,
-            searchEnd,
-            null,
-            null,
-            new ArrayList<>(),
-            additionalSearchInformation);
-    return new ElasticSearchList(
-        searchTerms.toLowerCase(),
-        result.getLeft(),
-        this,
-        result.getRight(),
-        result.getRight().getFacetName(),
-        result.getRight().getFilter());
-  }
-
-  @Override
-  public SearchResponse searchResponse(
-      String searchTerms,
-      List<String> siteIds,
-      int searchStart,
-      int searchEnd,
-      String indexBuilderName,
-      Map<String, String> additionalSearchInformation)
-      throws InvalidSearchQueryException {
-    Pair<SearchResponse, ElasticSearchIndexBuilder> result =
-        search(
-            searchTerms,
-            indexBuilderName,
-            siteIds,
-            searchStart,
-            searchEnd,
-            null,
-            null,
-            new ArrayList<>(),
-            additionalSearchInformation);
-    return result.getLeft();
-  }
-
-  SearchResponse search(
-      String searchTerms,
-      List<String> siteIds,
-      int start,
-      int end,
-      List<String> references,
-      String indexBuilderName)
-      throws InvalidSearchQueryException {
-    return search(searchTerms, indexBuilderName, siteIds, start, end, null, null, references)
-        .getLeft();
-  }
-
-  Pair<SearchResponse, ElasticSearchIndexBuilder> search(
-      String searchTerms,
-      String indexBuilderName,
-      List<String> siteIds,
-      int start,
-      int end,
+      int pageRequested,
+      int pageSize,
       String filterName,
       String sorterName,
       List<String> references)
       throws InvalidSearchQueryException {
-    if (references == null) {
-      references = new ArrayList();
-    }
-    if (siteIds == null) {
-      siteIds = new ArrayList();
-    }
-
-    ElasticSearchIndexBuilder indexBuilder = indexBuilderByNameOrDefault(indexBuilderName);
-    SearchResponse response = indexBuilder.search(searchTerms, references, siteIds, start, end);
-    return new ImmutablePair<>(response, indexBuilder);
+    return search(
+        searchTerms,
+        siteIds,
+        pageRequested,
+        pageSize,
+        filterName,
+        sorterName,
+        references,
+        false,
+        0);
   }
 
-  Pair<SearchResponse, ElasticSearchIndexBuilder> search(
+  public SearchResponse searchAggregated(
       String searchTerms,
-      String indexBuilderName,
       List<String> siteIds,
-      int start,
-      int end,
+      int pageRequestd,
+      int pageSize,
       String filterName,
       String sorterName,
       List<String> references,
-      Map<String, String> additionalSearchInformation)
+      int aggSize)
+      throws InvalidSearchQueryException {
+    return search(
+        searchTerms,
+        siteIds,
+        pageRequestd,
+        pageSize,
+        filterName,
+        sorterName,
+        references,
+        true,
+        aggSize);
+  }
+
+  public SearchResponse search(
+      String searchTerms,
+      List<String> siteIds,
+      int pageRequestd,
+      int pageSize,
+      String filterName,
+      String sorterName,
+      List<String> references,
+      boolean aggregated,
+      int aggCount)
       throws InvalidSearchQueryException {
     if (references == null) {
-      references = new ArrayList();
+      references = new ArrayList<>();
     }
     if (siteIds == null) {
-      siteIds = new ArrayList();
+      siteIds =
+          Arrays.asList(getAllUsersSites(sessionManager.getCurrentSessionUserId(), false, null));
     }
 
-    ElasticSearchIndexBuilder indexBuilder = indexBuilderByNameOrDefault(indexBuilderName);
+    BoolQueryBuilder outerQuery =
+        elasticSearchQueryFactory.getQueryBuilder(
+            searchTerms, references, sessionManager.getCurrentSession().getId());
+
+    SearchRequestBuilder searchRequestBuilder =
+        ElasticSearchRequestFactory.getRequestBuilder(
+            outerQuery,
+            esSettings.getIndexName(),
+            client,
+            siteIds,
+            aggregated,
+            pageRequestd,
+            pageSize,
+            aggCount);
+
+    log.debug("search request: " + searchRequestBuilder.toString());
+
+    SearchResponse response = searchRequestBuilder.get();
+
+    log.debug("search request took: " + response.getTook().format());
+
+    eventTrackingService.post(
+        eventTrackingService.newEvent(
+            EVENT_SEARCH,
+            EVENT_SEARCH_REF + searchRequestBuilder.toString(),
+            true,
+            NotificationService.PREF_IMMEDIATE));
+
+    return response;
+  }
+
+  @Override
+  public SearchList search(
+      String searchTerms, List<String> siteIds, int pageRequested, int pageSize)
+      throws InvalidSearchQueryException {
+    UUID uuid = UUID.randomUUID();
+    String randomUUIDString = uuid.toString();
+    long start = System.currentTimeMillis();
     SearchResponse response =
-        indexBuilder.search(
-            searchTerms, references, siteIds, start, end, additionalSearchInformation);
-    return new ImmutablePair<>(response, indexBuilder);
+        search(searchTerms, siteIds, pageRequested, pageSize, null, null, new ArrayList<String>());
+    long gotRes = System.currentTimeMillis();
+    ElasticSearchList resList =
+        new ElasticSearchList(
+            searchTerms,
+            response,
+            this,
+            indexBuilder,
+            userDirectoryService,
+            FACET_NAME,
+            siteService,
+            randomUUIDString);
+    long gotList = System.currentTimeMillis();
+    log.debug(
+        "Direct Search Profile: Query="
+            + (gotRes - start)
+            + ", SearchList="
+            + (gotList - gotRes)
+            + " KEY:"
+            + randomUUIDString);
+    return resList;
   }
 
-  protected ElasticSearchIndexBuilder indexBuilderByNameOrDefault(String indexBuilderName) {
-    if (StringUtils.isEmpty(indexBuilderName) || !(indexBuilders.containsKey(indexBuilderName))) {
-      final ElasticSearchIndexBuilderRegistration registration =
-          indexBuilders.get(ElasticSearchIndexBuilder.DEFAULT_INDEX_BUILDER_NAME);
-      return registration == null ? NO_OP_INDEX_BUILDER : registration.indexBuilder;
-    }
-    return indexBuilders.get(indexBuilderName).indexBuilder;
+  @Override
+  public SearchAggregatedList searchAggregated(
+      String searchTerms, List<String> siteIds, int pageRequested, int pageSize)
+      throws InvalidSearchQueryException {
+    return searchAggregated(searchTerms, siteIds, pageRequested, pageSize, 0);
   }
 
-  public String searchXML(Map parameterMap) {
-    String userid = null;
-    String searchTerms = null;
-    String checksum = null;
-    String contexts = null;
-    String ss = null;
-    String se = null;
-    try {
-      String[] useridA = (String[]) parameterMap.get(REST_USERID);
-      String[] searchTermsA = (String[]) parameterMap.get(REST_TERMS);
-      String[] checksumA = (String[]) parameterMap.get(REST_CHECKSUM);
-      String[] contextsA = (String[]) parameterMap.get(REST_CONTEXTS);
-      String[] ssA = (String[]) parameterMap.get(REST_START);
-      String[] seA = (String[]) parameterMap.get(REST_END);
-
-      StringBuilder sb = new StringBuilder();
-      sb.append("<?xml version=\"1.0\"?>"); // $NON-NLS-1$
-
-      boolean requestError = false;
-      if (useridA == null || useridA.length != 1) {
-        requestError = true;
-      } else {
-        userid = useridA[0];
-      }
-      if (searchTermsA == null || searchTermsA.length != 1) {
-        requestError = true;
-      } else {
-        searchTerms = searchTermsA[0];
-      }
-      if (checksumA == null || checksumA.length != 1) {
-        requestError = true;
-      } else {
-        checksum = checksumA[0];
-      }
-      if (contextsA == null || contextsA.length != 1) {
-        requestError = true;
-      } else {
-        contexts = contextsA[0];
-      }
-      if (ssA == null || ssA.length != 1) {
-        requestError = true;
-      } else {
-        ss = ssA[0];
-      }
-      if (seA == null || seA.length != 1) {
-        requestError = true;
-      } else {
-        se = seA[0];
-      }
-
-      if (requestError) {
-        throw new Exception("Invalid Request"); // $NON-NLS-1$
-      }
-
-      int searchStart = Integer.parseInt(ss);
-      int searchEnd = Integer.parseInt(se);
-      String[] ctxa = contexts.split(";"); // $NON-NLS-1$
-      List<String> ctx = new ArrayList<String>(ctxa.length);
-      for (int i = 0; i < ctxa.length; i++) {
-        ctx.add(ctxa[i]);
-      }
-
-      if (sharedKey != null && sharedKey.length() > 0) {
-        String check = digestCheck(userid, searchTerms);
-        if (!check.equals(checksum)) {
-          throw new Exception("Security Checksum is not valid"); // $NON-NLS-1$
-        }
-      }
-
-      org.sakaiproject.tool.api.Session s = sessionManager.startSession();
-      User u = userDirectoryService.getUser("admin"); // $NON-NLS-1$
-      s.setUserId(u.getId());
-      sessionManager.setCurrentSession(s);
-      try {
-
-        SearchList sl = search(searchTerms, ctx, searchStart, searchEnd);
-        sb.append("<results "); // $NON-NLS-1$
-        sb.append(" fullsize=\"")
-            .append(sl.getFullSize()) // $NON-NLS-1$
-            .append("\" "); // $NON-NLS-1$
-        sb.append(" start=\"").append(sl.getStart()).append("\" "); // $NON-NLS-1$ //$NON-NLS-2$
-        sb.append(" size=\"").append(sl.size()).append("\" "); // $NON-NLS-1$ //$NON-NLS-2$
-        sb.append(" >"); // $NON-NLS-1$
-        for (Iterator<SearchResult> si = sl.iterator(); si.hasNext(); ) {
-          SearchResult sr = (SearchResult) si.next();
-          sr.toXMLString(sb);
-        }
-        sb.append("</results>"); // $NON-NLS-1$
-        return sb.toString();
-      } finally {
-        sessionManager.setCurrentSession(null);
-      }
-    } catch (Exception ex) {
-      log.error("Search Service XML response failed ", ex);
-      StringBuilder sb = new StringBuilder();
-      sb.append("<?xml version=\"1.0\"?>"); // $NON-NLS-1$
-      sb.append("<fault>"); // $NON-NLS-1$
-      sb.append("<request>"); // $NON-NLS-1$
-      sb.append("<![CDATA["); // $NON-NLS-1$
-      sb.append(" userid = ")
-          .append(StringEscapeUtils.escapeXml11(userid))
-          .append("\n"); // $NON-NLS-1$ //$NON-NLS-2$
-      sb.append(" searchTerms = ")
-          .append(StringEscapeUtils.escapeXml11(searchTerms))
-          .append("\n"); // $NON-NLS-1$ //$NON-NLS-2$
-      sb.append(" checksum = ")
-          .append(StringEscapeUtils.escapeXml11(checksum))
-          .append("\n"); // $NON-NLS-1$ //$NON-NLS-2$
-      sb.append(" contexts = ")
-          .append(StringEscapeUtils.escapeXml11(contexts))
-          .append("\n"); // $NON-NLS-1$ //$NON-NLS-2$
-      sb.append(" ss = ")
-          .append(StringEscapeUtils.escapeXml11(ss))
-          .append("\n"); // $NON-NLS-1$ //$NON-NLS-2$
-      sb.append(" se = ")
-          .append(StringEscapeUtils.escapeXml11(se))
-          .append("\n"); // $NON-NLS-1$ //$NON-NLS-2$
-      sb.append("]]>"); // $NON-NLS-1$
-      sb.append("</request>"); // $NON-NLS-1$
-      sb.append("<error>"); // $NON-NLS-1$
-      sb.append("<![CDATA["); // $NON-NLS-1$
-      try {
-        StringWriter sw = new StringWriter();
-        PrintWriter pw = new PrintWriter(sw);
-        log.error("Search Service XML response failed ", pw);
-        pw.flush();
-        sb.append(sw.toString());
-        pw.close();
-        sw.close();
-      } catch (Exception ex2) {
-        sb.append("Failed to serialize exception " + ex.getMessage()) // $NON-NLS-1$
-            .append("\n"); // $NON-NLS-1$
-        sb.append("Case:  " + ex2.getMessage()); // $NON-NLS-1$
-      }
-      sb.append("]]>"); // $NON-NLS-1$
-      sb.append("</error>"); // $NON-NLS-1$
-      sb.append("</fault>"); // $NON-NLS-1$
-      return sb.toString();
-    }
+  @Override
+  public SearchAggregatedList searchAggregated(
+      String searchTerms, List<String> siteIds, int pageRequested, int pageSize, int aggSize)
+      throws InvalidSearchQueryException {
+    UUID uuid = UUID.randomUUID();
+    String randomUUIDString = uuid.toString();
+    long start = System.currentTimeMillis();
+    SearchResponse response =
+        searchAggregated(
+            searchTerms,
+            siteIds,
+            pageRequested,
+            pageSize,
+            null,
+            null,
+            new ArrayList<String>(),
+            aggSize);
+    long gotRes = System.currentTimeMillis();
+    SearchAggregatedList sal =
+        new ElasticSearchAggregatedList(
+            searchTerms,
+            response,
+            this,
+            indexBuilder,
+            userDirectoryService,
+            siteService,
+            FACET_NAME,
+            pageRequested,
+            pageSize,
+            randomUUIDString);
+    long gotList = System.currentTimeMillis();
+    log.debug(
+        "Agg Search Profile: Query="
+            + (gotRes - start)
+            + ", SearchList="
+            + (gotList - gotRes)
+            + " Key:"
+            + randomUUIDString);
+    return sal;
   }
 
-  private String digestCheck(String userid, String searchTerms)
-      throws GeneralSecurityException, IOException {
-    MessageDigest sha1 = MessageDigest.getInstance("SHA1"); // $NON-NLS-1$
-    String chstring = sharedKey + userid + searchTerms;
-    return byteArrayToHexStr(sha1.digest(chstring.getBytes("UTF-8"))); // $NON-NLS-1$
-  }
-
-  private static String byteArrayToHexStr(byte[] data) {
-    char[] chars = new char[data.length * 2];
-    for (int i = 0; i < data.length; i++) {
-      byte current = data[i];
-      int hi = (current & 0xF0) >> 4;
-      int lo = current & 0x0F;
-      chars[2 * i] = (char) (hi < 10 ? ('0' + hi) : ('A' + hi - 10));
-      chars[2 * i + 1] = (char) (lo < 10 ? ('0' + lo) : ('A' + lo - 10));
-    }
-    return new String(chars);
+  @Override
+  public SearchList search(
+      String searchTerms,
+      List<String> siteIds,
+      int pageRequested,
+      int pageSize,
+      String filterName,
+      String sorterName)
+      throws InvalidSearchQueryException {
+    return search(searchTerms, siteIds, pageRequested, pageSize);
   }
 
   @Override
   public void registerFunction(String function) {
-    eventRegistrar.handleNewGlobalContentFunction(function);
+    log.info("Register " + function + " as a trigger for the search service");
+
+    if (!isEnabled()) {
+      log.debug("ElasticSearch is not enabled. Set search.enable=true to change that.");
+      return;
+    }
+
+    notification.addFunction(function);
   }
 
-  @Override
   public void refreshInstance() {
-    forEachRegisteredIndexBuilder(i -> i.refreshIndex());
+    indexBuilder.refreshIndex();
   }
 
-  @Override
-  public void refreshIndex(String indexBuilderName) {
-    log.info("Refresh Index for Index Builder Name=" + indexBuilderName);
-    ElasticSearchIndexBuilderRegistration builder = indexBuilders.get(indexBuilderName);
-    if (builder != null) {
-      builder.indexBuilder.refreshIndex();
-    }
-  }
-
-  @Override
   public void rebuildInstance() {
-    forEachRegisteredIndexBuilder(i -> i.rebuildIndex());
+    indexBuilder.rebuildIndex();
   }
 
-  @Override
-  public void rebuildIndex(String indexBuilderName) {
-    log.info("Rebuild Index Builder Name=" + indexBuilderName);
-    ElasticSearchIndexBuilderRegistration builder = indexBuilders.get(indexBuilderName);
-    if (builder != null) {
-      builder.indexBuilder.rebuildIndex();
-    }
+  public void rebuildInstanceIncremental() {
+    indexBuilder.rebuildIndexIncremental();
   }
 
   public void refreshSite(String currentSiteId) {
-    forEachRegisteredIndexBuilder(
-        i -> {
-          if (i instanceof SiteSearchIndexBuilder) {
-            ((SiteSearchIndexBuilder) i).refreshIndex(currentSiteId);
-          }
-        });
+    indexBuilder.refreshIndex(currentSiteId);
   }
 
   public void rebuildSite(String currentSiteId) {
-    forEachRegisteredIndexBuilder(
-        i -> {
-          if (i instanceof SiteSearchIndexBuilder) {
-            ((SiteSearchIndexBuilder) i).rebuildIndex(currentSiteId);
-          }
-        });
+    indexBuilder.rebuildIndex(currentSiteId);
   }
 
   @Override
@@ -756,20 +436,42 @@ public class ElasticSearchService implements SearchService {
 
   @Override
   public String getStatus() {
-    final StringBuilder sb = new StringBuilder();
-    forEachRegisteredIndexBuilder(i -> i.getStatus(sb).append("\n\n"));
+    indexBuilder.assureIndex();
+    StringBuffer sb = new StringBuffer();
+    long pendingDocs = indexBuilder.getPendingDocuments();
+
+    if (pendingDocs != 0) {
+      sb.append("active. " + pendingDocs + " pending items in queue. ");
+    } else {
+      sb.append("idle. ");
+    }
     return sb.toString();
   }
 
   @Override
   public int getNDocs() {
-    return indexBuilders.reduceValues(Long.MAX_VALUE, v -> v.indexBuilder.getNDocs(), Integer::sum);
+    indexBuilder.assureIndex();
+    try {
+      SearchResponse response =
+          client
+              .prepareSearch(esSettings.getIndexName())
+              .setSource(
+                  new SearchSourceBuilder()
+                      .size(0)
+                      .fetchSource(false)
+                      .query(boolQuery().must(termQuery(SearchService.FIELD_INDEXED, true))))
+              .execute()
+              .actionGet();
+      return (int) response.getHits().getTotalHits();
+    } catch (Exception ex) {
+      log.error("Could not count indexed docuemnts: " + ex.getMessage());
+      return -1;
+    }
   }
 
   @Override
   public int getPendingDocs() {
-    return indexBuilders.reduceValues(
-        Long.MAX_VALUE, v -> v.indexBuilder.getPendingDocuments(), Integer::sum);
+    return (int) indexBuilder.getPendingDocuments();
   }
 
   @Override
@@ -778,102 +480,15 @@ public class ElasticSearchService implements SearchService {
   }
 
   @Override
-  public List<SearchBuilderItem> getSiteMasterSearchItems() {
-    return Collections.emptyList();
+  public SearchClusterStatus getClusterStatus() {
+    ClusterAdminClient clusterAdminClient = client.admin().cluster();
+    return new ElasticSearchClusterStatus(clusterAdminClient, esSettings.getIndexName());
   }
 
   @Override
-  public List<SearchBuilderItem> getGlobalMasterSearchItems() {
-    return Collections.emptyList();
-  }
-
-  @Override
-  public List<SearchStatus> getSearchStatus() {
-    final List<SearchStatus> indexBuilderStatuses = Lists.newArrayList();
-    forEachRegisteredIndexBuilder(i -> indexBuilderStatuses.add(i.getSearchStatus()));
-
-    final NodesStatsResponse nodesStatsResponse = getNodesStats();
-
-    return indexBuilderStatuses
-        .stream()
-        .map(s -> newSearchStatusWrapper(s, nodesStatsResponse))
-        .collect(Collectors.toList());
-  }
-
-  protected SearchStatus newSearchStatusWrapper(
-      SearchStatus toWrap, NodesStatsResponse nodesStatsResponse) {
-    return new SearchStatus() {
-
-      @Override
-      public String getLastLoad() {
-        return toWrap.getLastLoad();
-      }
-
-      @Override
-      public String getLoadTime() {
-        return toWrap.getLoadTime();
-      }
-
-      @Override
-      public String getCurrentWorker() {
-        return getNodeName();
-      }
-
-      @Override
-      public String getCurrentWorkerETC() {
-        return getNodeName();
-      }
-
-      @Override
-      public List getWorkerNodes() {
-        List<Object[]> workers = new ArrayList();
-
-        for (NodeStats nodeStat : nodesStatsResponse.getNodes()) {
-          workers.add(
-              new Object[] {
-                nodeStat.getNode().getName() + "(" + nodeStat.getHostname() + ")",
-                null, // No way to get a meaningful "start" time per node, so now just set a null
-                // Date.
-                // Historically used an index builder starttime, which was always meaningless in
-                // this
-                // context since it's always going to refer to the local node. And we now have
-                // multiple index builders, so it's doubly meaningless. Historical comment below
-                // hints at same problem with the results of 'getStatus()'
-                // TODO will show same status for each node, need to deal with that
-                getStatus()
-              });
-        }
-        return workers;
-      }
-
-      @Override
-      public String getNDocuments() {
-        return toWrap.getNDocuments();
-      }
-
-      @Override
-      public String getPDocuments() {
-        return toWrap.getPDocuments();
-      }
-    };
-  }
-
-  protected NodesStatsResponse getNodesStats() {
-    final NodesInfoResponse nodesInfoResponse =
-        client.admin().cluster().nodesInfo(new NodesInfoRequest()).actionGet();
-    final String[] nodes = new String[nodesInfoResponse.getNodes().length];
-
-    int i = 0;
-
-    for (NodeInfo nodeInfo : nodesInfoResponse.getNodes()) {
-      nodes[i++] = nodeInfo.getNode().getName();
-    }
-
-    return client.admin().cluster().nodesStats(new NodesStatsRequest(nodes)).actionGet();
-  }
-
-  protected void forEachRegisteredIndexBuilder(Consumer<ElasticSearchIndexBuilder> consumer) {
-    indexBuilders.forEachValue(Long.MAX_VALUE, v -> v.indexBuilder, consumer);
+  public SearchStatus getSearchStatus() {
+    ClusterAdminClient clusterAdminClient = client.admin().cluster();
+    return new ElasticSearchStatus(clusterAdminClient, getNDocs(), esSettings, indexBuilder);
   }
 
   @Override
@@ -906,54 +521,149 @@ public class ElasticSearchService implements SearchService {
     return null;
   }
 
-  @Override
-  public String getSearchSuggestion(String searchString) {
-    String[] suggestions = getSearchSuggestions(searchString, null, true);
-    if (suggestions != null && suggestions.length > 0) {
-      for (String suggestion : suggestions) {
-        if (searchString.equalsIgnoreCase(suggestion)) {
-          continue;
-        }
-        return suggestion;
+  /**
+   * Get all the sites a user has access to.
+   *
+   * @return An array of site IDs.
+   */
+  protected String[] getAllUsersSites(
+      String currentUser, boolean restrictAllMySitesToTabs, String currentSiteId) {
+    List<Site> sites =
+        siteService.getSites(
+            org.sakaiproject.site.api.SiteService.SelectionType.ACCESS,
+            null,
+            null,
+            null,
+            null,
+            null);
+
+    List<Site> sitesPossiblyRestricted;
+    sitesPossiblyRestricted = sites;
+    List<String> siteIds = convertSitesToStringArray(sitesPossiblyRestricted);
+    siteIds.add(siteService.getUserSiteId(currentUser));
+    return siteIds.toArray(new String[siteIds.size()]);
+  }
+
+  protected List<String> convertSitesToStringArray(List<Site> sites) {
+    List<String> siteIds = new ArrayList<String>(sites.size());
+    for (Site site : sites) {
+      if (site != null && site.getId() != null) {
+        siteIds.add(site.getId());
       }
     }
-    return null;
+    return siteIds;
   }
 
-  @Override
-  public String[] getSearchSuggestions(
-      String searchString, String currentSite, boolean allMySites) {
-    return getSearchSuggestions(searchString, currentSite, allMySites, null);
+  public List<AnalyzeToken> tokenizeContent(String content) {
+    AnalyzeRequestBuilder analyzeBuilder = client.admin().indices().prepareAnalyze(content);
+    analyzeBuilder.setIndex(esSettings.getIndexName()).setField(SearchService.FIELD_CONTENTS);
+    try {
+      AnalyzeResponse analyzeResponse = analyzeBuilder.get();
+      return analyzeResponse.getTokens();
+    } catch (Exception ex) {
+      log.error("Could not tokenize content" + ex.getMessage());
+      return new ArrayList<>();
+    }
   }
 
-  @Override
-  public String[] getSearchSuggestions(
-      String searchString, String currentSite, boolean allMySites, String indexBuilderName) {
-    final ElasticSearchIndexBuilder indexBuilder = indexBuilderByNameOrDefault(indexBuilderName);
-    return indexBuilder.searchSuggestions(searchString, currentSite, allMySites);
-  }
-
-  /**
-   * This property is hard coded to always return true, and is only present to preserve backwards
-   * capatability.
-   *
-   * <p>TODO We could interpret this to mean whether or not this node will hold data indices and
-   * shards be allocated to it. So setting this to false for this node to only be a search client.
-   * That would take some rework to assure nodes don't attempt indexing work that will fail.
-   */
   @Override
   public boolean isSearchServer() {
     return true;
   }
 
-  @Override
-  public Set<String> getIndexBuilderNames() {
-    return indexBuilders.keySet();
-  }
-
   public void destroy() {
     if (node != null) {
-      node.close();
+      try {
+        node.close();
+      } catch (Exception ex) {
+        log.warn("Failed to close node: " + ex.getMessage());
+      }
+    }
+  }
+
+  @Override
+  public Map<String, String> getIndexStatus() {
+    Map<String, String> indexStatus = new HashMap<String, String>();
+    indexStatus.put("total", String.valueOf(totalDocs()));
+    indexStatus.put("digested", String.valueOf(digestedDocs()));
+    indexStatus.put("notdigested", String.valueOf(notDigestedDocs()));
+    indexStatus.put("pendingsites", String.valueOf(pendingSiteDocs()));
+    return indexStatus;
+  }
+
+  public int totalDocs() {
+    indexBuilder.assureIndex();
+    try {
+      SearchResponse response =
+          client
+              .prepareSearch(esSettings.getIndexName())
+              .setSource(new SearchSourceBuilder().size(0).fetchSource(false))
+              .execute()
+              .actionGet();
+      return (int) response.getHits().getTotalHits();
+    } catch (Exception ex) {
+      log.error("Could not get total documents count: " + ex.getMessage());
+      return 0;
+    }
+  }
+
+  public int notDigestedDocs() {
+    indexBuilder.assureIndex();
+    try {
+      SearchResponse response =
+          client
+              .prepareSearch(esSettings.getIndexName())
+              .setSource(
+                  new SearchSourceBuilder()
+                      .size(0)
+                      .fetchSource(false)
+                      .query(boolQuery().mustNot(termQuery(SearchService.FIELD_INDEXED, true))))
+              .execute()
+              .actionGet();
+      return (int) response.getHits().getTotalHits();
+    } catch (Exception ex) {
+      log.error("Could not get undigested document count: " + ex.getMessage());
+      return 0;
+    }
+  }
+
+  public int digestedDocs() {
+    indexBuilder.assureIndex();
+    try {
+      SearchResponse response =
+          client
+              .prepareSearch(esSettings.getIndexName())
+              .setSource(
+                  new SearchSourceBuilder()
+                      .size(0)
+                      .fetchSource(false)
+                      .query(boolQuery().must(termQuery(SearchService.FIELD_INDEXED, true))))
+              .execute()
+              .actionGet();
+      return (int) response.getHits().getTotalHits();
+    } catch (Exception ex) {
+      log.error("Could not get digested document count: " + ex.getMessage());
+      return 0;
+    }
+  }
+
+  public int pendingSiteDocs() {
+    indexBuilder.assureIndex();
+    try {
+      SearchResponse response =
+          client
+              .prepareSearch(esSettings.getIndexName())
+              .setSource(
+                  new SearchSourceBuilder()
+                      .size(0)
+                      .fetchSource(false)
+                      .query(boolQuery().must(termQuery(SearchService.FIELD_LOADSITE, true))))
+              .execute()
+              .actionGet();
+      return (int) response.getHits().getTotalHits();
+    } catch (Exception ex) {
+      log.error("Could not get pending documents count: " + ex.getMessage());
+      return 0;
     }
   }
 
@@ -972,20 +682,27 @@ public class ElasticSearchService implements SearchService {
   }
 
   public void setTriggerFunctions(List<String> triggerFunctions) {
-    // other code assumes this field is always non-null
-    if (triggerFunctions == null) {
-      this.triggerFunctions.clear();
-    } else {
-      this.triggerFunctions = triggerFunctions;
-    }
+    this.triggerFunctions = triggerFunctions;
   }
 
   public void setNotificationService(NotificationService notificationService) {
     this.notificationService = notificationService;
   }
 
+  public void setEventTrackingService(EventTrackingService eventTrackingService) {
+    this.eventTrackingService = eventTrackingService;
+  }
+
+  public void setIndexBuilder(ElasticSearchIndexBuilder indexBuilder) {
+    this.indexBuilder = indexBuilder;
+  }
+
   public void setServerConfigurationService(ServerConfigurationService serverConfigurationService) {
     this.serverConfigurationService = serverConfigurationService;
+  }
+
+  public void setRebuildIndexOnStartup(boolean rebuildIndexOnStartup) {
+    this.rebuildIndexOnStartup = rebuildIndexOnStartup;
   }
 
   public void setUserDirectoryService(UserDirectoryService userDirectoryService) {
@@ -996,230 +713,115 @@ public class ElasticSearchService implements SearchService {
     this.sessionManager = sessionManager;
   }
 
-  public void setSharedKey(String sharedKey) {
-    this.sharedKey = sharedKey;
+  public void setSiteService(SiteService siteService) {
+    this.siteService = siteService;
   }
 
-  public void setLocalNode(boolean localNode) {
-    this.localNode = localNode;
+  /**
+   * Pretty exact copy of {@link PreBuiltTransportClient} except that we're inspecting the classpath
+   * for Netty dependencies to only include the ones available. {@link PreBuiltTransportClient}
+   * expects both Netty 3 and Netty 4 to be present.
+   *
+   * @author Oliver Gierke
+   * @see https://github.com/elastic/elasticsearch/issues/31240
+   */
+  @SuppressWarnings("unchecked")
+  private static class SakaiTransportClient extends TransportClient {
+
+    /**
+     * Netty wants to do some unwelcome things like use unsafe and replace a private field, or use a
+     * poorly considered buffer recycler. This method disables these things by default, but can be
+     * overridden by setting the corresponding system properties.
+     */
+    private static void initializeNetty() {
+      /*
+       * We disable three pieces of Netty functionality here: - we disable Netty from being unsafe -
+       * we disable Netty from replacing the selector key set - we disable Netty from using the
+       * recycler
+       *
+       * While permissions are needed to read and set these, the permissions needed here are
+       * innocuous and thus should simply be granted rather than us handling a security exception
+       * here.
+       */
+      setSystemPropertyIfUnset("io.netty.noUnsafe", Boolean.toString(true));
+      setSystemPropertyIfUnset("io.netty.noKeySetOptimization", Boolean.toString(true));
+      setSystemPropertyIfUnset("io.netty.recycler.maxCapacityPerThread", Integer.toString(0));
+    }
+
+    @SuppressForbidden(reason = "set system properties to configure Netty")
+    private static void setSystemPropertyIfUnset(final String key, final String value) {
+      final String currentValue = System.getProperty(key);
+      if (currentValue == null) {
+        System.setProperty(key, value);
+      }
+    }
+
+    private static final List<String> OPTIONAL_DEPENDENCIES =
+        Arrays.asList( //
+            "org.elasticsearch.transport.Netty3Plugin", //
+            "org.elasticsearch.transport.Netty4Plugin");
+
+    private static final Collection<Class<? extends Plugin>> PRE_INSTALLED_PLUGINS;
+
+    static {
+      initializeNetty();
+
+      List<Class<? extends Plugin>> plugins = new ArrayList<>();
+      boolean found = false;
+
+      for (String dependency : OPTIONAL_DEPENDENCIES) {
+        try {
+          plugins.add(
+              (Class<? extends Plugin>)
+                  ClassUtils.forName(dependency, SakaiTransportClient.class.getClassLoader()));
+          found = true;
+        } catch (ClassNotFoundException | LinkageError e) {
+          found = false;
+        }
+      }
+
+      if (!found)
+        log.error(
+            "Neither Netty 3 or Netty 4 plugin found on the classpath. One of them is required to run the transport client!");
+
+      plugins.add(ReindexPlugin.class);
+      plugins.add(PercolatorPlugin.class);
+      plugins.add(MustachePlugin.class);
+      plugins.add(ParentJoinPlugin.class);
+
+      PRE_INSTALLED_PLUGINS = Collections.unmodifiableList(plugins);
+    }
+
+    public SakaiTransportClient(Settings settings) {
+      super(settings, PRE_INSTALLED_PLUGINS);
+    }
+
+    @Override
+    public void close() {
+      super.close();
+      if (NetworkModule.TRANSPORT_TYPE_SETTING.exists(settings) == false
+          || NetworkModule.TRANSPORT_TYPE_SETTING
+              .get(settings)
+              .equals(Netty4Plugin.NETTY_TRANSPORT_NAME)) {
+        try {
+          GlobalEventExecutor.INSTANCE.awaitInactivity(5, TimeUnit.SECONDS);
+        } catch (InterruptedException e) {
+          Thread.currentThread().interrupt();
+        }
+        try {
+          ThreadDeathWatcher.awaitInactivity(5, TimeUnit.SECONDS);
+        } catch (InterruptedException e) {
+          Thread.currentThread().interrupt();
+        }
+      }
+    }
   }
 
-  public void setClientNode(boolean clientNode) {
-    this.clientNode = clientNode;
-  }
-
-  public void setThreadLocalManager(ThreadLocalManager threadLocalManager) {
-    this.threadLocalManager = threadLocalManager;
-  }
-
-  private static class ElasticSearchIndexBuilderRegistration {
-    public ElasticSearchIndexBuilderRegistration(ElasticSearchIndexBuilder indexBuilder) {
-      this(indexBuilder, null);
+  @Override
+  public void reconnectClient() {
+    if (client != null) {
+      client.close();
     }
-
-    public ElasticSearchIndexBuilderRegistration(
-        ElasticSearchIndexBuilder indexBuilder, NotificationEdit notification) {
-      this.indexBuilder = indexBuilder;
-      this.notification = notification;
-    }
-
-    public ElasticSearchIndexBuilder indexBuilder;
-    public NotificationEdit notification;
-
-    public String getName() {
-      return indexBuilder == null ? null : indexBuilder.getName();
-    }
-  }
-
-  private static class NoOpElasticSearchIndexBuilder implements ElasticSearchIndexBuilder {
-
-    @Override
-    public void initialize(ElasticSearchIndexBuilderEventRegistrar eventRegistrar, Client client) {
-      // no-op
-    }
-
-    @Override
-    public Set<String> getTriggerFunctions() {
-      return Collections.emptySet();
-    }
-
-    @Override
-    public Set<String> getContentFunctions() {
-      return Collections.emptySet();
-    }
-
-    @Override
-    public String getEventResourceFilter() {
-      return "";
-    }
-
-    @Override
-    public SearchResponse search(
-        String searchTerms, List<String> references, List<String> siteIds, int start, int end) {
-      return search(searchTerms, references, siteIds, start, end, new HashMap<String, String>());
-    }
-
-    @Override
-    public SearchResponse search(
-        String searchTerms,
-        List<String> references,
-        List<String> siteIds,
-        int start,
-        int end,
-        Map<String, String> additionalSearchInfromation) {
-      return new SearchResponse(
-          new InternalSearchResponse(
-              new InternalSearchHits(new InternalSearchHit[0], 0, 0.0f),
-              new InternalFacets(Collections.EMPTY_LIST),
-              new InternalAggregations(Collections.EMPTY_LIST),
-              new Suggest(),
-              false,
-              false),
-          "no-op",
-          1,
-          1,
-          1,
-          new ShardSearchFailure[0]);
-    }
-
-    @Override
-    public String[] searchSuggestions(String searchString, String currentSite, boolean allMySites) {
-      return new String[0];
-    }
-
-    @Override
-    public String getFieldFromSearchHit(String fieldReference, SearchHit hit) {
-      return "";
-    }
-
-    @Override
-    public boolean getUseFacetting() {
-      return false;
-    }
-
-    @Override
-    public String getFacetName() {
-      return null;
-    }
-
-    @Override
-    public SearchItemFilter getFilter() {
-      return null;
-    }
-
-    @Override
-    public StringBuilder getStatus(StringBuilder into) {
-      return into;
-    }
-
-    @Override
-    public int getNDocs() {
-      return 0;
-    }
-
-    @Override
-    public SearchStatus getSearchStatus() {
-      return new SearchStatus() {
-        @Override
-        public String getLastLoad() {
-          return "";
-        }
-
-        @Override
-        public String getLoadTime() {
-          return "";
-        }
-
-        @Override
-        public String getCurrentWorker() {
-          return "";
-        }
-
-        @Override
-        public String getCurrentWorkerETC() {
-          return "";
-        }
-
-        @Override
-        public List getWorkerNodes() {
-          return Collections.emptyList();
-        }
-
-        @Override
-        public String getNDocuments() {
-          return "0";
-        }
-
-        @Override
-        public String getPDocuments() {
-          return "0";
-        }
-      };
-    }
-
-    @Override
-    public String getName() {
-      return "NoOp";
-    }
-
-    @Override
-    public void addResource(Notification notification, Event event) {
-      // no-op
-    }
-
-    @Override
-    public void registerEntityContentProducer(EntityContentProducer ecp) {
-      // no-op
-    }
-
-    @Override
-    public void refreshIndex() {
-      // no-op
-    }
-
-    @Override
-    public void rebuildIndex() {
-      // no-op
-    }
-
-    @Override
-    public boolean isBuildQueueEmpty() {
-      return false;
-    }
-
-    @Override
-    public List<EntityContentProducer> getContentProducers() {
-      return Collections.emptyList();
-    }
-
-    @Override
-    public void destroy() {
-      // no-op
-    }
-
-    @Override
-    public int getPendingDocuments() {
-      return 0;
-    }
-
-    @Override
-    public List<SearchBuilderItem> getAllSearchItems() {
-      return Collections.emptyList();
-    }
-
-    @Override
-    public EntityContentProducer newEntityContentProducer(Event event) {
-      return null;
-    }
-
-    @Override
-    public EntityContentProducer newEntityContentProducer(String ref) {
-      return null;
-    }
-
-    @Override
-    public List<SearchBuilderItem> getGlobalMasterSearchItems() {
-      return Collections.emptyList();
-    }
+    buildClient();
   }
 }

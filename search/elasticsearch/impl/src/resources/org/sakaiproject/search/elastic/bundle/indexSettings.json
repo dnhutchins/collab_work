@@ -1,24 +1,40 @@
 {
     "analysis": {
+	"char_filter": {
+            "dot_pattern": {
+                "type": "pattern_replace",
+		"pattern": "\\.",
+		"replacement": " "
+	    }  
+	},
         "filter": {
-            "substring": {
-                "type": "nGram",
-                "min_gram": 2,
-                "max_gram": 20
+            "sakai_stemmer": {
+                "type": "stemmer",
+                "name": "porter2"
+            },
+            "sakai_stopwords": {
+                "type": "stop",
+                "stopwords": "_english_"
             }
         },
         "analyzer": {
-            "standard": {
-                "type": "standard",
-                "max_token_length" : "255"
+            "sakai_main_analyzer": {
+                "type": "custom",
+                "tokenizer": "standard",
+		"char_filter": ["dot_pattern"],
+                "filter": ["lowercase", "sakai_stemmer"]
             },
-            "str_search_analyzer": {
-                "tokenizer": "keyword",
+            "sakai_search_analyzer": {
+                "type": "custom",
+                "tokenizer": "standard",
+		"char_filter": ["dot_pattern"],
+                "filter": ["lowercase", "sakai_stopwords", "sakai_stemmer"]
+            },
+            "sakai_literal_analyzer": {
+                "type": "custom",
+                "tokenizer": "standard",
+		"char_filter": ["dot_pattern"],
                 "filter": ["lowercase"]
-            },
-            "str_index_analyzer": {
-                "tokenizer": "keyword",
-                "filter": ["lowercase", "substring"]
             }
         }
     }

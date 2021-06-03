@@ -722,6 +722,17 @@ public class BaseSite implements Site {
   }
 
   /** @inheritDoc */
+  public String getPath() {
+    Session s = sessionManager.getCurrentSession();
+    String controllingPortal = (String) s.getAttribute("sakai-controlling-portal");
+    String siteString = "/site/";
+    if (controllingPortal != null) {
+      siteString = "/" + controllingPortal + "/";
+    }
+    return siteService.serverConfigurationService().getAccessPath() + siteString + m_id;
+  }
+
+  /** @inheritDoc */
   public String getReference() {
     return siteService.siteReference(m_id);
   }

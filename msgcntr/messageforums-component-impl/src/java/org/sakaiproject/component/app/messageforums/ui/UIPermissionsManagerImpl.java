@@ -464,6 +464,27 @@ public class UIPermissionsManagerImpl implements UIPermissionsManager {
     return false;
   }
 
+  public boolean isRead(DiscussionForum forum) {
+    log.debug("isRead(DiscussionForum " + forum + ")");
+    if (isSuperUser()) {
+      return true;
+    }
+    try {
+      Iterator iter = getForumItemsByCurrentUser(forum);
+      while (iter.hasNext()) {
+        DBMembershipItem item = (DBMembershipItem) iter.next();
+        if (item.getPermissionLevel().getRead().booleanValue()
+            && forum.getDraft().equals(Boolean.FALSE)) {
+          return true;
+        }
+      }
+    } catch (Exception e) {
+      log.error(e.getMessage(), e);
+      return false;
+    }
+    return false;
+  }
+
   /**
    * @see
    *     org.sakaiproject.api.app.messageforums.ui.UIPermissionsManager#isRead(org.sakaiproject.api.app.messageforums.DiscussionTopic,

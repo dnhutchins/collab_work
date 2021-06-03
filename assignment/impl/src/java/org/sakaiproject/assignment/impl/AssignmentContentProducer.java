@@ -228,4 +228,16 @@ public class AssignmentContentProducer implements EntityContentProducer {
   public String getContainer(String ref) {
     return AssignmentReferenceReckoner.reckoner().reference(ref).reckon().getContainer();
   }
+
+  public String getMimeType(String ref) {
+    return "text/plain";
+  }
+
+  public String getDigesterClass(String ref) {
+    return this.getClass().getSimpleName();
+  }
+
+  public String getAuthor(String ref) {
+    return this.getClass().getSimpleName();
+  }
 }

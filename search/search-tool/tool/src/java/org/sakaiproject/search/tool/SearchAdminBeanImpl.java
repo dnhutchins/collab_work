@@ -22,19 +22,19 @@ import java.text.MessageFormat;
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
-import java.util.Set;
-import java.util.stream.Collectors;
+import java.util.Map;
 import javax.servlet.http.HttpServletRequest;
 import org.sakaiproject.authz.api.SecurityService;
 import org.sakaiproject.component.api.ServerConfigurationService;
 import org.sakaiproject.exception.IdUnusedException;
 import org.sakaiproject.exception.PermissionException;
+import org.sakaiproject.search.api.SearchNodeTasks;
 import org.sakaiproject.search.api.SearchService;
 import org.sakaiproject.search.api.SearchStatus;
 import org.sakaiproject.search.model.SearchBuilderItem;
 import org.sakaiproject.search.tool.api.SearchAdminBean;
 import org.sakaiproject.search.tool.model.AdminOption;
-import org.sakaiproject.search.tool.model.MasterRecord;
+import org.sakaiproject.search.tool.model.IndexStatusRecord;
 import org.sakaiproject.search.tool.model.Segment;
 import org.sakaiproject.search.tool.model.WorkerThread;
 import org.sakaiproject.site.api.Site;
@@ -48,23 +48,23 @@ public class SearchAdminBeanImpl implements SearchAdminBean {
 
   private static final String COMMAND = "command";
 
-  private static final String INDEX_BUILDER_NAME = "indexbuildername";
+  private static final String RECONNECT = "reconnect";
 
   private static final String REBUILDSITE = "rebuildsite";
 
-  private static final String COMMAND_REBUILDSITE = "?" + COMMAND + "=" + REBUILDSITE;
-
   private static final String REFRESHSITE = "refreshsite";
-
-  private static final String COMMAND_REFRESHSITE = "?" + COMMAND + "=" + REFRESHSITE;
 
   private static final String REBUILDINSTANCE = "rebuildinstance";
 
   private static final String COMMAND_REBUILDINSTANCE = "?" + COMMAND + "=" + REBUILDINSTANCE;
 
-  private static final String REFRESHINSTANCE = "refreshinstance";
+  private static final String COMMAND_RECONNECT = "?" + COMMAND + "=" + RECONNECT;
 
-  private static final String COMMAND_REFRESHINSTANCE = "?" + COMMAND + "=" + REFRESHINSTANCE;
+  private static final String REBUILDINSTANCEINCREMENTAL = "rebuildinstanceincremental";
+
+  private static final String REFRESHINSTNACE = "refreshinstance";
+
+  private static final String COMMAND_REFRESHINSTANCE = "?" + COMMAND + "=" + REFRESHINSTNACE;
 
   private static final String REFRESHSTATUS = "refreshstatus";
 
@@ -72,19 +72,13 @@ public class SearchAdminBeanImpl implements SearchAdminBean {
 
   private static final String REMOVELOCK = "removelock";
 
-  private static final String COMMAND_REMOVELOCK = "?" + COMMAND + "=" + REMOVELOCK;
-
   private static final String RELOADINDEX = "reloadindex";
 
   private static final String COMMAND_RELOADINDEX = "?" + COMMAND + "=" + RELOADINDEX;
 
   private static final String DISABLEDIAGNOSTICS = "disablediag";
 
-  private static final String COMMAND_DISABLEDIAGNOSTICS = "?" + COMMAND + "=" + DISABLEDIAGNOSTICS;
-
   private static final String ENABLEDIAGNOSTICS = "enablediag";
-
-  private static final String COMMAND_ENABLEDIAGNOSTICS = "?" + COMMAND + "=" + ENABLEDIAGNOSTICS;
 
   private ServerConfigurationService serverConfigurationService;
 
@@ -110,10 +104,7 @@ public class SearchAdminBeanImpl implements SearchAdminBean {
    * @param request
    * @param searchService
    * @param siteService
-   * @param toolManager
-   * @param sessionManager
-   * @param securityService
-   * @param serverConfigurationService
+   * @param portalService
    * @throws IdUnusedException
    * @throws PermissionException
    */
@@ -149,12 +140,11 @@ public class SearchAdminBeanImpl implements SearchAdminBean {
     if (command != null) {
       internCommand = command.intern();
     }
-    String indexBuilderName = request.getParameter(INDEX_BUILDER_NAME);
-    doCommand(indexBuilderName);
+    doCommand();
     internCommand = null;
   }
 
-  private void doCommand(String indexBuilderName) throws PermissionException {
+  private void doCommand() throws PermissionException {
     if (internCommand == null) return;
     if (internCommand == REBUILDSITE) {
       doRebuildSite();
@@ -163,19 +153,20 @@ public class SearchAdminBeanImpl implements SearchAdminBean {
       doRefreshSite();
       redirect = true;
     } else if (internCommand == REBUILDINSTANCE) {
-      doRebuildInstance(indexBuilderName);
+      doRebuildInstance();
       redirect = true;
-    } else if (internCommand == REFRESHINSTANCE) {
-      doRefreshInstance(indexBuilderName);
+    } else if (internCommand == REBUILDINSTANCEINCREMENTAL) {
+      doRebuildInstanceIncremental();
+      redirect = true;
+    } else if (internCommand == REFRESHINSTNACE) {
+      doRefreshInstance();
       redirect = true;
     } else if (internCommand == REFRESHSTATUS) {
       doRefreshStatus();
       redirect = true;
-
     } else if (internCommand == REMOVELOCK) {
       doRemoveLock();
       redirect = true;
-
     } else if (internCommand == RELOADINDEX) {
       doReloadIndex();
       redirect = true;
@@ -185,8 +176,10 @@ public class SearchAdminBeanImpl implements SearchAdminBean {
     } else if (internCommand == ENABLEDIAGNOSTICS) {
       searchService.enableDiagnostics();
       redirect = true;
+    } else if (internCommand == RECONNECT) {
+      searchService.reconnectClient();
+      redirect = true;
     }
-
     internCommand = null;
   }
 
@@ -212,11 +205,11 @@ public class SearchAdminBeanImpl implements SearchAdminBean {
    *
    * @throws PermissionException
    */
-  private void doRefreshInstance(String indexBuilderName) throws PermissionException {
+  private void doRefreshInstance() throws PermissionException {
     if (!superUser) {
       throw new PermissionException(userName, "site.update", siteCheck);
     }
-    searchService.refreshIndex(indexBuilderName);
+    searchService.refreshInstance();
     commandFeedback = Messages.getString("searchadmin_statok");
     ;
   }
@@ -227,11 +220,26 @@ public class SearchAdminBeanImpl implements SearchAdminBean {
    *
    * @throws PermissionException
    */
-  private void doRebuildInstance(String indexBuilderName) throws PermissionException {
+  private void doRebuildInstance() throws PermissionException {
     if (!superUser) {
       throw new PermissionException(userName, "site.update", siteCheck);
     }
-    searchService.rebuildIndex(indexBuilderName);
+    searchService.rebuildInstance();
+    commandFeedback = Messages.getString("searchadmin_statok");
+    ;
+  }
+
+  /**
+   * Rebuild the index incrementally; same as doRebuildInstance but skips over content that already
+   * exists in the index
+   *
+   * @throws PermissionException
+   */
+  private void doRebuildInstanceIncremental() throws PermissionException {
+    if (!superUser) {
+      throw new PermissionException(userName, "site.update", siteCheck);
+    }
+    searchService.rebuildInstanceIncremental();
     commandFeedback = Messages.getString("searchadmin_statok");
     ;
   }
@@ -261,19 +269,10 @@ public class SearchAdminBeanImpl implements SearchAdminBean {
    * @throws PermissionException
    */
   public String getIndexStatus(String statusFormat) throws PermissionException {
-    final List<SearchStatus> searchStatus = searchService.getSearchStatus();
+    SearchStatus ss = searchService.getSearchStatus();
 
-    final String allStatusMessages =
-        searchStatus
-            .stream()
-            .map(ss -> formatSearchStatus(ss, statusFormat))
-            .collect(Collectors.joining("<br>"));
-    return allStatusMessages;
-  }
-
-  private String formatSearchStatus(SearchStatus ss, String format) {
     return MessageFormat.format(
-        format,
+        statusFormat,
         new Object[] {
           ss.getLastLoad(),
           ss.getLoadTime(),
@@ -285,74 +284,20 @@ public class SearchAdminBeanImpl implements SearchAdminBean {
   }
 
   public String getWorkers(String rowFormat) {
-
-    final List<SearchStatus> searchStatus = searchService.getSearchStatus();
-
-    final String allWorkerMessages =
-        searchStatus
-            .stream()
-            .map(ss -> formatSearchStatusWorkerNodes(ss, rowFormat))
-            .collect(Collectors.joining("<br>"));
-    return allWorkerMessages;
-  }
-
-  private String formatSearchStatusWorkerNodes(SearchStatus searchStatus, String format) {
-    return (String)
-        searchStatus
-            .getWorkerNodes()
-            .stream()
-            .map(wn -> MessageFormat.format(format, wn))
-            .collect(Collectors.joining(""));
+    SearchStatus ss = searchService.getSearchStatus();
+    StringBuilder sb = new StringBuilder();
+    List<Object[]> l = ss.getWorkerNodes();
+    for (Iterator<Object[]> i = l.iterator(); i.hasNext(); ) {
+      Object[] worker = (Object[]) i.next();
+      sb.append(MessageFormat.format(rowFormat, worker));
+    }
+    return sb.toString();
   }
 
   public String getIndexDocuments(String rowFormat) {
     StringBuilder sb = new StringBuilder();
-    List l = searchService.getAllSearchItems();
-    for (Iterator i = l.iterator(); i.hasNext(); ) {
-      SearchBuilderItem sbi = (SearchBuilderItem) i.next();
-      sb.append(
-          MessageFormat.format(
-              rowFormat,
-              new Object[] {
-                sbi.getId(),
-                FormattedText.escapeHtml(sbi.getName(), false),
-                sbi.getContext(),
-                SearchBuilderItem.actions[sbi.getSearchaction().intValue()],
-                sbi.isLocked()
-                    ? "Locked to " + sbi.getLock()
-                    : SearchBuilderItem.states[sbi.getSearchstate().intValue()],
-                sbi.getVersion()
-              }));
-    }
-    return sb.toString();
-  }
-
-  public String getGlobalMasterDocuments(String rowFormat) {
-    StringBuilder sb = new StringBuilder();
-    List l = searchService.getGlobalMasterSearchItems();
-    for (Iterator i = l.iterator(); i.hasNext(); ) {
-      SearchBuilderItem sbi = (SearchBuilderItem) i.next();
-      sb.append(
-          MessageFormat.format(
-              rowFormat,
-              new Object[] {
-                sbi.getId(),
-                FormattedText.escapeHtml(sbi.getName(), false),
-                sbi.getContext(),
-                SearchBuilderItem.actions[sbi.getSearchaction().intValue()],
-                sbi.isLocked()
-                    ? "Locked to " + sbi.getLock()
-                    : SearchBuilderItem.states[sbi.getSearchstate().intValue()],
-                sbi.getVersion()
-              }));
-    }
-    return sb.toString();
-  }
-
-  public String getSiteMasterDocuments(String rowFormat) {
-    StringBuilder sb = new StringBuilder();
-    List l = searchService.getSiteMasterSearchItems();
-    for (Iterator i = l.iterator(); i.hasNext(); ) {
+    List<SearchBuilderItem> l = searchService.getAllSearchItems();
+    for (Iterator<SearchBuilderItem> i = l.iterator(); i.hasNext(); ) {
       SearchBuilderItem sbi = (SearchBuilderItem) i.next();
       sb.append(
           MessageFormat.format(
@@ -380,18 +325,6 @@ public class SearchAdminBeanImpl implements SearchAdminBean {
             new Object[] {
               COMMAND_REFRESHSTATUS, Messages.getString("searchadmin_cmd_refreshstat"), ""
             }));
-    sb.append(
-        MessageFormat.format(
-            adminOptionsFormat,
-            new Object[] {
-              COMMAND_REBUILDSITE, Messages.getString("searchadmin_cmd_rebuildsiteind"), ""
-            }));
-    sb.append(
-        MessageFormat.format(
-            adminOptionsFormat,
-            new Object[] {
-              COMMAND_REFRESHSITE, Messages.getString("searchadmin_cmd_refreshsiteind"), ""
-            }));
     if (superUser) {
       sb.append(
           MessageFormat.format(
@@ -409,37 +342,8 @@ public class SearchAdminBeanImpl implements SearchAdminBean {
           MessageFormat.format(
               adminOptionsFormat,
               new Object[] {
-                COMMAND_REMOVELOCK,
-                Messages.getString("searchadmin_cmd_removelock"),
-                "onclick=\"return confirm('"
-                    + Messages.getString("searchadmin_cmd_removelockconfirm")
-                    + "');\""
+                COMMAND_RECONNECT, Messages.getString("searchadmin_cmd_reconnect"), ""
               }));
-      sb.append(
-          MessageFormat.format(
-              adminOptionsFormat,
-              new Object[] {
-                COMMAND_RELOADINDEX, Messages.getString("searchadmin_cmd_reloadind"), ""
-              }));
-      if (searchService.hasDiagnostics()) {
-        sb.append(
-            MessageFormat.format(
-                adminOptionsFormat,
-                new Object[] {
-                  COMMAND_DISABLEDIAGNOSTICS,
-                  Messages.getString("searchadmin_cmd_disablediagnostics"),
-                  ""
-                }));
-      } else {
-        sb.append(
-            MessageFormat.format(
-                adminOptionsFormat,
-                new Object[] {
-                  COMMAND_ENABLEDIAGNOSTICS,
-                  Messages.getString("searchadmin_cmd_enablediagnostics"),
-                  ""
-                }));
-      }
     }
     return sb.toString();
   }
@@ -449,80 +353,120 @@ public class SearchAdminBeanImpl implements SearchAdminBean {
   }
 
   public String getSegmentInfo(String rowFormat) {
-    List segmentInfo = searchService.getSegmentInfo();
+    List<Object[]> segmentInfo = searchService.getSegmentInfo();
     StringBuilder sb = new StringBuilder();
-    for (Iterator i = segmentInfo.iterator(); i.hasNext(); ) {
+    for (Iterator<Object[]> i = segmentInfo.iterator(); i.hasNext(); ) {
       sb.append(MessageFormat.format(rowFormat, (Object[]) i.next()));
     }
     return sb.toString();
   }
 
-  /* (non-Javadoc)
-   * @see org.sakaiproject.search.tool.SearchAdminBean#getGlobalMasterRecords()
+  public List<String> getFailures() {
+    List<String> failures = new ArrayList<>();
+    failures.addAll(searchService.getSearchStatus().getFailures());
+    failures.addAll(searchService.getClusterStatus().getFailures());
+    return failures;
+  }
+
+  public String getIndexHealthStatus() {
+    return searchService.getClusterStatus().getIndexStatus();
+  }
+
+  public String getClusterHealthStatus() {
+    return searchService.getClusterStatus().getClusterStatus();
+  }
+
+  public String getIndexName() {
+    return searchService.getClusterStatus().getIndexName();
+  }
+
+  public String getIndexShards() {
+    return searchService.getClusterStatus().getIndexShards();
+  }
+
+  public String getIndexReplicas() {
+    return searchService.getClusterStatus().getIndexReplicas();
+  }
+
+  public String getClusterNodes() {
+    return searchService.getClusterStatus().getClusterNodes();
+  }
+
+  public String getClusterInitShards() {
+    return searchService.getClusterStatus().getClusterInitShards();
+  }
+
+  public String getClusterUnassignedShards() {
+    return searchService.getClusterStatus().getClusterUnassignedShards();
+  }
+
+  public String getClusterActiveShards() {
+    return searchService.getClusterStatus().getClusterActiveShards();
+  }
+
+  public String getClusterRelocatingShards() {
+    return searchService.getClusterStatus().getClusterRelocatingShards();
+  }
+
+  /*
+   * (non-Javadoc)
+   *
+   * @see org.sakaiproject.search.tool.SearchAdminBean#getIndexStatus()
    */
-  public List<MasterRecord> getGlobalMasterRecords() {
-    List<MasterRecord> masters = new ArrayList<MasterRecord>();
-    List l = searchService.getGlobalMasterSearchItems();
-    for (Iterator i = l.iterator(); i.hasNext(); ) {
-
-      final SearchBuilderItem sbi = (SearchBuilderItem) i.next();
-      masters.add(
-          new MasterRecord() {
-
-            public String getContext() {
-              return sbi.getContext();
-            }
-
-            public String getLastUpdate() {
-              return String.valueOf(sbi.getVersion());
-            }
-
-            public String getOperation() {
-              return SearchBuilderItem.actions[sbi.getSearchaction().intValue()];
-            }
-
-            public String getStatus() {
-              return sbi.isLocked()
-                  ? "Locked to " + sbi.getLock()
-                  : SearchBuilderItem.states[sbi.getSearchstate().intValue()];
-            }
-          });
-    }
-    return masters;
+  public Map<String, SearchNodeTasks> getClusterTasks() {
+    return searchService.getClusterStatus().getClusterTasks();
   }
 
-  @Override
-  public Set<String> getIndexBuilderNames() {
-    return searchService.getIndexBuilderNames();
+  /*
+   * (non-Javadoc)
+   *
+   * @see org.sakaiproject.search.tool.SearchAdminBean#getIndexStatus()
+   */
+  public IndexStatusRecord getIndexStatus() {
+    Map<String, String> l = searchService.getIndexStatus();
+    return new IndexStatusRecord() {
+      public String getTotal() {
+        return l.get("total");
+      }
+
+      public String getDigested() {
+        return l.get("digested");
+      }
+
+      public String getNotDigested() {
+        return l.get("notdigested");
+      }
+
+      public String getSitesPending() {
+        return l.get("pendingsites");
+      }
+    };
   }
 
-  @Override
-  public List<AdminOption> getDefaultOptions() {
-    List<AdminOption> o = new ArrayList<AdminOption>();
-    o.add(
-        new AdminOptionImpl(
-            COMMAND_REBUILDSITE, Messages.getString("searchadmin_cmd_rebuildsiteind"), ""));
-    o.add(
-        new AdminOptionImpl(
-            COMMAND_REFRESHSITE, Messages.getString("searchadmin_cmd_refreshsiteind"), ""));
-    return o;
-  }
-
-  @Override
-  public List<AdminOption> getIndexSpecificOptions() {
+  /*
+   * (non-Javadoc)
+   *
+   * @see org.sakaiproject.search.tool.SearchAdminBean#getOptons()
+   */
+  public List<AdminOption> getOptons() {
     List<AdminOption> o = new ArrayList<AdminOption>();
     if (superUser) {
       o.add(
           new AdminOptionImpl(
-              REBUILDINSTANCE, Messages.getString("searchadmin_cmd_rebuildind"), ""));
+              COMMAND_REBUILDINSTANCE, Messages.getString("searchadmin_cmd_rebuildind"), ""));
       o.add(
           new AdminOptionImpl(
-              REFRESHINSTANCE, Messages.getString("searchadmin_cmd_refreshind"), ""));
+              COMMAND_RELOADINDEX, Messages.getString("searchadmin_cmd_reloadind"), ""));
+      o.add(
+          new AdminOptionImpl(
+              COMMAND_RECONNECT, Messages.getString("searchadmin_cmd_reconnect"), ""));
     }
     return o;
   }
 
-  /* (non-Javadoc)
+  /*
+   * (non-Javadoc)
+   *
    * @see org.sakaiproject.search.tool.SearchAdminBean#getSegments()
    */
   public List<Segment> getSegments() {
@@ -551,41 +495,6 @@ public class SearchAdminBeanImpl implements SearchAdminBean {
     return segments;
   }
 
-  /* (non-Javadoc)
-   * @see org.sakaiproject.search.tool.SearchAdminBean#getSiteMasterRecords()
-   */
-  public List<MasterRecord> getSiteMasterRecords() {
-    List<MasterRecord> masters = new ArrayList<MasterRecord>();
-    List l = searchService.getSiteMasterSearchItems();
-    for (Iterator i = l.iterator(); i.hasNext(); ) {
-
-      final SearchBuilderItem sbi = (SearchBuilderItem) i.next();
-      masters.add(
-          new MasterRecord() {
-
-            public String getContext() {
-              return sbi.getContext();
-            }
-
-            public String getLastUpdate() {
-              return String.valueOf(sbi.getVersion());
-            }
-
-            public String getOperation() {
-
-              return SearchBuilderItem.actions[sbi.getSearchaction().intValue()];
-            }
-
-            public String getStatus() {
-              return sbi.isLocked()
-                  ? "Locked to " + sbi.getLock()
-                  : SearchBuilderItem.states[sbi.getSearchstate().intValue()];
-            }
-          });
-    }
-    return masters;
-  }
-
   public class AdminOptionImpl implements AdminOption {
 
     private String attributes;
@@ -598,21 +507,27 @@ public class SearchAdminBeanImpl implements SearchAdminBean {
       this.url = uri;
     }
 
-    /* (non-Javadoc)
+    /*
+     * (non-Javadoc)
+     *
      * @see org.sakaiproject.search.tool.AdminOption#getAttributes()
      */
     public String getAttributes() {
       return attributes;
     }
 
-    /* (non-Javadoc)
+    /*
+     * (non-Javadoc)
+     *
      * @see org.sakaiproject.search.tool.AdminOption#getName()
      */
     public String getName() {
       return name;
     }
 
-    /* (non-Javadoc)
+    /*
+     * (non-Javadoc)
+     *
      * @see org.sakaiproject.search.tool.AdminOption#getUrl()
      */
     public String getUrl() {
@@ -620,42 +535,43 @@ public class SearchAdminBeanImpl implements SearchAdminBean {
     }
   }
 
-  /* (non-Javadoc)
+  /*
+   * (non-Javadoc)
+   *
    * @see org.sakaiproject.search.tool.SearchAdminBean#getSearchStatus()
    */
-  public List<SearchStatus> getSearchStatus() {
+  public SearchStatus getSearchStatus() {
     return searchService.getSearchStatus();
   }
 
-  /* (non-Javadoc)
+  /*
+   * (non-Javadoc)
+   *
    * @see org.sakaiproject.search.tool.SearchAdminBean#getWorkerThreads()
    */
   public List<WorkerThread> getWorkerThreads() {
-    final List<WorkerThread> workerThreads =
-        (List<WorkerThread>)
-            searchService
-                .getSearchStatus()
-                .stream()
-                .flatMap(ss -> ss.getWorkerNodes().stream())
-                .map(
-                    w ->
-                        new WorkerThread() {
-                          Object[] wa = (Object[]) w;
+    List<WorkerThread> workers = new ArrayList<WorkerThread>();
+    SearchStatus ss = searchService.getSearchStatus();
+    List<Object[]> l = ss.getWorkerNodes();
+    for (Iterator<Object[]> i = l.iterator(); i.hasNext(); ) {
+      final Object[] w = (Object[]) i.next();
+      workers.add(
+          new WorkerThread() {
 
-                          public String getEta() {
-                            return FormattedText.escapeHtml(String.valueOf(wa[1]), false);
-                          }
+            public String getEta() {
+              return FormattedText.escapeHtml(String.valueOf(w[1]), false);
+            }
 
-                          public String getName() {
-                            return FormattedText.escapeHtml(String.valueOf(wa[0]), false);
-                          }
+            public String getName() {
+              return FormattedText.escapeHtml(String.valueOf(w[0]), false);
+            }
 
-                          public String getStatus() {
-                            return FormattedText.escapeHtml(String.valueOf(wa[2]), false);
-                          }
-                        })
-                .collect(Collectors.toList());
-    return workerThreads;
+            public String getStatus() {
+              return FormattedText.escapeHtml(String.valueOf(w[2]), false);
+            }
+          });
+    }
+    return workers;
   }
 
   /** @return the redirect */

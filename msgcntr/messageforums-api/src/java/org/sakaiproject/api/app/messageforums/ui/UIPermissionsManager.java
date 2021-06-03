@@ -123,6 +123,8 @@ public interface UIPermissionsManager {
       String userId,
       String siteContextId);
 
+  public boolean isRead(DiscussionForum forum);
+
   /**
    * @param topic
    * @return

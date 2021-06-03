@@ -647,6 +647,10 @@ public class SignupEvent implements Entity, MeetingTypes {
         + this.getId();
   }
 
+  public String getPath() {
+    return ServerConfigurationService.getAccessPath() + "/signupEvent/" + this.getId();
+  }
+
   public String getReference(String arg0) {
     return getReference();
   }

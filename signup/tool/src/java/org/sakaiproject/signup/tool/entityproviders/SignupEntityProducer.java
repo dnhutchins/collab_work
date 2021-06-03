@@ -521,6 +521,12 @@ public class SignupEntityProducer
   }
 
   @Override
+  public String getEntityPath(Reference ref) {
+    // TODO Auto-generated method stub
+    return null;
+  }
+
+  @Override
   public ResourceProperties getEntityResourceProperties(Reference ref) {
     // TODO Auto-generated method stub
     return null;

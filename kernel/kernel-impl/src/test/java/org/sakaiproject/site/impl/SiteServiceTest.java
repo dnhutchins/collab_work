@@ -27,6 +27,7 @@ import org.sakaiproject.authz.api.SecurityService;
 import org.sakaiproject.component.api.ServerConfigurationService;
 import org.sakaiproject.db.api.SqlService;
 import org.sakaiproject.entity.api.EntityManager;
+import org.sakaiproject.entity.api.Reference;
 import org.sakaiproject.event.api.EventTrackingService;
 import org.sakaiproject.event.api.NotificationService;
 import org.sakaiproject.id.api.IdManager;
@@ -111,6 +112,11 @@ public class SiteServiceTest extends DbSiteService {
   @Override
   protected IdManager idManager() {
     // TODO Auto-generated method stub
+    return null;
+  }
+
+  @Override
+  public String getEntityPath(Reference ref) {
     return null;
   }
 

@@ -100,8 +100,12 @@ public abstract class BaseAuthzGroupService implements AuthzGroupService {
    * @param relative if true, form within the access path only (i.e. starting with /content)
    * @return the partial URL that forms the root of resource URLs.
    */
-  protected String getAccessPoint(boolean relative) {
-    return (relative ? "" : serverConfigurationService().getAccessUrl()) + m_relativeAccessPoint;
+  protected String getAccessPoint(boolean relative, boolean withAccessPath) {
+    String access_string =
+        relative
+            ? withAccessPath ? serverConfigurationService().getAccessPath() : ""
+            : serverConfigurationService().getAccessUrl();
+    return access_string + m_relativeAccessPoint;
   }
 
   /**
@@ -111,7 +115,7 @@ public abstract class BaseAuthzGroupService implements AuthzGroupService {
    * @return The the azGroup id extracted from an AuthzGroup reference.
    */
   protected String authzGroupId(String ref) {
-    String start = getAccessPoint(true) + Entity.SEPARATOR;
+    String start = getAccessPoint(true, false) + Entity.SEPARATOR;
     int i = ref.indexOf(start);
     if (i == -1) return ref;
     String id = ref.substring(i + start.length());
@@ -880,7 +884,7 @@ public abstract class BaseAuthzGroupService implements AuthzGroupService {
 
   /** {@inheritDoc} */
   public String authzGroupReference(String id) {
-    return getAccessPoint(true) + Entity.SEPARATOR + id;
+    return getAccessPoint(true, false) + Entity.SEPARATOR + id;
   }
 
   /** {@inheritDoc} */
@@ -1146,6 +1150,11 @@ public abstract class BaseAuthzGroupService implements AuthzGroupService {
 
   /** {@inheritDoc} */
   public String getEntityUrl(Reference ref) {
+    return null;
+  }
+
+  /** {@inheritDoc} */
+  public String getEntityPath(Reference ref) {
     return null;
   }
 

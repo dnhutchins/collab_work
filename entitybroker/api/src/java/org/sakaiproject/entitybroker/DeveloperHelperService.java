@@ -386,6 +386,12 @@ public interface DeveloperHelperService {
       Map<String, String> parameters,
       String locationReference);
 
+  public String getToolViewPath(
+      String toolRegistrationId,
+      String localView,
+      Map<String, String> parameters,
+      String locationReference);
+
   // BEANS
 
   /**

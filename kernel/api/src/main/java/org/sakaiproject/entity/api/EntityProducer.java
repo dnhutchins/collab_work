@@ -123,6 +123,14 @@ public interface EntityProducer {
    */
   String getEntityUrl(Reference ref);
 
+  /**
+   * Access a URL for the referenced entity - the entity will belong to the service.
+   *
+   * @param ref The entity reference.
+   * @return The entity's URL, or null if it does not have one.
+   */
+  String getEntityPath(Reference ref);
+
   default Optional<String> getEntityUrl(Reference ref, Entity.UrlType urlType) {
     return Optional.of(getEntityUrl(ref));
   }

@@ -156,6 +156,10 @@ public class Poll implements Entity {
     return ServerConfigurationService.getAccessUrl() + "/poll/" + this.getId();
   }
 
+  public String getPath() {
+    return ServerConfigurationService.getAccessPath() + "/poll/" + this.getId();
+  }
+
   public String getReference() {
 
     return ServerConfigurationService.getAccessUrl() + "/poll/" + Entity.SEPARATOR + this.getId();

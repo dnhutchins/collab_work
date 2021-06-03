@@ -31,7 +31,9 @@ import org.sakaiproject.entity.api.EntityManager;
 import org.sakaiproject.entity.api.EntityProducer;
 import org.sakaiproject.entity.api.Reference;
 import org.sakaiproject.event.api.Event;
+import org.sakaiproject.exception.IdUnusedException;
 import org.sakaiproject.lessonbuildertool.LessonBuilderAccessAPI;
+import org.sakaiproject.lessonbuildertool.SimplePage;
 import org.sakaiproject.lessonbuildertool.SimplePageItem;
 import org.sakaiproject.lessonbuildertool.api.LessonBuilderEvents;
 import org.sakaiproject.lessonbuildertool.model.SimplePageToolDao;
@@ -44,7 +46,8 @@ import org.sakaiproject.search.util.HTMLParser;
 import org.sakaiproject.site.api.SiteService;
 import org.sakaiproject.tool.api.SessionManager;
 import org.sakaiproject.tool.api.ToolManager;
-import org.sakaiproject.user.cover.UserDirectoryService;
+import org.sakaiproject.user.api.User;
+import org.sakaiproject.user.api.UserDirectoryService;
 
 @Slf4j
 public class LessonsEntityContentProducer implements EntityContentProducer {
@@ -64,6 +67,7 @@ public class LessonsEntityContentProducer implements EntityContentProducer {
   private ToolManager toolManager;
   private SessionManager sessionManager;
   private SiteService siteService;
+  private UserDirectoryService userDirectoryService;
 
   private LessonsAccess lessonsAccess;
 
@@ -81,6 +85,10 @@ public class LessonsEntityContentProducer implements EntityContentProducer {
 
   public void setSiteService(SiteService siteService) {
     this.siteService = siteService;
+  }
+
+  public void setUserDirectoryService(UserDirectoryService userDirectoryService) {
+    this.userDirectoryService = userDirectoryService;
   }
 
   public void setLessonBuilderAccessAPI(LessonBuilderAccessAPI lessonBuilderAccessAPI) {
@@ -147,9 +155,8 @@ public class LessonsEntityContentProducer implements EntityContentProducer {
       return sb.toString();
     } else {
       log.info("Could not getContent for reference  " + id);
+      return "";
     }
-
-    return "";
   }
 
   public String getTitle(String reference) {
@@ -159,9 +166,29 @@ public class LessonsEntityContentProducer implements EntityContentProducer {
     SimplePageItem item = simplePageToolDao.findItem(id);
     String ret = "";
     if (item != null) {
-      ret = SearchUtils.appendCleanString(item.getName(), null).toString();
+      SimplePage page = simplePageToolDao.getPage(item.getPageId());
+      if (page != null) ret = SearchUtils.appendCleanString(page.getTitle(), null).toString();
     }
-    return ret;
+    return ret.trim();
+  }
+
+  public String getAuthor(String reference) {
+
+    long id = idFromRef(reference);
+
+    SimplePageItem item = simplePageToolDao.findItem(id);
+    if (item != null) {
+      SimplePage page = simplePageToolDao.getPage(item.getPageId());
+      if (page.getSiteId() != null) {
+        try {
+          User owner = siteService.getSite(page.getSiteId()).getCreatedBy();
+          return owner.getId();
+        } catch (IdUnusedException ex) {
+          return null;
+        }
+      }
+    }
+    return null;
   }
 
   public boolean matches(String reference) {
@@ -201,7 +228,7 @@ public class LessonsEntityContentProducer implements EntityContentProducer {
     // Need to implement public String getEntityUrl(Reference ref)
 
     if (ref != null && ref.getUrl() != null) {
-      return ref.getUrl();
+      return ref.getPath();
     }
     return "";
   }
@@ -221,17 +248,13 @@ public class LessonsEntityContentProducer implements EntityContentProducer {
     if (slash > 0) {
       context = context.substring(0, slash);
     }
-    if (log.isDebugEnabled()) {
-      log.debug("Lessons.getSiteId" + ref + ":" + context);
-    }
+    log.debug("Lessons.getSiteId" + ref + ":" + context);
     return context;
   }
 
   public String getSiteId(String resourceName) {
     String r = getSiteId(entityManager.newReference(resourceName));
-    if (log.isDebugEnabled()) {
-      log.debug("Lessons.getSiteId" + resourceName + ":" + r);
-    }
+    log.debug("Lessons.getSiteId" + resourceName + ":" + r);
     return r;
   }
 
@@ -240,16 +263,16 @@ public class LessonsEntityContentProducer implements EntityContentProducer {
     return ref;
   }
 
-  public Iterator getSiteContentIterator(String context) {
+  public Iterator<String> getSiteContentIterator(String context) {
     // Limit index to text items
     List<SimplePageItem> pages = simplePageToolDao.findTextItemsInSite(context);
     final Iterator<SimplePageItem> allPageItemsIterator = pages.iterator();
-    return new Iterator() {
+    return new Iterator<String>() {
       public boolean hasNext() {
         return allPageItemsIterator.hasNext();
       }
 
-      public Object next() {
+      public String next() {
         SimplePageItem pageItem = (SimplePageItem) allPageItemsIterator.next();
         return makeReference("item", pageItem.getId());
       }
@@ -291,12 +314,12 @@ public class LessonsEntityContentProducer implements EntityContentProducer {
       // change?
       isVisible =
           lessonsAccess.isItemAccessible(
-              itemId, null, UserDirectoryService.getCurrentUser().getId(), null);
+              itemId, null, this.userDirectoryService.getCurrentUser().getId(), null);
     }
     return isVisible;
   }
 
-  public Map getCustomProperties(String ref) {
+  public Map<String, String> getCustomProperties(String ref) {
     return null;
   }
 
@@ -309,14 +332,6 @@ public class LessonsEntityContentProducer implements EntityContentProducer {
       Reference r = entityManager.newReference(reference);
       log.debug("Lessons.getReference:{}:{}", reference, r);
       return r;
-    } catch (Exception ex) {
-    }
-    return null;
-  }
-
-  private EntityProducer getProducer(Reference ref) {
-    try {
-      return ref.getEntityProducer();
     } catch (Exception ex) {
     }
     return null;
@@ -375,9 +390,7 @@ public class LessonsEntityContentProducer implements EntityContentProducer {
   public String getContainer(String reference) {
     try {
       String r = getReference(reference).getContainer();
-      if (log.isDebugEnabled()) {
-        log.debug("Lessons.getContainer:" + reference + ":" + r);
-      }
+      log.debug("Lessons.getContainer:" + reference + ":" + r);
       return r;
     } catch (Exception ex) {
       return "";
@@ -397,5 +410,13 @@ public class LessonsEntityContentProducer implements EntityContentProducer {
   // is 4
   private long idFromRef(String reference) {
     return idFromRef(reference, 4);
+  }
+
+  public String getMimeType(String ref) {
+    return "text/plain";
+  }
+
+  public String getDigesterClass(String ref) {
+    return this.getClass().getSimpleName();
   }
 }

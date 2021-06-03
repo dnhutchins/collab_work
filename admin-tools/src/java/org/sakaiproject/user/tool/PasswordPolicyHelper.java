@@ -196,6 +196,11 @@ public class PasswordPolicyHelper {
     }
 
     @Override
+    public String getPath() {
+      return null;
+    }
+
+    @Override
     public String getUrl(String arg0) {
       return null;
     }

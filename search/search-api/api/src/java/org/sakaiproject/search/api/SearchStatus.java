@@ -26,6 +26,9 @@ import java.util.List;
  * @author ieb
  */
 public interface SearchStatus {
+
+  List<String> getFailures();
+
   /**
    * Last time the index was loaded
    *
@@ -59,7 +62,7 @@ public interface SearchStatus {
    *
    * @return
    */
-  List getWorkerNodes();
+  List<Object[]> getWorkerNodes();
 
   /**
    * the number of documents in the index, including those marked as deleted
@@ -74,4 +77,46 @@ public interface SearchStatus {
    * @return
    */
   String getPDocuments();
+
+  /**
+   * get the number of pending operations.
+   *
+   * @return
+   */
+  public int getPendingOps();
+
+  /**
+   * get the number of failed operations. (For retry)
+   *
+   * @return
+   */
+  public int getFailedOps();
+
+  /**
+   * get the number of current operations. (Pending or failed, but already added to the queue)
+   *
+   * @return
+   */
+  public int getCurrentOps();
+
+  /**
+   * get a list of current operations docuemnt IDs.
+   *
+   * @return
+   */
+  public List<String> getCurrentList();
+
+  /**
+   * get a list of pending operations.
+   *
+   * @return
+   */
+  public List<String> getPendingList();
+
+  /**
+   * get a list of failed operations.
+   *
+   * @return
+   */
+  public List<String> getFailedList();
 }

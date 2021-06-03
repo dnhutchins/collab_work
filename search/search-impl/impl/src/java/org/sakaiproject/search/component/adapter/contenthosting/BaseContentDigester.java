@@ -19,11 +19,13 @@
 package org.sakaiproject.search.component.adapter.contenthosting;
 
 import java.util.Map;
-import lombok.extern.slf4j.Slf4j;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /** @author ieb */
-@Slf4j
 public abstract class BaseContentDigester implements ContentDigester {
+
+  private static Logger log = LoggerFactory.getLogger(BaseContentDigester.class);
 
   private ContentHostingContentProducer contentProducer = null;
 
@@ -41,7 +43,7 @@ public abstract class BaseContentDigester implements ContentDigester {
     contentProducer.removeDigester(this);
   }
 
-  private Map mimeTypes = null;
+  private Map<String, String> mimeTypes = null;
 
   /*
    * (non-Javadoc)
@@ -53,12 +55,12 @@ public abstract class BaseContentDigester implements ContentDigester {
   }
 
   /** @return Returns the mimeTypes. */
-  public Map getMimeTypes() {
+  public Map<String, String> getMimeTypes() {
     return mimeTypes;
   }
 
   /** @param mimeTypes The mimeTypes to set. */
-  public void setMimeTypes(Map mimeTypes) {
+  public void setMimeTypes(Map<String, String> mimeTypes) {
     this.mimeTypes = mimeTypes;
   }
 

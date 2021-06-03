@@ -19,7 +19,9 @@
 package org.sakaiproject.search.api;
 
 import java.io.IOException;
+import java.util.List;
 import java.util.Map;
+import org.sakaiproject.user.api.User;
 
 /** @author ieb */
 public interface SearchResult {
@@ -37,6 +39,13 @@ public interface SearchResult {
    * @return
    */
   String getId();
+
+  /**
+   * The List of highlighted fields
+   *
+   * @return
+   */
+  Map<String, List<String>> getHighlights();
 
   /**
    * All field names in the search record
@@ -75,14 +84,18 @@ public interface SearchResult {
   String getTitle();
 
   /**
+   * The title of the site the resource is in
+   *
+   * @return
+   */
+  String getSiteTitle();
+
+  /**
    * get the index of the search entry over the whole change set
    *
    * @return
    */
   int getIndex();
-
-  /** get the search result content for display */
-  String getSearchResult();
 
   /**
    * get the Sakai Entity Reference String
@@ -113,7 +126,26 @@ public interface SearchResult {
    */
   boolean isCensored();
 
+  /**
+   * get the siteId for this document
+   *
+   * @return
+   */
   String getSiteId();
+
+  /**
+   * get the mime type for this document
+   *
+   * @return
+   */
+  String getMime();
+
+  /**
+   * get the User of the ducument's Author
+   *
+   * @return
+   */
+  User getAuthor();
 
   void toXMLString(StringBuilder sb);
 

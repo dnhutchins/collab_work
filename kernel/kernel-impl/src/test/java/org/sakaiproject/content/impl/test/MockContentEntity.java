@@ -113,6 +113,14 @@ public class MockContentEntity implements ContentEntity, GroupAwareEdit {
   }
 
   /* (non-Javadoc)
+   * @see org.sakaiproject.content.api.ContentEntity#getPath()
+   */
+  public String getPath() {
+    // TODO Auto-generated method stub
+    return null;
+  }
+
+  /* (non-Javadoc)
    * @see org.sakaiproject.content.api.ContentEntity#getVirtualContentEntity()
    */
   public ContentEntity getVirtualContentEntity() {

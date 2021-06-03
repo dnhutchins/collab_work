@@ -22,7 +22,6 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.Reader;
 import java.io.StringReader;
-import lombok.extern.slf4j.Slf4j;
 import org.apache.sanselan.ImageReadException;
 import org.apache.sanselan.Sanselan;
 import org.apache.sanselan.common.IImageMetadata;
@@ -34,9 +33,11 @@ import org.apache.sanselan.formats.tiff.constants.TiffConstants;
 import org.sakaiproject.content.api.ContentResource;
 import org.sakaiproject.entity.api.ResourceProperties;
 import org.sakaiproject.exception.ServerOverloadException;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
-@Slf4j
 public class SanslanContentDigester extends BaseContentDigester {
+  private static Logger log = LoggerFactory.getLogger(TikaContentDigester.class);
 
   public String getContent(ContentResource contentResource) {
     log.debug("digesting: " + contentResource.getId());
@@ -71,19 +72,22 @@ public class SanslanContentDigester extends BaseContentDigester {
                 sb.append("GPS Latitude: " + latitude + "\n");
               }
             } catch (ImageReadException e) {
-              log.error(e.getMessage(), e);
+              e.printStackTrace();
             }
           }
         }
         log.debug("got metadata: " + sb.toString());
         return sb.toString();
       } catch (ImageReadException e) {
-        log.error(e.getMessage(), e);
+        // TODO Auto-generated catch block
+        e.printStackTrace();
       } catch (IOException e) {
-        log.error(e.getMessage(), e);
+        // TODO Auto-generated catch block
+        e.printStackTrace();
       }
     } catch (ServerOverloadException e) {
-      log.error(e.getMessage(), e);
+      // TODO Auto-generated catch block
+      e.printStackTrace();
     }
 
     return null;

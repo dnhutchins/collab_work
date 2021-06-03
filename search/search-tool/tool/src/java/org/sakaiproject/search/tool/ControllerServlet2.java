@@ -29,7 +29,6 @@ import javax.servlet.ServletException;
 import javax.servlet.http.HttpServlet;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
-import lombok.extern.slf4j.Slf4j;
 import org.apache.velocity.VelocityContext;
 import org.apache.velocity.app.VelocityEngine;
 import org.sakaiproject.component.api.ServerConfigurationService;
@@ -39,16 +38,16 @@ import org.sakaiproject.search.tool.api.SearchAdminBean;
 import org.sakaiproject.search.tool.api.SearchBeanFactory;
 import org.sakaiproject.tool.api.SessionManager;
 import org.sakaiproject.tool.api.Tool;
-import org.sakaiproject.tool.api.ToolSession;
 import org.sakaiproject.tool.cover.ToolManager;
 import org.sakaiproject.util.ResourceLoader;
-import org.sakaiproject.velocity.util.SLF4JLogChute;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.web.context.WebApplicationContext;
 import org.springframework.web.context.support.WebApplicationContextUtils;
 
 /** @author ieb */
-@Slf4j
 public class ControllerServlet2 extends HttpServlet {
+  private static final Logger log = LoggerFactory.getLogger(ControllerServlet2.class);
 
   private static final String MACROS = "/WEB-INF/vm/macros.vm";
 
@@ -79,8 +78,6 @@ public class ControllerServlet2 extends HttpServlet {
   private VelocityEngine vengine;
 
   private String inlineMacros;
-
-  private String basePath;
 
   private String serverUrl;
 
@@ -118,7 +115,6 @@ public class ControllerServlet2 extends HttpServlet {
       vengine = new VelocityEngine();
 
       vengine.setApplicationAttribute(ServletContext.class.getName(), sc);
-      vengine.setProperty(VelocityEngine.RUNTIME_LOG_LOGSYSTEM, new SLF4JLogChute());
 
       Properties p = new Properties();
       is = this.getClass().getResourceAsStream("searchvelocity.config");
@@ -137,9 +133,6 @@ public class ControllerServlet2 extends HttpServlet {
         }
       }
     }
-    contentTypes.put("opensearch", "application/opensearchdescription+xml");
-    contentTypes.put("sakai.src", "application/opensearchdescription+xml");
-    contentTypes.put("rss20", "text/xml");
   }
 
   protected void doGet(final HttpServletRequest request, HttpServletResponse response)
@@ -175,38 +168,8 @@ public class ControllerServlet2 extends HttpServlet {
     vc.put("sakai_tool_placement_id_js", toolPlacementJs);
     vc.put("serverurl", serverUrl);
 
-    String targetURL = persistState(request);
-    if (targetURL != null && targetURL.trim().length() > 0) {
-      response.sendRedirect(targetURL);
-      return;
-    }
-    String template = null;
-    if (TITLE_PANEL.equals(request.getParameter(PANEL))) {
-      template = "title";
-    } else {
-      String path = request.getPathInfo();
-      if (path == null || path.length() == 0) {
-        path = "index";
-      }
-      if (path.startsWith("/")) {
-        path = path.substring(1);
-      }
-      template = path;
-    }
-    log.debug("Path is " + template + " for " + request.getPathInfo());
-    if ("sakai.gif".equals(template)) {
-      try {
-        searchBeanFactory.newSherlockSearchBean(request).sendIcon(response);
-      } catch (PermissionException e) {
-        log.warn("Failed to send gif ", e);
-      }
-      return;
-    }
-    try {
-      vc.put("searchModel", searchBeanFactory.newSearchBean(request));
-    } catch (PermissionException e1) {
-      log.debug(e1.getMessage());
-    }
+    String template = "index";
+
     try {
       SearchAdminBean searchAdminBean = searchBeanFactory.newSearchAdminBean(request);
       if (searchAdminBean.isRedirectRequired()) {
@@ -217,16 +180,7 @@ public class ControllerServlet2 extends HttpServlet {
     } catch (PermissionException e1) {
       log.debug(e1.getMessage());
     }
-    try {
-      vc.put("sherlockModel", searchBeanFactory.newSherlockSearchBean(request));
-    } catch (PermissionException e1) {
-      log.debug(e1.getMessage());
-    }
-    try {
-      vc.put("openSearchModel", searchBeanFactory.newOpenSearchBean(request));
-    } catch (PermissionException e1) {
-      log.debug(e1.getMessage());
-    }
+
     try {
 
       String filePath = "/WEB-INF/vm/" + template + ".vm";
@@ -241,7 +195,7 @@ public class ControllerServlet2 extends HttpServlet {
 
       response.setContentType(contentType);
       response.setCharacterEncoding(characterEncoding);
-      vengine.mergeTemplate(filePath, vc, response.getWriter());
+      vengine.mergeTemplate(filePath, characterEncoding, vc, response.getWriter());
 
       request.removeAttribute(Tool.NATIVE_URL);
     } catch (Exception e) {
@@ -250,74 +204,4 @@ public class ControllerServlet2 extends HttpServlet {
   }
 
   public void addLocalHeaders(HttpServletRequest request) {}
-
-  /**
-   * returns the request state for the tool. If the state is restored, we set the request attribute
-   * RWikiServlet.REQUEST_STATE_RESTORED to Boolean.TRUE and a Thread local named
-   * RWikiServlet.REQUEST_STATE_RESTORED to Boolean.TRUE. These MUST be checked by anything that
-   * modifies state, to ensure that a reinitialisation of Tool state does not result in a repost of
-   * data.
-   *
-   * @param request
-   * @return
-   */
-  private String persistState(HttpServletRequest request) {
-    ToolSession ts = sessionManager.getCurrentToolSession();
-    if (isPageToolDefault(request)) {
-      log.debug(
-          "Incomming URL is "
-              + request.getRequestURL().toString()
-              + "?"
-              + request.getQueryString());
-      log.debug("Restore " + ts.getAttribute(SAVED_REQUEST_URL));
-      return (String) ts.getAttribute(SAVED_REQUEST_URL);
-    }
-    if (isPageRestorable(request)) {
-      ts.setAttribute(
-          SAVED_REQUEST_URL, request.getRequestURL().toString() + "?" + request.getQueryString());
-      log.debug("Saved " + ts.getAttribute(SAVED_REQUEST_URL));
-    }
-    return null;
-  }
-
-  /**
-   * Check to see if the reques represents the Tool default page. This is not the same as the view
-   * Home. It is the same as first entry into a Tool or when the page is refreshed
-   *
-   * @param request
-   * @return true if the page is the Tool default page
-   */
-  private boolean isPageToolDefault(HttpServletRequest request) {
-    if (TITLE_PANEL.equals(request.getParameter(PANEL))) return false;
-    String pathInfo = request.getPathInfo();
-    String queryString = request.getQueryString();
-    String method = request.getMethod();
-    return ("GET".equalsIgnoreCase(method)
-        && (pathInfo == null || request.getPathInfo().length() == 0)
-        && (queryString == null || queryString.length() == 0));
-  }
-
-  /**
-   * Check to see if the request represents a page that can act as a restor point.
-   *
-   * @param request
-   * @return true if it is possible to restore to this point.
-   */
-  private boolean isPageRestorable(HttpServletRequest request) {
-
-    if (TITLE_PANEL.equals(request.getParameter(PANEL))) return false;
-    String pathInfo = request.getPathInfo();
-    if (pathInfo != null) {
-      if (request.getPathInfo().endsWith(".gif")) {
-        return false;
-      }
-      if (request.getPathInfo().endsWith(".src")) {
-        return false;
-      }
-    }
-
-    if ("GET".equalsIgnoreCase(request.getMethod())) return true;
-
-    return false;
-  }
 }

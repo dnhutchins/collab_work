@@ -379,6 +379,11 @@ public class CommonsManagerImpl implements CommonsManager, Observer {
   }
 
   /** From EntityProducer */
+  public String getEntityPath(Reference ref) {
+    return getEntity(ref).getPath();
+  }
+
+  /** From EntityProducer */
   public HttpAccess getHttpAccess() {
     return null;
   }

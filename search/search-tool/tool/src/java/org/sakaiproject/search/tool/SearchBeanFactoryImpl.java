@@ -20,26 +20,24 @@ package org.sakaiproject.search.tool;
 
 import javax.servlet.ServletContext;
 import javax.servlet.http.HttpServletRequest;
-import lombok.extern.slf4j.Slf4j;
 import org.sakaiproject.authz.api.SecurityService;
 import org.sakaiproject.component.api.ComponentManager;
 import org.sakaiproject.component.api.ServerConfigurationService;
 import org.sakaiproject.exception.IdUnusedException;
 import org.sakaiproject.exception.PermissionException;
 import org.sakaiproject.search.api.SearchService;
-import org.sakaiproject.search.tool.api.OpenSearchBean;
 import org.sakaiproject.search.tool.api.SearchAdminBean;
-import org.sakaiproject.search.tool.api.SearchBean;
 import org.sakaiproject.search.tool.api.SearchBeanFactory;
-import org.sakaiproject.search.tool.api.SherlockSearchBean;
 import org.sakaiproject.site.api.SiteService;
 import org.sakaiproject.tool.api.SessionManager;
 import org.sakaiproject.tool.api.ToolManager;
-import org.sakaiproject.user.api.UserDirectoryService;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /** @author ieb */
-@Slf4j
 public class SearchBeanFactoryImpl implements SearchBeanFactory {
+
+  private static Logger log = LoggerFactory.getLogger(SearchBeanFactoryImpl.class);
 
   private SearchService searchService;
 
@@ -48,8 +46,6 @@ public class SearchBeanFactoryImpl implements SearchBeanFactory {
   private ToolManager toolManager;
 
   private SessionManager sessionManager;
-
-  private UserDirectoryService userDirectoryService;
 
   private ServletContext context;
 
@@ -62,7 +58,6 @@ public class SearchBeanFactoryImpl implements SearchBeanFactory {
     searchService = (SearchService) load(cm, SearchService.class.getName());
     siteService = (SiteService) load(cm, SiteService.class.getName());
     toolManager = (ToolManager) load(cm, ToolManager.class.getName());
-    userDirectoryService = (UserDirectoryService) load(cm, UserDirectoryService.class.getName());
     securityService = (SecurityService) load(cm, SecurityService.class.getName());
     serverConfigurationService =
         (ServerConfigurationService) load(cm, ServerConfigurationService.class.getName());
@@ -74,29 +69,6 @@ public class SearchBeanFactoryImpl implements SearchBeanFactory {
       log.error("Cant find Spring component named " + name);
     }
     return o;
-  }
-
-  /**
-   * {@inheritDoc}
-   *
-   * @throws PermissionException
-   */
-  public SearchBean newSearchBean(HttpServletRequest request) {
-    try {
-      SearchBean searchBean =
-          new SearchBeanImpl(
-              request,
-              searchService,
-              siteService,
-              toolManager,
-              userDirectoryService,
-              securityService,
-              serverConfigurationService);
-
-      return searchBean;
-    } catch (IdUnusedException e) {
-      throw new RuntimeException(Messages.getString("searchbeanfact_siteerror"));
-    }
   }
 
   /**
@@ -116,50 +88,6 @@ public class SearchBeanFactoryImpl implements SearchBeanFactory {
               securityService,
               serverConfigurationService);
       return searchAdminBean;
-    } catch (IdUnusedException e) {
-      throw new RuntimeException(Messages.getString("searchbeanfact_siteerror"));
-    }
-  }
-
-  public SearchBean newSearchBean(HttpServletRequest request, String sortName, String filterName)
-      throws PermissionException {
-    try {
-      SearchBean searchBean =
-          new SearchBeanImpl(
-              request,
-              sortName,
-              filterName,
-              searchService,
-              siteService,
-              toolManager,
-              userDirectoryService,
-              securityService,
-              serverConfigurationService);
-
-      return searchBean;
-    } catch (IdUnusedException e) {
-      throw new RuntimeException(Messages.getString("searchbeanfact_siteerror"));
-    }
-  }
-
-  public OpenSearchBean newOpenSearchBean(HttpServletRequest request) throws PermissionException {
-    try {
-      OpenSearchBean openSearchBean =
-          new OpenSearchBeanImpl(request, searchService, siteService, toolManager);
-
-      return openSearchBean;
-    } catch (IdUnusedException e) {
-      throw new RuntimeException(Messages.getString("searchbeanfact_siteerror"));
-    }
-  }
-
-  public SherlockSearchBean newSherlockSearchBean(HttpServletRequest request)
-      throws PermissionException {
-    try {
-      SherlockSearchBean sherlockSearchBean =
-          new SherlockSearchBeanImpl(request, context, searchService, siteService, toolManager);
-
-      return sherlockSearchBean;
     } catch (IdUnusedException e) {
       throw new RuntimeException(Messages.getString("searchbeanfact_siteerror"));
     }

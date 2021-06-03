@@ -11,17 +11,24 @@
     <artifactId>elasticsearch-impl</artifactId>
     <groupId>org.sakaiproject.search.elasticsearch</groupId>
     <name>Sakai search - ElasticSearch impl</name>
-    <packaging>sakai-component</packaging>
-
-    <properties>
-        <deploy.target>components</deploy.target>
-    </properties>
+    <packaging>jar</packaging>
 
     <dependencies>
         <!-- Dependencies -->
         <dependency>
-            <groupId>org.elasticsearch</groupId>
-            <artifactId>elasticsearch</artifactId>
+    <groupId>commons-logging</groupId>
+    <artifactId>commons-logging</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>org.sakaiproject.portal</groupId>
+            <artifactId>sakai-portal-impl</artifactId>
+            <version>20.2</version>
+        </dependency>
+
+        <dependency>
+            <groupId>org.elasticsearch.client</groupId>
+            <artifactId>transport</artifactId>
         </dependency>
         <dependency>
             <groupId>com.google.guava</groupId>
@@ -36,16 +43,6 @@
           <groupId>org.sakaiproject.search</groupId>
           <artifactId>search-util</artifactId>
           <type>jar</type>
-        </dependency>
-        <dependency>
-            <groupId>org.sakaiproject.search.elasticsearch</groupId>
-            <artifactId>elasticsearch-util</artifactId>
-            <version>${project.version}</version>
-            <scope>compile</scope>
-        </dependency>
-        <dependency>
-            <groupId>org.sakaiproject.search.elasticsearch</groupId>
-            <artifactId>elasticsearch-api</artifactId>
         </dependency>
         <dependency>
             <groupId>org.sakaiproject.kernel</groupId>
@@ -70,29 +67,26 @@
             <scope>provided</scope>
         </dependency>
         <dependency>
-            <groupId>org.apache.commons</groupId>
-            <artifactId>commons-lang3</artifactId>
+            <groupId>commons-lang</groupId>
+            <artifactId>commons-lang</artifactId>
             <scope>provided</scope>
-        </dependency>
-        <dependency>
-            <groupId>org.apache.commons</groupId>
-            <artifactId>commons-text</artifactId>
         </dependency>
         <dependency>
             <groupId>org.springframework</groupId>
             <artifactId>spring-core</artifactId>
         </dependency>
         <dependency>
-            <groupId>org.springframework</groupId>
-            <artifactId>spring-context</artifactId>
-        </dependency>
-        <dependency>
             <groupId>org.mockito</groupId>
             <artifactId>mockito-core</artifactId>
         </dependency>
         <dependency>
+            <groupId>junit</groupId>
+            <artifactId>junit</artifactId>
+        </dependency>
+        <dependency>
             <groupId>javax.servlet</groupId>
-            <artifactId>javax.servlet-api</artifactId>
+	    <artifactId>servlet-api</artifactId>
+	    <version>2.4</version>
             <scope>test</scope>
         </dependency>
         <dependency>

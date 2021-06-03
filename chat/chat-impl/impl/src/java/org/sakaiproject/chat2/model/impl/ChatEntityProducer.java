@@ -311,6 +311,41 @@ public class ChatEntityProducer implements EntityProducer, EntityTransferrer {
   }
 
   /** {@inheritDoc} */
+  public String getEntityPath(Reference ref) {
+    // we could check that the type is one of the message services, but lets just assume it is so we
+    // don't need to know them here -ggolden
+
+    String path = null;
+
+    try {
+      // if this is a channel
+      if (ChatManager.REF_TYPE_CHANNEL.equals(ref.getSubType())) {
+        ChatChannel channel = getChannel(ref);
+        path = channel.getPath();
+      }
+
+      // otherwise a message
+      else if (ChatManager.REF_TYPE_MESSAGE.equals(ref.getSubType())) {
+        ChatMessage message = getMessage(ref);
+        path = message.getPath();
+      } else
+        log.warn(
+            "getEntityPath(): unknown message ref subtype: "
+                + ref.getSubType()
+                + " in ref: "
+                + ref.getReference());
+    } catch (PermissionException e) {
+      log.warn("getEntityPath(): " + e);
+    } catch (IdUnusedException e) {
+      log.warn("getEntityPath(): " + e);
+    } catch (NullPointerException e) {
+      log.warn("getEntityPath(): " + e);
+    }
+
+    return path;
+  }
+
+  /** {@inheritDoc} */
   public HttpAccess getHttpAccess() {
     return new HttpAccess() {
 

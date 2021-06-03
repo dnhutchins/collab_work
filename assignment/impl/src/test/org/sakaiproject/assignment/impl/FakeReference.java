@@ -143,6 +143,10 @@ public class FakeReference implements Reference {
     return null;
   }
 
+  public String getPath() {
+    return "/";
+  }
+
   @Override
   public boolean isKnownType() {
     return StringUtils.isNotBlank(type);

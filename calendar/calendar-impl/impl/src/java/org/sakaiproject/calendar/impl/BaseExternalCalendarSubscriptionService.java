@@ -1030,6 +1030,11 @@ public class BaseExternalCalendarSubscriptionService
       return null;
     }
 
+    public String getPath() {
+      // TODO Auto-generated method stub
+      return null;
+    }
+
     public String getUrl(String rootProperty) {
       // TODO Auto-generated method stub
       return null;
@@ -1363,6 +1368,10 @@ public class BaseExternalCalendarSubscriptionService
     }
 
     public String getUrl() {
+      return null; // m_calendar.getUrl() + getId();
+    }
+
+    public String getPath() {
       return null; // m_calendar.getUrl() + getId();
     }
 
