@@ -103,6 +103,22 @@ public class ExtendedTimeValidator {
       valid = false;
     }
 
+    // If we aren't accepting late entries and there is no retract date, set it to the due date
+    if (StringUtils.equals(
+        lateHandling, AssessmentAccessControlIfc.NOT_ACCEPT_LATE_SUBMISSION.toString())) {
+      entry.setRetractDate(dueDate);
+    }
+
+    // if auto-submit is enabled, make sure late submission date is set
+    final boolean autoSubmitEnabled =
+        ServerConfigurationService.getBoolean("samigo.autoSubmit.enabled", true);
+    if (autoSubmitEnabled && settings.isAutoSubmit()) {
+      if (retractDate == null) {
+        addError(ERROR_KEY_RETRACT_AUTO_SUBMIT, entry, context, settings);
+        valid = false;
+      }
+    }
+
     boolean isEntryRetractEarlierThanAvailable = false;
     if (StringUtils.equals(
         lateHandling, AssessmentAccessControlIfc.ACCEPT_LATE_SUBMISSION.toString())) {
@@ -125,12 +141,6 @@ public class ExtendedTimeValidator {
           && (retractDate != null && dueDate != null && retractDate.before(dueDate))) {
         entry.setRetractDate(dueDate);
       }
-    }
-
-    // If we aren't accepting late entries and there is no retract date, set it to the due date
-    if (StringUtils.equals(
-        lateHandling, AssessmentAccessControlIfc.NOT_ACCEPT_LATE_SUBMISSION.toString())) {
-      entry.setRetractDate(dueDate);
     }
 
     // Due date can't be the same as start date
@@ -158,16 +168,6 @@ public class ExtendedTimeValidator {
               startDate, due, entry.getTimeHours(), entry.getTimeMinutes(), null, null, null);
       if (!availableLongerThanTimer) {
         addError(ERROR_KEY_OPEN_WINDOW_LESS_THAN_LIMIT, entry, context, settings);
-        valid = false;
-      }
-    }
-
-    final boolean autoSubmitEnabled =
-        ServerConfigurationService.getBoolean("samigo.autoSubmit.enabled", true);
-
-    if (autoSubmitEnabled && settings.isAutoSubmit()) {
-      if (dueDate == null && retractDate == null) {
-        addError(ERROR_KEY_RETRACT_AUTO_SUBMIT, entry, context, settings);
         valid = false;
       }
     }
