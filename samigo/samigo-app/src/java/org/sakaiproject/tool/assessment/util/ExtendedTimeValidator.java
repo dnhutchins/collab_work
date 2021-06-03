@@ -182,7 +182,7 @@ public class ExtendedTimeValidator {
    * @param entry the {@link ExtendedTime} entry
    * @param context the {@link FacesContext}
    */
-  private static void addError(
+  public static void addError(
       String errorKey,
       ExtendedTime entry,
       FacesContext context,

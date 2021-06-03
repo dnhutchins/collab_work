@@ -30,6 +30,7 @@ import javax.faces.event.ActionListener;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.sakaiproject.component.cover.ComponentManager;
+import org.sakaiproject.component.cover.ServerConfigurationService;
 import org.sakaiproject.tool.assessment.api.SamigoApiFactory;
 import org.sakaiproject.tool.assessment.data.dao.assessment.AssessmentAccessControl;
 import org.sakaiproject.tool.assessment.data.dao.assessment.ExtendedTime;
@@ -42,6 +43,7 @@ import org.sakaiproject.tool.assessment.ui.bean.author.AssessmentSettingsBean;
 import org.sakaiproject.tool.assessment.ui.bean.author.AuthorBean;
 import org.sakaiproject.tool.assessment.ui.bean.authz.AuthorizationBean;
 import org.sakaiproject.tool.assessment.ui.listener.util.ContextUtil;
+import org.sakaiproject.tool.assessment.util.ExtendedTimeValidator;
 import org.sakaiproject.tool.assessment.util.TextFormat;
 import org.sakaiproject.tool.assessment.util.TimeLimitValidator;
 import org.sakaiproject.util.api.FormattedText;
@@ -152,6 +154,20 @@ public class SaveAssessmentSettingsListener extends AbstractSaveAssessmentSettin
       error = true;
     }
 
+    // SAM-1088
+    // if late submissions not allowed and late submission date is null, set late submission date to
+    // due date
+    if (assessmentSettings.getLateHandling() != null
+        && AssessmentAccessControlIfc.NOT_ACCEPT_LATE_SUBMISSION
+            .toString()
+            .equals(assessmentSettings.getLateHandling())) {
+      boolean autoSubmitEnabled =
+          ServerConfigurationService.getBoolean("samigo.autoSubmit.enabled", false);
+      if (autoSubmitEnabled) {
+        assessmentSettings.setRetractDate(assessmentSettings.getDueDate());
+      }
+    }
+
     // if using a time limit, ensure open window is greater than or equal to time limit
     boolean hasTimer =
         TimeLimitValidator.hasTimer(
@@ -175,6 +191,32 @@ public class SaveAssessmentSettingsListener extends AbstractSaveAssessmentSettin
               context);
       if (!availableLongerThanTimer) {
         error = true;
+      }
+    }
+
+    final boolean autoSubmitEnabled =
+        ServerConfigurationService.getBoolean("samigo.autoSubmit.enabled", true);
+
+    // if auto-submit is enabled, make sure late submission date is set
+    if (assessmentSettings.isAutoSubmit() && autoSubmitEnabled) {
+      if (assessmentSettings.getRetractDate() == null) {
+        String dateError4 =
+            ContextUtil.getLocalizedString(
+                "org.sakaiproject.tool.assessment.bundle.AssessmentSettingsMessages",
+                "retract_required_with_auto_submit");
+        context.addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, dateError4, null));
+        error = true;
+      }
+      List<ExtendedTime> exceptions = assessmentSettings.getExtendedTimes();
+      for (ExtendedTime exception : exceptions) {
+        if (exception.getDueDate() == null && exception.getRetractDate() == null) {
+          ExtendedTimeValidator.addError(
+              ExtendedTimeValidator.ERROR_KEY_RETRACT_AUTO_SUBMIT,
+              exception,
+              context,
+              assessmentSettings);
+          error = true;
+        }
       }
     }
 

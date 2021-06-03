@@ -51,6 +51,7 @@ import org.sakaiproject.tool.assessment.ui.bean.author.AuthorBean;
 import org.sakaiproject.tool.assessment.ui.bean.author.PublishRepublishNotificationBean;
 import org.sakaiproject.tool.assessment.ui.bean.authz.AuthorizationBean;
 import org.sakaiproject.tool.assessment.ui.listener.util.ContextUtil;
+import org.sakaiproject.tool.assessment.util.ExtendedTimeValidator;
 import org.sakaiproject.tool.assessment.util.TextFormat;
 import org.sakaiproject.tool.assessment.util.TimeLimitValidator;
 import org.sakaiproject.util.api.FormattedText;
@@ -261,14 +262,25 @@ public class ConfirmPublishAssessmentListener extends AbstractSaveAssessmentSett
         ServerConfigurationService.getBoolean("samigo.autoSubmit.enabled", true);
 
     // if auto-submit is enabled, make sure late submission date is set
-    if (assessmentSettings.isAutoSubmit() && retractDate == null) {
-      if (autoSubmitEnabled) {
+    if (assessmentSettings.isAutoSubmit() && autoSubmitEnabled) {
+      if (retractDate == null) {
         String dateError4 =
             ContextUtil.getLocalizedString(
                 "org.sakaiproject.tool.assessment.bundle.AssessmentSettingsMessages",
                 "retract_required_with_auto_submit");
         context.addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, dateError4, null));
         error = true;
+      }
+      List<ExtendedTime> exceptions = assessmentSettings.getExtendedTimes();
+      for (ExtendedTime exception : exceptions) {
+        if (exception.getDueDate() == null && exception.getRetractDate() == null) {
+          ExtendedTimeValidator.addError(
+              ExtendedTimeValidator.ERROR_KEY_RETRACT_AUTO_SUBMIT,
+              exception,
+              context,
+              assessmentSettings);
+          error = true;
+        }
       }
     }
 
