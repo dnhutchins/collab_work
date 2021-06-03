@@ -273,7 +273,11 @@ public class ConfirmPublishAssessmentListener extends AbstractSaveAssessmentSett
       }
       List<ExtendedTime> exceptions = assessmentSettings.getExtendedTimes();
       for (ExtendedTime exception : exceptions) {
-        if (exception.getDueDate() == null && exception.getRetractDate() == null) {
+        if (exception.getDueDate() == null
+            || (AssessmentAccessControlIfc.ACCEPT_LATE_SUBMISSION
+                    .toString()
+                    .equals(exception.getLateHandling())
+                && exception.getRetractDate() == null)) {
           ExtendedTimeValidator.addError(
               ExtendedTimeValidator.ERROR_KEY_RETRACT_AUTO_SUBMIT,
               exception,
