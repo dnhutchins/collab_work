@@ -117,18 +117,21 @@ class SakaiSearch extends SakaiElement {
 
     var keycode = e.keyCode ? e.keyCode : e.which;
     if (keycode == "13" && e.target.value.length > 3) {
-      sessionStorage.setItem("searchterms", e.target.value);
-      fetch(`/direct/search/search.json?searchTerms=${e.target.value}`, {cache: "no-cache", credentials: "same-origin"})
-        .then(res => res.json() )
-        .then(data => {
-
-          this.results = data;
-          this.results.forEach(r => { if (r.title.length === 0) r.title = r.tool; });
-          this.initSetsOfResults(this.results);
-          sessionStorage.setItem("searchresults", JSON.stringify(this.results));
-          this.requestUpdate();
-        })
-        .catch(error => console.error(`Failed to search with ${e.target.value}`, error));
+	    // Call UVACollab Search UI in modal
+	    var iframe = $('<iframe frameborder="0" marginwidth="0" marginheight="0" allowfullscreen></iframe>');
+	    var dialog = $("<div></div>").append(iframe).appendTo("body").dialog({
+		    autoOpen: false,
+		    modal: true,
+		    draggable: false,
+		    resizable: false,
+		    width: "auto",
+		    height: "auto",
+		    close: function () {
+			    iframe.attr("src", "");
+		    }
+	    });
+	    iframe.attr({width: (window.innerWidth-100),height: (window.innerHeight-100), src: "/ui/search?type=grouped&singleSiteMode=false&siteIds=any&q=test&pageIndex=1&pageSize=5"});
+	    dialog.dialog("option", "title", "Search Results").dialog("open");
     } else {
       this.clear();
     }
