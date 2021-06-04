@@ -25,7 +25,6 @@ import java.util.Comparator;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.Iterator;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
@@ -1603,9 +1602,7 @@ public class DeliveryActionListener implements ActionListener {
               || item.getTypeId().equals(TypeIfc.MULTIPLE_CORRECT_SINGLE_SELECTION)
               || item.getTypeId().equals(TypeIfc.MATCHING)
               || item.getTypeId().equals(TypeIfc.IMAGEMAP_QUESTION)) {
-            if (!item.getTypeId().equals(TypeIfc.MULTIPLE_CHOICE)) {
-              answer.setLabel(Character.toString(alphabet.charAt(k++)));
-            }
+            answer.setLabel(Character.toString(alphabet.charAt(k++)));
             if (answer.getIsCorrect() != null && answer.getIsCorrect().booleanValue()) {
               String addition = "";
               if (item.getTypeId().equals(TypeIfc.MATCHING)) {
@@ -1857,51 +1854,6 @@ public class DeliveryActionListener implements ActionListener {
     // CALCULATED_QUESTION
     else if (item.getTypeId().equals(TypeIfc.CALCULATED_QUESTION)) {
       populateCalculatedQuestion(item, itemBean, delivery);
-    } else if (item.getTypeId().equals(TypeIfc.MULTIPLE_CHOICE) && randomize) {
-      ArrayList shuffledSelectionArray;
-      if (!delivery.isShuffledAlready()) {
-        delivery.setShuffledAlready(true);
-        log.debug("setting shuffledAlready");
-        delivery.setShuffledBeanMap(new LinkedHashMap());
-      } else {
-        log.debug("shuffledAlready was true");
-      }
-      String labelsInOrder = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
-      if (delivery.getShuffledBeanMap().get(item.getItemId()) == null) {
-        shuffledSelectionArray = (ArrayList) itemBean.getSelectionArray();
-        long seed = System.nanoTime();
-        Collections.shuffle(shuffledSelectionArray, new Random(seed));
-        delivery.getShuffledBeanMap().put(item.getItemId(), shuffledSelectionArray);
-      } else {
-        LinkedHashMap retrievedShuffledBeansHash = delivery.getShuffledBeanMap();
-        shuffledSelectionArray = (ArrayList) retrievedShuffledBeansHash.get(item.getItemId());
-      }
-
-      ArrayList newSelectionArray = new ArrayList();
-      ArrayList currentSelectionArray = (ArrayList) itemBean.getSelectionArray();
-      Iterator shuffledSelectionIterator = shuffledSelectionArray.iterator();
-      while (shuffledSelectionIterator.hasNext()) {
-        SelectionBean thisShuffledSelectionBean = (SelectionBean) shuffledSelectionIterator.next();
-        Iterator currentSelectionArrayIterator = currentSelectionArray.iterator();
-        while (currentSelectionArrayIterator.hasNext()) {
-          SelectionBean thisCurrentSelectionBean =
-              (SelectionBean) currentSelectionArrayIterator.next();
-          if (thisCurrentSelectionBean.getAnswer().getId().longValue()
-              == thisShuffledSelectionBean.getAnswer().getId()) {
-            newSelectionArray.add(thisCurrentSelectionBean);
-            break;
-          }
-        }
-      }
-      Iterator optionIterator = newSelectionArray.iterator();
-      int itemOrder = 0;
-      while (optionIterator.hasNext()) {
-        SelectionBean thisSelectionBean = (SelectionBean) optionIterator.next();
-        String thisSelectionLabel = labelsInOrder.substring(itemOrder, itemOrder + 1);
-        thisSelectionBean.getAnswer().setLabel(thisSelectionLabel);
-        itemOrder++;
-      }
-      itemBean.setSelectionArray(newSelectionArray);
     } else if (item.getTypeId().equals(TypeIfc.IMAGEMAP_QUESTION)) {
       populateImageMapQuestion(item, itemBean, publishedAnswerHash);
     }
