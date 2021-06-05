@@ -1742,4 +1742,12 @@ body {
 	.navPanel.nav_table {
 		display: inline-block;
 	}
+	input#sakai-search-input {
+		@include uva_base_textarea();
+		color: #000;
+	}
+	span.icon-sakai--sakai-search {
+		color: #FFFFFF !important;
+	}
 }
+
