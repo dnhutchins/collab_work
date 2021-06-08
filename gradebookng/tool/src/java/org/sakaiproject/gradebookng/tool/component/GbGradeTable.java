@@ -32,6 +32,7 @@ import org.apache.wicket.markup.html.panel.Panel;
 import org.apache.wicket.model.IModel;
 import org.apache.wicket.spring.injection.annot.SpringBean;
 import org.sakaiproject.component.api.ServerConfigurationService;
+import org.sakaiproject.gradebookng.business.util.FormatHelper;
 import org.sakaiproject.gradebookng.tool.actions.Action;
 import org.sakaiproject.gradebookng.tool.actions.ActionResponse;
 import org.sakaiproject.gradebookng.tool.model.GbGradeTableData;
@@ -152,10 +153,16 @@ public class GbGradeTable extends Panel implements IHeaderContributor {
         serverConfigService.getInt("gradebookng.studentNumberColumnWidth", 140);
     boolean allowColumnResizing =
         serverConfigService.getBoolean("gradebookng.allowColumnResizing", false);
+
     StringBuilder sb = new StringBuilder();
     sb.append("var sectionsColumnWidth = ").append(sectionsColumnWidth);
     sb.append(", allowColumnResizing = ").append(allowColumnResizing);
     sb.append(", studentNumberColumnWidth = ").append(studentNumberColumnWidth).append(";");
+
+    // COL-8287 replace any non-numeric, non-local-decimal characters for js.parseFloat()
+    String localeDecimalRegex = "/[^0-9\\" + FormatHelper.getLocaleDecimalSeparator() + "]/g";
+    sb.append("var localeDecimalRegex = ").append(localeDecimalRegex).append(";");
+
     response.render(JavaScriptHeaderItem.forScript(sb.toString(), null));
   }
 }

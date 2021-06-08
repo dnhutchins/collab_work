@@ -481,12 +481,29 @@ GbGradeTable.cellRenderer = function (instance, td, row, col, prop, value, cellP
       type: 'save-invalid'
     });
   }
+
   var isExtraCredit = false;
 
-  if (GbGradeTable.settings.isPointsGradeEntry) {
-    isExtraCredit = parseFloat(value) > parseFloat(column.points);
-  } else if (GbGradeTable.settings.isPercentageGradeEntry) {
-    isExtraCredit = parseFloat(value) > 100;
+  if (value.length > 0) { // skip empty cells
+    // COL-8287
+    // JS.parseFloat() used by extra-credit detection below doesn't like grouping
+    // separators, and expects the decimal separator to be a point (.)
+    var valueToCmp = value;
+    if (value.length > 4) {
+      // only score strings of 5+ length can possibly be valid AND have grouping
+      // strip out any non-numeric and non-locale-decimal characters
+      // (regex defined in GbGradeTable.java)
+      valueToCmp = value.replace(localeDecimalRegex, '');
+    }
+    // now that we've stripped any potential grouping separators, we can simply
+    // replace the potentially remaining comma separator w/ a point
+    valueToCmp = valueToCmp.replace(",", ".");
+
+    if (GbGradeTable.settings.isPointsGradeEntry) {
+      isExtraCredit = parseFloat(valueToCmp) > parseFloat(column.points);
+    } else if (GbGradeTable.settings.isPercentageGradeEntry) {
+      isExtraCredit = parseFloat(valueToCmp) > 100;
+    }
   }
 
   if (isExtraCredit && !hasExcuse) {
