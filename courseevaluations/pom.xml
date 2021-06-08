@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 
+                      http://maven.apache.org/maven-v4_0_0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+    <!-- Sakai master pom is the parent -->
+    <parent>
+	<version>20.2</version>
+        <artifactId>master</artifactId>
+        <groupId>org.sakaiproject</groupId>
+        <relativePath>../master/pom.xml</relativePath>
+    </parent>
+
+    <name>Sakai CourseEvaluations</name>
+    <groupId>org.sakaiproject.courseevaluations</groupId>
+    <artifactId>courseevaluations-base</artifactId>
+
+    <packaging>pom</packaging>
+
+            <modules>
+                <module>tool</module>
+                <module>common</module>
+	<module>impl</module>
+	<module>pack</module>
+            </modules>
+
+    <!-- handles the management of all related dependencies -->
+    <dependencyManagement>
+        <dependencies>
+                <dependency>
+                        <groupId>org.sakaiproject.courseevaluations</groupId>
+                        <artifactId>sakai-courseevaluations-impl</artifactId>
+                        <version>${project.version}</version>
+                        <scope>runtime</scope>
+                </dependency>
+        </dependencies>
+    </dependencyManagement>
+
+</project>

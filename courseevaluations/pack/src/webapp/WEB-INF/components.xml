@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<beans xmlns="http://www.springframework.org/schema/beans"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans.xsd">
+
+	<bean id="org.sakaiproject.courseevaluations.impl.CourseEvaluationActiveJob"
+	    class="org.sakaiproject.courseevaluations.impl.CourseEvaluationActiveJob" init-method="init">
+		<property name="serverConfigurationService" ref="org.sakaiproject.component.api.ServerConfigurationService" />
+		<property name="sqlService" ref="org.sakaiproject.db.api.SqlService" />	
+	</bean>
+    
+	<bean id="CourseEvaluationActiveJob"
+	    class="org.sakaiproject.component.app.scheduler.jobs.SpringJobBeanWrapper" init-method="init">
+		<property name="beanId">
+			<value>org.sakaiproject.courseevaluations.impl.CourseEvaluationActiveJob</value>
+		</property>
+		<property name="jobName">
+			<value>Course Evals Active Update Job</value>
+		</property>
+		<property name="schedulerManager">
+			<ref bean="org.sakaiproject.api.app.scheduler.SchedulerManager" />
+		</property>
+	</bean>
+
+</beans>
