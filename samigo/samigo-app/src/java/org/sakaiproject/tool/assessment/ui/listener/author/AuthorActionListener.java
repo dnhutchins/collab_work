@@ -321,16 +321,13 @@ public class AuthorActionListener implements ActionListener {
           needResubmitList)) {
         f.setActiveStatus(true);
         activeList.add(f);
+        // check pastDue (alters display for instructor)
+        if (f.getDueDate() != null && (new Date()).after(f.getDueDate())) {
+          f.setPastDue(true);
+        }
       } else {
         f.setActiveStatus(false);
         inActiveList.add(f);
-      }
-
-      // check pastDue (alters display for instructor)
-      if (f.getDueDate() != null && (new Date()).after(f.getDueDate())) {
-        f.setPastDue(true);
-      } else {
-        f.setPastDue(false);
       }
 
       try {
