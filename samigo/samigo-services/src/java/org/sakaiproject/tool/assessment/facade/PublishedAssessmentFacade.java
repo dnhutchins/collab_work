@@ -105,6 +105,7 @@ public class PublishedAssessmentFacade
   private int groupCount;
   private boolean selected;
   private Long categoryId;
+  @Getter @Setter private boolean pastDue;
 
   public PublishedAssessmentFacade() {}
 

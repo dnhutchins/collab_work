@@ -170,16 +170,6 @@ $(document).ready(function () {
     updateRemovePublishedButton();
   });
 
-  // Highlight the due date if it is coming up soon
-  $("#authorIndexFormPublished\\:publishedAssessments .dueDate").each(function (index, element) {
-    var dateNow = moment(new Date(), 'YYYYMMDDHHmmss');
-    var dueDate = moment($(this).find(".hidden").text() || 0, 'YYYYMMDDHHmmss');
-    var dateDiff = dueDate.diff(dateNow, 'days');
-    if (dateDiff > 0 && dateDiff < 14) {
-      $(this).addClass("highlight");
-    }
-  });
-
   function updateRemovePublishedButton() {
     var length = $(".select-checkbox:checked").length;
     if (length > 0) {
@@ -474,6 +464,7 @@ $(document).ready(function () {
     <h:outputText value="#{assessment.dueDate}">
       <f:convertDateTime dateStyle="medium" timeStyle="short" timeZone="#{author.userTimeZone}" />
     </h:outputText>
+    <h:outputText value=" #{selectIndexMessages.late} " styleClass="text-danger" rendered="#{assessment.pastDue}" />
 
     <h:outputText value="#{assessment.dueDate}" styleClass="hidden spanValue">
       <f:convertDateTime pattern="yyyyMMddHHmmss" />

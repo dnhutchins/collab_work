@@ -131,16 +131,6 @@
       updateRemoveSelectedWorkingButton();
     });
 
-    // Highlight the due date if it is coming up soon
-    $("#authorIndexFormWorkingCopies\\:workingCopyAssessments .dueDate").each(function (index, element) {
-      var dateNow = moment(new Date(), 'YYYYMMDDHHmmss');
-      var dueDate = moment($(this).find(".hidden").text() || 0, 'YYYYMMDDHHmmss');
-      var dateDiff = dueDate.diff(dateNow, 'days');
-      if (dateDiff > 0 && dateDiff < 14) {
-        $(this).addClass("highlight");
-      }
-    });
-    
         function updateRemoveSelectedWorkingButton() {
           var length = $(".select-checkbox:checked").length;
           if (length > 0) {
