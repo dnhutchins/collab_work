@@ -30,6 +30,9 @@
                 </h:panelGroup>
         </h:panelGroup>
         <div id="extendedTimeOptions">
+            <div id="extendedTimeMultipleGroupWarning" class="form-group row sak-banner-warn" style="display: none;">
+                <h:outputText value="#{assessmentSettingsMessages.extendedTime_user_multiple_group_warning}" escape="false"/>
+            </div>
             <h:panelGroup styleClass="form-group row" layout="block">
                 <h:outputLabel styleClass="col-md-2" for="newEntry-due_date" value="#{assessmentSettingsMessages.assessment_available}"/>
                 <h:panelGroup styleClass="col-md-4" layout="block">
@@ -72,13 +75,16 @@
                     <h:outputLabel styleClass="help-block info-text small" value="#{assessmentSettingsMessages.late_accept_help}" />
                 </h:panelGroup>
             </h:panelGroup>
+            <div id="extendedTimeUserGroupInfo" class="form-group row sak-banner-info">
+                <h:outputText value="#{assessmentSettingsMessages.extendedTime_user_group_info}" escape="false"/>
+            </div>
             <h:panelGroup styleClass="form-group row" layout="block">
                 <h:panelGroup rendered="#{not publishedSettings.editingExtendedTime}">
                     <h:commandButton value="#{assessmentSettingsMessages.extendedTimeAdd}" id="extendedTimeAdd" action="#{publishedSettings.addExtendedTime}" />
                     <h:commandButton value="#{assessmentSettingsMessages.extendedTimeClear}" id="extendedTimeClear" type="button" onclick="clearExtendedTime();" />
                 </h:panelGroup>
                 <h:panelGroup rendered="#{publishedSettings.editingExtendedTime}">
-                    <h:commandButton value="#{assessmentSettingsMessages.extendedTimeEdit}" action="#{publishedSettings.saveEditedExtendedTime}" />
+                    <h:commandButton value="#{assessmentSettingsMessages.extendedTimeEdit}" id="extendedTimeUpdate" action="#{publishedSettings.saveEditedExtendedTime}" />
                     <h:commandButton value="#{assessmentSettingsMessages.extendedTimeCancel}" action="#{publishedSettings.cancelEdit}" />
                 </h:panelGroup>
             </h:panelGroup>

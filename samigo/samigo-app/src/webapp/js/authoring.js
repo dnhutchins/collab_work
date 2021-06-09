@@ -335,6 +335,9 @@ $( document ).ready( function() {
     var userValueDropdown = $('#assessmentSettingsAction\\:newEntry-user');
     var groupRadioButton = $('#assessmentSettingsAction\\:extendedEnableGroup');
     var groupValueDropdown = $('#assessmentSettingsAction\\:newEntry-group');
+    groupRadioButton.attr("aria-describedby", "extendedTimeMultipleGroupWarning");
+    $('#assessmentSettingsAction\\:extendedTimeAdd').attr("aria-describedby", "extendedTimeUserGroupInfo");
+    $('#assessmentSettingsAction\\:extendedTimeUpdate').attr("aria-describedby", "extendedTimeUserGroupInfo");
     $('input[name="assessmentSettingsAction\\:userOrGroup"]').change(function () {
         var $t = $(this);
         var $thisSelect;
@@ -343,13 +346,15 @@ $( document ).ready( function() {
         if($t.attr('id') === 'assessmentSettingsAction:extendedEnableUser') {
             $thisSelect = userValueDropdown;
             $otherSelect = groupValueDropdown;
+            $('#extendedTimeMultipleGroupWarning').hide();
         } else {
             $thisSelect = groupValueDropdown;
             $otherSelect = userValueDropdown;
+            $('#extendedTimeMultipleGroupWarning').show();
         }
 
-        $thisSelect.prop('disabled', false);
-        $otherSelect.prop('disabled', true);
+        $thisSelect.removeProp('disabled')
+        $otherSelect.prop('disabled', 'disabled');
         $otherSelect.val('');
     });
 
@@ -645,14 +650,9 @@ function clearExtendedTime() {
   options.prop('disabled', true);
   var userRadioButton = $('#assessmentSettingsAction\\:extendedEnableUser');
   var userValueDropdown = $('#assessmentSettingsAction\\:newEntry-user');
-  var groupRadioButton = $('#assessmentSettingsAction\\:extendedEnableGroup');
-  var groupValueDropdown = $('#assessmentSettingsAction\\:newEntry-group');
-  userRadioButton.prop('checked', true);
-  userValueDropdown.removeProp('disabled');
   userValueDropdown.val("");
-  groupRadioButton.prop('checked', false);
-  groupValueDropdown.prop('disabled', 'disabled');
-  groupValueDropdown.val("");
+  // Calling change() will fire the logic in the change event which will disable the group settings
+  userRadioButton.prop('checked', true).change();
 }
 
 function checkUncheckTimeBox(timedCheckBoxId, timedHourId, timedMinuteId){
