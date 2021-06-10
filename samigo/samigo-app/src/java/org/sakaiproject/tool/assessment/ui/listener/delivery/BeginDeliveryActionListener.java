@@ -130,6 +130,26 @@ public class BeginDeliveryActionListener implements ActionListener {
     boolean releaseToAnonymous =
         control.getReleaseTo() != null && control.getReleaseTo().indexOf("Anonymous Users") > -1;
 
+    // Check due/retract dates when taking an assessment, prevent dummy submission when instructor
+    // changes dates/retracts an assessment already displaying on a student's index screen.
+    if ("takeAssessment".equals(actionString)) {
+      Date dueDate = control.getDueDate();
+      Date retractDate = control.getRetractDate();
+      boolean acceptLateSubmission =
+          AssessmentAccessControlIfc.ACCEPT_LATE_SUBMISSION.equals(control.getLateHandling());
+      if (acceptLateSubmission && retractDate != null) {
+        if (retractDate.compareTo(new Date()) < 0) {
+          delivery.setOutcome("timeExpired");
+          throw new IllegalArgumentException("Not Available");
+        }
+      } else if (dueDate != null) {
+        if (dueDate.compareTo(new Date()) < 0) {
+          delivery.setOutcome("timeExpired");
+          throw new IllegalArgumentException("Not Available");
+        }
+      }
+    }
+
     // Does the user have permission to take this action on this assessment in this site?
     AuthorizationBean authzBean = (AuthorizationBean) ContextUtil.lookupBean("authorization");
     if (DeliveryBean.PREVIEW_ASSESSMENT == action) {
