@@ -42,8 +42,6 @@ $Id: histogramScores.jsp 38982 2007-12-06 13:05:38Z gopal.ramasammycook@gmail.co
     // The current class is assigned using Javascript because we don't use facelets and the include directive does not support parameters.
     var currentLink = $('#histogram\\:detailedStatisticsMenuLink');
     currentLink.addClass('current');
-    // Remove the link of the current option
-    currentLink.html(currentLink.find('a').text());
   });
 </script>
         <!-- content... -->

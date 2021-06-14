@@ -83,8 +83,6 @@ $(document).ready(function(){
   // The current class is assigned using Javascript because we don't use facelets and the include directive does not support parameters.
   var currentLink = $('#editTotalResults\\:totalScoresMenuLink');
   currentLink.addClass('current');
-  // Remove the link of the current option
-  currentLink.html(currentLink.find('a').text());
 
   $("a.sam-scoretable-deleteattempt").each(function(){
     this.existingOnclick = this.onclick;
