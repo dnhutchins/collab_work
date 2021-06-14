@@ -34,7 +34,11 @@
         <h:panelGroup rendered="#{authorization.createAssessment}">
             <li role="menuitem">
                 <span class="current">
-                    <h:outputText value="#{generalMessages.add}" />
+                    <h:commandLink title="#{generalMessages.add}" action="#{author.getOutcome}" immediate="true">
+                        <f:param name="action" value="create_assessment_title" />
+                        <f:actionListener type="org.sakaiproject.tool.assessment.ui.listener.author.AuthorAssessmentListener" />
+                        <h:outputText value="#{generalMessages.add}" />
+                    </h:commandLink>
                 </span>
             </li>
         </h:panelGroup>

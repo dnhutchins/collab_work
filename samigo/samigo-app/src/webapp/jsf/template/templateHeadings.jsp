@@ -44,7 +44,10 @@
         </h:panelGroup>
         <li role="menuitem">
             <span class="current">
-                <h:outputText value="#{generalMessages.template}" />
+                <h:commandLink accesskey="#{generalMessages.a_template}" title="#{generalMessages.t_template}" action="template" immediate="true">
+                    <f:actionListener type="org.sakaiproject.tool.assessment.ui.listener.author.TemplateListener" />
+                    <h:outputText value="#{generalMessages.template}" />
+                </h:commandLink>
             </span>
         </li>
         <li role="menuitem">

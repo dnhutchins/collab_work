@@ -54,7 +54,10 @@
         </h:panelGroup>
         <li role="menuitem">
             <span class="current">
-                <h:outputText value="#{generalMessages.section_activity}" />
+                <h:commandLink id="sectionActivity" accesskey="#{generalMessages.a_section_activity}" title="#{generalMessages.section_activity}" action="sectionActivity" immediate="true" rendered="#{authorization.adminQuestionPool}">
+                    <h:outputText value="#{generalMessages.section_activity}" />
+                    <f:actionListener type="org.sakaiproject.tool.assessment.ui.listener.author.SectionActivityListener" />
+                </h:commandLink>
             </span>
         </li>
         <h:panelGroup rendered="#{authorization.adminAssessment}">

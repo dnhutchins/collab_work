@@ -46,7 +46,10 @@
         </h:panelGroup>
         <li role="menuitem">
             <span class="current">
-                <h:outputText value="#{generalMessages.eventLog}" />
+                <h:commandLink id="evnetLogLink" accesskey="#{generalMessages.a_log}" title="#{generalMessages.t_eventLog}" action="eventLog" immediate="true">
+                    <h:outputText value="#{generalMessages.eventLog}" />
+                    <f:actionListener type="org.sakaiproject.tool.assessment.ui.listener.author.EventLogListener" />
+                </h:commandLink>
             </span>
         </li>
         <h:panelGroup rendered="#{authorization.adminQuestionPool}">

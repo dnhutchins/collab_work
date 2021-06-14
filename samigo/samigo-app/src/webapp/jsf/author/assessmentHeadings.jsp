@@ -24,7 +24,10 @@
         <h:panelGroup rendered="#{authorization.createAssessment or authorization.editAnyAssessment or authorization.editOwnAssessment or authorization.gradeAnyAssessment or authorization.gradeOwnAssessment}">
             <li role="menuitem">
                 <span class="current">
-                    <h:outputText value="#{generalMessages.assessment}"/>
+                    <h:commandLink title="#{generalMessages.t_assessment}" action="author" immediate="true">
+                        <f:actionListener type="org.sakaiproject.tool.assessment.ui.listener.author.AuthorActionListener" />
+                        <h:outputText value="#{generalMessages.assessment}" />
+                    </h:commandLink>
                 </span>
             </li>
         </h:panelGroup>
