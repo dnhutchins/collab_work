@@ -52,6 +52,10 @@
               $("#itemForm\\:newmarkers").change(function () {
                   checkMarkers();
               });
+              $("#itemForm\\:customMarker\\:0").attr("aria-describedby", "itemForm:fibMarkerNote");
+              $("#itemForm\\:customMarker\\:1").attr("aria-describedby", "itemForm:fibMarkerNote");
+              $("#itemForm\\:customMarker\\:0").attr("aria-labelledby", "itemForm:fibMarkerLabel");
+              $("#itemForm\\:customMarker\\:1").attr("aria-labelledby", "itemForm:fibMarkerLabel");
           });
           function safe_tags(str) {
               return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -169,7 +173,7 @@
     <%@ include file="/jsf/author/inc/extraCreditSetting.jspf" %>
 
     <div class="form-group row">
-        <h:outputLabel value="#{authorMessages.fib_marker}" styleClass="col-md-4 col-lg-2 form-control-label" />
+        <h:outputLabel id="fibMarkerLabel" value="#{authorMessages.fib_marker}" styleClass="col-md-4 col-lg-2 form-control-label" />
         <div class="col-md-2 samigo-inline-radio">
             <h:selectOneRadio value="customMarker" id="customMarker">
                 <f:selectItem itemValue="false" itemLabel="#{authorMessages.fib_marker_default}"
@@ -177,7 +181,7 @@
                 <f:selectItem itemValue="true" itemLabel="#{authorMessages.fib_marker_custom}"
                     id="custom" />
             </h:selectOneRadio>
-            <h:outputText value="#{authorMessages.fib_note_5}" />
+            <h:outputText id="fibMarkerNote" value="#{authorMessages.fib_note_5}" />
             <h:message for="customMarker" styleClass="validate" />
         </div>
     </div>
