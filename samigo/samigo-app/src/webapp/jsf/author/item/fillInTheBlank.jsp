@@ -196,7 +196,6 @@
 
     <%-- 2 QUESTION TEXT --%> 
     <div id="defining_answers">
-      <h:outputLabel for="questionItemText_textinput" value="#{authorMessages.q_text}" /><br/>
       <h:outputText value="#{authorMessages.defining_answers}<br/>" escape="false"/>
       <h:outputText value="#{authorMessages.fib_note_1}<br /><br />" escape="false"/>
       <h:outputText value="#{authorMessages.fib_note_2}<br /><br />" escape="false"/>
