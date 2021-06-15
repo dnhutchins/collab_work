@@ -109,7 +109,7 @@
                 </h:inputText>
                 <!-- Hide by default and let authoring.js show it dynamically -->
                 <div id="answerminptr_warning" role="alert" style="display:none">
-                    <h:outputText value="#{authorMessages.answer_min_point_value_warning}" />
+                    <h:outputText value="#{authorMessages.answer_min_point_value_warning_true_false}" />
                 </div>
                 <h:message for="answerminptr" styleClass="validate"/>
             </div>
