@@ -561,7 +561,7 @@ public class SelectActionListener implements ActionListener {
       PublishedAssessmentFacade f = (PublishedAssessmentFacade) assessmentList.get(i);
       // Handle extended time info
       extendedTimeDeliveryService = new ExtendedTimeDeliveryService(f);
-      if (extendedTimeDeliveryService.hasExtendedTime()) {
+      if (extendedTimeDeliveryService.isExtendedTime()) {
         f.setStartDate(extendedTimeDeliveryService.getStartDate());
         f.setDueDate(extendedTimeDeliveryService.getDueDate());
         // Override late handling here, availability check done later

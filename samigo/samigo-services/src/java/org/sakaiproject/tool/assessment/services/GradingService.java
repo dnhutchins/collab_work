@@ -2530,7 +2530,7 @@ public class GradingService {
     if (isLate) {
       ExtendedTimeDeliveryService assessmentExtended =
           new ExtendedTimeDeliveryService((PublishedAssessmentFacade) pub, data.getAgentId());
-      if (assessmentExtended.hasExtendedTime()
+      if (assessmentExtended.isExtendedTime()
           && assessmentExtended.getDueDate() != null
           && assessmentExtended.getDueDate().after(new Date())) {
         isLate = Boolean.FALSE;

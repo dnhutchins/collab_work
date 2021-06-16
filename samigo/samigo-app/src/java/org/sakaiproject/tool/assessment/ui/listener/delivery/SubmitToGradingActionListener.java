@@ -1081,7 +1081,7 @@ public class SubmitToGradingActionListener implements ActionListener {
     if (isLate) {
       ExtendedTimeDeliveryService assessmentExtended =
           new ExtendedTimeDeliveryService((PublishedAssessmentFacade) pub, adataAgentId);
-      if (assessmentExtended.hasExtendedTime()
+      if (assessmentExtended.isExtendedTime()
           && assessmentExtended.getDueDate() != null
           && assessmentExtended.getDueDate().after(new Date())) {
         isLate = Boolean.FALSE;

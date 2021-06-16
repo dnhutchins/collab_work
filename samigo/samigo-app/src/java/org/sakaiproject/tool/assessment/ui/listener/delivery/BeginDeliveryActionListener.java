@@ -133,10 +133,21 @@ public class BeginDeliveryActionListener implements ActionListener {
     // Check due/retract dates when taking an assessment, prevent dummy submission when instructor
     // changes dates/retracts an assessment already displaying on a student's index screen.
     if ("takeAssessment".equals(actionString)) {
-      Date dueDate = control.getDueDate();
-      Date retractDate = control.getRetractDate();
+      ExtendedTimeDeliveryService extendedTimeService = new ExtendedTimeDeliveryService(pub);
+      Date dueDate =
+          extendedTimeService.isExtendedTime()
+              ? extendedTimeService.getDueDate()
+              : control.getDueDate();
+      Date retractDate =
+          extendedTimeService.isExtendedTime()
+              ? extendedTimeService.getRetractDate()
+              : control.getRetractDate();
+      Integer lateSubmission =
+          extendedTimeService.isExtendedTime()
+              ? extendedTimeService.getLateHandling()
+              : control.getLateHandling();
       boolean acceptLateSubmission =
-          AssessmentAccessControlIfc.ACCEPT_LATE_SUBMISSION.equals(control.getLateHandling());
+          AssessmentAccessControlIfc.ACCEPT_LATE_SUBMISSION.equals(lateSubmission);
       if (acceptLateSubmission && retractDate != null) {
         if (retractDate.compareTo(new Date()) < 0) {
           delivery.setOutcome("timeExpired");
@@ -362,7 +373,7 @@ public class BeginDeliveryActionListener implements ActionListener {
         new ExtendedTimeDeliveryService(delivery.getPublishedAssessment());
     PublishedAssessmentFacade paFacade = delivery.getPublishedAssessment();
 
-    if (extTimeService.hasExtendedTime()) {
+    if (extTimeService.isExtendedTime()) {
       delivery.setDueDate(extTimeService.getDueDate());
       delivery.setRetractDate(extTimeService.getRetractDate());
       if (extTimeService.getTimeLimit() > 0) paFacade.setTimeLimit(extTimeService.getTimeLimit());
@@ -415,7 +426,7 @@ public class BeginDeliveryActionListener implements ActionListener {
     String hasTimeLimit = pubAssessment.getAssessmentMetaDataByLabel("hasTimeAssessment");
 
     // Override time limit settings if there's values in extended time
-    if (extTimeService.hasExtendedTime()) {
+    if (extTimeService.isExtendedTime()) {
       if (extTimeService.getTimeLimit() > 0) {
         control.setTimeLimit(extTimeService.getTimeLimit());
         hasTimeLimit = "true";
@@ -506,7 +517,7 @@ public class BeginDeliveryActionListener implements ActionListener {
           delivery.setTimeLimit("");
         }
       } else {
-        if (extTimeService.hasExtendedTime() && extTimeService.getTimeLimit() > 0) {
+        if (extTimeService.isExtendedTime() && extTimeService.getTimeLimit() > 0) {
           control.setTimeLimit(extTimeService.getTimeLimit());
         }
         Date attemptDate = unSubmittedAssessmentGrading.getAttemptDate();

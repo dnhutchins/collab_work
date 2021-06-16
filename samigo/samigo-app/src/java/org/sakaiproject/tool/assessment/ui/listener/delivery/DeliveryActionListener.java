@@ -2730,7 +2730,7 @@ public class DeliveryActionListener implements ActionListener {
     // Handle Extended Time Information
     ExtendedTimeDeliveryService extendedTimeDeliveryService =
         new ExtendedTimeDeliveryService(publishedAssessment);
-    if (extendedTimeDeliveryService.hasExtendedTime()) {
+    if (extendedTimeDeliveryService.isExtendedTime()) {
       if (extendedTimeDeliveryService.getTimeLimit() > 0)
         publishedAssessment.setTimeLimit(extendedTimeDeliveryService.getTimeLimit());
       publishedAssessment.setDueDate(extendedTimeDeliveryService.getDueDate());

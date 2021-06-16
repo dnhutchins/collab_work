@@ -3384,7 +3384,7 @@ public class AssessmentGradingFacadeQueries extends HibernateDaoSupport
               new ExtendedTimeDeliveryService(assessment, adata.getAgentId());
 
           // If it has extended time, just continue for now, no method to tell if the time is passed
-          if (assessmentExtended.hasExtendedTime()) {
+          if (assessmentExtended.isExtendedTime()) {
             // Continue on and try to submit it but it may be late, just change the due date
             dueDate =
                 assessmentExtended.getDueDate() != null ? assessmentExtended.getDueDate() : dueDate;

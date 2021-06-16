@@ -18,6 +18,8 @@
 package org.sakaiproject.tool.assessment.util;
 
 import java.util.*;
+import lombok.Getter;
+import lombok.Setter;
 import lombok.extern.slf4j.Slf4j;
 import org.sakaiproject.authz.api.AuthzGroup;
 import org.sakaiproject.authz.api.AuthzGroupService;
@@ -40,11 +42,12 @@ public class ExtendedTimeDeliveryService {
   private String siteId;
   private AuthzGroupService authzGroupService;
 
-  private boolean hasExtendedTime;
-  private Integer timeLimit;
-  private Date startDate;
-  private Date dueDate;
-  private Date retractDate;
+  @Getter @Setter private boolean extendedTime;
+  @Getter @Setter private Integer timeLimit;
+  @Getter @Setter private Date startDate;
+  @Getter @Setter private Date dueDate;
+  @Getter @Setter private Date retractDate;
+  @Getter @Setter private Integer lateHandling;
 
   /**
    * Creates an ExtendedTimeService object using the userId in the agentFacade as the current user
@@ -92,8 +95,8 @@ public class ExtendedTimeDeliveryService {
       groupExtendedTime = extendedTimeFacade.getEntryForPubAndGroup(pubData, group);
     }
 
-    this.hasExtendedTime = (extendedTime != null || groupExtendedTime != null);
-    if (this.hasExtendedTime) {
+    this.extendedTime = (extendedTime != null || groupExtendedTime != null);
+    if (this.extendedTime) {
       ExtendedTime useMe;
       if (extendedTime != null) {
         useMe = extendedTime;
@@ -112,11 +115,13 @@ public class ExtendedTimeDeliveryService {
       this.startDate = useMe.getStartDate();
       this.dueDate = useMe.getDueDate();
       this.retractDate = useMe.getRetractDate();
+      this.lateHandling = Integer.valueOf(useMe.getLateHandling());
     } else {
       this.timeLimit = 0;
       this.startDate = publishedAssessment.getStartDate();
       this.dueDate = publishedAssessment.getDueDate();
       this.retractDate = publishedAssessment.getRetractDate();
+      this.lateHandling = publishedAssessment.getLateHandling();
     }
   }
 
@@ -185,45 +190,5 @@ public class ExtendedTimeDeliveryService {
       return false; // this isn't a group
     }
     return isMember;
-  }
-
-  public Integer getTimeLimit() {
-    return timeLimit;
-  }
-
-  public void setTimeLimit(Integer timeLimit) {
-    this.timeLimit = timeLimit;
-  }
-
-  public Date getStartDate() {
-    return startDate;
-  }
-
-  public void setStartDate(Date startDate) {
-    this.startDate = startDate;
-  }
-
-  public Date getDueDate() {
-    return dueDate;
-  }
-
-  public void setDueDate(Date dueDate) {
-    this.dueDate = dueDate;
-  }
-
-  public Date getRetractDate() {
-    return retractDate;
-  }
-
-  public void setRetractDate(Date retractDate) {
-    this.retractDate = retractDate;
-  }
-
-  public boolean hasExtendedTime() {
-    return hasExtendedTime;
-  }
-
-  public void setHasExtendedTime(boolean hasExtendedTime) {
-    this.hasExtendedTime = hasExtendedTime;
   }
 }

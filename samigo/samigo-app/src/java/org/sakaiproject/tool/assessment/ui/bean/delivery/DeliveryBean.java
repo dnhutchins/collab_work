@@ -2276,7 +2276,7 @@ public class DeliveryBean implements Serializable {
     boolean isAvailable = true;
     Date currentDate = new Date();
     Date startDate;
-    if (extendedTimeDeliveryService.hasExtendedTime()) {
+    if (extendedTimeDeliveryService.isExtendedTime()) {
       startDate = extendedTimeDeliveryService.getStartDate();
     } else {
       startDate = publishedAssessment.getAssessmentAccessControl().getStartDate();
@@ -2291,7 +2291,7 @@ public class DeliveryBean implements Serializable {
     boolean pastDueDate = true;
     Date currentDate = new Date();
     Date due =
-        extendedTimeDeliveryService.hasExtendedTime()
+        extendedTimeDeliveryService.isExtendedTime()
             ? extendedTimeDeliveryService.getDueDate()
             : publishedAssessment.getAssessmentAccessControl().getDueDate();
 
@@ -2299,7 +2299,7 @@ public class DeliveryBean implements Serializable {
         && AssessmentAccessControlIfc.ACCEPT_LATE_SUBMISSION.equals(
             publishedAssessment.getAssessmentAccessControl().getLateHandling())) {
       Date retract =
-          extendedTimeDeliveryService.hasExtendedTime()
+          extendedTimeDeliveryService.isExtendedTime()
               ? extendedTimeDeliveryService.getRetractDate()
               : publishedAssessment.getAssessmentAccessControl().getRetractDate();
       if (due == null && retract != null) {
@@ -2318,7 +2318,7 @@ public class DeliveryBean implements Serializable {
         AssessmentAccessControlIfc.ACCEPT_LATE_SUBMISSION.equals(
             publishedAssessment.getAssessmentAccessControl().getLateHandling());
     // If using extended Time Delivery, the late submission setting is based on retracted
-    if (extendedTimeDeliveryService.hasExtendedTime()) {
+    if (extendedTimeDeliveryService.isExtendedTime()) {
       // Accept it if it's not retracted on the extended time entry
       acceptLateSubmission =
           (extendedTimeDeliveryService.getRetractDate() != null) ? !isRetracted(false) : false;
@@ -2341,7 +2341,7 @@ public class DeliveryBean implements Serializable {
     boolean acceptLateSubmission =
         AssessmentAccessControlIfc.ACCEPT_LATE_SUBMISSION.equals(
             publishedAssessment.getAssessmentAccessControl().getLateHandling());
-    if (extendedTimeDeliveryService.hasExtendedTime()) {
+    if (extendedTimeDeliveryService.isExtendedTime()) {
       retractDate = extendedTimeDeliveryService.getRetractDate();
     } else if (acceptLateSubmission) {
       retractDate = publishedAssessment.getAssessmentAccessControl().getRetractDate();
