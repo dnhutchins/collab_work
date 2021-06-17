@@ -148,16 +148,20 @@ public class BeginDeliveryActionListener implements ActionListener {
               : control.getLateHandling();
       boolean acceptLateSubmission =
           AssessmentAccessControlIfc.ACCEPT_LATE_SUBMISSION.equals(lateSubmission);
-      if (acceptLateSubmission && retractDate != null) {
-        if (retractDate.compareTo(new Date()) < 0) {
-          delivery.setOutcome("timeExpired");
-          throw new IllegalArgumentException("Not Available");
+      if (acceptLateSubmission) {
+        if (retractDate != null && retractDate.compareTo(new Date()) < 0) {
+          delivery.setOutcome("isRetracted");
+        } else {
+          delivery.setOutcome("beginAssessment");
         }
       } else if (dueDate != null) {
         if (dueDate.compareTo(new Date()) < 0) {
-          delivery.setOutcome("timeExpired");
-          throw new IllegalArgumentException("Not Available");
+          delivery.setOutcome("noLateSubmission");
+        } else {
+          delivery.setOutcome("beginAssessment");
         }
+      } else {
+        delivery.setOutcome("beginAssessment");
       }
     }
 

@@ -211,7 +211,7 @@
                             </h:panelGroup>
                         </f:facet>
 
-                        <h:commandLink title="#{selectIndexMessages.t_takeAssessment}" id="takeAssessment" action="beginAssessment">
+                        <h:commandLink title="#{selectIndexMessages.t_takeAssessment}" id="takeAssessment" action="#{delivery.getOutcome}">
                             <f:param name="publishedId" value="#{takeable.assessmentId}" />
                             <f:param name="actionString" value="takeAssessment"/>
                             <f:actionListener

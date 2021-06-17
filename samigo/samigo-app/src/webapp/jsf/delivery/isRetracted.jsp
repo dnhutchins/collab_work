@@ -42,9 +42,9 @@
   <h:outputText value="#{deliveryMessages.is_retracted}" rendered="#{delivery.actionString!='takeAssessmentViaUrl'}"/>
   <h:outputText value="#{deliveryMessages.is_retracted_url}" rendered="#{delivery.actionString=='takeAssessmentViaUrl'}"/>
   <p></p> 
-  <h:panelGroup  rendered="#{delivery.publishedAssessment.assessmentAccessControl.retractDate!=null}" >
+  <h:panelGroup rendered="#{delivery.retractOrExtendedDate!=null}" >
       <h:outputText value="#{deliveryMessages.retract_date}: " escape="false"/>
-      <h:outputText value="#{delivery.retractDate}">
+      <h:outputText value="#{delivery.retractOrExtendedDate}">
           <f:convertDateTime dateStyle="full" timeStyle="short" timeZone="#{delivery.userTimeZone}" />
       </h:outputText>
       <h:outputText value="." />

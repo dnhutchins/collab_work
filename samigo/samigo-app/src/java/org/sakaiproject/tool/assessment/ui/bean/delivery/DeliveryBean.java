@@ -2290,11 +2290,7 @@ public class DeliveryBean implements Serializable {
   public boolean pastDueDate() {
     boolean pastDueDate = true;
     Date currentDate = new Date();
-    Date due =
-        extendedTimeDeliveryService.isExtendedTime()
-            ? extendedTimeDeliveryService.getDueDate()
-            : publishedAssessment.getAssessmentAccessControl().getDueDate();
-
+    Date due = getDueOrExtendedDate();
     if (due == null
         && AssessmentAccessControlIfc.ACCEPT_LATE_SUBMISSION.equals(
             publishedAssessment.getAssessmentAccessControl().getLateHandling())) {
@@ -2314,16 +2310,13 @@ public class DeliveryBean implements Serializable {
   }
 
   public boolean isAcceptLateSubmission() {
-    boolean acceptLateSubmission =
-        AssessmentAccessControlIfc.ACCEPT_LATE_SUBMISSION.equals(
-            publishedAssessment.getAssessmentAccessControl().getLateHandling());
-    // If using extended Time Delivery, the late submission setting is based on retracted
     if (extendedTimeDeliveryService.isExtendedTime()) {
-      // Accept it if it's not retracted on the extended time entry
-      acceptLateSubmission =
-          (extendedTimeDeliveryService.getRetractDate() != null) ? !isRetracted(false) : false;
+      return AssessmentAccessControlIfc.ACCEPT_LATE_SUBMISSION.equals(
+          extendedTimeDeliveryService.getLateHandling());
+    } else {
+      return AssessmentAccessControlIfc.ACCEPT_LATE_SUBMISSION.equals(
+          publishedAssessment.getAssessmentAccessControl().getLateHandling());
     }
-    return acceptLateSubmission;
   }
 
   public boolean isRetracted(boolean isSubmitForGrade) {
@@ -2337,16 +2330,20 @@ public class DeliveryBean implements Serializable {
    * when applicable
    */
   public Date getRetractOrExtendedDate() {
-    Date retractDate = null;
-    boolean acceptLateSubmission =
-        AssessmentAccessControlIfc.ACCEPT_LATE_SUBMISSION.equals(
-            publishedAssessment.getAssessmentAccessControl().getLateHandling());
-    if (extendedTimeDeliveryService.isExtendedTime()) {
-      retractDate = extendedTimeDeliveryService.getRetractDate();
-    } else if (acceptLateSubmission) {
-      retractDate = publishedAssessment.getAssessmentAccessControl().getRetractDate();
+    if (isAcceptLateSubmission()) {
+      if (extendedTimeDeliveryService.isExtendedTime()) {
+        return extendedTimeDeliveryService.getRetractDate();
+      } else {
+        return publishedAssessment.getAssessmentAccessControl().getRetractDate();
+      }
     }
-    return retractDate;
+    return null;
+  }
+
+  public Date getDueOrExtendedDate() {
+    return extendedTimeDeliveryService.isExtendedTime()
+        ? extendedTimeDeliveryService.getDueDate()
+        : publishedAssessment.getAssessmentAccessControl().getDueDate();
   }
 
   private boolean canAccess(boolean fromUrl) {
