@@ -235,7 +235,7 @@ public class PagerRenderer extends Renderer {
       String onchangeHandler)
       throws IOException {
     if (!render) return;
-
+    out.startElement("fieldset", null);
     out.startElement("select", null);
     out.writeAttribute("name", selectId, null);
     out.writeAttribute("id", selectId, null);
@@ -252,6 +252,7 @@ public class PagerRenderer extends Renderer {
       out.write("\n");
     }
     out.endElement("select");
+    out.endElement("fieldset");
     out.write("\n");
   }
 
