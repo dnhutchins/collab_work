@@ -273,6 +273,10 @@ function clearAutosave() {
 <h:inputHidden id="hasTimeLimit" value="#{delivery.hasTimeLimit}"/>   
 <h:inputHidden id="showTimeWarning" value="#{delivery.showTimeWarning}"/>
 <h:inputHidden id="showTimer" value="#{delivery.showTimer}"/>
+<h:inputHidden id="dueDate" value="#{delivery.dueDate.time}" rendered="#{delivery.dueDate != null}" />
+<h:inputHidden id="retractDate" value="#{delivery.retractDate.time}" rendered="#{delivery.retractDate != null}" />
+<h:inputHidden id="minutesLeft" value="#{delivery.minutesLeft}" rendered="#{delivery.minutesLeft != null}" />
+<h:inputHidden id="secondsLeft" value="#{delivery.secondsLeft}" rendered="#{delivery.secondsLeft != null}" />
 
 <!-- DONE BUTTON FOR PREVIEW -->
 <h:panelGroup rendered="#{delivery.actionString=='previewAssessment'}">
@@ -446,6 +450,12 @@ function clearAutosave() {
            </f:subview>
            </h:panelGroup>
 
+           <div role="alert" class="sak-banner-error" style="display: none" id="autosave-timeexpired-warning">
+             <h:outputText value="#{deliveryMessages.time_expired2} " />
+           </div>
+           <div role="alert" class="sak-banner-error" style="display: none" id="autosave-timeleft-warning">
+             <h:outputFormat value="#{deliveryMessages.time_left}"><f:param value="#{delivery.minutesLeft}"/><f:param value="#{delivery.secondsLeft}"/></h:outputFormat>
+           </div>
            <div role="alert" class="sak-banner-error" style="display: none" id="autosave-failed-warning">
              <p><h:outputText value="#{deliveryMessages.autosaveFailed}" escape="false" /></p>
              <p><h:outputText value="#{deliveryMessages.autosaveFailedDetail}" escape="false" /></p>
@@ -560,7 +570,7 @@ function clearAutosave() {
     />
   </h:panelGrid>
 
-  <h:panelGrid columns="1" width="100%" border="0" columnClasses="act">
+  <h:panelGrid columns="2" width="100%" border="0" columnClasses="act">
   <%-- SUBMIT FOR GRADE --%>
   <h:commandButton id="submitForGrade" type="submit" value="#{deliveryMessages.button_submit_grading}"
     action="#{delivery.confirmSubmit}" styleClass="active"
@@ -583,6 +593,9 @@ function clearAutosave() {
 				   || delivery.actionString=='previewAssessment')
 				   && delivery.navigation eq '1' && !delivery.doContinue}" 
       />
+
+  <%-- SUBMIT FOR DUE OR RETRACT DATE --%>
+  <h:commandButton id="submitNoCheck" type="submit" styleClass="hidden active" action="#{delivery.submitFromTimeoutPopup}" value="" />
 
   </h:panelGrid>
 </h:panelGrid>
