@@ -35,6 +35,9 @@
       if (isFromLink()) {
           routeSuffix = ".faces";
           routePrefix = "/samigo-app/jsf/delivery/";
+          finalButton = "Close";
+      } else {
+          finalButton = "Return";
       }
 
       $.ajax({
@@ -181,8 +184,11 @@
                       // 3 - timer thread running, time not up.
                       // 4 - timer thread running, time is up, not final saved.
                       if (data[0] === 1) {
+                          indicator.load(routePrefix + "getSubmittedConfirmation" + routeSuffix, function() {
+                              timeoutDialog.dialog('option', 'position', timeoutDialog.dialog('option', 'position'));
+                              timeoutDialog.siblings('.ui-dialog-buttonpane').find('button').eq(0).show();
+                          });
                           clearInterval(submitStatus);
-                          leaveAssessment();
                       } else if (data[0] === 2) {
                           indicator.html("<img style=\"vertical-align:middle\" src=\"/samigo-app/images/ajaxReq.gif\"><span style=\"margin-left: 70px;\"> " + subMessage + "</span>");
                           timeoutDialog.siblings(".ui-dialog-buttonpane").find("button").eq(0).hide();
@@ -268,7 +274,15 @@
       });
 
       function leaveAssessment() {
-	      window.open("../delivery/submitted" + routeSuffix, "_self");
+          if (viewGap > 0) {
+              window.top.open(window.top.location.pathname+"/../", "_parent");
+          } else {
+              if (isFromLink()) {
+                  javascript: window.close();
+              } else {
+                  window.top.open("../../", "_self");
+              }
+          }
       }
 
       timeoutDialog.dialog({
@@ -280,6 +294,14 @@
           height: "auto",
           width: 400,
           modal: true,
+          close: leaveAssessment,
+          buttons: [{
+              id: "return",
+              text: finalButton,
+              click: function() {
+                  leaveAssessment();
+              }
+          }]
       });
 
       $.getJSON(routePrefix + "getTimerProgress" + routeSuffix, ajaxQuery, function(data) {
