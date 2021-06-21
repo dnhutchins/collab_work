@@ -304,6 +304,7 @@ $Id$
 
   <sakai:flowState bean="#{questionScores}" />
 
+  <h:panelGroup styleClass="col-md-6" layout="block">
   <h:panelGroup styleClass="form-inline" layout="block" rendered="#{totalScores.anonymous eq 'false'}">
     <div class="form-group">
         <h:outputLabel value="#{evaluationMessages.view}" />
@@ -380,12 +381,16 @@ $Id$
 	  </div>
   </h:panelGroup>
    
+  </h:panelGroup>
+  <h:panelGroup layout="block" styleClass="samigo-pager col-md-6" style="text-align: right"> 
+
    <h:panelGroup>
 	<sakai:pager id="pager1" totalItems="#{questionScores.dataRows}" firstItem="#{questionScores.firstRow}" pageSize="#{questionScores.maxDisplayedRows}" textStatus="#{evaluationMessages.paging_status}" >
 		  <f:valueChangeListener type="org.sakaiproject.tool.assessment.ui.listener.evaluation.QuestionScorePagerListener" />
 	</sakai:pager>
   </h:panelGroup>  
 
+  </h:panelGroup>
 <h:panelGrid columns="3" columnClasses="samLeftNav,samRightNav" width="100%" rendered="#{totalScores.anonymous eq 'true'}">
   <h:panelGroup>
       <h:outputText value="#{evaluationMessages.view}" rendered="#{totalScores.multipleSubmissionsAllowed eq 'true' || (questionScores.typeId == '1' || questionScores.typeId == '2' || questionScores.typeId == '12' || questionScores.typeId == '4'  || questionScores.typeId == '5')}"/>
@@ -442,7 +447,7 @@ $Id$
 
   <!-- STUDENT RESPONSES AND GRADING -->
   <!-- note that we will have to hook up with the back end to get N at a time -->
-<div class="table-responsive">
+<div class="table-responsive" style="display: inline;">
   <h:dataTable id="questionScoreTable" value="#{questionScores.agents}" var="description" styleClass="table table-bordered table-striped" columnClasses="textTable">
 
     <!-- NAME/SUBMISSION ID -->
