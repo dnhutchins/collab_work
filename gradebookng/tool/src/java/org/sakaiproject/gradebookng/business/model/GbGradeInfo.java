@@ -41,6 +41,9 @@ public class GbGradeInfo implements Serializable, Comparable<GbGradeInfo> {
   /** Whether this grade has been dropped from the category score calculation */
   @Getter @Setter private boolean droppedFromCategoryScore = false;
 
+  /** Whether, if coming from an external tool and group-scoped assignment, should be ignored */
+  @Getter @Setter private boolean excludedByExternalGroupScoping = false;
+
   /**
    * Constructor. Takes a GradeDefinition or null. If null, a stub is created.
    *

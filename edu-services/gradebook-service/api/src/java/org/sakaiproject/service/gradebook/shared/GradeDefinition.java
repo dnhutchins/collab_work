@@ -26,6 +26,7 @@ public class GradeDefinition {
   private int gradeEntryType;
   private boolean gradeReleased;
   private boolean excused;
+  private boolean excludedByExternalGroup;
 
   public String getStudentUid() {
     return studentUid;
@@ -116,5 +117,14 @@ public class GradeDefinition {
   /** @return true if this grade is excused */
   public boolean isExcused() {
     return excused;
+  }
+
+  public void setExcludedByExternalGroup(Boolean excluded) {
+    this.excludedByExternalGroup = BooleanUtils.toBoolean(excluded);
+  }
+
+  /** @return true if this grade is excluded by external tool group scoping */
+  public boolean isExcludedByExternalGroup() {
+    return this.excludedByExternalGroup;
   }
 }

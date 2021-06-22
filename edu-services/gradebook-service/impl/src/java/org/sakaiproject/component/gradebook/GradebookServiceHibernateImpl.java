@@ -70,6 +70,7 @@ import org.sakaiproject.service.gradebook.shared.ConflictingAssignmentNameExcept
 import org.sakaiproject.service.gradebook.shared.ConflictingCategoryNameException;
 import org.sakaiproject.service.gradebook.shared.GradeDefinition;
 import org.sakaiproject.service.gradebook.shared.GradeMappingDefinition;
+import org.sakaiproject.service.gradebook.shared.GradebookExternalAssessmentService;
 import org.sakaiproject.service.gradebook.shared.GradebookHelper;
 import org.sakaiproject.service.gradebook.shared.GradebookInformation;
 import org.sakaiproject.service.gradebook.shared.GradebookNotFoundException;
@@ -116,6 +117,8 @@ public class GradebookServiceHibernateImpl extends BaseHibernateManager
   @Setter protected ServerConfigurationService serverConfigService;
 
   @Getter @Setter private RubricsService rubricsService;
+
+  @Getter @Setter private GradebookExternalAssessmentService gradebookExternalAssessmentService;
 
   @Override
   public boolean isAssignmentDefined(final String gradebookUid, final String assignmentName) {
@@ -1043,7 +1046,8 @@ public class GradebookServiceHibernateImpl extends BaseHibernateManager
           && assign.getPointsPossible() > 0
           && !gradeRec.getDroppedFromGrade()
           && !extraCredit
-          && !excused) {
+          && !excused
+          && !gradeRec.isExcludedByExternalGroup()) {
         countedGradeRecs.add(gradeRec);
       }
     }
@@ -1167,7 +1171,8 @@ public class GradebookServiceHibernateImpl extends BaseHibernateManager
 
       if (gradeRec.getPointsEarned() != null
           && !gradeRec.getPointsEarned().equals("")
-          && !gradeRec.getDroppedFromGrade()) {
+          && !gradeRec.getDroppedFromGrade()
+          && !gradeRec.isExcludedByExternalGroup()) {
         final GradebookAssignment go = gradeRec.getAssignment();
         if (go.isIncludedInCalculations() && countedAssigns.contains(go)) {
           BigDecimal pointsEarned = BigDecimal.valueOf(gradeRec.getPointsEarned());
@@ -1887,6 +1892,10 @@ public class GradebookServiceHibernateImpl extends BaseHibernateManager
               final String commentText = studentIdCommentTextMap.get(agr.getStudentId());
               final GradeDefinition gradeDef =
                   convertGradeRecordToGradeDefinition(agr, gbItem, gradebook, commentText);
+
+              if (isExcludedByExternalGroupScope(gradebook, gbItem, agr.getStudentId())) {
+                gradeDef.setExcludedByExternalGroup(true);
+              }
 
               studentGrades.add(gradeDef);
               studentsWithGradeRec.add(agr.getStudentId());
@@ -3138,6 +3147,13 @@ public class GradebookServiceHibernateImpl extends BaseHibernateManager
       if (!studentIds.contains(studentId)) {
         studentIds.add(studentId);
       }
+
+      // check/set external group scoping
+      if (isExcludedByExternalGroupScope(assignment.getGradebook(), assignment, studentId)) {
+        gradeRecord.setExcludedByExternalGroup(true);
+        continue;
+      }
+
       // get all the categories represented
       final Category cat = gradeRecord.getAssignment().getCategory();
       if (cat != null) {
@@ -4580,6 +4596,23 @@ public class GradebookServiceHibernateImpl extends BaseHibernateManager
         allAssignments.stream().filter(a -> a.getCategory() == null).collect(Collectors.toList());
     assignments.forEach(a -> a.setCounted(false));
     batchPersistEntities(assignments);
+  }
+
+  /**
+   * COL-6615 checks external tool for group scoping, to see if a student's grade should be excluded
+   * from category/course grade calculations
+   */
+  private boolean isExcludedByExternalGroupScope(
+      final Gradebook gradebook, final GradebookAssignment a, final String studentId) {
+    if (a.isExternallyMaintained()) {
+      if (this.gradebookExternalAssessmentService.isExternalAssignmentGrouped(
+              gradebook.getUid(), a.getExternalId())
+          && !this.gradebookExternalAssessmentService.isExternalAssignmentVisible(
+              gradebook.getUid(), a.getExternalId(), studentId)) {
+        return true;
+      }
+    }
+    return false;
   }
 
   /**

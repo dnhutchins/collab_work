@@ -89,6 +89,7 @@ public class GbGradebookData {
 
     private String studentNumber;
     private String hasDroppedScores;
+    private String hasExternalGroupExclusions;
     private List<String> sections;
   }
 
@@ -516,6 +517,8 @@ public class GbGradebookData {
           formatColumnFlags(student, g -> StringUtils.isNotBlank(g.getGradeComment())));
       studentDefinition.setHasDroppedScores(
           formatColumnFlags(student, g -> g.isDroppedFromCategoryScore()));
+      studentDefinition.setHasExternalGroupExclusions(
+          formatColumnFlags(student, g -> g.isExcludedByExternalGroupScoping()));
       studentDefinition.setHasExcuse(formatColumnFlags(student, g -> g.isExcused()));
 
       if (this.isStudentNumberVisible) {

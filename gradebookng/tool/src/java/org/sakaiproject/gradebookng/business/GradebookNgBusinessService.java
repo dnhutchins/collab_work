@@ -1554,7 +1554,9 @@ public class GradebookNgBusinessService {
         } else {
           // this will overwrite the stub entry for the TA matrix if
           // need be
-          sg.addGrade(assignment.getId(), new GbGradeInfo(def));
+          final GbGradeInfo gi = new GbGradeInfo(def);
+          gi.setExcludedByExternalGroupScoping(def.isExcludedByExternalGroup());
+          sg.addGrade(assignment.getId(), gi);
         }
       }
     }
@@ -1581,7 +1583,9 @@ public class GradebookNgBusinessService {
           final Map<Long, String> gradeMap = new HashMap<>();
           for (final Long assignmentId : categoryAssignmentIds) {
             final GbGradeInfo gradeInfo = grades.get(assignmentId);
-            if (gradeInfo != null && !gradeInfo.isExcused()) {
+            if (gradeInfo != null
+                && !gradeInfo.isExcused()
+                && !gradeInfo.isExcludedByExternalGroupScoping()) {
               gradeMap.put(assignmentId, gradeInfo.getGrade());
             }
           }

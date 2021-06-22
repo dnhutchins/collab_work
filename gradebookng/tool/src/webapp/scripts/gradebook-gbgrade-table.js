@@ -322,7 +322,8 @@ GbGradeTable.cellRenderer = function (instance, td, row, col, prop, value, cellP
   var hasAssociatedRubric = column.type === "assignment" ? column.hasAssociatedRubric : false;
   var externallyMaintained = column.type === "assignment" ? column.externallyMaintained : false;
   var hasExcuse = column.type === "assignment" ? GbGradeTable.hasExcuse(student, column.assignmentId) : false;
-  var keyValues = [row, index, value, student.eid, hasComment, isReadOnly, hasConcurrentEdit, column.type, scoreState, isDropped, hasExcuse];
+  var isExcludedByExternalGroup = column.type === "assignment" ? GbGradeTable.hasExternalGroupExclusion(student, column.assignmentId) : false;
+  var keyValues = [row, index, value, student.eid, hasComment, isReadOnly, hasConcurrentEdit, column.type, scoreState, isDropped, hasExcuse, isExcludedByExternalGroup];
   var cellKey = GbGradeTable.cleanKey(keyValues.join("_"));
 
   var wasInitialised = $.data(td, 'cell-initialised');
@@ -517,13 +518,19 @@ GbGradeTable.cellRenderer = function (instance, td, row, col, prop, value, cellP
     $cellDiv.removeClass("gb-extra-credit");
   }
 
-  if(isDropped && scoreState !== "error" && scoreState !== "invalid") {
+  if((isDropped || isExcludedByExternalGroup) && scoreState !== "error" && scoreState !== "invalid") {
     $cellDiv.addClass("gb-dropped");
     $(gbNotification).addClass("gb-flag-dropped");
 
-    notifications.push({
-        type: 'dropped'
-    });
+    if (isExcludedByExternalGroup) {
+      notifications.push({
+          type: 'extgroup'
+      });
+    } else {
+      notifications.push({
+          type: 'dropped'
+      });
+    }
   }else{
     $cellDiv.removeClass("gb-dropped");
     $(gbNotification).removeClass("gb-flag-dropped");
@@ -1438,6 +1445,11 @@ GbGradeTable.hasComment = function(student, assignmentId) {
 GbGradeTable.hasDropped = function(student, assignmentId) {
   var assignmentIndex = $.inArray(GbGradeTable.colModelForAssignment(assignmentId), GbGradeTable.columns);
   return student.hasDroppedScores[assignmentIndex] === "1";
+};
+
+GbGradeTable.hasExternalGroupExclusion = function(student, assignmentId) {
+  var assignmentIndex = $.inArray(GbGradeTable.colModelForAssignment(assignmentId), GbGradeTable.columns);
+  return student.hasExternalGroupExclusions[assignmentIndex] === "1";
 };
 
 GbGradeTable.isReadOnly = function(student, assignmentId) {
@@ -2800,6 +2812,11 @@ GbGradeTable.setupCellMetaDataSummary = function() {
           var externalFlag = $("#"+cellKey).find('.gb-external-app-wrapper');
           externalFlag.find('.gb-flag-external').addClass(metadata.assignment.externalAppIconCSS);
           externalFlag.html(externalFlag.html().replace('{0}', metadata.assignment.externalAppName));
+
+          var externalGroupFlag = $("#"+cellKey).find('.gb-extgroup-drop');
+          if (externalGroupFlag.html()) {
+            externalGroupFlag.html(externalGroupFlag.html().replace('{0}', metadata.assignment.externalAppName));
+          }
         }
 
         $("#"+cellKey).hide().on("click", ".gb-metadata-close", function() {

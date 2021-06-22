@@ -36,6 +36,8 @@ public class AssignmentGradeRecord extends AbstractGradeRecord implements Clonea
   private transient Boolean isDropped;
   // used for drop highest/lowest score functionality
   private Boolean droppedFromGrade;
+  // whether student's grade is excluded via external tool's group-scoping for assignment
+  private Boolean excludedByExternalGroup;
 
   public static Comparator<AssignmentGradeRecord> numericComparator;
 
@@ -244,5 +246,13 @@ public class AssignmentGradeRecord extends AbstractGradeRecord implements Clonea
 
   public void setDroppedFromGrade(Boolean droppedFromGrade) {
     this.droppedFromGrade = droppedFromGrade;
+  }
+
+  public Boolean isExcludedByExternalGroup() {
+    return this.excludedByExternalGroup == null ? false : this.excludedByExternalGroup;
+  }
+
+  public void setExcludedByExternalGroup(Boolean excludedByExternalGroup) {
+    this.excludedByExternalGroup = excludedByExternalGroup;
   }
 }
