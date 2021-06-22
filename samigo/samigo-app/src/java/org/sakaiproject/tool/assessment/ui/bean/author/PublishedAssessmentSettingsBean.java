@@ -110,7 +110,6 @@ public class PublishedAssessmentSettingsBean extends AbstractAssessmentSettingsB
   private String authors;
 
   // these are properties in PublishedAccessControl
-  @Getter @Setter private Date feedbackEndDate;
   private boolean feedbackScoreThresholdEnabled = false;
   @Getter @Setter private String feedbackScoreThreshold;
   private String assessmentFormat; // question (1)/part(2)/assessment(3) on separate page
@@ -251,7 +250,7 @@ public class PublishedAssessmentSettingsBean extends AbstractAssessmentSettingsB
         setDueDate(accessControl.getDueDate());
         setRetractDate(accessControl.getRetractDate());
         setFeedbackDate(accessControl.getFeedbackDate());
-        this.feedbackEndDate = accessControl.getFeedbackEndDate();
+        setFeedbackEndDate(accessControl.getFeedbackEndDate());
         this.feedbackScoreThreshold =
             accessControl.getFeedbackScoreThreshold() != null
                 ? String.valueOf(accessControl.getFeedbackScoreThreshold())
