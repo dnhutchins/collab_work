@@ -115,7 +115,14 @@ public class ExtendedTimeDeliveryService {
       this.startDate = useMe.getStartDate();
       this.dueDate = useMe.getDueDate();
       this.retractDate = useMe.getRetractDate();
-      this.lateHandling = Integer.valueOf(useMe.getLateHandling());
+      // Add a null check just in case, this should not be null for the UVA implementation which
+      // removed
+      // nulls from the exceptions UI (null meant use the assessment setting value).
+      Integer lateHandling =
+          (useMe.getLateHandling() == null)
+              ? publishedAssessment.getLateHandling()
+              : Integer.valueOf(useMe.getLateHandling());
+      this.lateHandling = lateHandling;
     } else {
       this.timeLimit = 0;
       this.startDate = publishedAssessment.getStartDate();
