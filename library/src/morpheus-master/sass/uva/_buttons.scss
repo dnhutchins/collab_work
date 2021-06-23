@@ -732,16 +732,27 @@ body {
     }
 
     // Student View
-    #takeAssessmentForm {
+    #takeAssessmentForm, #tableOfContentsForm {
       input[type="submit"] {
         @include uva_secondary_button();
       }
       input[type="submit"].active {
         @include uva_secondary_button();
       }
-      td.act {
+      td.act, p.act {
 	      input[type="submit"].active {
-		      @include uva_primary_button();
+			&:not([disabled]) {
+				@include uva_primary_button();
+	      		}
+			&[disabled] {
+				@include uva_secondary_button();
+				color: #888 !important;
+				&:hover {
+					color: #888 !important;
+					background: $uva-button-secondary-background-color !important;
+					border-color: $uva-button-secondary-border-color !important;
+				}
+			}
 	      }
       }
     }
