@@ -2052,7 +2052,7 @@ public class ItemAddListener implements ActionListener {
       for (int i = 0; i < choices.length; i++) {
         boolean found = false;
         for (AnswerIfc answer : answers) {
-          if (answer.getText().equals(choices[i]) && answer.getSequence().equals((long) i)) {
+          if (answer.getText().equals(choices[i]) && answer.getSequence().equals((long) i + 1)) {
             keepAnswers.add(answer);
             found = true;
           }
