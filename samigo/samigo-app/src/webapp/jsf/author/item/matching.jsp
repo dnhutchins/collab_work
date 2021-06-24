@@ -110,14 +110,19 @@
     </div>
 
     <!-- 1.2 Min POINTS -->
-    <f:subview id="minPoints" rendered="#{itemauthor.allowMinScore}">    
-        <div class="form-group row">   
-            <h:outputLabel for="answerminptr" value="#{authorMessages.answer_min_point_value}" styleClass="col-md-4 col-lg-2 form-control-label"/>
+    <f:subview id="minPoints" rendered="#{itemauthor.allowMinScore}">
+        <div class="form-group row">
+            <div class="col-md-4 col-lg-2">
+                <h:outputLabel for="answerminptr" value="#{authorMessages.answer_min_point_value}"
+                               styleClass="form-control-label"/>
+                <span id="answerminptr_info">
+                    <h:outputText value="#{authorMessages.answer_min_point_info}"/>
+                </span>
+            </div>
             <div class="col-md-2">
                 <h:inputText id="answerminptr" value="#{itemauthor.currentItem.itemMinScore}" styleClass="form-control ConvertPoint">
                     <f:validateDoubleRange/>
                 </h:inputText>
-                <h:outputText value="#{authorMessages.answer_min_point_info}"  />
                 <h:message for="answerminptr" styleClass="validate"/>
             </div>
         </div>
