@@ -119,10 +119,11 @@
               <f:validateDoubleRange />
             </h:inputText>
             <small>
-                <div role="alert">
-                  <h:outputText
-                    value="#{authorMessages.answer_min_point_value_warning}"
-                    rendered="#{itemauthor.currentItem.renderMinPointsWarning}" />
+                <!-- We have two outputTexts here because we don't want 'rendered' to control if the warning will appear since
+                     authoring.js can disable/enable it dynamically, and we can't use panelGroup because then role="alert" won't work. -->
+                <h:outputText rendered="#{itemauthor.currentItem.renderMinPointsWarning}" escape="false" value="<div id=\"answerminptr_warning\" role=\"alert\">"/>
+                <h:outputText rendered="#{!itemauthor.currentItem.renderMinPointsWarning}" escape="false" value="<div id=\"answerminptr_warning\" role=\"alert\" style=\"display:none;\">"/>
+                  <h:outputText value="#{authorMessages.answer_min_point_value_warning}" />
                 </div>
             </small>
             <h:message for="answerminptr" styleClass="validate"/>
