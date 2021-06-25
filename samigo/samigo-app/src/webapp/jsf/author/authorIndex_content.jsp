@@ -43,7 +43,9 @@
     <link  href="/library/skin/ui-tabs.css" rel="stylesheet">
     <script type="text/javascript">
         $(document).ready(function() {
-            $("#tabs").tabs();
+	    var selectedTab = 0;
+	    <h:outputText rendered="#{author.justPublishedAnAssessment}" value="selectedTab = 1;" />
+            $("#tabs").tabs({ active: selectedTab });
             jQuery.extend(jQuery.fn.dataTableExt.oSort, {
                 "span-asc": function (a, b) {
                     return naturalSort($(a).find(".spanValue").text().toLowerCase(), $(b).find(".spanValue").text().toLowerCase(), false);
