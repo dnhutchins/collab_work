@@ -1605,6 +1605,10 @@ body {
 	input#editTotalResults\:searchString {
 		@include uva_base_textarea();
 	}
+	input#modifyPartForm\:title {
+		@include uva_base_textarea();
+		width: 50%;
+	}
 }
 
 
