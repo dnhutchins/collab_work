@@ -100,6 +100,6 @@ public class RetakeAssessmentBean implements Serializable {
         pubAssessmentService.getPublishedAssessment(publishedAssessmentId.toString());
     DeliveryBean deliveryBean = (DeliveryBean) ContextUtil.lookupBean("delivery");
     deliveryBean.setPublishedAssessment(pubAssessment);
-    return deliveryBean.isAvailable() && !deliveryBean.pastDueDate();
+    return deliveryBean.isAvailable();
   }
 }
