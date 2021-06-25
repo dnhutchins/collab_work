@@ -32,7 +32,6 @@
      var please_wait = "<h:outputText value="#{deliveryMessages.please_wait} "/>";
      var submitButtonValue = "<h:outputText value='#{deliveryMessages.begin_assessment_}' />";
      var selector = "input[value='" + submitButtonValue + "']";
-     var newAttemptAutoSubmitWarning = "<h:outputText value="#{deliveryMessages.begin_assessment_msg_attempt_autosubmit_warn_average}" rendered="#{delivery.scoringType == 4}" /><h:outputText value="#{deliveryMessages.begin_assessment_msg_attempt_autosubmit_warn_last} " rendered="#{delivery.scoringType == 2}" />";
 
      $(document).ready(function(){
 
@@ -71,11 +70,6 @@
 					alert("<h:outputText value='#{deliveryMessages.honor_pledge_select}'/>");
 					$('#takeAssessmentForm\\:honorPledgeRequired').show();
 					return false;
-				}
-				if (totalSubmissions > 0 && autoSubmit && (scoringType === 2 || scoringType === 4)) {
-					if (!confirm(newAttemptAutoSubmitWarning)) {
-						return false;
-					}
 				}
 			}
 			if (!timerSave) $.blockUI({ message: '<h3>' + please_wait + ' <img src="/library/image/sakai/spinner.gif" /></h3>', overlayCSS: { backgroundColor: '#ccc', opacity: 0.25} });
