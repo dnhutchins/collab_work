@@ -17,6 +17,8 @@
 package org.sakaiproject.tool.assessment.facade;
 
 import java.io.File;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
 import java.text.Collator;
 import java.text.DecimalFormat;
 import java.text.DecimalFormatSymbols;
@@ -30,6 +32,7 @@ import java.util.Date;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Iterator;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
@@ -39,6 +42,7 @@ import java.util.Set;
 import java.util.TreeMap;
 import java.util.TreeSet;
 import java.util.stream.Collectors;
+import javax.xml.bind.DatatypeConverter;
 import lombok.extern.slf4j.Slf4j;
 import org.hibernate.Criteria;
 import org.hibernate.HibernateException;
@@ -69,6 +73,20 @@ import org.sakaiproject.exception.OverQuotaException;
 import org.sakaiproject.exception.PermissionException;
 import org.sakaiproject.exception.ServerOverloadException;
 import org.sakaiproject.exception.TypeException;
+import org.sakaiproject.samigo.api.GradingExport.AnswerExport;
+import org.sakaiproject.samigo.api.GradingExport.AssessmentExport;
+import org.sakaiproject.samigo.api.GradingExport.QuestionAttachmentExport;
+import org.sakaiproject.samigo.api.GradingExport.QuestionExport;
+import org.sakaiproject.samigo.api.GradingExport.QuestionResponse;
+import org.sakaiproject.samigo.api.GradingExport.QuestionResponseItem;
+import org.sakaiproject.samigo.api.GradingExport.QuestionText;
+import org.sakaiproject.samigo.api.GradingExport.QuestionsExport;
+import org.sakaiproject.samigo.api.GradingExport.ResponseAttachment;
+import org.sakaiproject.samigo.api.GradingExport.ResponseStudent;
+import org.sakaiproject.samigo.api.GradingExport.ResponsesExport;
+import org.sakaiproject.samigo.api.GradingExport.SectionsExport;
+import org.sakaiproject.samigo.api.GradingExport.StudentResponse;
+import org.sakaiproject.samigo.api.GradingExport.StudentResponses;
 import org.sakaiproject.service.gradebook.shared.GradebookExternalAssessmentService;
 import org.sakaiproject.spring.SpringBeanLocator;
 import org.sakaiproject.tool.assessment.data.dao.assessment.PublishedAssessmentData;
@@ -86,7 +104,9 @@ import org.sakaiproject.tool.assessment.data.ifc.assessment.AssessmentAccessCont
 import org.sakaiproject.tool.assessment.data.ifc.assessment.AssessmentAttachmentIfc;
 import org.sakaiproject.tool.assessment.data.ifc.assessment.AttachmentIfc;
 import org.sakaiproject.tool.assessment.data.ifc.assessment.EvaluationModelIfc;
+import org.sakaiproject.tool.assessment.data.ifc.assessment.ItemAttachmentIfc;
 import org.sakaiproject.tool.assessment.data.ifc.assessment.ItemDataIfc;
+import org.sakaiproject.tool.assessment.data.ifc.assessment.ItemMetaDataIfc;
 import org.sakaiproject.tool.assessment.data.ifc.assessment.ItemTextIfc;
 import org.sakaiproject.tool.assessment.data.ifc.assessment.PublishedAssessmentIfc;
 import org.sakaiproject.tool.assessment.data.ifc.assessment.SectionDataIfc;
@@ -97,9 +117,12 @@ import org.sakaiproject.tool.assessment.integration.helper.ifc.GradebookServiceH
 import org.sakaiproject.tool.assessment.services.GradingService;
 import org.sakaiproject.tool.assessment.services.ItemService;
 import org.sakaiproject.tool.assessment.services.PersistenceHelper;
+import org.sakaiproject.tool.assessment.services.PersistenceService;
 import org.sakaiproject.tool.assessment.services.assessment.PublishedAssessmentService;
 import org.sakaiproject.tool.assessment.util.ExtendedTimeDeliveryService;
+import org.sakaiproject.user.api.User;
 import org.sakaiproject.user.api.UserDirectoryService;
+import org.sakaiproject.user.api.UserNotDefinedException;
 import org.springframework.orm.hibernate4.HibernateCallback;
 import org.springframework.orm.hibernate4.support.HibernateDaoSupport;
 
@@ -2193,7 +2216,544 @@ public class AssessmentGradingFacadeQueries extends HibernateDaoSupport
           q.setInteger("status", AssessmentGradingData.NO_SUBMISSION);
           return q.list();
         };
-    return getHibernateTemplate().execute(hcb);
+    return (List<AssessmentGradingData>) getHibernateTemplate().execute(hcb);
+  }
+
+  private String stripTags(String sullied) {
+    return sullied.replaceAll("<br\\s*/>", "");
+  }
+
+  public AssessmentExport getExportAssessmentForAPI(String assessmentId) {
+    AssessmentExport assessmentExport = new AssessmentExport();
+    PublishedAssessmentFacade paf =
+        new PublishedAssessmentService().getPublishedAssessment(assessmentId);
+    assessmentExport.title = paf.getTitle();
+    assessmentExport.description = paf.getDescription();
+    String userId = paf.getCreatedBy();
+    String displayUser = "";
+    if (userId != null) {
+      try {
+        User creator = userDirectoryService.getUser(userId);
+        displayUser = creator.getDisplayName() + " (" + creator.getEid() + ")";
+      } catch (UserNotDefinedException e) {
+        displayUser = userId;
+      }
+    }
+    assessmentExport.id = assessmentId;
+    assessmentExport.createdBy = displayUser;
+    assessmentExport.createdDate = paf.getCreatedDate();
+    assessmentExport.dueDate = paf.getDueDate();
+    assessmentExport.releaseTo = paf.getReleaseTo();
+    // assessmentExport.releaseToGroupsList = paf.getReleaseToGroupsList();
+    assessmentExport.ownerSite = paf.getOwnerSite();
+    assessmentExport.ownerSiteId = paf.getOwnerSiteId();
+    assessmentExport.totalScore = paf.getTotalScore();
+    assessmentExport.startDate = paf.getStartDate();
+    assessmentExport.timeLimit = paf.getTimeLimit();
+    return assessmentExport;
+  }
+
+  public QuestionsExport getExportQuestionDataForAPI(String assessmentId) {
+    PublishedAssessmentFacade paf =
+        new PublishedAssessmentService().getPublishedAssessment(assessmentId);
+    List<SectionDataIfc> sections = paf.getData().getSectionArray();
+    QuestionsExport questions = new QuestionsExport();
+    questions.sections = new ArrayList<>();
+    for (SectionDataIfc secData : sections) {
+      SectionsExport sectionsExport = new SectionsExport();
+      List<PublishedItemData> itemList = secData.getItemArray();
+      sectionsExport.questions = new ArrayList<>();
+      sectionsExport.sequence = secData.getSequence();
+      sectionsExport.description = secData.getDescription();
+      sectionsExport.id = secData.getSectionId();
+      questions.sections.add(sectionsExport);
+      for (PublishedItemData item : itemList) {
+        QuestionExport questionExport = new QuestionExport();
+        List<ItemTextIfc> itemTexts = item.getItemTextArray();
+        questionExport.texts = new ArrayList<>();
+        questionExport.sequence = item.getSequence();
+        questionExport.type = item.getTypeId().longValue();
+        questionExport.description = item.getDescription();
+        questionExport.instruction = item.getInstruction();
+        questionExport.id = item.getItemId();
+
+        questionExport.attachments = new ArrayList<>();
+        for (ItemAttachmentIfc itemAttachment :
+            (Set<ItemAttachmentIfc>) item.getItemAttachmentSet()) {
+          QuestionAttachmentExport questionAttachmentExport = new QuestionAttachmentExport();
+          questionAttachmentExport.attachmentType = itemAttachment.getAttachmentType();
+          questionAttachmentExport.createdBy = itemAttachment.getCreatedBy();
+          questionAttachmentExport.createdDate = itemAttachment.getCreatedDate();
+          questionAttachmentExport.description = itemAttachment.getDescription();
+          questionAttachmentExport.fileSize = itemAttachment.getFileSize();
+          questionAttachmentExport.mimeType = itemAttachment.getMimeType();
+          questionAttachmentExport.isLink = itemAttachment.getIsLink();
+          questionAttachmentExport.filename = itemAttachment.getFilename();
+          questionAttachmentExport.resoueceId = itemAttachment.getResourceId();
+          questionAttachmentExport.id = itemAttachment.getAttachmentId();
+          questionExport.attachments.add(questionAttachmentExport);
+        }
+
+        questionExport.metadata = new HashMap<>();
+        for (ItemMetaDataIfc itemMetaData : (Set<ItemMetaDataIfc>) item.getItemMetaDataSet()) {
+          questionExport.metadata.put(itemMetaData.getLabel(), itemMetaData.getEntry());
+        }
+        sectionsExport.questions.add(questionExport);
+        for (ItemTextIfc itemText : itemTexts) {
+          QuestionText questionText = new QuestionText();
+          questionText.answers = new ArrayList<>();
+          questionText.sequence = itemText.getSequence();
+          questionText.text = itemText.getText();
+          questionText.id = itemText.getId();
+          if (questionExport.instruction == null || questionExport.instruction.equals("")) {
+            questionExport.instruction = itemText.getText();
+          }
+          Set<AnswerIfc> answers = itemText.getAnswerSet();
+          if (questionExport.type == 9) {
+            List<AnswerIfc> answersList = itemText.getAnswerArrayWithDistractorSorted();
+            if (answersList != null) {
+              answers = new HashSet<AnswerIfc>(answersList);
+            }
+          }
+          for (AnswerIfc answer : answers) {
+            AnswerExport answerExport = new AnswerExport();
+            answerExport.label = answer.getLabel();
+            answerExport.sequence = answer.getSequence();
+            answerExport.text = answer.getText();
+            answerExport.isCorrect = answer.getIsCorrect();
+            String answerId = "" + answer.getId();
+            if (questionExport.type == 9 && answerId.equals("0")) {
+              answerId = "D" + itemText.getId();
+            }
+            answerExport.id = answerId;
+            ;
+            questionText.answers.add(answerExport);
+          }
+          questionExport.texts.add(questionText);
+        }
+
+        try {
+          MessageDigest md = MessageDigest.getInstance("MD5");
+          String allTexts = questionExport.description + questionExport.instruction;
+          for (QuestionText text : questionExport.texts) {
+            allTexts = allTexts + text.text;
+            for (AnswerExport answer : text.answers) {
+              allTexts = allTexts + answer.text;
+            }
+          }
+          md.update(allTexts.getBytes());
+          questionExport.questionHash = DatatypeConverter.printHexBinary(md.digest()).toUpperCase();
+        } catch (NoSuchAlgorithmException e) {
+          questionExport.questionHash = "N/A";
+        }
+      }
+    }
+    return questions;
+  }
+
+  public ResponsesExport getExportResponsesDataForAPI(
+      String assessmentId,
+      boolean anonymous,
+      boolean showPartAndTotalScoreSpreadsheetColumns,
+      Map useridMap) {
+    ResponsesExport responsesExport = new ResponsesExport();
+    int numResponses = 0;
+    responsesExport.students = new ArrayList<>();
+    responsesExport.numStudents = useridMap.keySet().size();
+    responsesExport.anonymous = anonymous;
+    List<AssessmentGradingData> allOrderedSubmissions = getAllOrderedSubmissions(assessmentId);
+    if (anonymous) {
+      for (AssessmentGradingData gradingData : allOrderedSubmissions) {
+        StudentResponses studentResponses = new StudentResponses();
+        // studentResponses.gradingId = null;
+        studentResponses.student = new ResponseStudent();
+        String agentId =
+            gradingData.getAgentId() + String.valueOf(gradingData.getAssessmentGradingId());
+        try {
+          User user = userDirectoryService.getUser(agentId);
+          studentResponses.studentResponse = new ArrayList<>();
+          studentResponses.student.firstName = user.getFirstName();
+          studentResponses.student.lastName = user.getLastName();
+          studentResponses.student.userName = user.getEid();
+          studentResponses.student.id = agentId;
+        } catch (Exception e) {
+          studentResponses.studentResponse = new ArrayList<>();
+          studentResponses.student.firstName = "Unknown";
+          studentResponses.student.lastName = "Unknown";
+          studentResponses.student.userName = agentId;
+          studentResponses.student.id = agentId;
+          log.debug("Couldn't look up user: " + agentId);
+        }
+        responsesExport.students.add(studentResponses);
+      }
+    } else {
+      for (String userId : new HashSet<String>(useridMap.keySet())) {
+        StudentResponses studentResponses = new StudentResponses();
+        // studentResponses.gradingId = null;
+        studentResponses.student = new ResponseStudent();
+        try {
+          User user = userDirectoryService.getUser(userId);
+          studentResponses.studentResponse = new ArrayList<>();
+          studentResponses.student.firstName = user.getFirstName();
+          studentResponses.student.lastName = user.getLastName();
+          studentResponses.student.userName = user.getEid();
+          studentResponses.student.id = user.getId();
+        } catch (Exception e) {
+          studentResponses.studentResponse = new ArrayList<>();
+          studentResponses.student.firstName = "Unknown";
+          studentResponses.student.lastName = "Unknown";
+          studentResponses.student.userName = userId;
+          studentResponses.student.id = userId;
+          log.error("Couldn't look up user: " + userId);
+        }
+        responsesExport.students.add(studentResponses);
+      }
+    }
+
+    for (AssessmentGradingData gradingData : allOrderedSubmissions) {
+      numResponses++;
+      String agentId = gradingData.getAgentId();
+      StudentResponse studentResponse = new StudentResponse();
+      studentResponse.responses = new ArrayList<>();
+      // studentResponse.gradingId = gradingData.getAssessmentGradingId();
+      studentResponse.assessmentGradingComments = gradingData.getComments();
+      studentResponse.numSubmission = gradingData.getTotalSubmitted();
+      studentResponse.timeElapsed = gradingData.getTimeElapsed();
+      studentResponse.submittedForGrade = gradingData.getForGrade();
+      studentResponse.isLate = gradingData.getIsLate();
+      studentResponse.isRecorded = gradingData.getIsRecorded();
+      studentResponse.finalScore = gradingData.getFinalScore();
+      studentResponse.totalAutoScore = gradingData.getTotalAutoScore();
+      studentResponse.totalOverrideScore = gradingData.getTotalOverrideScore();
+      studentResponse.attempDate = gradingData.getAttemptDate();
+      studentResponse.gradeDate = gradingData.getGradedDate();
+      studentResponse.submitDate = gradingData.getSubmittedDate();
+      studentResponse.id = gradingData.getAssessmentGradingId();
+
+      Set<Long> multipleChoiceMultipleCorrectItemIds = new HashSet<>();
+
+      // gradingData.getAssessmentGradingAttachmentSet();
+      for (ItemGradingData itemGradingData : gradingData.getItemGradingSet()) {
+        Long pubId = itemGradingData.getPublishedItemId();
+        Long gradingId = itemGradingData.getAssessmentGradingId();
+        PublishedItemData publishedItemData =
+            PersistenceService.getInstance()
+                .getPublishedAssessmentFacadeQueries()
+                .loadPublishedItem(pubId);
+        int type = publishedItemData.getTypeId().intValue();
+        String stuQuestion = "";
+        // A switch seems more appropriate here, but TypeIfc uses longs, so I will use the int
+        // value, and
+        // use the values from TypeIfc.
+        //
+        // From TypeIfc, as int
+        final int MULTIPLE_CHOICE = 1;
+        final int MULTIPLE_CORRECT = 2;
+        final int MULTIPLE_CHOICE_SURVEY = 3;
+        final int TRUE_FALSE = 4;
+        final int ESSAY_QUESTION = 5;
+        final int FILE_UPLOAD = 6;
+        final int AUDIO_RECORDING = 7;
+        final int FILL_IN_BLANK = 8;
+        final int MATCHING = 9;
+        final int FILL_IN_NUMERIC = 11;
+        final int MULTIPLE_CORRECT_SINGLE_SELECTION = 12;
+        final int MATRIX_CHOICES_SURVEY = 13;
+        final int EXTENDED_MATCHING_ITEMS = 14;
+        final int CALCULATED_QUESTION = 15;
+        // END From TypeIfc
+
+        Boolean correctness;
+        String questionResponseItemId = "" + itemGradingData.getPublishedAnswerId();
+        switch (type) {
+          case CALCULATED_QUESTION:
+            stuQuestion = getQuestionForCalculated(publishedItemData, gradingId, agentId);
+            correctness =
+                getCalcualtedCorrectness(
+                    gradingData.getItemGradingSet(), publishedItemData, gradingId, agentId);
+            break;
+          case MATCHING:
+            if (questionResponseItemId.equals("-1")) {
+              questionResponseItemId = "D" + itemGradingData.getPublishedItemTextId();
+            }
+            correctness =
+                getMatchingCorrect(
+                    publishedItemData,
+                    itemGradingData.getPublishedAnswerId(),
+                    itemGradingData.getPublishedItemTextId());
+            break;
+          case MULTIPLE_CORRECT:
+            multipleChoiceMultipleCorrectItemIds.add(pubId);
+            correctness = getTFCorrect(publishedItemData, itemGradingData.getPublishedAnswerId());
+            break;
+          case TRUE_FALSE:
+          case MULTIPLE_CHOICE:
+          case MULTIPLE_CORRECT_SINGLE_SELECTION:
+            correctness = getTFCorrect(publishedItemData, itemGradingData.getPublishedAnswerId());
+            break;
+          case FILL_IN_NUMERIC:
+          case FILL_IN_BLANK:
+          default:
+            stuQuestion = getQuestionForDefault(publishedItemData, gradingId, agentId);
+            correctness = itemGradingData.getIsCorrect();
+            break;
+        }
+
+        stuQuestion = stripTags(stuQuestion);
+        boolean responseExists = false;
+        for (QuestionResponse questionResponse : studentResponse.responses) {
+          if (questionResponse.id.equals(pubId)) responseExists = true;
+        }
+        if (!responseExists) {
+          QuestionResponse questionResponse = new QuestionResponse();
+          questionResponse.id = pubId;
+          questionResponse.responseItems = new ArrayList<>();
+          questionResponse.responseAttachments = new ArrayList<>();
+          studentResponse.responses.add(questionResponse);
+        }
+        for (ItemGradingAttachment itemGradingAttachment :
+            itemGradingData.getItemGradingAttachmentSet()) {
+          ResponseAttachment responseAttachment = new ResponseAttachment();
+          responseAttachment.description = itemGradingAttachment.getDescription();
+          responseAttachment.attachmentType = itemGradingAttachment.getAttachmentType();
+          responseAttachment.filename = itemGradingAttachment.getFilename();
+          responseAttachment.id = itemGradingAttachment.getAttachmentId();
+          for (QuestionResponse questionResponse : studentResponse.responses) {
+            if (questionResponse.id.equals(pubId)) {
+              questionResponse.responseAttachments.add(responseAttachment);
+            }
+          }
+        }
+        QuestionResponseItem questionResponseItem = new QuestionResponseItem();
+        questionResponseItem.mainText = itemGradingData.getAnswerText();
+        questionResponseItem.isCorrect = correctness;
+        questionResponseItem.selected = true;
+        questionResponseItem.gradingComments = itemGradingData.getComments();
+        questionResponseItem.questionAsked = stuQuestion;
+        questionResponseItem.id = questionResponseItemId;
+        questionResponseItem.questionTextId = itemGradingData.getPublishedItemTextId();
+        questionResponseItem.autoScore = itemGradingData.getAutoScore();
+        questionResponseItem.overrideScore = itemGradingData.getOverrideScore();
+        questionResponseItem.pubItemId = pubId;
+        questionResponseItem.gradingId = itemGradingData.getItemGradingId();
+
+        for (QuestionResponse questionResponse : studentResponse.responses) {
+          if (questionResponse.id.equals(pubId)) {
+            questionResponse.responseItems.add(questionResponseItem);
+            if (questionResponse.autoScore == null) questionResponse.autoScore = 0.0d;
+            questionResponse.autoScore +=
+                itemGradingData.getAutoScore() != null ? itemGradingData.getAutoScore() : 0;
+          }
+        }
+      }
+
+      // SAM_ITEMGRADING_T stores only answers that were selected for the question,
+      // this means that for multiple choice multiple correct SAM_ITEMGRADING_T won't
+      // store results when the student did not pick an answer that was correct (meaning
+      // they got it wrong, as opposed to the student picking a wrong answer which would
+      // end up in SAM_ITEMGRADING_T), so we create that response item here.
+      for (Long id : multipleChoiceMultipleCorrectItemIds) {
+        PublishedItemData publishedItemData =
+            PersistenceService.getInstance()
+                .getPublishedAssessmentFacadeQueries()
+                .loadPublishedItem(id);
+        Set<Long> studentResponseIds = new HashSet<>();
+        for (QuestionResponse questionResponse : studentResponse.responses) {
+          if (questionResponse.id.equals(id)) {
+            for (QuestionResponseItem item : questionResponse.responseItems) {
+              if (item.isCorrect) {
+                studentResponseIds.add(Long.parseLong(item.id));
+              }
+            }
+          }
+        }
+        // Skip question response creation if the student didn't attempt to select
+        // any answers for the question
+        // TODO: this still needs to be tested so that this doesn't trigger when
+        // the student hasn't answered the question
+        if (!studentResponseIds.isEmpty()) {
+          for (ItemTextIfc itemTextIfc : ((ItemDataIfc) publishedItemData).getItemTextArray()) {
+            for (AnswerIfc answerIfc : itemTextIfc.getAnswerSet()) {
+              if (answerIfc.getIsCorrect() && !studentResponseIds.contains(answerIfc.getId())) {
+                QuestionResponseItem questionResponseItem = new QuestionResponseItem();
+                questionResponseItem.mainText = "";
+                questionResponseItem.isCorrect = false;
+                questionResponseItem.selected = false;
+                questionResponseItem.gradingComments = "";
+                questionResponseItem.questionAsked = "";
+                questionResponseItem.id = answerIfc.getId().toString();
+                questionResponseItem.questionTextId = itemTextIfc.getId();
+                questionResponseItem.autoScore = 0.0d;
+                questionResponseItem.overrideScore = 0.0d;
+                questionResponseItem.pubItemId = id;
+                questionResponseItem.gradingId = 0L;
+                for (QuestionResponse questionResponse : studentResponse.responses) {
+                  if (questionResponse.id.equals(id)) {
+                    questionResponse.responseItems.add(questionResponseItem);
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+      String parseId = agentId + (anonymous ? gradingData.getAssessmentGradingId() : "");
+      for (StudentResponses student : responsesExport.students) {
+        if (parseId.equals(student.student.id)) {
+          student.studentResponse.add(studentResponse);
+        }
+      }
+    }
+    responsesExport.numResponses = numResponses;
+    // Final sanitization
+    for (StudentResponses responseGroup : responsesExport.students) {
+      // Gather a list of all submissionIds
+      Map<Long, Long> responseCountMap = new LinkedHashMap<>();
+      for (StudentResponse response : responseGroup.studentResponse) {
+        responseCountMap.put(response.id, Long.valueOf(0));
+      }
+      List<Long> sortedResponseIds = new ArrayList<>(responseCountMap.keySet());
+      Collections.sort(sortedResponseIds);
+      Long newResponseId = Long.valueOf(0);
+      for (Long responseId : sortedResponseIds) {
+        newResponseId++;
+        responseCountMap.put(responseId, newResponseId);
+      }
+      for (StudentResponse response : responseGroup.studentResponse) {
+        Long oldId = response.id;
+        Long newId = responseCountMap.get(oldId);
+        response.submissionOrder = newId;
+        // For anonymous replace responseId with pretty sequence
+        // if (anonymous) response.id = newId;
+      }
+      // remove identifiers if anonymous grading is enabled
+      if (anonymous) {
+        responseGroup.student.firstName = "";
+        responseGroup.student.lastName = "";
+        responseGroup.student.userName = "";
+        responseGroup.student.id = "";
+      }
+    }
+    return responsesExport;
+  }
+
+  private Boolean getMatchingCorrect(
+      ItemDataIfc publishedItemData, Long pubAnswerId, Long itemGradingId) {
+    if (pubAnswerId != null && pubAnswerId == -1) pubAnswerId = Long.valueOf("0");
+    for (ItemTextIfc itemTextIfc : publishedItemData.getItemTextArray()) {
+      if (itemGradingId.equals(itemTextIfc.getId())) {
+        for (AnswerIfc answerIfc : itemTextIfc.getAnswerArrayWithDistractorSorted()) {
+          if (pubAnswerId != null && pubAnswerId.equals(answerIfc.getId())) {
+            return answerIfc.getIsCorrect();
+          }
+        }
+      }
+    }
+    return false;
+  }
+
+  private Boolean getTFCorrect(ItemDataIfc publishedItemData, Long pubAnswerId) {
+    for (ItemTextIfc itemTextIfc : publishedItemData.getItemTextArray()) {
+      for (AnswerIfc answerIfc : itemTextIfc.getAnswerSet()) {
+        if (pubAnswerId != null && pubAnswerId.equals(answerIfc.getId())) {
+          return answerIfc.getIsCorrect();
+        }
+      }
+    }
+    return false;
+  }
+
+  private Boolean getCalcualtedCorrectness(
+      Set<ItemGradingData> itemGradingSet, ItemDataIfc itemdata, Long gradingId, String agentId) {
+    ItemTextIfc text = (ItemTextIfc) itemdata.getItemTextArraySorted().toArray()[0];
+    List<AnswerIfc> calcQuestionEntities = text.getAnswerArraySorted();
+    GradingService service = new GradingService();
+    Map<Integer, String> calculatedAnswersMap = new HashMap<>();
+    Boolean correctness = null;
+    int i = 0;
+    service.extractCalcQAnswersArray(calculatedAnswersMap, itemdata, gradingId, agentId);
+    Collections.sort(
+        calcQuestionEntities,
+        new Comparator<AnswerIfc>() {
+          public int compare(AnswerIfc a1, AnswerIfc a2) {
+            try {
+              return a1.getId().compareTo(a2.getId());
+            } catch (Exception e) {
+              return 0;
+            }
+          }
+        });
+    List<ItemGradingData> itemGradingList = new ArrayList<>(itemGradingSet);
+    Collections.sort(
+        itemGradingList,
+        new Comparator<ItemGradingData>() {
+          public int compare(ItemGradingData a1, ItemGradingData a2) {
+            try {
+              return a2.getPublishedAnswerId().compareTo(a1.getPublishedAnswerId());
+            } catch (Exception e) {
+              return 0;
+            }
+          }
+        });
+    for (AnswerIfc answer : calcQuestionEntities) {
+      // Checks if the 'answer' object is a variable or a real answer
+      if (service.extractVariables(answer.getText()).isEmpty()) {
+        continue;
+      }
+      i++;
+      if (itemGradingList == null || itemGradingList.isEmpty()) {
+        correctness = false;
+      } else {
+        for (ItemGradingData igd : itemGradingList) {
+          if ((igd.getPublishedAnswerId() != null)
+              && (igd.getPublishedAnswerId().equals(answer.getId()))) {
+            correctness = service.getCalcQResult(igd, itemdata, calculatedAnswersMap, i);
+          }
+        }
+      }
+    }
+    return correctness;
+  }
+
+  private String getQuestionForCalculated(
+      ItemDataIfc publishedItemData, Long gradingId, String agentId) {
+    GradingService service = new GradingService();
+    String stuQuestion = "";
+    HashMap<Integer, String> answersMap = new HashMap<Integer, String>();
+    List<String> questionString =
+        service.extractCalcQAnswersArray(
+            answersMap, (ItemDataIfc) publishedItemData, gradingId, agentId);
+    Iterator<String> answerVals = answersMap.values().iterator();
+    for (String quesString : questionString) {
+      stuQuestion = stuQuestion + quesString;
+      if (answerVals.hasNext()) {
+        String answerVal = answerVals.next();
+        String correctAnswer = answerVal.substring(0, answerVal.lastIndexOf("|"));
+        String tolerance =
+            answerVal.substring(answerVal.lastIndexOf("|") + 1, answerVal.lastIndexOf(","));
+        String decimalPlaces =
+            answerVal.substring(answerVal.lastIndexOf(",") + 1, answerVal.length());
+        stuQuestion =
+            stuQuestion
+                + " { Answer: "
+                + correctAnswer
+                + ", Tolerance: "
+                + tolerance
+                + ", Decimal Places: "
+                + decimalPlaces
+                + "} ";
+      }
+    }
+    return stuQuestion;
+  }
+
+  private String getQuestionForDefault(
+      ItemDataIfc publishedItemData, Long gradingId, String agentId) {
+    String stuQuestion = "";
+    for (ItemTextIfc itemText : publishedItemData.getItemTextSet()) {
+      stuQuestion = stuQuestion + itemText.getText();
+    }
+    return stuQuestion;
   }
 
   public List getExportResponsesData(
@@ -2329,8 +2889,7 @@ public class AssessmentGradingFacadeQueries extends HibernateDaoSupport
 
         String assessmentGradingComments = "";
         if (assessmentGradingData.getComments() != null) {
-          assessmentGradingComments =
-              assessmentGradingData.getComments().replaceAll("<br\\s*/>", "");
+          assessmentGradingComments = stripTags(assessmentGradingData.getComments());
         }
         responseList.add(assessmentGradingComments);
 
@@ -2693,7 +3252,7 @@ public class AssessmentGradingFacadeQueries extends HibernateDaoSupport
 
           String itemGradingComments = "";
           if (grade.getComments() != null) {
-            itemGradingComments = grade.getComments().replaceAll("<br\\s*/>", "");
+            itemGradingComments = stripTags(grade.getComments());
           }
           responseList.add(itemGradingComments);
 

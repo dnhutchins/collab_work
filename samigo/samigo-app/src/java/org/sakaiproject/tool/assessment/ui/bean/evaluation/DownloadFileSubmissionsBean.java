@@ -61,7 +61,7 @@ public class DownloadFileSubmissionsBean implements Serializable {
   public static String ONE_SECTION_GROUP = "one";
   public static String SITE = "site";
 
-  /** Creates a new TotalScoresBean object. */
+  /** Creates a new DownloadFileSubmissionsBean object. */
   public DownloadFileSubmissionsBean() {
     log.debug("Creating a new DownloadFileSubmissionsBean");
   }

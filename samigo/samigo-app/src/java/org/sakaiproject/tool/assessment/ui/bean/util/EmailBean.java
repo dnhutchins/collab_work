@@ -80,7 +80,7 @@ public class EmailBean implements Serializable {
 
   private HashMap resourceHash = new HashMap();
 
-  /** Creates a new TotalScoresBean object. */
+  /** Creates a new EmailBean object. */
   public EmailBean() {
     log.debug("Creating a new EmailBean");
   }

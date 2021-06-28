@@ -24,6 +24,9 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import org.sakaiproject.samigo.api.GradingExport.AssessmentExport;
+import org.sakaiproject.samigo.api.GradingExport.QuestionsExport;
+import org.sakaiproject.samigo.api.GradingExport.ResponsesExport;
 import org.sakaiproject.tool.assessment.data.dao.assessment.PublishedItemData;
 import org.sakaiproject.tool.assessment.data.dao.grading.AssessmentGradingAttachment;
 import org.sakaiproject.tool.assessment.data.dao.grading.AssessmentGradingData;
@@ -240,6 +243,16 @@ public interface AssessmentGradingFacadeQueriesAPI {
 
   public int getLateSubmissionsNumberByAgentId(
       Long publishedAssessmentId, String agentIdString, Date dueDate);
+
+  public AssessmentExport getExportAssessmentForAPI(String assessmentId);
+
+  public QuestionsExport getExportQuestionDataForAPI(String assessmentId);
+
+  public ResponsesExport getExportResponsesDataForAPI(
+      String publishedAssessmentId,
+      boolean anonymous,
+      boolean showPartAndTotalScoreSpreadsheetColumns,
+      Map useridMap);
 
   public List getExportResponsesData(
       String publishedAssessmentId,

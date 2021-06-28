@@ -18,16 +18,21 @@
  */
 package org.sakaiproject.tool.assessment.ui.bean.evaluation;
 
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import java.io.IOException;
 import java.io.OutputStream;
 import java.io.Serializable;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Date;
+import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
+import java.util.ResourceBundle;
 import javax.annotation.Resource;
 import javax.faces.bean.ManagedBean;
 import javax.faces.bean.SessionScoped;
@@ -85,7 +90,7 @@ public class ExportResponsesBean implements Serializable, PhaseAware {
   @Setter private String assessmentName;
   @Getter @Setter private boolean anonymous;
 
-  /** Creates a new TotalScoresBean object. */
+  /** Creates a new ExportResponsesBean object. */
   public ExportResponsesBean() {
     this(ContextLoader.getCurrentWebApplicationContext());
     log.debug("Creating a new ExportResponsesBean");
@@ -123,6 +128,117 @@ public class ExportResponsesBean implements Serializable, PhaseAware {
 
   public void startRenderResponse() {
     log.debug("startRenderResponse");
+  }
+
+  public JsonNode getExportStrings() {
+    final String bundle = "org.sakaiproject.tool.assessment.bundle.EvaluationMessages";
+    final String bundle2 = "org.sakaiproject.tool.assessment.bundle.AuthorMessages";
+    final List<String> messages =
+        Arrays.asList(
+            "audio_message",
+            "file_upload_message",
+            "export_no_submission",
+            "pool",
+            "part",
+            "question",
+            "response",
+            "rationale",
+            "grader_comments",
+            "student_comments",
+            "export_type_1",
+            "export_type_2",
+            "export_type_3",
+            "export_type_4",
+            "export_type_5",
+            "export_type_6",
+            "export_type_7",
+            "export_type_8",
+            "export_type_9",
+            "export_type_11",
+            "export_type_12",
+            "export_type_13",
+            "export_type_14",
+            "export_type_15",
+            "export_creator",
+            "export_creation_time",
+            "export_id",
+            "export_site",
+            "export_total_points",
+            "export_title",
+            "export_question_detail",
+            "export_question_num",
+            "export_question_type",
+            "export_question_corr",
+            "export_question_inst",
+            "export_label",
+            "export_option",
+            "export_correctness",
+            "export_first_name",
+            "export_last_name",
+            "export_user_name",
+            "export_submission_order",
+            "export_response_id",
+            "export_total_score",
+            "export_stu_responses",
+            "export_no_sub",
+            "export_not_selected",
+            "export_section",
+            "export_correct",
+            "export_incorrect",
+            "export_selection",
+            "export_answer",
+            "export_model_answer",
+            "export_value",
+            "export_score",
+            "export_part_score",
+            "export_overall_results",
+            "export_assessment_comment",
+            "export_comments",
+            "export_response",
+            "export_item_analysis",
+            "no_answer",
+            "export_time_start",
+            "export_time_end",
+            "export_time_taken",
+            "export_number_correct",
+            "stats_num_responses",
+            "objPercent",
+            "export_discriminator",
+            "frequency",
+            "whole_group",
+            "upper_pct",
+            "lower_pct",
+            "export_audio_response",
+            "export_file_response",
+            "export_blank",
+            "export_overview");
+
+    final List<String> messages2 =
+        Arrays.asList(
+            "st_yes",
+            "st_no",
+            "st_agree",
+            "st_disagree",
+            "st_undecided",
+            "st_below_average",
+            "st_average",
+            "st_above_average",
+            "st_strongly_disagree",
+            "st_strongly_agree",
+            "st_unacceptable",
+            "st_excellent");
+
+    Map<String, String> values = new HashMap<>();
+    ResourceBundle rb = ResourceBundle.getBundle(bundle);
+    for (String message : messages) {
+      values.put(message, rb.getString(message));
+    }
+    ResourceBundle rb2 = ResourceBundle.getBundle(bundle2);
+    for (String message : messages2) {
+      values.put(message, rb2.getString(message));
+    }
+    ObjectMapper mapper = new ObjectMapper();
+    return mapper.valueToTree(values);
   }
 
   public void exportExcel(ActionEvent event) {

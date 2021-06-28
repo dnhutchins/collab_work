@@ -127,6 +127,8 @@ public class PublishedItemText implements Serializable, ItemTextIfc, Comparable<
     return list;
   }
 
+  static String alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+
   /**
    * This is used for displaying the enumerated answers, with a distractor option if necessary. If
    * the question has a distractor, it should be presented once and only once, at the end of the

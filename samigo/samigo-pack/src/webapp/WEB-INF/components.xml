@@ -435,6 +435,9 @@
         </property>
     </bean>
 
+    <bean id="org.sakaiproject.samigo.api.GradingExport" class="org.sakaiproject.samigo.impl.GradingExportImpl">
+    </bean>
+
     <!-- Email Template Service Setup -->
     <bean id="org.sakaiproject.samigo.api.SamigoETSProvider"
           class="org.sakaiproject.samigo.impl.SamigoETSProviderImpl"

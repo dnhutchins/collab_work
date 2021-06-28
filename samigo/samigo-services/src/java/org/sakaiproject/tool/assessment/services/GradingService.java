@@ -52,10 +52,15 @@ import org.apache.commons.math3.exception.MathParseException;
 import org.apache.commons.math3.util.Precision;
 import org.apache.commons.text.StringEscapeUtils;
 import org.sakaiproject.event.cover.EventTrackingService;
+import org.sakaiproject.samigo.api.GradingExport.AssessmentExport;
+import org.sakaiproject.samigo.api.GradingExport.QuestionsExport;
+import org.sakaiproject.samigo.api.GradingExport.ResponsesExport;
 import org.sakaiproject.samigo.util.SamigoConstants;
+import org.sakaiproject.section.api.coursemanagement.EnrollmentRecord;
 import org.sakaiproject.service.gradebook.shared.GradebookExternalAssessmentService;
 import org.sakaiproject.spring.SpringBeanLocator;
 import org.sakaiproject.tool.assessment.data.dao.assessment.EventLogData;
+import org.sakaiproject.tool.assessment.data.dao.assessment.PublishedAssessmentData;
 import org.sakaiproject.tool.assessment.data.dao.assessment.PublishedItemData;
 import org.sakaiproject.tool.assessment.data.dao.grading.AssessmentGradingAttachment;
 import org.sakaiproject.tool.assessment.data.dao.grading.AssessmentGradingData;
@@ -83,6 +88,8 @@ import org.sakaiproject.tool.assessment.integration.context.IntegrationContextFa
 import org.sakaiproject.tool.assessment.integration.helper.ifc.GradebookServiceHelper;
 import org.sakaiproject.tool.assessment.services.assessment.EventLogService;
 import org.sakaiproject.tool.assessment.services.assessment.PublishedAssessmentService;
+import org.sakaiproject.tool.assessment.shared.api.grading.GradingSectionAwareServiceAPI;
+import org.sakaiproject.tool.assessment.shared.impl.grading.GradingSectionAwareServiceImpl;
 import org.sakaiproject.tool.assessment.util.ExtendedTimeDeliveryService;
 import org.sakaiproject.tool.assessment.util.SamigoExpressionError;
 import org.sakaiproject.tool.assessment.util.SamigoExpressionParser;
@@ -2896,6 +2903,113 @@ public class GradingService {
       log.error(e.getMessage(), e);
     }
     return numberRetake;
+  }
+
+  private String getSiteIdForAssessment(String assessmentId) {
+    PublishedAssessmentService publishedAssessmentService = new PublishedAssessmentService();
+    return publishedAssessmentService.getPublishedAssessmentOwner(Long.parseLong(assessmentId));
+  }
+
+  public AssessmentExport getExportAssessmentForAPI(String assessmentId) {
+    String siteId = getSiteIdForAssessment(assessmentId);
+    boolean gradeAny =
+        PersistenceService.getInstance()
+            .getAuthzQueriesFacade()
+            .hasPrivilege("assessment.gradeAssessment.any", siteId);
+    boolean gradeOwn =
+        PersistenceService.getInstance()
+            .getAuthzQueriesFacade()
+            .hasPrivilege("assessment.gradeAssessment.own", siteId);
+
+    PublishedAssessmentData assessmentData =
+        PersistenceService.getInstance()
+            .getPublishedAssessmentFacadeQueries()
+            .loadPublishedAssessment(Long.parseLong(assessmentId));
+
+    if (!gradeAny
+        && !(gradeOwn && assessmentData.getCreatedBy().equals(AgentFacade.getAgentString()))) {
+      return null;
+    }
+
+    AssessmentExport export =
+        PersistenceService.getInstance()
+            .getAssessmentGradingFacadeQueries()
+            .getExportAssessmentForAPI(assessmentId);
+    return export;
+  }
+
+  public QuestionsExport getExportQuestionDataForAPI(String assessmentId) {
+    String siteId = getSiteIdForAssessment(assessmentId);
+
+    boolean gradeAny =
+        PersistenceService.getInstance()
+            .getAuthzQueriesFacade()
+            .hasPrivilege("assessment.gradeAssessment.any", siteId);
+    boolean gradeOwn =
+        PersistenceService.getInstance()
+            .getAuthzQueriesFacade()
+            .hasPrivilege("assessment.gradeAssessment.own", siteId);
+    PublishedAssessmentData assessmentData =
+        PersistenceService.getInstance()
+            .getPublishedAssessmentFacadeQueries()
+            .loadPublishedAssessment(Long.parseLong(assessmentId));
+    if (!gradeAny
+        && !(gradeOwn && assessmentData.getCreatedBy().equals(AgentFacade.getAgentString()))) {
+      return null;
+    }
+    QuestionsExport export =
+        PersistenceService.getInstance()
+            .getAssessmentGradingFacadeQueries()
+            .getExportQuestionDataForAPI(assessmentId);
+    return export;
+  }
+
+  public ResponsesExport getExportResponsesDataForAPI(String publishedAssessmentId) {
+    String siteId = getSiteIdForAssessment(publishedAssessmentId);
+    PublishedAssessmentService publishedAssessmentService = new PublishedAssessmentService();
+    boolean anonymous =
+        publishedAssessmentService
+            .getPublishedAssessment(publishedAssessmentId)
+            .getEvaluationModel()
+            .getAnonymousGrading()
+            .equals(EvaluationModelIfc.ANONYMOUS_GRADING);
+
+    boolean gradeAny =
+        PersistenceService.getInstance()
+            .getAuthzQueriesFacade()
+            .hasPrivilege("assessment.gradeAssessment.any", siteId);
+    boolean gradeOwn =
+        PersistenceService.getInstance()
+            .getAuthzQueriesFacade()
+            .hasPrivilege("assessment.gradeAssessment.own", siteId);
+
+    GradingSectionAwareServiceAPI service = new GradingSectionAwareServiceImpl();
+    GradingService gradingService = new GradingService();
+    PublishedAssessmentData assessmentData =
+        PersistenceService.getInstance()
+            .getPublishedAssessmentFacadeQueries()
+            .loadPublishedAssessment(Long.parseLong(publishedAssessmentId));
+    if (!gradeAny
+        && !(gradeOwn && assessmentData.getCreatedBy().equals(AgentFacade.getAgentString()))) {
+      return null;
+    }
+    List<EnrollmentRecord> enrollments =
+        service.getAvailableEnrollments(siteId, AgentFacade.getAgentString());
+    Map<String, EnrollmentRecord> useridMap = new HashMap<>();
+    for (EnrollmentRecord enr : enrollments) {
+      useridMap.put(enr.getUser().getUserUid(), enr);
+    }
+
+    ResponsesExport map = null;
+    try {
+      map =
+          PersistenceService.getInstance()
+              .getAssessmentGradingFacadeQueries()
+              .getExportResponsesDataForAPI(publishedAssessmentId, anonymous, true, useridMap);
+    } catch (Exception e) {
+      log.error(e.getMessage(), e);
+    }
+    return map;
   }
 
   /**
