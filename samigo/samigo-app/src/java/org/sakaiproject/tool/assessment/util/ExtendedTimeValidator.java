@@ -39,7 +39,6 @@ public class ExtendedTimeValidator {
   public static final String ERROR_KEY_USER_OR_GROUP_NOT_SET = "extended_time_user_and_group_set";
   public static final String ERROR_KEY_DUE_BEFORE_START =
       "extended_time_due_earlier_than_available";
-  public static final String ERROR_KEY_DUE_IN_PAST = "extended_time_due_in_past";
   public static final String ERROR_KEY_RETRACT_BEFORE_START =
       "extended_time_retract_earlier_than_available";
   public static final String ERROR_KEY_DUE_SAME_AS_START = "extended_time_due_same_as_available";
@@ -93,12 +92,6 @@ public class ExtendedTimeValidator {
     // Due date can't be before start date
     if (dueDate != null && dueDate.before(startDate)) {
       addError(ERROR_KEY_DUE_BEFORE_START, entry, context, settings);
-      valid = false;
-    }
-
-    // Due date can't be in the past
-    if (dueDate != null && dueDate.before(new Date())) {
-      addError(ERROR_KEY_DUE_IN_PAST, entry, context, settings);
       valid = false;
     }
 
