@@ -370,6 +370,7 @@ $( document ).ready( function() {
       groupRadioButton.prop('checked', false);
     } else {
       groupRadioButton.prop('checked', true);
+      $('#extendedTimeMultipleGroupWarning').show();
     }
 
     // If no radio button has been set, then select the user radio button so we have a default
