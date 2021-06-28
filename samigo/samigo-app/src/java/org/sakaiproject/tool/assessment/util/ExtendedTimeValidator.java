@@ -41,6 +41,8 @@ public class ExtendedTimeValidator {
       "extended_time_due_earlier_than_available";
   public static final String ERROR_KEY_RETRACT_BEFORE_START =
       "extended_time_retract_earlier_than_available";
+  public static final String ERROR_KEY_RETRACT_BEFORE_DUE =
+      "extended_time_retract_earlier_than_due";
   public static final String ERROR_KEY_RETRACT_BEFORE_NOW =
       "extended_time_retract_earlier_than_now";
   public static final String ERROR_KEY_DUE_SAME_AS_START = "extended_time_due_same_as_available";
@@ -113,7 +115,6 @@ public class ExtendedTimeValidator {
       }
     }
 
-    boolean isEntryRetractEarlierThanAvailable = false;
     if (StringUtils.equals(
         lateHandling, AssessmentAccessControlIfc.ACCEPT_LATE_SUBMISSION.toString())) {
       // Retract date can't be before now, or before start date
@@ -122,7 +123,6 @@ public class ExtendedTimeValidator {
           && entry.getRetractDate().before(startDate))) {
         addError(ERROR_KEY_RETRACT_BEFORE_START, entry, context, settings);
         valid = false;
-        isEntryRetractEarlierThanAvailable = true;
       }
 
       if (entry.getRetractDate() != null && entry.getRetractDate().before(new Date())) {
@@ -137,11 +137,11 @@ public class ExtendedTimeValidator {
       }
 
       // Retract date can't be before due date; push it to the due date
-      if (!isEntryRetractEarlierThanAvailable
-          && (entry.getRetractDate() != null
-              && dueDate != null
-              && entry.getRetractDate().before(dueDate))) {
-        entry.setRetractDate(dueDate);
+      if (entry.getRetractDate() != null
+          && dueDate != null
+          && entry.getRetractDate().before(dueDate)) {
+        addError(ERROR_KEY_RETRACT_BEFORE_DUE, entry, context, settings);
+        valid = false;
       }
     }
 
