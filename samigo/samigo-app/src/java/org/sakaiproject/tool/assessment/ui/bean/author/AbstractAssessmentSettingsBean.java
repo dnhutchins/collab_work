@@ -350,7 +350,8 @@ public abstract class AbstractAssessmentSettingsBean {
   public void cancelEdit() {
     // Reset the time back again
     this.extendedTime = this.transitoryExtendedTime;
-    addExtendedTime();
+    this.extendedTimes.add(this.extendedTime);
+    resetExtendedTime();
   }
 
   public boolean getEditingExtendedTime() {
