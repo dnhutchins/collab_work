@@ -41,6 +41,8 @@ public class ExtendedTimeValidator {
       "extended_time_due_earlier_than_available";
   public static final String ERROR_KEY_RETRACT_BEFORE_START =
       "extended_time_retract_earlier_than_available";
+  public static final String ERROR_KEY_RETRACT_BEFORE_NOW =
+      "extended_time_retract_earlier_than_now";
   public static final String ERROR_KEY_DUE_SAME_AS_START = "extended_time_due_same_as_available";
   public static final String ERROR_KEY_TIME_LIMIT_NOT_SET = "extended_time_time_limit_not_set";
   public static final String ERROR_KEY_OPEN_WINDOW_LESS_THAN_LIMIT =
@@ -116,12 +118,16 @@ public class ExtendedTimeValidator {
         lateHandling, AssessmentAccessControlIfc.ACCEPT_LATE_SUBMISSION.toString())) {
       // Retract date can't be before now, or before start date
       if ((entry.getRetractDate() != null
-              && startDate != null
-              && entry.getRetractDate().before(startDate))
-          || (entry.getRetractDate() != null && entry.getRetractDate().before(new Date()))) {
+          && startDate != null
+          && entry.getRetractDate().before(startDate))) {
         addError(ERROR_KEY_RETRACT_BEFORE_START, entry, context, settings);
         valid = false;
         isEntryRetractEarlierThanAvailable = true;
+      }
+
+      if (entry.getRetractDate() != null && entry.getRetractDate().before(new Date())) {
+        addError(ERROR_KEY_RETRACT_BEFORE_NOW, entry, context, settings);
+        valid = false;
       }
 
       // if due date is null we cannot have late submissions
