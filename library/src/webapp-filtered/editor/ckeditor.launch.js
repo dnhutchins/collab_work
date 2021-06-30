@@ -172,12 +172,12 @@ sakai.editor.editors.ckeditor.launch = function(targetId, config, w, h) {
             ['Link','Unlink','Anchor'],
             (sakai.editor.enableResourceSearch
                 ? ( sakai.editor.contentItemUrl
-                    ? ['kaltura', 'ContentItem','ResourceSearch', 'Image','Table','HorizontalRule','Smiley','SpecialChar','Mathjax']
-                    : ['kaltura', 'ResourceSearch', 'Image','Table','HorizontalRule','Smiley','SpecialChar','Mathjax']
+                    ? ['kaltura', 'ContentItem','ResourceSearch', 'Image','Table','HorizontalRule','Smiley','SpecialChar','Mathjax','ckeditorfa']
+                    : ['kaltura', 'ResourceSearch', 'Image','Table','HorizontalRule','Smiley','SpecialChar','Mathjax','ckeditorfa']
                   )
 		: ( sakai.editor.contentItemUrl
-                    ? ['kaltura', 'ContentItem', 'Image','Table','HorizontalRule','Smiley','SpecialChar','Mathjax']
-                    : ['kaltura', 'Image','Table','HorizontalRule','Smiley','SpecialChar','Mathjax']
+                    ? ['kaltura', 'ContentItem', 'Image','Table','HorizontalRule','Smiley','SpecialChar','Mathjax','ckeditorfa']
+                    : ['kaltura', 'Image','Table','HorizontalRule','Smiley','SpecialChar','Mathjax','ckeditorfa']
                   )
             ),
             '/',
@@ -271,6 +271,7 @@ sakai.editor.editors.ckeditor.launch = function(targetId, config, w, h) {
         CKEDITOR.plugins.addExternal('a11ychecker',webJars+'a11ychecker/${ckeditor.a11ychecker.version}/', 'plugin.js');
         CKEDITOR.plugins.addExternal('language',basePath+'language/', 'plugin.js');
         CKEDITOR.plugins.addExternal('mathjax',basePath+'mathjax/', 'plugin.js');
+        CKEDITOR.plugins.addExternal('ckeditorfa',basePath+'ckeditorfa/', 'plugin.js');
         /*
            To enable after the deadline uncomment these two lines and add atd-ckeditor to toolbar
            and to extraPlugins. This also needs extra stylesheets.
@@ -288,8 +289,9 @@ sakai.editor.editors.ckeditor.launch = function(targetId, config, w, h) {
         //ckconfig.contentsCss = [basePath+'atd-ckeditor/atd.css'];
 
         ckconfig.extraPlugins+="${ckeditor-extra-plugins}${ckeditor-a11y-extra-plugins}";
-	ckconfig.extraPlugins+=",kaltura,mathjax";
+	ckconfig.extraPlugins+=",kaltura,mathjax,ckeditorfa";
 	ckconfig.mathJaxLib = 'https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.5/MathJax.js?config=TeX-MML-AM_CHTML';
+	
 
         // Load FontAwesome CSS in case a user wants to manually add FA markup
         ckconfig.contentsCss.push(webJars+'fontawesome/4.7.0/css/font-awesome.min.css');
