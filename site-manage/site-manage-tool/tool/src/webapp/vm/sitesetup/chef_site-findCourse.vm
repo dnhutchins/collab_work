@@ -153,7 +153,7 @@
 				        <tr>
 				        	<td>
 				        		$course.title $tlang.getString("man.requested")
-				        		#set($authGroupSet=$!authzGroupService.getAuthzGroupIds($selectedCourse.eid))
+				        		#set($authGroupSet=
 								#if ($!authGroupSet && !$!authGroupSet.isEmpty())
 									$tlang.getString("nscourse.site_exists") <a href="#" onclick="javascript:document.getElementById('continueButton').disabled=false;document.getElementById('sectionInfo').style.display = 'block';utils.resizeFrame();">$tlang.getString("nscourse.select_anyways")</a></span>
 								#end

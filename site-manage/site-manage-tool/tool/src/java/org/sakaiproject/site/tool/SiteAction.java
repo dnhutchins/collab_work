@@ -14870,12 +14870,11 @@ public class SiteAction extends PagedResourceActionII {
       } else {
         this.isLecture = false;
       }
-      Set set = authzGroupService.getAuthzGroupIds(section.getEid());
-      if (set != null && !set.isEmpty()) {
-        this.attached = true;
-      } else {
-        this.attached = false;
-      }
+      // UVa: modified 'attached' setting to support speedup of displaying the list of
+      // available rosters; always ='false' so 'select anyway?' is not shown
+      // for any rosters during new course site creation.
+      this.attached = false;
+
       this.description = section.getDescription();
     }
 
