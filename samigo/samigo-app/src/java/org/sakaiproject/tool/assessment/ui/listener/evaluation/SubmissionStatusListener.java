@@ -320,6 +320,12 @@ public class SubmissionStatusListener implements ActionListener, ValueChangeList
     // int totalSubmitted = allAssessmentGradingList.size();
     AssessmentAccessControlIfc assessmentAccessControl =
         publishedAssessmentData.getAssessmentAccessControl();
+    int allowedSubmissions =
+        assessmentAccessControl.getUnlimitedSubmissions()
+            ? 9999
+            : assessmentAccessControl.getSubmissionsAllowed() != null
+                ? assessmentAccessControl.getSubmissionsAllowed()
+                : 0;
     Date currentDate = new Date();
     Date startDate = assessmentAccessControl.getStartDate();
     Date dueDate = assessmentAccessControl.getDueDate();
@@ -341,9 +347,9 @@ public class SubmissionStatusListener implements ActionListener, ValueChangeList
     boolean acceptLateSubmission =
         AssessmentAccessControlIfc.ACCEPT_LATE_SUBMISSION.equals(
             assessmentAccessControl.getLateHandling());
-    if (startDate == null || startDate.before(currentDate)) {
-      if (dueDate != null && dueDate.before(currentDate)) {
-        if (acceptLateSubmission) {
+    if (startDate == null || startDate.before(currentDate)) { // Past the start date
+      if (dueDate != null && dueDate.before(currentDate)) { // After the due date
+        if (acceptLateSubmission) { // Late submission allowed
           // no submission at all, there will be one more last chance for student to submit
           // therefore, don't show the retake
           if (totalSubmitted == 0) {
@@ -358,7 +364,11 @@ public class SubmissionStatusListener implements ActionListener, ValueChangeList
             gradingService.getActualNumberRetake(
                 publishedAssessmentData.getPublishedAssessmentId(), agentId);
         if (actualNumberRetake == numberRetake) {
-          return true;
+          if (totalSubmitted < allowedSubmissions) {
+            return false;
+          } else {
+            return true;
+          }
         }
       } else {
         int maxSubmissionsAllowed = 9999;
