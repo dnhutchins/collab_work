@@ -14,8 +14,6 @@ import java.net.DatagramPacket;
 import java.net.DatagramSocket;
 import java.net.InetAddress;
 import java.net.URI;
-import java.nio.file.Files;
-import java.nio.file.Paths;
 import java.security.PrivateKey;
 import java.security.Security;
 import java.security.cert.CertificateException;
@@ -128,7 +126,11 @@ public class sisRelayProcess {
 
       // create mime message
       MimeBodyPart msg = new MimeBodyPart();
-      msg.setText(new String(byteArrayOutputStream.toByteArray()));
+
+      // Unenc test for boomi
+      String clearGradesForBoomi = new String(byteArrayOutputStream.toByteArray());
+
+      msg.setText(clearGradesForBoomi);
 
       // sign
       List certList = new ArrayList();
@@ -165,9 +167,12 @@ public class sisRelayProcess {
                   + File.separator
                   + filename
                   + ".enc");
-      try (FileOutputStream outfile = new FileOutputStream(encryptedFile)) {
+      try (FileOutputStream outfile = new FileOutputStream(clearGradesForBoomi)) {
         encryptedPart.writeTo(outfile);
       }
+      // try (FileOutputStream outfile = new FileOutputStream(encryptedFile)) {
+      //  encryptedPart.writeTo(outfile);
+      // }
 
       boolean isRestMethod =
           "rest".equals(ServerConfigurationService.getString("gradebook.sisexport.method", "rest"));
@@ -195,10 +200,8 @@ public class sisRelayProcess {
         HttpPost request = new HttpPost(uri);
         JSONObject json = new JSONObject();
         json.put("fileName", encryptedFile.getName());
-        json.put(
-            "fileContent",
-            Base64.getEncoder()
-                .encodeToString(Files.readAllBytes(Paths.get(encryptedFile.getAbsolutePath()))));
+        json.put("fileContent", Base64.getEncoder().encodeToString(clearGradesForBoomi.getBytes()));
+        // .encodeToString(Files.readAllBytes(Paths.get(encryptedFile.getAbsolutePath()))));
         StringEntity postData = new StringEntity(json.toString());
         request.setEntity(postData);
         request.addHeader("X-API-KEY", apiKey);
