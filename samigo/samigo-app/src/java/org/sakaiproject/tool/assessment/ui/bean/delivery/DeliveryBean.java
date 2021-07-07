@@ -1178,7 +1178,17 @@ public class DeliveryBean implements Serializable {
         long retractTime = retractDate.getTime();
         startToRetract = (retractTime - attemptStart) / 1000;
       }
-      return timedAG == null ? startToRetract : Math.min(startToRetract, timedAG.getTimeLimit());
+      if (timedAG == null) {
+        return startToRetract;
+      } else {
+        // If startToRetract is zero, then there is no retract date and we only care about the time
+        // limit
+        if (startToRetract == 0) {
+          return timedAG.getTimeLimit();
+        } else {
+          return Math.min(startToRetract, timedAG.getTimeLimit());
+        }
+      }
     }
     return startToRetract;
   }
