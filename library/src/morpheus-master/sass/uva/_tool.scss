@@ -1609,6 +1609,11 @@ body {
 		@include uva_base_textarea();
 		width: 50%;
 	}
+	.samigo-question-callout {
+		label {
+			display: inline-table;
+		}
+	}
 }
 
 
