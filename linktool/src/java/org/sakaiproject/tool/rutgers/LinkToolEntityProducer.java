@@ -21,6 +21,7 @@ package org.sakaiproject.tool.rutgers;
 import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
@@ -391,7 +392,8 @@ public class LinkToolEntityProducer implements EntityProducer, EntityTransferrer
     return true;
   }
 
-  public void transferCopyEntities(String fromContext, String toContext, List ids) {
+  public Map<String, String> transferCopyEntities(
+      String fromContext, String toContext, List<String> ids, List<String> opts) {
     logger.debug("linktool transferCopyEntities");
     try {
       // retrieve all of the web content tools to copy
@@ -451,10 +453,11 @@ public class LinkToolEntityProducer implements EntityProducer, EntityTransferrer
     } catch (Exception any) {
       logger.warn("transferCopyEntities(): exception in handling webcontent data: ", any);
     }
+    return new HashMap();
   }
 
-  public void transferCopyEntities(
-      String fromContext, String toContext, List ids, boolean cleanup) {
+  public Map<String, String> transferCopyEntities(
+      String fromContext, String toContext, List<String> ids, List<String> opts, boolean cleanup) {
     try {
       if (cleanup == true) {
         Site toSite = SiteService.getSite(toContext);
@@ -491,9 +494,10 @@ public class LinkToolEntityProducer implements EntityProducer, EntityTransferrer
           session.setAttribute(ATTR_TOP_REFRESH, Boolean.TRUE);
         }
       }
-      transferCopyEntities(fromContext, toContext, ids);
+      transferCopyEntities(fromContext, toContext, ids, null);
     } catch (Exception e) {
       logger.info("WebContent transferCopyEntities Error" + e);
     }
+    return new HashMap();
   }
 }

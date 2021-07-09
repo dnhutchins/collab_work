@@ -4,13 +4,13 @@
   <parent>
     <artifactId>base</artifactId>
     <groupId>org.sakaiproject</groupId>
-    <version>11.2</version>
+    <version>20.2</version>
     <relativePath>../pom.xml</relativePath>
   </parent>
   <name>Sakai Link Tool Project</name>
   <groupId>org.sakaiproject</groupId>
   <artifactId>sakai-rutgers-linktool</artifactId>
-  <version>11.2</version>
+  <version>20.2</version>
   <organization>
     <name>Rutgers University</name>
     <url>http://sakai.rutgers.edu/</url>
@@ -30,6 +30,7 @@
     <dependency>
       <groupId>javax.servlet</groupId>
       <artifactId>servlet-api</artifactId>
+      <version>2.4</version>
     </dependency>
     <dependency>
       <groupId>org.sakaiproject.kernel</groupId>

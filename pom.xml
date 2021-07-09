@@ -131,6 +131,7 @@
 		<module>mycourses</module>
 		<module>yale_feedback</module>
 		<module>courseevaluations</module>
+		<module>linktool</module>
             </modules>
         </profile>
 
