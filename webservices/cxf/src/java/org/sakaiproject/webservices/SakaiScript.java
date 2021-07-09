@@ -2512,6 +2512,28 @@ public class SakaiScript extends AbstractWebService {
     }
   }
 
+  private String addSiteProp(String siteid, String propname, String propvalue) {
+
+    try {
+      // get site handle
+      Site site = siteService.getSite(siteid);
+
+      // get properties in edit mode
+      ResourcePropertiesEdit props = site.getPropertiesEdit();
+
+      // add property
+      props.addProperty(propname, propvalue);
+
+      // save site
+      siteService.save(site);
+
+    } catch (Exception e) {
+      log.error("WS setSiteProperty(): " + e.getClass().getName() + " : " + e.getMessage());
+      return e.getClass().getName() + " : " + e.getMessage();
+    }
+    return "success";
+  }
+
   /**
    * Set a custom property for a site
    *
@@ -2541,24 +2563,39 @@ public class SakaiScript extends AbstractWebService {
           "WS setSiteProperty(): Permission denied. Restricted to super users.");
     }
 
-    try {
-      // get site handle
-      Site site = siteService.getSite(siteid);
-
-      // get properties in edit mode
-      ResourcePropertiesEdit props = site.getPropertiesEdit();
-
-      // add property
-      props.addProperty(propname, propvalue);
-
-      // save site
-      siteService.save(site);
-
-    } catch (Exception e) {
-      log.error("WS setSiteProperty(): " + e.getClass().getName() + " : " + e.getMessage());
-      return e.getClass().getName() + " : " + e.getMessage();
+    return addSiteProp(siteid, propname, propvalue);
+  }
+  /**
+   * Set a custom property for a site using alternative authentication
+   *
+   * @param sessionid the id of a valid session
+   * @param secret the authentication secret
+   * @param siteid the id of the site you want to set the property for
+   * @param propname the name of the property you want to set
+   * @param propvalue the name of the property you want to set
+   * @return success if true or exception
+   * @throws RuntimeException
+   */
+  @WebMethod
+  @Path("/setSitePropertyAlt")
+  @Produces("text/plain")
+  @GET
+  public String setSitePropertyAlt(
+      @WebParam(name = "sessionid", partName = "sessionid") @QueryParam("sessionid")
+          String sessionid,
+      @WebParam(name = "secret", partName = "secret") @QueryParam("secret") String secret,
+      @WebParam(name = "siteid", partName = "siteid") @QueryParam("siteid") String siteid,
+      @WebParam(name = "propname", partName = "propname") @QueryParam("propname") String propname,
+      @WebParam(name = "propvalue", partName = "propvalue") @QueryParam("propvalue")
+          String propvalue) {
+    Session session = establishSession(sessionid);
+    String validSecret =
+        serverConfigurationService.getString("webservices.sakaiscript.external-auth-secret", null);
+    if (!(secret != null && validSecret != null && secret.equals(validSecret))) {
+      log.warn("WS setSitePropertyAlt(): Permission denied. Secret mismatch.");
+      throw new RuntimeException("WS setSitePropertyAlt(): Permission denied.");
     }
-    return "success";
+    return addSiteProp(siteid, propname, propvalue);
   }
 
   /**
