@@ -1,0 +1,53 @@
+<?xml version="1.0"?>
+
+<registration>
+
+	<tool
+			id="shanti.nowcomment.linktool"
+			title="NowComment"
+			description="For accessing SHANTI's implementation of NowComment">
+
+		<configuration name="icon" value="fa-comments" />
+
+		<configuration name="subName" value="Powered by NowComment" />
+
+		<configuration name="longDescription">
+			Utilizing the innovative NowComment platform, Annotations (Legacy) gives you the ability to transform documents, images, or videos into interactive conversations. Upload materials and link them to your site for easy access; as participants enter their own comments or reply to others, they appear alongside the original content to provide context or exchange ideas. From artwork to maps to journal articles and so much more, almost anything can become a centerpiece for a rich digital discussion.
+		</configuration>
+
+		<configuration name="gallery">
+			[
+			  {
+			    "asset": {
+			      "type": "image",
+			      "src": "/access/content/public/sitebuilder/shanti.nowcomment.linktool/nowcomment-addingcomment.png",
+			      "height": 480,
+			      "width": 640
+			    },
+			    "caption": ""
+			  },{
+			    "asset": {
+			      "type": "image",
+			      "src": "/access/content/public/sitebuilder/shanti.nowcomment.linktool/nowcomment-listofdocs.png",
+			      "height": 480,
+			      "width": 640
+			    },
+			    "caption": ""
+			  }
+			]
+		</configuration>
+
+		<configuration name="url" value="https://bridge.shanti.virginia.edu/BridgeTool/login?service=nowComment" />
+		<configuration name="locked" value="true" />
+		<configuration name="height" value="750px" />
+        <category name="course" />  
+        <category name="collaboration" />  
+
+		<keyword name="linktool" />
+
+ 		<!-- Allow this to be set -->
+ 		<configuration name="functions.require" />
+
+	</tool>
+
+</registration>
