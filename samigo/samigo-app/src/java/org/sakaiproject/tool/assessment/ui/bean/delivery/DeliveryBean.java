@@ -2632,7 +2632,11 @@ public class DeliveryBean implements Serializable {
   }
 
   private boolean isTimedAssessment() {
-    return !this.getPublishedAssessment().getAssessmentAccessControl().getTimeLimit().equals(0);
+    if (extendedTimeDeliveryService.isExtendedTime()) {
+      return !extendedTimeDeliveryService.getTimeLimit().equals(0);
+    } else {
+      return !this.getPublishedAssessment().getAssessmentAccessControl().getTimeLimit().equals(0);
+    }
   }
 
   public String cleanRadioButton() {
