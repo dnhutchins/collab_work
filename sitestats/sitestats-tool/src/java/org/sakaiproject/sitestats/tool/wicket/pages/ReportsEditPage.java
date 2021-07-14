@@ -610,16 +610,25 @@ public class ReportsEditPage extends BasePage {
     // custom dates
     // date range for reports uses the server time zone to match how the events are counted
     ZoneId sys = ZoneId.systemDefault();
-    startDate = ZonedDateTime.ofInstant(getReportParams().getWhenFrom().toInstant(), sys);
-    endDate = ZonedDateTime.ofInstant(getReportParams().getWhenTo().toInstant(), sys);
-    SakaiDateTimeField startDateField =
-        new SakaiDateTimeField("whenFrom", new PropertyModel<>(this, "startDate"), sys);
-    startDateField.setUseTime(false);
-    form.add(startDateField);
-    SakaiDateTimeField endDateField =
-        new SakaiDateTimeField("whenTo", new PropertyModel<>(this, "endDate"), sys);
-    endDateField.setUseTime(false);
-    form.add(endDateField);
+    try {
+      startDate = ZonedDateTime.ofInstant(getReportParams().getWhenFrom().toInstant(), sys);
+      SakaiDateTimeField startDateField =
+          new SakaiDateTimeField("whenFrom", new PropertyModel<>(this, "startDate"), sys);
+      startDateField.setUseTime(false);
+      form.add(startDateField);
+    } catch (Exception ex) {
+      form.add(new TextField<String>("whenFrom", Model.of("")));
+    }
+
+    try {
+      endDate = ZonedDateTime.ofInstant(getReportParams().getWhenTo().toInstant(), sys);
+      SakaiDateTimeField endDateField =
+          new SakaiDateTimeField("whenTo", new PropertyModel<>(this, "endDate"), sys);
+      endDateField.setUseTime(false);
+      form.add(endDateField);
+    } catch (Exception ex) {
+      form.add(new TextField<String>("whenTo", Model.of("")));
+    }
   }
 
   @SuppressWarnings("serial")
@@ -1505,7 +1514,15 @@ public class ReportsEditPage extends BasePage {
   }
 
   private void setISODates() {
-    getReportParams().setWhenFrom(Date.from(startDate.toInstant()));
-    getReportParams().setWhenTo(Date.from(endDate.toInstant()));
+    try {
+      getReportParams().setWhenFrom(Date.from(startDate.toInstant()));
+    } catch (Exception ex) {
+      log.warn("Could not parse startDate", ex);
+    }
+    try {
+      getReportParams().setWhenTo(Date.from(endDate.toInstant()));
+    } catch (Exception ex) {
+      log.warn("Could not parse endDate", ex);
+    }
   }
 }
