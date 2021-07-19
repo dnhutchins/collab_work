@@ -118,13 +118,9 @@ function saveTime()
 <!-- END OF TIMER -->
 
 
-<h:panelGroup rendered="#{delivery.actionString=='previewAssessment'&& delivery.hasTimeLimit}" >
-  <f:verbatim><div style="margin:10px 0px 0px 0px;"><span style="background-color:#bab5b5; padding:5px"></f:verbatim>
-  <h:outputText value="#{deliveryMessages.timer_preview_not_available}"/>
-  <f:verbatim></div></span></f:verbatim>
+<h:panelGroup rendered="#{delivery.actionString=='previewAssessment'&& delivery.hasTimeLimit}" layout="block" styleClass="sak-banner-info">
+     <h:outputText value="#{deliveryMessages.timer_preview_not_available}"/>
 </h:panelGroup>
-
-<f:verbatim><br/></span></f:verbatim>
 
 <f:verbatim><div class="tier1"></f:verbatim>
   <f:verbatim><b></f:verbatim><h:outputText value="#{deliveryMessages.warning}#{deliveryMessages.column} "/><f:verbatim></b></f:verbatim>
