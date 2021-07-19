@@ -1614,6 +1614,14 @@ body {
 			display: inline-table;
 		}
 	}
+	form#histogram {
+		.table-responsive {
+			padding-top: 15px;
+		}
+	}
+	button.export {
+		@include uva_primary_button();
+	}
 }
 
 
