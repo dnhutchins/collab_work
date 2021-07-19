@@ -103,6 +103,9 @@ sakai.editor.editors.ckeditor.launch = function(targetId, config, w, h) {
     }
 
     var ckAutoSaveId = (typeof portal != 'undefined' && portal != null && portal.user != null) ? (window.location.hostname + "_" + portal.user.id + "_" + portal.siteId) : window.location;
+   
+	
+	//  skin: 'moono-lisa',
 
     var ckconfig = {
 	//Some defaults for audio recorder
@@ -111,7 +114,7 @@ sakai.editor.editors.ckeditor.launch = function(targetId, config, w, h) {
             "attemptAllowed" : Number.MAX_VALUE,
             "attemptsRemaining": Number.MAX_VALUE
         },
-        skin: 'moono-lisa',
+        skin: 'moono-lisa,/library/editor/skins/moono-lisa/',
         defaultLanguage: 'en',
         
         // SAK-31829, SAK-33279 Disable functionality in table plugin
