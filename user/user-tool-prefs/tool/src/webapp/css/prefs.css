@@ -257,10 +257,11 @@
 
 .site-entry {
     border: 1px solid #dfdfdf;
-    background-color: #fff;
+    background-color: #e2e2e2;
     margin-top: 5px;
     margin-bottom: 5px;
     padding-left: 0.5em;
+    padding-bottom: 6px;
 }
 
 .site-entry-star {
