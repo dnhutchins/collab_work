@@ -545,7 +545,8 @@ body.is-logged-out{
 			text-decoration: none;
 
 			span.textlink {
-				display: $top-header-text-display;
+				//display: $top-header-text-display;
+				color: #FFF;
 				max-width: 100px;
 				overflow: hidden;
 				position: relative;
@@ -701,7 +702,8 @@ body.is-logged-out{
 		margin-left: $top-header-item-spacing;
 		padding: 0;
 		padding-left: $top-header-item-spacing;
-		border-left: $top-header-separators-thickness solid $topNav-alt-color;
+		border-left: 1px solid #efefef;
+		//border-left: $top-header-separators-thickness solid $topNav-alt-color;
 		@include display-flex;
 		@include align-items(center);
 
