@@ -104,6 +104,9 @@
 	outline: 0;
 	border: 1px solid #66afe9 !important;
   }
+  &[disabled] {
+    opacity: 50%;
+  }
 
 }
 
