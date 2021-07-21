@@ -14,6 +14,7 @@ import java.net.DatagramPacket;
 import java.net.DatagramSocket;
 import java.net.InetAddress;
 import java.net.URI;
+import java.nio.charset.Charset;
 import java.security.PrivateKey;
 import java.security.Security;
 import java.security.cert.CertificateException;
@@ -167,8 +168,8 @@ public class sisRelayProcess {
                   + File.separator
                   + filename
                   + ".enc");
-      try (FileOutputStream outfile = new FileOutputStream(clearGradesForBoomi)) {
-        encryptedPart.writeTo(outfile);
+      try (FileOutputStream outfile = new FileOutputStream(encryptedFile)) {
+        outfile.write(clearGradesForBoomi.getBytes(Charset.forName("UTF-8")));
       }
       // try (FileOutputStream outfile = new FileOutputStream(encryptedFile)) {
       //  encryptedPart.writeTo(outfile);
