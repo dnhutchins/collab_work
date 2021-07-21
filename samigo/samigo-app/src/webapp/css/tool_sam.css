@@ -1547,12 +1547,12 @@ td.stats-info-column td {
 }
 
 td.stats-answers {
-  width: 43%;
+  width: 43% !important;
   padding-left: 10px;
 }
 
 td.stats-correctness {
-  width: 7%;
+  width: 7% !important;
   padding-left: 10px;
 }
 
