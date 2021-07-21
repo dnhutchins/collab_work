@@ -450,9 +450,6 @@ function clearAutosave() {
            </f:subview>
            </h:panelGroup>
 
-           <div role="alert" class="sak-banner-error" style="display: none" id="autosave-timeexpired-warning">
-             <h:outputText value="#{deliveryMessages.time_expired2} " />
-           </div>
            <div role="alert" class="sak-banner-error" style="display: none" id="autosave-failed-warning">
              <p><h:outputText value="#{deliveryMessages.autosaveFailed}" escape="false" /></p>
              <p><h:outputText value="#{deliveryMessages.autosaveFailedDetail}" escape="false" /></p>
