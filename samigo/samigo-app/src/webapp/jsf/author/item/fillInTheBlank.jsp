@@ -211,13 +211,6 @@
       <h:outputText value="#{authorMessages.fib_note_3}<br /><br />" escape="false"/>
     </div>
 
-    <div class="mathjax-warning" style="display: none;">
-      <h:outputText value="#{authorMessages.accepted_characters}" escape="false"/>
-      <div class="sak-banner-warn">
-          <h:outputText value="#{authorMessages.mathjax_usage_warning}" escape="false"/>
-      </div>
-    </div>
-
     <h:outputLabel for="questionItemText_textinput" value="#{authorMessages.q_text}" /><br/>
     <h:panelGrid>
         <samigo:wysiwyg identity="questionItemText" rows="140" value="#{itemauthor.currentItem.itemText}" hasToggle="no" mode="author">

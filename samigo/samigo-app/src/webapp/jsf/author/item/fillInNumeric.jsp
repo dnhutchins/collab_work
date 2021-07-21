@@ -127,12 +127,12 @@
             </h:panelGrid >
             <h:outputText value=" " escape="false"/>
             <h:outputText value="#{authorMessages.accepted_characters}<br/>" escape="false"/>
-            <div class="mathjax-warning sak-banner-warn" style="display: none;">
-                <h:outputText value="#{authorMessages.mathjax_usage_warning}" escape="false"/>
-            </div>
             <h:outputText value="#{authorMessages.note_accepted_fin_1}<br/>
                                  #{authorMessages.note_accepted_fin_2}<br/>
                                  #{authorMessages.note_accepted_fin_3}" escape="false"/>
+            <div class="mathjax-warning sak-banner-warn" style="display: none;">
+                <h:outputText value="#{authorMessages.mathjax_usage_warning}" escape="false"/>
+            </div>
         </div> 
     </div><br/>
   
