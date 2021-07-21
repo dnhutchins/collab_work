@@ -22,6 +22,7 @@ import org.apache.commons.lang3.StringUtils;
 import org.sakaiproject.component.cover.ServerConfigurationService;
 import org.sakaiproject.tool.assessment.data.dao.assessment.ExtendedTime;
 import org.sakaiproject.tool.assessment.data.ifc.assessment.AssessmentAccessControlIfc;
+import org.sakaiproject.tool.assessment.data.ifc.assessment.AssessmentFeedbackIfc;
 import org.sakaiproject.tool.assessment.ui.bean.author.AbstractAssessmentSettingsBean;
 import org.sakaiproject.tool.assessment.ui.bean.author.AssessmentSettingsBean;
 import org.sakaiproject.tool.assessment.ui.bean.author.PublishedAssessmentSettingsBean;
@@ -55,6 +56,8 @@ public class ExtendedTimeValidator {
       "extended_time_due_null_with_retract_date";
   public static final String ERROR_KEY_RETRACT_AUTO_SUBMIT =
       "extended_time_retract_required_with_auto_submit";
+  public static final String ERROR_KEY_RETRACT_FEEDBACK =
+      "extended_time_retract_required_with_feedback";
 
   public static final String MSG_KEY_AND = "extended_time_and";
   public static final String MSG_KEY_DUP_USERS = "extended_time_duplicate_users";
@@ -113,6 +116,12 @@ public class ExtendedTimeValidator {
         addError(ERROR_KEY_RETRACT_AUTO_SUBMIT, entry, context, settings);
         valid = false;
       }
+    }
+
+    if (AssessmentFeedbackIfc.FEEDBACK_BY_DATE.toString().equals(settings.getFeedbackDelivery())
+        && entry.getRetractDate() == null) {
+      addError(ERROR_KEY_RETRACT_FEEDBACK, entry, context, settings);
+      valid = false;
     }
 
     if (StringUtils.equals(

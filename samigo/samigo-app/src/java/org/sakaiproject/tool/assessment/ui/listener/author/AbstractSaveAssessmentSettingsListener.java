@@ -38,6 +38,13 @@ public abstract class AbstractSaveAssessmentSettingsListener {
                 "invalid_feedback_ranges");
         context.addMessage(null, new FacesMessage(feedbackDateErr));
         success = false;
+      } else if (assessmentSettings.getFinalSubmissionDeadline() == null) {
+        String feedbackDateErr =
+            ContextUtil.getLocalizedString(
+                "org.sakaiproject.tool.assessment.bundle.AssessmentSettingsMessages",
+                "retract_required_with_feedback");
+        context.addMessage(null, new FacesMessage(feedbackDateErr));
+        success = false;
       } else if (!assessmentSettings.getIsFeedbackAfterLatest()) {
         String feedbackDateErr =
             ContextUtil.getLocalizedString(

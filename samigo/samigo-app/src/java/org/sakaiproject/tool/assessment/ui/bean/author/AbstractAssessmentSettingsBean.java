@@ -29,6 +29,7 @@ import org.sakaiproject.site.cover.SiteService;
 import org.sakaiproject.time.api.UserTimeService;
 import org.sakaiproject.tool.api.ToolManager;
 import org.sakaiproject.tool.assessment.data.dao.assessment.ExtendedTime;
+import org.sakaiproject.tool.assessment.data.ifc.assessment.AssessmentAccessControlIfc;
 import org.sakaiproject.tool.assessment.facade.AssessmentDataFacade;
 import org.sakaiproject.tool.assessment.services.PersistenceService;
 import org.sakaiproject.tool.assessment.ui.listener.util.ContextUtil;
@@ -647,6 +648,12 @@ public abstract class AbstractAssessmentSettingsBean {
     if (this.feedbackDate == null) return false;
     Date latestSubmissionDate = getLatestSubmissionDate();
     return feedbackDate.equals(latestSubmissionDate) || feedbackDate.after(latestSubmissionDate);
+  }
+
+  public Date getFinalSubmissionDeadline() {
+    return (AssessmentAccessControlIfc.ACCEPT_LATE_SUBMISSION.toString().equals(getLateHandling()))
+        ? retractDate
+        : dueDate;
   }
 
   public void resetOriginalDateString() {
