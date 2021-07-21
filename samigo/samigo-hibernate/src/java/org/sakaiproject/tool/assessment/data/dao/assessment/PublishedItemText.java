@@ -137,6 +137,31 @@ public class PublishedItemText implements Serializable, ItemTextIfc, Comparable<
    * @return
    */
   public List<AnswerIfc> getAnswerArrayWithDistractorSorted() {
+    ArrayList list = getAnswerArray();
+    Collections.sort(list);
+    if (this.getItem().getTypeId().intValue() == 9) {
+      if (hasDistractors()) {
+        PublishedAnswer distractorAnswer = new PublishedAnswer();
+        distractorAnswer.setId(new Long(0));
+        distractorAnswer.setLabel(Character.toString(alphabet.charAt(list.size())));
+        distractorAnswer.setSequence(1L + list.size());
+        distractorAnswer.setText("None of the above");
+        distractorAnswer.setScore(this.getItem().getScore());
+        if (hasCorrectAnswers()) {
+          distractorAnswer.setIsCorrect(false);
+        } else {
+          distractorAnswer.setIsCorrect(true);
+        }
+        list.add(distractorAnswer);
+      }
+    }
+    return list;
+  }
+
+  // This seems like a long way to accheive a lesser result than what we wrote for 11
+  // Leaving the old commented out here for reference, in case I'm missing something
+  //
+  /*  public List<AnswerIfc> getAnswerArrayWithDistractorSorted() {
     List<AnswerIfc> answers = getAnswerArraySorted();
     List<ItemTextIfc> questions = item.getItemTextArray();
 
@@ -171,7 +196,7 @@ public class PublishedItemText implements Serializable, ItemTextIfc, Comparable<
     }
 
     return answers;
-  }
+  }*/
 
   public int compareTo(ItemTextIfc o) {
     return sequence.compareTo(o.getSequence());
