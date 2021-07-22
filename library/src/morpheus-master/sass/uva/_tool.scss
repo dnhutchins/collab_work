@@ -1622,7 +1622,18 @@ body {
 	button.export {
 		@include uva_primary_button();
 	}
+	form#viewForm {
+		a#downloadAll {
+			all: unset;
+			@include uva_primary_button();
+			padding: 5px;
+			cursor: pointer;
+		}
+		a#uploadAll, a#releaseGrades {
+			all: unset;
+			@include uva_secondary_button();
+			padding: 5px;
+			cursor: pointer;
+		}
+	}
 }
-
-
-
