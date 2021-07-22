@@ -7,10 +7,8 @@
         </a>
     #else
         <a id="roleSwitchDropDownToggle" href="javascript:void('0')" aria-hidden="true" aria-haspopup="false" title="${rloader.rs_menuTooltip}" aria-label="${rloader.rs_menuTooltip}">
-            <i class="fa fa-user-secret" aria-hidden="true"></i>
         </a>
         <div id="roleSwitchDropDown">
-            <i class="fa fa-user-secret" aria-hidden="true"></i>
             #if ($roleswapdropdown)
             <div class="Mrphs-roleSwitch__anchor">
                 <select id="roleSwitchSelect" class="Mrphs-roleSwitch__dropdown" aria-label="${rloader.rs_menuExplanation}">
