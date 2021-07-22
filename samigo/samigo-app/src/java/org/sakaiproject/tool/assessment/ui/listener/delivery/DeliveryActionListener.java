@@ -1625,6 +1625,7 @@ public class DeliveryActionListener implements ActionListener {
 
           // multiple choice partial credit:
           if (item.getTypeId().equals(TypeIfc.MULTIPLE_CHOICE) && item.getPartialCreditFlag()) {
+            answer.setLabel(Character.toString(alphabet.charAt(k++)));
             Double pc = Double.valueOf(answer.getPartialCredit());
             if (pc == null) {
               pc = Double.valueOf(0d);
