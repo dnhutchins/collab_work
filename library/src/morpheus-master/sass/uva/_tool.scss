@@ -1655,4 +1655,11 @@ body {
 			cursor: pointer;
 		}
 	}
+	h1 small {
+		font-size: 20px;
+		color: #222;
+	}
+	textarea[name="commentFeedback"] {
+		@include uva_base_textareafull();
+	}
 }
