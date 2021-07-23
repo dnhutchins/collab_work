@@ -1578,6 +1578,25 @@ body {
 			vertical-align: top;
 		}
 	}
+	form#newAssignmentForm {
+		input[type="text"] {
+			height: 35px;
+                        @include uva_base_textarea_no_unset();
+                }
+		input[type="text"].hasDatepicker {
+                        border-top-right-radius: 0px !important;
+                        border-bottom-right-radius: 0px !important;
+                }
+                button.ui-datepicker-trigger {
+                        border-top-left-radius: 0px !important;
+                        border-bottom-left-radius: 0px !important;
+                        left: -1px;
+                        display: inline-block;
+                        position: relative;
+                        height: 35px;
+                        vertical-align: top;
+                }
+	}
 	input[type="search"] {
 		@include uva_base_textarea();
 		margin-left: 5px;
