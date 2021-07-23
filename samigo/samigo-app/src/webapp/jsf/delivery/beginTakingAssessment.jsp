@@ -57,7 +57,7 @@
            <h:commandButton value="#{deliveryMessages.done}"
               action="#{person.cleanResourceIdListInPreview}"
               type="submit"
-              onclick="return returnToHostUrl(\"#{delivery.selectURL}\");" />
+              onclick="return returnToHostUrl(\"#{delivery.lessonBuilderReturnUrl}\");" />
      </div>
   </div>
 </h:panelGroup>
@@ -279,7 +279,7 @@
      <h:commandButton value="#{deliveryMessages.done}"
         action="#{person.cleanResourceIdListInPreview}"
         type="submit"
-        onclick="return returnToHostUrl(\"#{delivery.selectURL}\");" />
+        onclick="return returnToHostUrl(\"#{delivery.lessonBuilderReturnUrl}\");" />
    </div>
  <f:verbatim></div></f:verbatim>
 </h:panelGroup>

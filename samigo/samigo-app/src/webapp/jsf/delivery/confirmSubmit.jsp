@@ -72,7 +72,7 @@ remove the javascript onclick stuff.
      <h:commandButton value="#{deliveryMessages.done}"
         action="#{person.cleanResourceIdListInPreview}"
         type="submit"
-        onclick="return returnToHostUrl(\"#{delivery.selectURL}\");"/>
+        onclick="return returnToHostUrl(\"#{delivery.lessonBuilderReturnUrl}\");"/>
    </div>
  <f:verbatim></div></f:verbatim>
 </h:panelGroup>
@@ -212,7 +212,7 @@ function saveTime()
    <div class="buttonWrapper">
      <h:commandButton type="submit" value="#{deliveryMessages.done}"
         action="#{person.cleanResourceIdListInPreview}"
-        onclick="return returnToHostUrl(\"#{delivery.selectURL}\");"/>
+        onclick="return returnToHostUrl(\"#{delivery.lessonBuilderReturnUrl}\");"/>
    </div>
  <f:verbatim></div></f:verbatim>
 </h:panelGroup>

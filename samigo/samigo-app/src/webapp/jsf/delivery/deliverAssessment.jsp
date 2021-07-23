@@ -288,7 +288,7 @@ function clearAutosave() {
      <h:commandButton id="done" value="#{deliveryMessages.done}"
         action="#{person.cleanResourceIdListInPreview}"
         type="submit"
-        onclick="return returnToHostUrl(\"#{delivery.selectURL}\");" />
+        onclick="return returnToHostUrl(\"#{delivery.lessonBuilderReturnUrl}\");" />
     </div>
   </div>
 </h:panelGroup>
@@ -619,7 +619,7 @@ function clearAutosave() {
      <h:commandButton value="#{deliveryMessages.done}"
         action="#{person.cleanResourceIdListInPreview}"
         type="submit"
-        onclick="return returnToHostUrl(\"#{delivery.selectURL}\");" />
+        onclick="return returnToHostUrl(\"#{delivery.lessonBuilderReturnUrl}\");" />
    </div>
  <f:verbatim></div></f:verbatim>
 </h:panelGroup>

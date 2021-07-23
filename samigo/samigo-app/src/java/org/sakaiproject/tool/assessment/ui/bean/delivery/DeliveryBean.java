@@ -2437,9 +2437,13 @@ public class DeliveryBean implements Serializable {
     return ServerConfigurationService.getString("portalPath");
   }
 
-  public String getSelectURL() {
+  public String getLessonBuilderReturnUrl() {
     Session session = SessionManager.getCurrentSession();
-    String returnUrl = (String) session.getAttribute("LESSONBUILDER_RETURNURL_SAMIGO");
+    return (String) session.getAttribute("LESSONBUILDER_RETURNURL_SAMIGO");
+  }
+
+  public String getSelectURL() {
+    String returnUrl = getLessonBuilderReturnUrl();
     if (returnUrl != null) return returnUrl;
     StringBuilder url = new StringBuilder(ServerConfigurationService.getString("portalPath"));
     url.append("/site/");
