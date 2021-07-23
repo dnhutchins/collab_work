@@ -972,9 +972,9 @@ public class GradebookExternalAssessmentServiceImpl extends BaseHibernateManager
                   for (GradebookAssignment thisAssignment : thisCategoryAssignments) {
                     if (!Objects.equals(thisAssignment.getPointsPossible(), points)) {
                       String errorMessage =
-                          "Assignment points mismatch the selected Gradebook Category ("
+                          "Items added to the currently selected Gradebook category must be worth "
                               + thisAssignment.getPointsPossible().toString()
-                              + ") and cannot be added to Gradebook )";
+                              + " points.";
                       throw new InvalidCategoryException(errorMessage);
                     }
                   }

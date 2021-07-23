@@ -50,6 +50,7 @@ import org.sakaiproject.rubrics.logic.model.ToolItemRubricAssociation;
 import org.sakaiproject.samigo.util.SamigoConstants;
 import org.sakaiproject.service.gradebook.shared.AssignmentHasIllegalPointsException;
 import org.sakaiproject.service.gradebook.shared.GradebookExternalAssessmentService;
+import org.sakaiproject.service.gradebook.shared.InvalidCategoryException;
 import org.sakaiproject.service.gradebook.shared.InvalidGradeItemNameException;
 import org.sakaiproject.site.api.Group;
 import org.sakaiproject.site.api.Site;
@@ -364,6 +365,17 @@ public class PublishAssessmentListener implements ActionListener {
                   "gradebook_exception_title_invalid");
       FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(err));
       throw new AbortProcessingException(gbe);
+    } catch (InvalidCategoryException ex) {
+      log.warn(ex.getMessage(), ex);
+      String err =
+          (String)
+              ContextUtil.getLocalizedString(
+                  "org.sakaiproject.tool.assessment.bundle.AuthorMessages",
+                  "gradebook_error_edit_settings");
+      StringBuilder sb = new StringBuilder();
+      sb.append(err).append("  ").append(ex.getMessage());
+      FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(sb.toString()));
+      throw new AbortProcessingException(ex);
     } catch (Exception e) {
       log.warn(e.getMessage(), e);
       // Add a global message (not bound to any component) to the faces context indicating the
