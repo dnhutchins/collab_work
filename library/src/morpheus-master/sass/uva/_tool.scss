@@ -1559,7 +1559,7 @@ body {
 			vertical-align: top;
 		}
 	}
-        form#detailsForm {
+        form#detailsForm, form#inputForm {
 		input[type="text"] {
 			height: 35px;
 			@include uva_base_textarea_no_unset();
@@ -1576,6 +1576,9 @@ body {
 			position: relative;
 			height: 35px;
 			vertical-align: top;
+		}
+		textarea#location {
+			@include uva_base_textareafull();
 		}
 	}
 	form#newAssignmentForm {

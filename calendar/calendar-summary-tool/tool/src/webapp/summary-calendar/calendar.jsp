@@ -32,9 +32,9 @@
 			</f:subview>
 
 	        <h:panelGroup>
-                <f:verbatim><fieldset><legend></f:verbatim><h:outputText value="#{msgs.previous}"/><f:verbatim></legend></f:verbatim><h:commandButton value=" < " actionListener="#{CalBean.prev}" immediate="true"/><f:verbatim></fieldset></f:verbatim>
-                <h:commandButton value="#{msgs.today}" actionListener="#{CalBean.currDay}" immediate="true" styleClass="todayButton" />
-                <f:verbatim><fieldset><legend></f:verbatim><h:outputText value="#{msgs.next}"/><f:verbatim></legend></f:verbatim><h:commandButton value=" > " actionListener="#{CalBean.next}" immediate="true"/><f:verbatim></fieldset></f:verbatim>
+                <f:verbatim><fieldset><legend></f:verbatim><h:outputText value="#{msgs.previous}"/><f:verbatim></legend></f:verbatim><h:commandButton value=" < " style="border-top-right-radius:0 !important;border-bottom-right-radius:0 !important;margin-right:-1px;" actionListener="#{CalBean.prev}" immediate="true"/><f:verbatim></fieldset></f:verbatim>
+                <h:commandButton value="#{msgs.today}" style="border-radius:0px !important;margin: 0 !important;z-index:1;" actionListener="#{CalBean.currDay}" immediate="true" styleClass="todayButton" />
+                <f:verbatim><fieldset><legend></f:verbatim><h:outputText value="#{msgs.next}"/><f:verbatim></legend></f:verbatim><h:commandButton value=" > " style="border-top-left-radius:0 !important;border-bottom-left-radius:0 !important;margin-left:-1px !important;" actionListener="#{CalBean.next}" immediate="true"/><f:verbatim></fieldset></f:verbatim>
 	        </h:panelGroup>
 		</h:panelGrid>
 

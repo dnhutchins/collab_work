@@ -5,7 +5,7 @@
 $calendar-table-background-color: $background-color;
 $calendar-table-header-line-height: 2;
 
-$calendar-column-heading-color: #666;
+$calendar-column-heading-color: #000;
 
 $miniCalendarSize: "only screen and (max-width: 550px)";
 
@@ -19,15 +19,15 @@ $calendar-day-header-background-color: #fafafa;
 $calendar-day-header-text-color: $link-color;
 
 // today in the calendar
-$calendar-day-today-border-color: #666;
-$calendar-day-today-background-color: #fffabc;
-$calendar-day-today-text-color: #333;
+$calendar-day-today-border-color: #000;
+$calendar-day-today-background-color: #f9f030;
+$calendar-day-today-text-color: #000;
 
 // a day with event(s)
 $calendar-event-border-color: $primary-color;
-$calendar-event-background-color: #f9f9ff;
-$calendar-event-text-color: $link-color;
-$calendar-event-indicator-color: #666;
+$calendar-event-background-color: #bac9ff;
+$calendar-event-text-color: #000;
+$calendar-event-indicator-color: #000;
 
 // today with event(s)
 $calendar-today-event-border-color: 	$calendar-event-border-color;

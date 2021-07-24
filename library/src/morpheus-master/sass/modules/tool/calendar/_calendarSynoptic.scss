@@ -7,6 +7,16 @@
 		text-align: center;
 	}
 
+	table.mainCalendar tr {
+		border-bottom: 1px solid #CCC;
+	}
+
+	table#calendarForm\:table_calendar {
+		border-top: 1px solid #CCC;
+		border-left: 1px solid #CCC;
+		border-right: 1px solid #CCC;
+	}
+
 	.sectionContainerNav
 	{
 		tr
@@ -90,6 +100,7 @@
 		font-weight: normal;
 		color: $calendar-column-heading-color;
 		line-height: $calendar-table-header-line-height;
+		background: #ddd;
 	}
 
 	.calDay
@@ -98,7 +109,8 @@
 		line-height: 3;		// trying to make the cell square-ish
 		margin: 0;
 		padding: 0;
-		border: 1px solid transparent;		// to space out the cells
+		//border: 1px solid transparent;		// to space out the cells
+		border-right: 1px solid #ccc;
 
 		> span
 		{
@@ -108,7 +120,7 @@
 			@include align-items(center);
 			width: 100%;
 			height: 100%;
-			border: 1px solid $calendar-day-border-color;	// to style the cell borders
+			//border: 1px solid $calendar-day-border-color;	// to style the cell borders
 			text-align: center;
 			
 			&.calOtherDayWithNoActivity, &.calOtherDayWithActivity {
@@ -123,12 +135,13 @@
 
 			a
 			{
-				color: $calendar-day-today-text-color;
+				color: #FFF; //$calendar-day-today-text-color;
+				text-shadow: -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 1px 1px 0 #000;
 			}
 
 			&.calSelectedDay		//today selected without activity
 			{
-				border: 1px solid $calendar-day-today-text-color;
+				border: 1px dotted $calendar-day-today-text-color;
 			}
 		}
 
@@ -149,9 +162,11 @@
 			{
 				width: 100%;		// to maximize click area
 				height: 100%;
-				color: $calendar-event-text-color;
-				text-shadow: 0 0 2px rgba(255, 255, 255, 1);			// to be able to see text on dark user-picked background colours
-				text-decoration: none;
+				color: #FFF; // $calendar-event-text-color;
+				text-shadow: -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 1px 1px 0 #000;
+				//text-shadow: 0 0 2px rgba(255, 255, 255, 1);			// to be able to see text on dark user-picked background colours
+				text-decoration: underline;
+				font-weight: bold;
 
 				&:hover, &:focus
 				{
@@ -167,8 +182,8 @@
 
 			&.calSelectedDay a
 			{
-				margin: -1px; 	// to prevent border jitter
-				border: 1px solid $calendar-event-border-color;
+				//margin: -1px; 	// to prevent border jitter
+				//border: 1px solid $calendar-event-border-color;
 			}
 
 			&.calToday 			//today with events
@@ -180,12 +195,12 @@
 					color: $calendar-today-event-text-color;
 				}
 
-				&.calSelectedDay		//today selected with activity
-				{
-					border-color: $calendar-today-event-text-color;
-					border-left: 0 none;	// removing side borders to avoid double thickness caused by the -1px margin from above (.calSelectedDay a) not applying to the sides
-					border-right: 0 none;
-				}
+				//&.calSelectedDay		//today selected with activity
+				//{
+				//	border-color: $calendar-today-event-text-color;
+				//	border-left: 0 none;	// removing side borders to avoid double thickness caused by the -1px margin from above (.calSelectedDay a) not applying to the sides
+				//	border-right: 0 none;
+				//}
 			}
 		}
 	}
