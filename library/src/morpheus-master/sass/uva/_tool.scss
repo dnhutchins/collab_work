@@ -1295,7 +1295,15 @@ body {
 		@include uva_base_textarea();
 	}
 
-	.navList {
+	.rightNav {
+		a[id$="deleteitem"] {
+			float: right;
+			padding-top: 7px;
+			padding-bottom: 7px;
+		}
+	}
+
+	.navList, .rightNav {
 		a {
 			@include uva_tertiary_button();
 			display: inline-block;

@@ -162,7 +162,7 @@
 			{
 				width: 100%;		// to maximize click area
 				height: 100%;
-				color: #FFF; // $calendar-event-text-color;
+				color: #FFF !important; // $calendar-event-text-color;
 				text-shadow: -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 1px 1px 0 #000;
 				//text-shadow: 0 0 2px rgba(255, 255, 255, 1);			// to be able to see text on dark user-picked background colours
 				text-decoration: underline;
