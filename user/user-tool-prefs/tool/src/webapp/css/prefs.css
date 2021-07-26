@@ -239,13 +239,13 @@
 }
 
 .manage-hidden-entry.term-entry.entry-hidden .title {
-    color: #aaa;
+    color: #585858;
 }
 
 .manage-hidden-entry.site-entry.entry-hidden {
     background-color: #aaa;
     border-color: #888;
-    color: #e7e7e7;
+    color: #000;
 }
 
 .manage-hidden-entry .title {
@@ -273,7 +273,7 @@
     font-style: normal;
     font-family: FontAwesome;
     content: '\f005';
-    color: #ababab;
+    color: #e57101;
 }
 
 .site-entry.favorite-site .site-entry-star {
