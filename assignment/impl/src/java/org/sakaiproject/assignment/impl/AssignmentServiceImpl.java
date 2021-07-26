@@ -2994,7 +2994,7 @@ public class AssignmentServiceImpl
   @Override
   public boolean assignmentUsesAnonymousGrading(Assignment assignment) {
     if (assignment != null) {
-      return Boolean.valueOf(
+      return Boolean.parseBoolean(
           assignment
               .getProperties()
               .get(AssignmentServiceConstants.NEW_ASSIGNMENT_CHECK_ANONYMOUS_GRADING));

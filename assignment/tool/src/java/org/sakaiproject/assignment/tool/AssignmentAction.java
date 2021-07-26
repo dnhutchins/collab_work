@@ -1525,6 +1525,7 @@ public class AssignmentAction extends PagedResourceActionII {
         // the attachments from the previous submission
         Set<String> submittedAttachments = s.getAttachments();
         newAttachments = areAttachmentsModified(submittedAttachments, currentAttachments);
+        putSubmissionLogMessagesInContext(context, s);
       } else {
         // There is no previous submission, attachments are modified if anything has been uploaded
         newAttachments = CollectionUtils.isNotEmpty(currentAttachments);
@@ -1858,6 +1859,7 @@ public class AssignmentAction extends PagedResourceActionII {
               "submitterNames",
               getSubmitterFormattedNames(s, "build_student_view_submission_confirmation_context"));
         }
+        putSubmissionLogMessagesInContext(context, s);
       }
     }
 
@@ -2345,6 +2347,7 @@ public class AssignmentAction extends PagedResourceActionII {
         }
       }
       context.put("NamePropContentReviewOptoutUrl", ContentReviewConstants.URKUND_OPTOUT_URL);
+      putSubmissionLogMessagesInContext(context, submission);
     }
 
     if (taggingManager.isTaggable() && submission != null) {
@@ -3982,6 +3985,7 @@ public class AssignmentAction extends PagedResourceActionII {
       s.getAttachments().forEach(r -> attachmentReferences.put(r, entityManager.newReference(r)));
       context.put("submissionAttachmentReferences", attachmentReferences);
 
+      putSubmissionLogMessagesInContext(context, s);
       rangeAndGroups.buildInstructorGradeSubmissionContextGroupCheck(
           assignment, s.getGroupId(), state);
     }
@@ -4659,6 +4663,43 @@ public class AssignmentAction extends PagedResourceActionII {
     context.put("value_" + timeName + "Year", (Integer) state.getAttribute(year));
     context.put("value_" + timeName + "Hour", (Integer) state.getAttribute(hour));
     context.put("value_" + timeName + "Min", (Integer) state.getAttribute(min));
+  }
+
+  private void putSubmissionLogMessagesInContext(Context context, AssignmentSubmission submission) {
+    List<String> messages = new LinkedList<>();
+    Map<String, String> properties = submission.getProperties();
+    Map<Integer, String> orderedLogKeys =
+        properties
+            .keySet()
+            .stream()
+            .filter(k -> k.startsWith("log"))
+            .map(k -> new String[] {k, StringUtils.split(k, "log")[0]})
+            .collect(
+                Collectors.toMap(a -> new Integer(a[1]), a -> a[0], (e1, e2) -> e1, TreeMap::new));
+
+    orderedLogKeys
+        .values()
+        .stream()
+        .map(properties::get)
+        .map(formattedText::escapeHtml)
+        .forEach(messages::add);
+
+    context.put("submissionLog", messages);
+  }
+
+  private String getNextSubmissionLogKey(AssignmentSubmission submission) {
+    String keyPrefix = "log";
+    Map<String, String> properties = submission.getProperties();
+    List<Integer> keys =
+        properties
+            .keySet()
+            .stream()
+            .filter(k -> k.startsWith("log"))
+            .map(k -> new Integer(StringUtils.split(k, "log")[0]))
+            .sorted()
+            .collect(Collectors.toList());
+    int next = keys.isEmpty() ? 0 : keys.get(keys.size() - 1) + 1;
+    return keyPrefix + next;
   }
 
   private List getPrevFeedbackAttachments(Map<String, String> p) {
@@ -5359,6 +5400,8 @@ public class AssignmentAction extends PagedResourceActionII {
       Map<String, Reference> attachmentReferences = new HashMap<>();
       s.getAttachments().forEach(r -> attachmentReferences.put(r, entityManager.newReference(r)));
       context.put("submissionAttachmentReferences", attachmentReferences);
+
+      putSubmissionLogMessagesInContext(context, s);
     }
     if (peerAssessmentItems != null && submissionId != null) {
       // find the peerAssessmentItem for this submission:
@@ -7140,6 +7183,45 @@ public class AssignmentAction extends PagedResourceActionII {
         } else {
           properties.remove(AssignmentConstants.SUBMITTER_USER_ID);
         }
+
+        // submission log
+        StringBuilder logEntry = new StringBuilder();
+        DateTimeFormatter dtf =
+            DateTimeFormatter.RFC_1123_DATE_TIME
+                .withZone(userTimeService.getLocalTimeZone(u.getId()).toZoneId())
+                .withLocale(preferencesService.getLocale(u.getId()));
+        logEntry.append(dtf.format(Instant.now()));
+        boolean anonymousGrading =
+            Boolean.parseBoolean(a.getProperties().get(NEW_ASSIGNMENT_CHECK_ANONYMOUS_GRADING));
+        String subOrDraft =
+            post ? rb.getString("listsub.submitted") : rb.getString("listsub.submitted.draft");
+        if (!anonymousGrading) {
+          if (submitter != null && !submitter.getEid().equals(u.getEid())) {
+            logEntry
+                .append(" ")
+                .append(submitter.getDisplayName())
+                .append(" (")
+                .append(submitter.getEid())
+                .append(") ")
+                .append(subOrDraft)
+                .append(" ")
+                .append(rb.getString("listsub.submitted.on.behalf"))
+                .append(" ")
+                .append(u.getDisplayName())
+                .append(" (")
+                .append(u.getEid())
+                .append(")");
+          } else {
+            logEntry
+                .append(" ")
+                .append(u.getDisplayName())
+                .append(" (")
+                .append(u.getEid())
+                .append(") ")
+                .append(subOrDraft);
+          }
+        }
+        submission.getProperties().put(getNextSubmissionLogKey(submission), logEntry.toString());
 
         try {
           assignmentService.updateSubmission(submission);
@@ -9178,7 +9260,7 @@ public class AssignmentAction extends PagedResourceActionII {
    * @param state
    * @param params
    * @param siteId
-   * @param a
+   * @param assignment
    */
   private void saveAssignmentSupplementItem(
       SessionState state, ParameterParser params, String siteId, Assignment assignment) {
@@ -9457,7 +9539,9 @@ public class AssignmentAction extends PagedResourceActionII {
    * Add submission objects if necessary for non-electronic type of assignment
    *
    * @param state
-   * @param a
+   * @param submissions
+   * @param addSubmissionForUsers
+   * @param assignment
    */
   private void addRemoveSubmissionsForNonElectronicAssignment(
       SessionState state,
@@ -10021,7 +10105,7 @@ public class AssignmentAction extends PagedResourceActionII {
    * Add event to calendar and then persist the event id to the assignment properties
    *
    * @param state
-   * @param a AssignmentEdit
+   * @param assignment Assignment
    * @param title Event title
    * @param dueTime Assignment due date/time
    * @param c Calendar
