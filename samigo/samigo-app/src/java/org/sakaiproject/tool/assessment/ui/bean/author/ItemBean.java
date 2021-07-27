@@ -270,6 +270,9 @@ public class ItemBean implements Serializable {
    */
   public void setItemDiscount(double discount) {
     this.itemDiscount = Math.abs(discount);
+    if (getItemDiscount() > 0) {
+      setItemMinScore(null);
+    }
   }
 
   /**

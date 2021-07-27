@@ -270,6 +270,7 @@ $( document ).ready( function() {
           var negField = $("#itemForm\\:answerdsc");
           if (negField) {
             negField.prop('disabled', true);
+            negField.val("");
             $("#answerdsc_warning").show();
           }
         }
@@ -293,6 +294,7 @@ $( document ).ready( function() {
           var minField = $("#itemForm\\:minPoints\\:answerminptr");
           if (minField) {
             minField.prop('disabled', true);
+            minField.val("");
             $("#answerminptr_warning").show();
           }
         }
