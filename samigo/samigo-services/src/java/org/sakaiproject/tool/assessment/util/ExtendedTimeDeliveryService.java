@@ -48,6 +48,7 @@ public class ExtendedTimeDeliveryService {
   @Getter @Setter private Date dueDate;
   @Getter @Setter private Date retractDate;
   @Getter @Setter private Integer lateHandling;
+  @Getter private Long publishedAssessmentId;
 
   /**
    * Creates an ExtendedTimeService object using the userId in the agentFacade as the current user
@@ -78,7 +79,8 @@ public class ExtendedTimeDeliveryService {
     // Grab the site id from the publishedAssessment because the user may
     // not be in a site
     // if they're taking the test via url.
-    String pubId = publishedAssessment.getPublishedAssessmentId().toString();
+    publishedAssessmentId = publishedAssessment.getPublishedAssessmentId();
+    String pubId = publishedAssessmentId.toString();
     siteId = publishedAssessmentService.getPublishedAssessmentSiteId(pubId);
     PublishedAssessmentData pubData =
         publishedAssessmentService.getBasicInfoOfPublishedAssessment(pubId);

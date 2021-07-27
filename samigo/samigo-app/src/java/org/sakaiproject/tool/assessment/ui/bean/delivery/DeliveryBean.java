@@ -30,6 +30,7 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Objects;
 import java.util.ResourceBundle;
 import java.util.Set;
 import java.util.TimeZone;
@@ -2289,6 +2290,7 @@ public class DeliveryBean implements Serializable {
     boolean isAvailable = true;
     Date currentDate = new Date();
     Date startDate;
+    verifyExtendedTimeDeliveryService();
     if (extendedTimeDeliveryService.isExtendedTime()) {
       startDate = extendedTimeDeliveryService.getStartDate();
     } else {
@@ -2307,6 +2309,7 @@ public class DeliveryBean implements Serializable {
     if (due == null
         && AssessmentAccessControlIfc.ACCEPT_LATE_SUBMISSION.equals(
             publishedAssessment.getAssessmentAccessControl().getLateHandling())) {
+      verifyExtendedTimeDeliveryService();
       Date retract =
           extendedTimeDeliveryService.isExtendedTime()
               ? extendedTimeDeliveryService.getRetractDate()
@@ -2323,6 +2326,7 @@ public class DeliveryBean implements Serializable {
   }
 
   public boolean isAcceptLateSubmission() {
+    verifyExtendedTimeDeliveryService();
     if (extendedTimeDeliveryService.isExtendedTime()) {
       return AssessmentAccessControlIfc.ACCEPT_LATE_SUBMISSION.equals(
           extendedTimeDeliveryService.getLateHandling());
@@ -2344,6 +2348,7 @@ public class DeliveryBean implements Serializable {
    */
   public Date getRetractOrExtendedDate() {
     if (isAcceptLateSubmission()) {
+      verifyExtendedTimeDeliveryService();
       if (extendedTimeDeliveryService.isExtendedTime()) {
         return extendedTimeDeliveryService.getRetractDate();
       } else {
@@ -2354,6 +2359,7 @@ public class DeliveryBean implements Serializable {
   }
 
   public Date getDueOrExtendedDate() {
+    verifyExtendedTimeDeliveryService();
     return extendedTimeDeliveryService.isExtendedTime()
         ? extendedTimeDeliveryService.getDueDate()
         : publishedAssessment.getAssessmentAccessControl().getDueDate();
@@ -2636,6 +2642,7 @@ public class DeliveryBean implements Serializable {
   }
 
   private boolean isTimedAssessment() {
+    verifyExtendedTimeDeliveryService();
     if (extendedTimeDeliveryService.isExtendedTime()) {
       return !extendedTimeDeliveryService.getTimeLimit().equals(0);
     } else {
@@ -2849,5 +2856,17 @@ public class DeliveryBean implements Serializable {
     PublishedAssessmentSettingsBean pasBean =
         (PublishedAssessmentSettingsBean) ContextUtil.lookupBean("publishedSettings");
     return pasBean.generatePublishedURL(publishedAssessment);
+  }
+
+  /**
+   * Ensure that the ExtendedTimeDeliveryService instance is making reference to the correct
+   * assessment.
+   */
+  private void verifyExtendedTimeDeliveryService() {
+    if (!Objects.equals(
+        extendedTimeDeliveryService.getPublishedAssessmentId(),
+        publishedAssessment.getPublishedAssessmentId())) {
+      extendedTimeDeliveryService = new ExtendedTimeDeliveryService(publishedAssessment);
+    }
   }
 }
