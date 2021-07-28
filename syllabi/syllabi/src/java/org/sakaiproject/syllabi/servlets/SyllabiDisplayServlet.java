@@ -24,10 +24,22 @@ import org.sakaiproject.coursemanagement.api.Section;
 import org.sakaiproject.exception.IdUnusedException;
 import org.sakaiproject.site.api.Site;
 import org.sakaiproject.site.cover.SiteService;
+import org.sakaiproject.thread_local.cover.ThreadLocalManager;
+import org.sakaiproject.tool.api.ActiveTool;
+import org.sakaiproject.tool.api.Session;
+import org.sakaiproject.tool.api.SessionManager;
+import org.sakaiproject.tool.api.Tool;
+import org.sakaiproject.tool.api.ToolException;
+import org.sakaiproject.tool.cover.ActiveToolManager;
+import org.sakaiproject.util.Validator;
+import org.sakaiproject.util.Web;
 
 public class SyllabiDisplayServlet extends HttpServlet {
 
   private Log logger = LogFactory.getLog(SyllabiDisplayServlet.class);
+
+  private SessionManager sessionManager =
+      (SessionManager) ComponentManager.get(SessionManager.class);
 
   public void init(ServletConfig config) throws ServletException {
     super.init(config);
@@ -49,6 +61,38 @@ public class SyllabiDisplayServlet extends HttpServlet {
     this.logger = logger;
   }
 
+  protected void doLogin(HttpServletRequest req, HttpServletResponse res, String path)
+      throws ToolException, IOException {
+
+    // get the Sakai session
+    Session localSession =
+        (Session) ThreadLocalManager.get("org.sakaiproject.api.kernel.session.current");
+
+    // set the return path for after login if needed (Note: in session, not tool session, special
+    // for Login helper)
+    if (path != null) {
+      // where to go after
+      String returnPath = Web.returnUrl(req, Validator.escapeUrl(path));
+      localSession.setAttribute(Tool.HELPER_DONE_URL, returnPath);
+    }
+
+    // check that we have a return path set; might have been done earlier
+    if (localSession.getAttribute(Tool.HELPER_DONE_URL) == null) {
+      logger.error("doLogin - proceeding with null HELPER_DONE_URL");
+    }
+
+    // map the request to the helper, leaving the path after ".../options" for the helper
+    ActiveTool tool = ActiveToolManager.getActiveTool("sakai.login");
+    String context = req.getContextPath() + req.getServletPath() + "/login";
+    tool.help(req, res, context, "/login");
+  }
+
+  public boolean isLoggedIn() {
+    Session localSession =
+        (Session) ThreadLocalManager.get("org.sakaiproject.api.kernel.session.current");
+    return localSession.getUserId() != null;
+  }
+
   protected void doGet(HttpServletRequest req, HttpServletResponse res) throws ServletException {
     String TOKEN = "restricted";
     String BEFORE = "/" + TOKEN + "$";
@@ -64,6 +108,22 @@ public class SyllabiDisplayServlet extends HttpServlet {
     String siteId = null;
     if (pathinfoParts.length >= 2) {
       siteId = pathinfoParts[1];
+    }
+    if ("login".equals(siteId)) {
+      try {
+        doLogin(req, res, null);
+      } catch (Exception ex) {
+        logger.error("Could not call login");
+      }
+    }
+    if ("auth".equals(display)) {
+      if (!isLoggedIn()) {
+        try {
+          doLogin(req, res, "/" + siteId);
+        } catch (Exception ex) {
+          logger.error("Could not call login");
+        }
+      }
     }
     if (logger.isDebugEnabled()) logger.debug("siteId==" + siteId);
     String anchor = null;
@@ -105,9 +165,14 @@ public class SyllabiDisplayServlet extends HttpServlet {
         Method getMessagesByView =
             syllabusServiceClass.getMethod("getMessagesByView", paramsClasses);
         String paramSiteId = site.getId();
-        netbadgedSyllabusList =
-            (ArrayList)
-                getMessagesByView.invoke(syllabusService, new Object[] {paramSiteId, "netbadged"});
+        if (isLoggedIn() || "public".equals(display)) {
+          netbadgedSyllabusList =
+              (ArrayList)
+                  getMessagesByView.invoke(
+                      syllabusService, new Object[] {paramSiteId, "netbadged"});
+        } else {
+          netbadgedSyllabusList = new ArrayList();
+        }
         // netbadgedSyllabusList = getMessagesByView(paramSiteId, "netbadged"); //TRY IT HERE
       } catch (Exception reflectionEx) {
         logger.error(reflectionEx.getMessage());
@@ -153,6 +218,7 @@ public class SyllabiDisplayServlet extends HttpServlet {
         netbadgedSyllabusList = NULL_LIST;
       }
       req.setAttribute("authSyls", netbadgedSyllabusList);
+      req.setAttribute("isLoggedIn", isLoggedIn() ? "true" : "false");
       CourseManagementService cms =
           (CourseManagementService) ComponentManager.get(CourseManagementService.class);
       AuthzGroupService authzGroupService =

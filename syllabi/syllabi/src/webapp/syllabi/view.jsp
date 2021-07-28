@@ -6,6 +6,7 @@
 <jsp:useBean id="siteId" class="java.lang.String" scope="request"/>
 <jsp:useBean id="siteTitle" class="java.lang.String" scope="request"/>
 <jsp:useBean id="rostersStyle" class="java.lang.String" scope="request"/>
+<jsp:useBean id="isLoggedIn" class="java.lang.String" scope="request"/>
 
 <html>
 
@@ -96,12 +97,17 @@ if((authUrl != null) && ! "".equals(authUrl)) {
  <script type="text/javascript">
   includeLatestJQuery('syllabi view.jsp'); 
  </script>
+<%
+}
+if(isLoggedIn == "true") {
+%>
  <script type="text/javascript">
   $(document).ready(function() {
   var iframe = jQuery('<iframe height="0" width="0" frameborder="0" src="/library/uva-static/topWindowGoToAuthVersion.html"></iframe>');
   iframe.appendTo(document.body)
   });
  </script>
+
  <!-- ^^^^^ PUBLIC PAGE only ^^^^^ -->
 <%
 } //if
@@ -121,7 +127,7 @@ if((authUrl != null) && ! "".equals(authUrl)) {
 }
 %>
 
-<div class="banner"><img src="/library/image/ssp_uv_header_95.gif"><span class="closewindow"><form><input type="button" onclick="javascript:window.close();" class="closewindow" value="Close Window"/></form></span></div>
+<div class="banner"><img src="/library/skin/morpheus-default/images/uvacollab-logo.svg"><span class="closewindow"><form><input type="button" onclick="javascript:window.close();" class="closewindow" value="Close Window"/></form></span></div>
 <div class="content">
 <h3>Syllabus for Roster(s):</h3>
 <div class="header">
