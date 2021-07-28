@@ -1567,7 +1567,7 @@ body {
 			vertical-align: top;
 		}
 	}
-        form#detailsForm, form#inputForm {
+        form#detailsForm, form#inputForm, form#readview, form#syllabusMainEdit {
 		input[type="text"] {
 			height: 35px;
 			@include uva_base_textarea_no_unset();
