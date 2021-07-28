@@ -359,6 +359,12 @@ $(window).load( function() {
      <h:outputLabel styleClass="notbold" for="answerptr" rendered="#{question.itemData.score == 1}" value=" #{authorMessages.point_lower_case}"/>
      <h:outputLabel styleClass="notbold" for="answerptr" rendered="#{question.itemData.score == 0}" value=" #{authorMessages.points_lower_case}"/>
      <h:outputText styleClass="extraCreditLabel" rendered="#{question.itemData.isExtraCredit == true}" value=" #{authorMessages.extra_credit_preview}" />
+     <h:outputFormat rendered="#{question.itemData.minScore != null && question.itemData.minScore > 0}" value=". #{authorMessages.edit_assessment_min_point_value}" escape="false">
+       <f:param value="#{question.itemData.minScore}"/>
+     </h:outputFormat>
+     <h:outputFormat rendered="#{question.itemData.discount != null && question.itemData.discount > 0}" value=". #{authorMessages.edit_assessment_negative_marking}" escape="false">
+       <f:param value="#{question.itemData.discount}"/>
+     </h:outputFormat>
 	</h:panelGroup>
 
 	<!--Rubrics icon-->
