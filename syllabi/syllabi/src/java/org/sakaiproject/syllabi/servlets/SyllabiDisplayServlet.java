@@ -64,6 +64,8 @@ public class SyllabiDisplayServlet extends HttpServlet {
   protected void doLogin(HttpServletRequest req, HttpServletResponse res, String path)
       throws ToolException, IOException {
 
+    if ("login".equals(path)) return;
+
     // get the Sakai session
     Session localSession =
         (Session) ThreadLocalManager.get("org.sakaiproject.api.kernel.session.current");
@@ -72,8 +74,9 @@ public class SyllabiDisplayServlet extends HttpServlet {
     // for Login helper)
     if (path != null) {
       // where to go after
-      String returnPath = Web.returnUrl(req, Validator.escapeUrl(path));
+      String returnPath = Web.returnUrl(req, Validator.escapeUrl("/" + path));
       localSession.setAttribute(Tool.HELPER_DONE_URL, returnPath);
+      localSession.setAttribute("syllabi.return", path);
     }
 
     // check that we have a return path set; might have been done earlier
@@ -110,16 +113,23 @@ public class SyllabiDisplayServlet extends HttpServlet {
       siteId = pathinfoParts[1];
     }
     if ("login".equals(siteId)) {
-      try {
-        doLogin(req, res, null);
-      } catch (Exception ex) {
-        logger.error("Could not call login");
+      if (isLoggedIn()) {
+        Session localSession =
+            (Session) ThreadLocalManager.get("org.sakaiproject.api.kernel.session.current");
+        siteId = (String) localSession.getAttribute("syllabi.return");
+        localSession.removeAttribute("syllabi.return");
+      } else {
+        try {
+          doLogin(req, res, null);
+        } catch (Exception ex) {
+          logger.error("Could not call login");
+        }
       }
     }
     if ("auth".equals(display)) {
       if (!isLoggedIn()) {
         try {
-          doLogin(req, res, "/" + siteId);
+          doLogin(req, res, siteId);
         } catch (Exception ex) {
           logger.error("Could not call login");
         }
@@ -236,9 +246,9 @@ public class SyllabiDisplayServlet extends HttpServlet {
       req.setAttribute("rosters", rosterList);
       disp.forward(req, res);
     } catch (IdUnusedException err) {
-      logger.error("error thrown");
+      logger.error("error thrown", err);
     } catch (IOException ioe) {
-      logger.error("error thrown");
+      logger.error("error thrown", ioe);
     } finally {
     }
   }
