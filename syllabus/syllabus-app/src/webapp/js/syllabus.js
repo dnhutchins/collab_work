@@ -374,6 +374,8 @@ function doAddItemButtonClick( msgs, published )
 			"title": title,
 			"siteId": $("#siteId").val(),
 			"published": published,
+			"emailNotification": $('#emailType option:selected').val(),
+			"view": $('input[name="availability"]:checked').val(),
 			"content": $("#newContentTextAreaWysiwyg").val()
 		};
 
@@ -392,7 +394,7 @@ function showConfirmAdd(msgs, mainframeId){
 	$('#container', this.top.document).append("<div></div>");
 	$('<div></div>').appendTo('body')
 		.html("<div><h6><span class='reqStar'>* </span>" + msgs.syllabus_title + "</h6><input type='text' id='newTitle'/></div><div style='display:none' id='requiredTitle' class='messageError'>" + msgs.required + "</div>" +
-				"<h6>" + msgs.syllabus_content + "</h6><div class='bodyInput' id='newContentDiv'><textarea cols='120' id='newContentTextAreaWysiwyg'/></div>")
+				"<h6>" + msgs.syllabus_content + "</h6><div class='bodyInput' id='newContentDiv'><textarea cols='120' id='newContentTextAreaWysiwyg'/></div><div class='checkbox'><input type='radio' id='DataViewYes' name='availability' checked=true value='yes'><label for='DataViewYes'>"+msgs.yesPublic+"</label><br><input type='radio' name='availability' id='DataViewNetB' value='netbadged'> <label for='DataViewNetB'>"+msgs.netbadgedEnterprise+"</label><br><input type='radio' name='availability' id='DataViewNo' value='no'> <label for='DataViewNo'>"+msgs.noPrivate+"</label> <h6>Notifications</h6> <select name='emailType' id='emailType'> <option value='none'>"+msgs.notifyNone+"</option> <option value='high'>"+msgs.notifyHigh+"</option> <option value='low'>"+msgs.notifyLow+"</option> </select> </div>")
 		.dialog({
 			position: {
 				my: 'center',

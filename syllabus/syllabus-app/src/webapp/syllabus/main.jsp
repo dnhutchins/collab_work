@@ -68,7 +68,13 @@
 				bar_publish: $("#messages #bar_publish").html(),
 				addItemTitle: $("#messages #addItemTitle").html(),
 				draftTitlePrefix: $("#messages #draftTitlePrefix").html(),
-				noUndoWarning: $("#messages #noUndoWarning").html()
+				noUndoWarning: $("#messages #noUndoWarning").html(),
+				yesPublic: $("#messages #yesPublic").html(),
+				netbadgedEnterprise: $("#messages #netbadgedEnterprise").html(),
+				noPrivate: $("#messages #noPrivate").html(),
+				notifyNone: $("#messages #notifyNone").html(),
+				notifyHigh: $("#messages #notifyHigh").html(),
+				notifyLow: $("#messages #notifyLow").html()
 			};
 		setupAccordion('<%= org.sakaiproject.util.Web.escapeJavascript(thisId)%>',<h:outputText value="#{SyllabusTool.editAble == 'true' ? true : false}"/>, msgs, 
 							'<h:outputText value="#{SyllabusTool.openDataId}"/>');
@@ -309,6 +315,12 @@
 				<span id="addItemTitle"></f:verbatim><h:outputText value="#{msgs.addItemTitle}"/><f:verbatim></span>
 				<span id="draftTitlePrefix"></f:verbatim><h:outputText value="#{msgs.draftTitlePrefix}"/><f:verbatim></span>
 				<span id="noUndoWarning"></f:verbatim><h:outputText value="#{msgs.noUndoWarning}"/><f:verbatim></span>
+				<span id="yesPublic"></f:verbatim><h:outputText value="#{msgs.yesPublic}"/><f:verbatim></span>
+				<span id="netbadgedEnterprise"></f:verbatim><h:outputText value="#{msgs.netbadgedEnterprise}"/><f:verbatim></span>
+				<span id="noPrivate"></f:verbatim><h:outputText value="#{msgs.noPrivate}"/><f:verbatim></span>
+				<span id="notifyNone"></f:verbatim><h:outputText value="#{msgs.notifyNone}"/><f:verbatim></span>
+				<span id="notifyHigh"></f:verbatim><h:outputText value="#{msgs.notifyHigh}"/><f:verbatim></span>
+				<span id="notifyLow"></f:verbatim><h:outputText value="#{msgs.notifyLow}"/><f:verbatim></span>
 			</span>
 		</f:verbatim>
 	</sakai:view_content>

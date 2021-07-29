@@ -291,20 +291,33 @@ public class SyllabusEntityProvider extends AbstractEntityProvider
                       : SyllabusData.ITEM_DRAFT;
             }
 
+            String emailNotification;
+            if (params.containsKey("emailNotification")) {
+              emailNotification = params.get("emailNotification").toString();
+            } else {
+              emailNotification = "none";
+            }
+
+            String view;
+            if (params.containsKey("view")) {
+              view = params.get("view").toString();
+            } else {
+              view = null;
+            }
+
             SyllabusData data =
                 syllabusManager.createSyllabusDataObject(
                     title,
                     new Integer(initPosition),
                     null,
-                    null,
+                    view,
                     published,
-                    "none",
+                    emailNotification,
                     null,
                     null,
                     Boolean.FALSE,
                     null,
                     null);
-            data.setView("no");
             try {
               String content = (String) params.get("content");
               if (StringUtils.isNotBlank(content)) {
