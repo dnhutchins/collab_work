@@ -219,7 +219,9 @@
         <h:selectOneMenu value="#{itemauthor.currentItem.currentMatchPair.controllingSequence }" id="controllingSequence">
             <f:selectItems value="#{itemauthor.currentItem.selfSequenceList }" />
         </h:selectOneMenu>
-        <h:outputLabel value="#{authorMessages.feedback_unavailable}" style="#{itemauthor.currentItem.currentMatchPair.sequence != pair.sequence ? 'display: none;' : ''}" />
+        <div></div>
+        <h:outputLabel id="noneOfTheAboveFeedbackMsg" value="#{authorMessages.none_of_the_above_feedback_unavailable}" style="#{itemauthor.currentItem.currentMatchPair.sequence != pair.sequence ? 'display: none;' : ''}" />
+        <h:outputLabel id="existingFeedbackMsg" value="#{authorMessages.existing_feedback_unavailable}" style="#{itemauthor.currentItem.currentMatchPair.sequence != pair.sequence ? 'display: none;' : ''}" />
         <h:panelGrid>
             <samigo:wysiwyg value="#{itemauthor.currentItem.currentMatchPair.match}"
                 rows="140" hasToggle="no" mode="author">
@@ -388,7 +390,7 @@
 </div>
 
 <script type="text/javascript">
-applyMenuListener("controllingSequence", "feedbackContainer", "noFeedbackMsg");
+applyMenuListener("controllingSequence", "feedbackContainer", "noneOfTheAboveFeedbackMsg", "existingFeedbackMsg");
 </script>
     </body>
   </html>

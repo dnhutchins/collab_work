@@ -394,26 +394,37 @@ function validationWarningSetDefault(element, value) {
  * jsf pulldown menu, standard #<pulldown> would not retrieve the component.
  * @param pulldown
  * @param feedbackContainerID the ID of the feedback container to conditionally show/hide based on the pulldown selection
- * @param noFeedbackMsgID the ID of the container which contains the feedback not available message
+ * @param noneOfTheAboveFeedbackMsgID the ID of the container which contains the feedback not available message for none of the above selection
+ * @param existingFeedbackMsgID the ID of the container which contains the feedback not available message for existing selection
  */
-function applyMenuListener(pulldown, feedbackContainerID, noFeedbackMsgID) {
+function applyMenuListener(pulldown, feedbackContainerID, noneOfTheAboveFeedbackMsgID, existingFeedbackMsgID) {
 	var $pulldownHolder = $("[id='itemForm:" + pulldown + "']");
 	$pulldownHolder.change( function() {
-		var applyNoFeedbackChanges = (feedbackContainerID !== undefined && feedbackContainerID !== null) && (noFeedbackMsgID !== undefined && noFeedbackMsgID !== null);
+		var applyNoFeedbackChanges = (feedbackContainerID !== undefined && feedbackContainerID !== null) && (noneOfTheAboveFeedbackMsgID !== undefined && noneOfTheAboveFeedbackMsgID !== null);
 		var $feedbackContainer = applyNoFeedbackChanges ? $("[id='itemForm:" + feedbackContainerID + "']") : null;
-		var $noFeedbackMsgID = applyNoFeedbackChanges ? $("[id='itemForm:" + noFeedbackMsgID + "']") : null;
+		var $noneOfTheAboveFeedbackMsgID = applyNoFeedbackChanges ? $("[id='itemForm:" + noneOfTheAboveFeedbackMsgID + "']") : null;
+		var $existingFeedbackMsgID = applyNoFeedbackChanges ? $("[id='itemForm:" + existingFeedbackMsgID + "']") : null;
 		var $editor = $(this).parent("div").find("div.toggle_link_container").parent("td:last");
 		if (this.value === "*new*") {
 			$editor.show();
 			if (applyNoFeedbackChanges) {
 				$feedbackContainer.show();
-				$noFeedbackMsgID.hide();
+				$noneOfTheAboveFeedbackMsgID.hide();
+				$existingFeedbackMsgID.hide();
+			}
+		} else if (this.value === "*None of the Above*") {
+			$editor.show();
+			if (applyNoFeedbackChanges) {
+				$feedbackContainer.hide();
+				$noneOfTheAboveFeedbackMsgID.show();
+				$existingFeedbackMsgID.hide();
 			}
 		} else {
 			$editor.hide();
 			if (applyNoFeedbackChanges) {
 				$feedbackContainer.hide();
-				$noFeedbackMsgID.show();
+				$noneOfTheAboveFeedbackMsgID.hide();
+				$existingFeedbackMsgID.show();
 			}
 		}
 	});
