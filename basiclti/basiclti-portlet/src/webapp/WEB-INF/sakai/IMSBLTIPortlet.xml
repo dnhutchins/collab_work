@@ -51,6 +51,7 @@
                 <configuration name="imsti.allowsettings" />
                 <configuration name="imsti.allowroster" />
                 <configuration name="imsti.allowoutcomes" />
+                <configuration name="imsti.contentlink" />
                 <configuration name="imsti.splash" />
                 <configuration name="imsti.fa_icon" /> <!-- A font awesome icon line "fa-adjust" -->
 
@@ -76,14 +77,12 @@
                 <configuration name="final.allowsettings" value="false"/>
                 <configuration name="final.allowroster" value="false"/>
                 <configuration name="final.allowoutcomes" value="false"/>
+                <configuration name="final.contentlink" value="false"/>
                 <configuration name="final.splash" value="false"/>
                 <configuration name="final.fa_icon" value="false"/>
 
                 <!-- Allow multiple instances of this tool within one site -->
                 <configuration name="allowMultipleInstances" value="true" />
-
-                <!-- Allow this tool to be copied into a new site when a site is duplicated -->
-                <configuration name="allowToolDuplicate" value="true" />
 
         </tool>
 
@@ -122,6 +121,7 @@
                 <configuration name="imsti.allowsettings" value="on"/>
                 <configuration name="imsti.allowroster" value="on"/>
                 <configuration name="imsti.allowoutcomes" value="on"/>
+                <configuration name="imsti.contentlink" />
                 <configuration name="imsti.splash" value="You are leaving this system."/>
 
                 <configuration name="final.launch" value="true"/>
@@ -142,9 +142,66 @@
                 <configuration name="final.allowsettings" value="true"/>
                 <configuration name="final.allowroster" value="true"/>
                 <configuration name="final.allowoutcomes" value="true"/>
+                <configuration name="final.contentlink" value="true"/>
                 <configuration name="final.splash" value="true"/>
         </tool>
         -->
+
+        <tool
+                        id="sakai.imslti.pebble"
+                        title="Pebble Pad"
+                        description="Pebble Pad.">
+
+                <configuration name="sakai:portlet-pre-render" value="true" />
+
+                <category name="course" />
+                <category name="collaboration" />
+
+
+                <configuration name="functions.require" />
+                <configuration name="sakai:menuClass" value="icon-sakai--sakai-lessonbuildertool"/>
+
+                <configuration name="imsti.launch"
+                   value="https://pebblepad.com/alt/OAuth" />
+                <configuration name="imsti.xml" />
+                <configuration name="imsti.secret" />
+                <configuration name="imsti.key" value="fcdfdc457f25447b835ed15513d3c8d8" />
+
+                <configuration name="imsti.pagetitle" />
+                <configuration name="imsti.tooltitle" value = "For questions and support please call Yitna at 924-4055 (ybf2u@Virginia.EDU)"/>
+                <configuration name="imsti.newpage" value="off" />
+                <configuration name="imsti.maximize" value="off" />
+                <configuration name="imsti.frameheight" value="1024" />
+                <configuration name="imsti.debug"  value="off" />
+                <configuration name="imsti.releasename" value="on"/>
+                <configuration name="imsti.releaseemail" value="on"/>
+                <configuration name="imsti.custom" />
+                <configuration name="imsti.allowsettings" value="off"/>
+                <configuration name="imsti.allowroster" value="on"/>
+                <configuration name="imsti.allowoutcomes" value="off"/>
+                <configuration name="imsti.allowlori" value="off"/>
+                <configuration name="imsti.contentlink" />
+
+                <configuration name="final.launch" value="true"/>
+                <configuration name="final.xml" value="true"/>
+                <configuration name="final.secret" value="true"/>
+                <configuration name="final.key" value="true"/>
+
+                <configuration name="final.pagetitle" value="false"/>
+                <configuration name="final.tooltitle" value="true"/>
+                <configuration name="final.newpage" value="true"/>
+                <configuration name="final.maximize" value="false"/>
+                <configuration name="final.frameheight" value="true"/>
+                <configuration name="final.debug" value="true"/>
+                <configuration name="final.releasename" value="true"/>
+                <configuration name="final.releaseemail" value="true"/>
+                <configuration name="final.custom" value="true"/>
+                <configuration name="final.allowsettings" value="true"/>
+                <configuration name="final.allowroster" value="true"/>
+                <configuration name="final.allowoutcomes" value="true"/>
+                <configuration name="final.allowlori" value="true"/>
+                <configuration name="final.contentlink" value="true"/>
+        </tool>
 
         <tool
                         id="sakai.imslti.piazza"
@@ -432,8 +489,38 @@
 
         <tool
                         id="sakai.imslti.digication"
-                        title="Digication ePortfolio"
-                        description="Digication ePortfolio">
+                        title="ePortfolio"
+                        description="Showcase student learning and achievements over time for a variety of audiences and purposes.">
+
+		            <configuration name="subName" value="Powered by Digication" />
+
+		            <configuration name="icon" value="fa-briefcase" />
+
+		            <configuration name="longDescription">
+                  In combination with a portfolio-based pedagogy, the use of ePortfolios is a powerful means for enhancing teaching, learning and assessment. Digication allows students to collect and organize their work (documents, images, audio/video files, and more) to demonstrate their accomplishments, talents, experiences, and reflections. Students can share their portfolios with different audiences such as instructors, prospective employers, or others to present rich, evidence-based documentation of their accomplishments.
+		            </configuration>
+
+                <configuration name="gallery">
+                  [
+                    {
+                      "asset": {
+                        "type": "image",
+                        "src": "/access/content/public/sitebuilder/sakai.imslti.digication/digicationmainpage.png",
+                        "height": 480,
+                        "width": 640
+                      },
+                      "caption": ""
+                    },{
+                      "asset": {
+                        "type": "image",
+                        "src": "/access/content/public/sitebuilder/sakai.imslti.digication/digication-studentportfoliopublic.png",
+                        "height": 480,
+                        "width": 640
+                      },
+                      "caption": ""
+                    }
+                  ]
+                </configuration>
 
                 <configuration name="sakai:portlet-pre-render" value="true" />
 
@@ -487,67 +574,6 @@
         </tool>
 
         <tool
-                        id="sakai.imslti.bluecourseevals"
-                        title="Course Evaluations"
-                        description="Course evaluations system powered by Explorance Blue">
-
-                <configuration name="sakai:portlet-pre-render" value="true" />
-
-                <configuration name="functions.require" />
-                <configuration name="sakai:menuClass" value="icon-sakai--sakai-courseevaluations"/>
-
-                <configuration name="imsti.launch" value="https://virginia.bluera.com/virginiabpi/launcher.aspx" />
-                <configuration name="imsti.xml" />
-                <configuration name="imsti.secret" />
-                <configuration name="imsti.key" value="6b13503ab73f6b40ee4cdf2335b326df" />
-
-                <configuration name="imsti.pagetitle" value="Course Evaluations" />
-                <configuration name="imsti.tooltitle" value="Course Evaluations" />
-                <configuration name="imsti.newpage" value="off" />
-                <configuration name="imsti.maximize" value="off" />
-                <configuration name="imsti.frameheight" value="1024" />
-                <configuration name="imsti.debug"  value="off" />
-                <configuration name="imsti.releasename" value="on"/>
-                <configuration name="imsti.releaseemail" value="on"/>
-                <configuration name="imsti.custom" value="blockid=60" />
-                <configuration name="imsti.allowsettings" value="off"/>
-                <configuration name="imsti.allowroster" value="off"/>
-                <configuration name="imsti.allowoutcomes" value="off"/>
-                <configuration name="imsti.allowlori" value="off"/>
-                <configuration name="imsti.contentlink" />
-
-                <configuration name="final.launch" value="true"/>
-                <configuration name="final.xml" value="true"/>
-                <configuration name="final.secret" value="true"/>
-                <configuration name="final.key" value="true"/>
-
-                <configuration name="final.pagetitle" value="true"/>
-                <configuration name="final.tooltitle" value="true"/>
-                <configuration name="final.newpage" value="true"/>
-                <configuration name="final.maximize" value="false"/>
-                <configuration name="final.frameheight" value="false"/>
-                <configuration name="final.debug" value="true"/>
-                <configuration name="final.releasename" value="true"/>
-                <configuration name="final.releaseemail" value="true"/>
-                <configuration name="final.custom" value="true"/>
-                <configuration name="final.allowsettings" value="true"/>
-                <configuration name="final.allowroster" value="true"/>
-                <configuration name="final.allowoutcomes" value="true"/>
-                <configuration name="final.allowlori" value="true"/>
-                <configuration name="final.contentlink" value="true"/>
-        </tool>
-
-        <tool
-                        id="sakai.imslti.zoom"
-                        title="Online Meetings"
-                        description="Create and join live online meeting sessions with Zoom">
-
-                <configuration name="sakai:portlet-pre-render" value="true" />
-
-                <category name="course" />
-                <category name="collaboration" />
-
-        <tool
                         id="sakai.imslti.mhcampus"
                         title="MH Campus"
                         description="McGraw Hill Campus and Connect">
@@ -559,7 +585,7 @@
 
 
                 <configuration name="functions.require" />
-                <configuration name="sakai:menuClass" value="icon-sakai-lessonbuildertool"/>
+                <configuration name="sakai:menuClass" value="icon-sakai--sakai-lessonbuildertool"/>
 
                 <configuration name="imsti.launch"
                    value="https://aairs.tegrity.com/Service/RedirectCMSLink.aspx" />
@@ -603,6 +629,47 @@
                 <configuration name="final.contentlink" value="true"/>
         </tool>
 
+        <tool
+                        id="sakai.imslti.zoom"
+                        title="Online Meetings"
+                        description="Create and join live online meeting sessions with Zoom">
+
+		<configuration name="icon" value="fa-video-camera" />
+
+                <configuration name="subName" value="Powered by Zoom Video Communications" />
+
+		<configuration name="longDescription">
+			Online Meetings brings the ease and versatility of the Zoom web conferencing platform to Collab. Encourage effective collaboration and maximize productivity with a suite of useful features, including recording, screensharing, chatting, polling, and breakout rooms. Schedule single or recurring meetings in seconds, then join them with the robust Zoom app or with your web browser. And because each meeting has its own unique URL, you can invite anyone to participate by simply sharing the link with them—no new accounts or registrations required.
+		</configuration>
+
+		<configuration name="gallery">
+			[
+			  {
+			    "asset": {
+			      "type": "image",
+			      "src": "/access/content/public/sitebuilder/sakai.imslti.zoom/onlinemeetings-createmeetingpage.png",
+			      "height": 480,
+			      "width": 640
+			    },
+			    "caption": ""
+			  },{
+			    "asset": {
+			      "type": "image",
+			      "src": "/access/content/public/sitebuilder/sakai.imslti.zoom/onlinemeetings-joinasstudent.png",
+			      "height": 480,
+			      "width": 640
+			    },
+			    "caption": ""
+			  }
+			]
+		</configuration>
+
+                <configuration name="sakai:portlet-pre-render" value="true" />
+
+                <category name="course" />
+                <category name="collaboration" />
+
+
                 <configuration name="functions.require" />
                 <configuration name="sakai:menuClass" value="icon-sakai--sakai-onlinemeetings"/>
 
@@ -634,6 +701,57 @@
                 <configuration name="final.pagetitle" value="false"/>
                 <configuration name="final.tooltitle" value="true"/>
                 <configuration name="final.newpage" value="false"/>
+                <configuration name="final.maximize" value="false"/>
+                <configuration name="final.frameheight" value="false"/>
+                <configuration name="final.debug" value="true"/>
+                <configuration name="final.releasename" value="true"/>
+                <configuration name="final.releaseemail" value="true"/>
+                <configuration name="final.custom" value="true"/>
+                <configuration name="final.allowsettings" value="true"/>
+                <configuration name="final.allowroster" value="true"/>
+                <configuration name="final.allowoutcomes" value="true"/>
+                <configuration name="final.allowlori" value="true"/>
+                <configuration name="final.contentlink" value="true"/>
+        </tool>
+
+        <tool
+                        id="sakai.imslti.bluecourseevals"
+                        title="Course Evaluations"
+                        description="Course evaluations system powered by Explorance Blue">
+
+                <configuration name="sakai:portlet-pre-render" value="true" />
+
+                <configuration name="functions.require" />
+                <configuration name="sakai:menuClass" value="icon-sakai--sakai-courseevaluations"/>
+
+                <configuration name="imsti.launch" value="https://virginia.bluera.com/virginiabpi/launcher.aspx" />
+                <configuration name="imsti.xml" />
+                <configuration name="imsti.secret" />
+                <configuration name="imsti.key" value="6b13503ab73f6b40ee4cdf2335b326df" />
+
+                <configuration name="imsti.pagetitle" value="Course Evaluations" />
+                <configuration name="imsti.tooltitle" value="Course Evaluations" />
+                <configuration name="imsti.newpage" value="off" />
+                <configuration name="imsti.maximize" value="off" />
+                <configuration name="imsti.frameheight" value="1024" />
+                <configuration name="imsti.debug"  value="off" />
+                <configuration name="imsti.releasename" value="on"/>
+                <configuration name="imsti.releaseemail" value="on"/>
+                <configuration name="imsti.custom" value="blockid=60" />
+                <configuration name="imsti.allowsettings" value="off"/>
+                <configuration name="imsti.allowroster" value="off"/>
+                <configuration name="imsti.allowoutcomes" value="off"/>
+                <configuration name="imsti.allowlori" value="off"/>
+                <configuration name="imsti.contentlink" />
+
+                <configuration name="final.launch" value="true"/>
+                <configuration name="final.xml" value="true"/>
+                <configuration name="final.secret" value="true"/>
+                <configuration name="final.key" value="true"/>
+
+                <configuration name="final.pagetitle" value="true"/>
+                <configuration name="final.tooltitle" value="true"/>
+                <configuration name="final.newpage" value="true"/>
                 <configuration name="final.maximize" value="false"/>
                 <configuration name="final.frameheight" value="false"/>
                 <configuration name="final.debug" value="true"/>
