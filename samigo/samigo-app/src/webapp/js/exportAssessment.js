@@ -1588,7 +1588,7 @@ function prepareFileAndPreview() {
     var ws_title = exportPages[exportPageKey].title;
     book_append_sheet(workBook, ws, ws_title);
     $("#preview_tab_items").append('<li><a href="#preview_' + ws_name + '_t">' + ws_title + '</a></li>');
-    $("#tabs").append('<div id="preview_' + ws_name + '_t" style="width: 100%; overflow: auto; padding: 0;display: none;">'
+    $("#tabs").append('<div id="preview_' + ws_name + '_t" style="width: 100%; overflow: auto; display: none;">'
       + '<div id="preview_' + ws_name + '" class="tabs_content" style="display: none; padding: 0"></div></div>');
     $('#preview_' + exportPageKey).html(sheet_to_html(ws));
   }

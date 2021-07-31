@@ -39,8 +39,6 @@
     <script type="text/javascript" src="/library/webjars/jquery-ui/1.11.3/jquery-ui.min.js"></script>
     <script type="text/javascript" src="/library/webjars/FileSaver.js/0.0.2/FileSaver.min.js"></script>
 
-    <link rel="stylesheet" type="text/css" href="/library/webjars/jquery-ui/1.11.3/jquery-ui.min.css">
-
       <script>
         samigoStrings = ${exportResponses.exportStrings};
 
@@ -66,6 +64,7 @@
     <script type="text/javascript" src="/samigo-app/js/ssf.js"></script>
     <script type="text/javascript" src="/samigo-app/js/exportPreview.js"></script>
     <script type="text/javascript" src="/samigo-app/js/exportAssessment.js"></script>
+    <link href="/library/skin/ui-tabs.css" rel="stylesheet">
 
   </head>
 
@@ -182,45 +181,49 @@
         <f:verbatim><br /></f:verbatim>
         <f:verbatim><br /></f:verbatim>
         <h1 id="formattedExport">Formatted Export</h1>
-        <div id="debugContent">
-          <fieldset aria-labelledby="formattedExport">
-            <legend>Export Options</legend>
-            <input type="checkbox" checked=true id="infoBlock" name="infoBlock" value="Info Block"
-              onchange="buildExport()">
-            <label for="infoBlock">Info Block</label>
-            <input type="checkbox" checked=true id="overviewResponses" name="overviewResponses" value="Overview"
-              onchange="buildExport()">
-            <label for="overviewResponses">Overview</label>
-            <input type="checkbox" checked=true id="studentResponses" name="studentResponses" value="Student Responses"
-              onchange="buildExport()">
-            <label for="studentResponses">Student Responses</label>
-            <input type="checkbox" checked=true id="questionDetails" name="questionDetails" value="Question Details"
-              onchange="buildExport()">
-            <label for="questionDetails">Question Details</label>
-            <input type="checkbox" checked=true id="itemAnalysis" name="itemAnalysis" value="Item Analysis"
-              onchange="buildExport()">
-            <label for="itemAnalysis">Item Analysis</label>
-            <input type="checkbox" checked=true id="oneLine" name="oneLine" value="Separate Parts"
-              onchange="buildExport()">
-            <label for="oneLine">Separate Parts</label>
-            <input type="checkbox" checked=true id="showComments" name="showComments" value="Show Comments"
-              onchange="buildExport()">
-            <label for="showComments">Show Comments</label>
-            <input type="checkbox" checked=true id="includeCorr" name="includeCorr" value="Question Correlation"
-              onchange="buildExport()">
-            <label for="includeCorr" id="includeCorrLabel">Question Correlation</label>
-          </fieldset>
-          <button type="button" onclick='exportFile()' class="export" aria-labelledby="formattedExport">Export</button>
-        </div>
-        <fieldset aria-labelledby="formattedExport">
-            <legend>Export Preview</legend>
-        <div id="tab_holder" style="width: 85%">
-          <div id="tabs">
-            <ul id="preview_tab_items">
-            </ul>
+	<div id="formattedExportWrap">
+          <div id="formattedExportOptions">
+            <fieldset aria-labelledby="formattedExport">
+              <legend>Export Options</legend>
+  	    <h4>Content Options</h4>
+              <input type="checkbox" checked=true id="infoBlock" name="infoBlock" value="Info Block"
+                onchange="buildExport()">
+              <label for="infoBlock">Info Block</label>
+              <input type="checkbox" checked=true id="oneLine" name="oneLine" value="Separate Parts"
+                onchange="buildExport()">
+              <label for="oneLine">Separate Parts</label>
+              <input type="checkbox" checked=true id="showComments" name="showComments" value="Show Comments"
+                onchange="buildExport()">
+              <label for="showComments">Show Comments</label>
+              <input type="checkbox" checked=true id="includeCorr" name="includeCorr" value="Question Correlation"
+                onchange="buildExport()">
+              <label for="includeCorr" id="includeCorrLabel">Question Correlation</label>
+  	    <h4>Sheet Options</h4>
+              <input type="checkbox" checked=true id="overviewResponses" name="overviewResponses" value="Overview"
+                onchange="buildExport()">
+              <label for="overviewResponses">Overview</label>
+              <input type="checkbox" checked=true id="studentResponses" name="studentResponses" value="Student Responses"
+                onchange="buildExport()">
+              <label for="studentResponses">Student Responses</label>
+              <input type="checkbox" checked=true id="questionDetails" name="questionDetails" value="Question Details"
+                onchange="buildExport()">
+              <label for="questionDetails">Question Details</label>
+              <input type="checkbox" checked=true id="itemAnalysis" name="itemAnalysis" value="Item Analysis"
+                onchange="buildExport()">
+              <label for="itemAnalysis">Item Analysis</label>
+            </fieldset>
+            <button type="button" onclick='exportFile()' class="export" aria-labelledby="formattedExport">Export</button>
           </div>
-        </div>
-        </fieldset>
+          <fieldset aria-labelledby="formattedExport">
+              <legend>Export Preview</legend>
+          <div id="tab_holder" style="width: 85%">
+            <div id="tabs">
+              <ul id="preview_tab_items">
+              </ul>
+            </div>
+          </div>
+          </fieldset>
+	</div>
 
       </h:form>
 
