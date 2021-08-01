@@ -1353,7 +1353,25 @@ body {
 				padding-left: 6px;
 			}
 		}
+		a#editform\:addlink, a#editform\:addQlink {
+			&:before {
+				content: "";
+				font: normal normal normal 14px/1 FontAwesome;
+				padding-right: 5px;
+				padding-left: 6px;
+			}
+		}
+		a#editform\:previewlink {
+			&:before {
+				content: "";
+				font: normal normal normal 14px/1 FontAwesome;
+				padding-right: 5px;
+				padding-left: 6px;
+			}
+		}
 	}
+
+
 
 	.navViewAction {
 		background-color: #efefef;
