@@ -5,7 +5,7 @@
         description="For creating and taking online tests and quizzes.">
         <!-- Note: Tool titles and descriptions are now internationalized and managed in the tools.properties file in the config project and will override the above values -->
 
-		<configuration name="icon" value="fa-check-square-o" />
+		<configuration name="icon" value="fa-var-list-alt" />
 
 		<configuration name="longDescription">
 			Tests &amp; Quizzes provides powerful and versatile features for testing knowledge and collecting feedback. Create tests, quizzes, assignments, and surveys with various question types and automatic scoring options. Control assessment and feedback delivery with dates, time limits, and security settings. Easily review submission statistics and adjust automatic scores, and enter grades and comments for each question or an assessment overall. 
