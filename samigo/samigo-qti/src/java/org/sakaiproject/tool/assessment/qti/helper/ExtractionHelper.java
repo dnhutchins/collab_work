@@ -1695,7 +1695,9 @@ public class ExtractionHelper {
               index = index - 1L;
               int indexInteger = Long.valueOf(index).intValue();
               String strPCredit =
-                  answerScoreList.contains(indexInteger) ? answerScoreList.get(indexInteger) : "0";
+                  (indexInteger >= 0 && indexInteger < answerScoreList.size())
+                      ? answerScoreList.get(indexInteger)
+                      : "0";
               double fltPCredit = Double.parseDouble(strPCredit);
               Double pCredit = (fltPCredit / (item.getScore().doubleValue())) * 100;
               if (pCredit.isNaN()) {
