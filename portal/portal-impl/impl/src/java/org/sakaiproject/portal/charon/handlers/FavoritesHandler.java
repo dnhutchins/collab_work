@@ -206,7 +206,7 @@ public class FavoritesHandler extends BasePortalHandler {
       if (firstTimeFavs
           || (!oldSiteSet.contains(userSite) && !existingFavorites.contains(userSite))) {
         log.debug("Adding {} as a favorite for {}", userSite, userId);
-        newFavorites.add(userSite);
+        // newFavorites.add(userSite);
       }
     }
     newFavorites.addAll(existingFavorites);
