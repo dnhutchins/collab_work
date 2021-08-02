@@ -82,7 +82,7 @@
 
 	  viewType = topWindow.document.getElementById("timerBlock");
           if (viewType === null) {
-              scrollSep = 0;
+	      scrollSep = scrollSep + document.getElementById("timerBlock").getBoundingClientRect().top;
           } else {
 	      // calculate the starting point of the timer to the top of the window:
               scrollSep = scrollSep + Math.round(viewType.getBoundingClientRect().top);
@@ -91,6 +91,7 @@
       }
 
       function updateScroll() {
+	  viewGap = 0;
           if (window !== null) {
               var frameTop = $(window).width() < 801 && inFrame ? $(topWindow).scrollTop() - headerHeight : $(topWindow).scrollTop();
 	      // Tests & Quizzes, Lessons, iFrame as new tab (no portal)
