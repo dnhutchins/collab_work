@@ -226,12 +226,12 @@ legend {
 }
 
 .formButtonDisabled.formButtonDisabled.formButtonDisabled, .formButtonDisabled:hover {
-	color: $button-disabled-text-color;
-	text-decoration: none;
-	background: $button-disabled-background;
-	border: 1px solid $button-disabled-border-color;
-	box-shadow: $button-disabled-shadow;
-	cursor: not-allowed;
+	color: $button-disabled-text-color !important;
+	text-decoration: none !important;
+	background: $button-disabled-background !important;
+	border: 1px solid $button-disabled-border-color !important;
+	box-shadow: $button-disabled-shadow !important;
+	cursor: not-allowed ;
 	white-space: nowrap;
 }
 
