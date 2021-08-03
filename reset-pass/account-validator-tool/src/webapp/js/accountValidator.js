@@ -13,6 +13,7 @@ VALIDATOR.firstNameValid = false;
 VALIDATOR.lastNameValid = false;
 VALIDATOR.termsChecked = false;
 VALIDATOR.isPasswordPolicyEnabled = false;
+VALIDATOR.hasNoPassword = false;
 VALIDATOR.lastSentPasswordLength = 0; // SAK-29099
 
 // Validate the password from the form
@@ -107,7 +108,11 @@ VALIDATOR.validatePassword = function() {
 	}
 	
 	// Verify the passwords match (which in turn validates the form)
-	VALIDATOR.verifyPasswordsMatch();
+	if (!VALIDATOR.hasNoPassword) {
+		VALIDATOR.verifyPasswordsMatch();
+	} else {
+		VALIDATOR.validateActivateForm();
+	}
 };
 
 VALIDATOR.clearPasswordMatchMsgs = function() {
@@ -199,8 +204,8 @@ VALIDATOR.validateActivateForm = function() {
 	var submitButton = VALIDATOR.get("addDetailsSub");
 	if (submitButton !== null)
 	{
-		if (VALIDATOR.firstNameValid && VALIDATOR.lastNameValid && VALIDATOR.get("passrow1::password1").value.length > 0 &&
-			VALIDATOR.get("passrow2::password2").value.length > 0 && VALIDATOR.termsChecked) {
+		if ((VALIDATOR.firstNameValid && VALIDATOR.lastNameValid) && ((VALIDATOR.get("passrow1::password1").value.length > 0 &&
+			VALIDATOR.get("passrow2::password2").value.length > 0) || VALIDATOR.hasNoPassword) && VALIDATOR.termsChecked) {
 
 			submitButton.disabled = false;
 		}

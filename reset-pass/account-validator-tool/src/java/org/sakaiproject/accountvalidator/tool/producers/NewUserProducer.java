@@ -117,6 +117,7 @@ public class NewUserProducer extends BaseValidationProducer
     // Do not display sites and other welcome page information if user is updating userid
     if (va.getAccountStatus().equals(ValidationAccount.ACCOUNT_STATUS_USERID_UPDATE)) {
       UIMessage.make(tofill, "account-title", "submit.update");
+      UIVerbatim.make(tofill, "hasPasswordField", "VALIDATOR.hasNoPassword = true");
       UIOutput.make(tofill, "eid", va.getEid());
       UICommand.make(
           detailsForm,

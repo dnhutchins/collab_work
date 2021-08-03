@@ -41,7 +41,7 @@ p, h1, form, button {
 }
 
 .stylized .logo {
-    background: #444 url(/library/skin/morpheus-default/images/logo.png) no-repeat center center;
+    background: #102050 url(/library/skin/morpheus-default/images/uva-logo.svg) no-repeat center center;
     width: 100%;
     height: 64px;
     margin: 0 auto;
