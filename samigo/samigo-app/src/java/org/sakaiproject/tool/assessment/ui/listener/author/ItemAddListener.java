@@ -2491,7 +2491,8 @@ public class ItemAddListener implements ActionListener {
         if (answerMap.get(matchSequence) == null) {
           // new - add it in
           AnswerIfc answer;
-          if (validAnswer.getSequence().equals(choiceBean.getSequence())) {
+          if (validAnswer.getSequence().equals(choiceBean.getSequence())
+              || validAnswer.getSequenceStr().equals(choiceBean.getControllingSequence())) {
             answer =
                 new PublishedAnswer(
                     itemText,
@@ -2540,7 +2541,8 @@ public class ItemAddListener implements ActionListener {
           log.debug("oneAnswer = {}, oneLabel = {}", oneAnswer, oneLabel);
           answer.setText(oneAnswer);
           answer.setLabel(oneLabel);
-          if (choiceSequence.equals(matchSequence)) {
+          if (choiceSequence.equals(matchSequence)
+              || validAnswer.getSequenceStr().equals(choiceBean.getControllingSequence())) {
             answer.setIsCorrect(Boolean.TRUE);
           } else {
             answer.setIsCorrect(Boolean.FALSE);
