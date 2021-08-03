@@ -221,11 +221,15 @@ public class CourseGradeFormatter {
               if (addStyling) {
                 pointsDisplay =
                     MessageHelper.getString(
-                        "coursegrade.display.points-styled", pointsEarned, totalPointsPossible);
+                        "coursegrade.display.points-styled",
+                        pointsEarnedDisplayString,
+                        totalPointsPossibleDisplayString);
               } else {
                 pointsDisplay =
                     MessageHelper.getString(
-                        "coursegrade.display.points-second", pointsEarned, totalPointsPossible);
+                        "coursegrade.display.points-second",
+                        pointsEarnedDisplayString,
+                        totalPointsPossibleDisplayString);
               }
             }
           }
