@@ -220,6 +220,12 @@
 		</h:outputFormat>
 	</h:panelGroup>
 
+	<f:verbatim><br/></f:verbatim>
+
+	<h:panelGroup>
+		<h:outputText value="#{assessmentSettingsMessages.accommodations_publish_message}" escape="false"/>
+	</h:panelGroup>
+
 	</h:panelGrid>
 
 	<h:panelGrid columns="1" rowClasses="shorttextPadding" rendered="#{!author.isEditPendingAssessmentFlow}" border="0">

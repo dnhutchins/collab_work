@@ -682,6 +682,10 @@ public class PublishAssessmentListener implements ActionListener {
     message.append(newline);
     message.append(newline);
 
+    message.append(rl.getString("accommodations_publish_message"));
+    message.append(newline);
+    message.append(newline);
+
     StringBuffer siteTitleSb = new StringBuffer();
     siteTitleSb.append(" \"");
     siteTitleSb.append(siteTitle);
