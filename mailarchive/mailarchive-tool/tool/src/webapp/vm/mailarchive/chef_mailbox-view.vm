@@ -32,6 +32,30 @@
        #set ($email.Header.Subject = $tlang.getString("err_no_subject"))
    #end
 	<table class ="itemSummary" summary="$tlang.getString('view.summary')">
+		#set ($attachments = $email.Header.Attachments)
+		#if (!$attachments.isEmpty())
+			<tr>
+				<th>$tlang.getString("gen.att")</th>
+				<td>
+					<ul class="attachList">
+						#foreach ($attachment in $attachments)                                        
+							#set ($props = $attachment.Properties)
+							#if ($props.getBooleanProperty($props.NamePropIsCollection))
+								<li><img src = "#imageLink($contentTypeImageService.getContentTypeImage("folder"))" border="0" alt="$tlang.getString("gen.fol")" />
+							#else
+								<li><img src = "#imageLink($contentTypeImageService.getContentTypeImage($props.getProperty($props.NamePropContentType)))" border="0" alt ="$props.getProperty($props.NamePropContentType)" />
+							#end
+							<a href="$attachment.Url" target="_new">
+							$formattedText.escapeHtml($attachment.Properties.getPropertyFormatted("DAV:displayname"))</a>
+							#if (!$props.getBooleanProperty($props.NamePropIsCollection))
+								($props.getPropertyFormatted($props.NamePropContentLength))
+							#end
+							</li>
+						#end
+					</ul>	
+				</td>
+			</tr>
+		#end
 		<tr>
 			<th>$tlang.getString("gen.dat")</th>
 			<td>$email.Header.DateSent.toStringLocalFullZ()</td>
@@ -61,30 +85,6 @@
 			<th>$tlang.getString("gen.bod2")</th>
 			<td>$formattedText.escapeHtmlFormattedText($email.FormattedBody)</td>
 		</tr>
-		#set ($attachments = $email.Header.Attachments)
-		#if (!$attachments.isEmpty())
-			<tr>
-				<th>$tlang.getString("gen.att")</th>
-				<td>
-					<ul class="attachList">
-						#foreach ($attachment in $attachments)                                        
-							#set ($props = $attachment.Properties)
-							#if ($props.getBooleanProperty($props.NamePropIsCollection))
-								<li><img src = "#imageLink($contentTypeImageService.getContentTypeImage("folder"))" border="0" alt="$tlang.getString("gen.fol")" />
-							#else
-								<li><img src = "#imageLink($contentTypeImageService.getContentTypeImage($props.getProperty($props.NamePropContentType)))" border="0" alt ="$props.getProperty($props.NamePropContentType)" />
-							#end
-							<a href="$attachment.Url" target="_new">
-							$formattedText.escapeHtml($attachment.Properties.getPropertyFormatted("DAV:displayname"))</a>
-							#if (!$props.getBooleanProperty($props.NamePropIsCollection))
-								($props.getPropertyFormatted($props.NamePropContentLength))
-							#end
-							</li>
-						#end
-					</ul>	
-				</td>
-			</tr>
-		#end
 	</table>
 	<div class="navPanel">
 		<div class="itemNav">
