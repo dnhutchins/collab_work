@@ -177,7 +177,7 @@
 							</span>
 						    </f:verbatim>
 						</f:subview>
-						          <h:commandLink styleClass="fa fa-pencil" style="float:right; font-weight: normal; color: #000 !important" action="#{eachEntry.processListRead}" value="" title="#{msgs.goToItem} #{eachEntry.entry.title}"/>
+						          <h:commandLink rendered="#{SyllabusTool.editAble == 'true'}" styleClass="fa fa-pencil" style="float:right; font-weight: normal; color: #000 !important" action="#{eachEntry.processListRead}" value="" title="#{msgs.goToItem} #{eachEntry.entry.title}"/>
 						<f:verbatim><a href="javascript:void(0)" </f:verbatim>
 							<f:subview id="draftclass" rendered="#{eachEntry.status == eachEntry.draftStatus}">
 								<f:verbatim>class="draft"</f:verbatim>
