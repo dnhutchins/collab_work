@@ -1073,11 +1073,11 @@ public class MembershipEntityProvider extends AbstractEntityProvider
   }
 
   public String[] getHandledOutputFormats() {
-    return new String[] {Formats.HTML, Formats.XML, Formats.JSON, Formats.FORM};
+    return new String[] {Formats.HTML, Formats.XML, Formats.JSON, Formats.FORM, Formats.JSONP};
   }
 
   public String[] getHandledInputFormats() {
-    return new String[] {Formats.HTML, Formats.XML, Formats.JSON};
+    return new String[] {Formats.HTML, Formats.XML, Formats.JSON, Formats.JSONP};
   }
 
   public EntityMember getMember(String userId, String locationReference) {
