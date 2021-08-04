@@ -32,8 +32,8 @@ import org.sakaiproject.component.cover.ServerConfigurationService;
 @Slf4j
 public class LinkToolUtil {
 
-  private static final String privkeyname = "sakai.rutgers.linktool.privkey";
-  private static final String saltname = "sakai.rutgers.linktool.salt";
+  private static final String privkeyname = "linktool.privkey";
+  private static final String saltname = "linktool.salt";
 
   private static Object sync_object = new Object();
   private static boolean LinkToolSetupComplete = false;

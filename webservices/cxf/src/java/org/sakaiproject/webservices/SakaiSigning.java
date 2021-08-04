@@ -251,7 +251,7 @@ public class SakaiSigning extends AbstractWebService {
         homedir = homedir + "/";
       }
 
-      String filename = homedir + "sakai.rutgers.linktool." + name;
+      String filename = homedir + "linktool." + name;
       FileInputStream file = new FileInputStream(filename);
       byte[] bytes = new byte[file.available()];
       file.read(bytes);
