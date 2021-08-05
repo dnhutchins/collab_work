@@ -162,9 +162,8 @@ sakai.editor.editors.ckeditor.launch = function(targetId, config, w, h) {
         ],
         toolbar_Full:
         [
-            ['About'],
             ['Source','-','Templates'],
-            ['Cut','Copy','Paste','PasteText','-', 'Print', 'SakaiPreview'],
+            ['Cut','Copy','Paste','PasteText','PasteFromWord' ,'-', 'Print', 'SakaiPreview'],
             ['Undo','Redo','-','Find','Replace','-','SelectAll','RemoveFormat'],
             ['NumberedList','BulletedList','-','Outdent','Indent','Blockquote'],
             '/',
@@ -181,6 +180,34 @@ sakai.editor.editors.ckeditor.launch = function(targetId, config, w, h) {
 		: ( sakai.editor.contentItemUrl
                     ? ['kaltura', 'Image','Table','HorizontalRule','Smiley','SpecialChar','Mathjax','FontAwesome']
                     : ['kaltura', 'Image','Table','HorizontalRule','Smiley','SpecialChar','Mathjax','FontAwesome']
+                  )
+            ),
+            '/',
+            ['Styles','Format','Font','FontSize'],
+            ['Language', 'TextColor','BGColor'],
+            ['Maximize', 'ShowBlocks']
+            ,['A11ychecker']
+        ],
+        toolbar_FullNoKaltura:
+        [
+            ['Source','-','Templates'],
+            ['Cut','Copy','Paste','PasteText','PasteFromWord' ,'-', 'Print', 'SakaiPreview'],
+            ['Undo','Redo','-','Find','Replace','-','SelectAll','RemoveFormat'],
+            ['NumberedList','BulletedList','-','Outdent','Indent','Blockquote'],
+            '/',
+            ['Bold','Italic','Underline','Strike','-','Subscript','Superscript'],
+						['atd-ckeditor'],
+            ['JustifyLeft','JustifyCenter','JustifyRight','JustifyBlock'],
+            ['BidiLtr', 'BidiRtl' ],
+            ['Link','Unlink','Anchor'],
+            (sakai.editor.enableResourceSearch
+                ? ( sakai.editor.contentItemUrl
+                    ? ['ResourceSearch', 'Image','Table','HorizontalRule','Smiley','SpecialChar','Mathjax','FontAwesome']
+                    : ['ResourceSearch', 'Image','Table','HorizontalRule','Smiley','SpecialChar','Mathjax','FontAwesome']
+                  )
+		: ( sakai.editor.contentItemUrl
+                    ? ['Image','Table','HorizontalRule','Smiley','SpecialChar','Mathjax','FontAwesome']
+                    : ['Image','Table','HorizontalRule','Smiley','SpecialChar','Mathjax','FontAwesome']
                   )
             ),
             '/',

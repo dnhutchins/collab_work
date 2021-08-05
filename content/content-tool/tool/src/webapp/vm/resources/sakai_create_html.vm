@@ -23,7 +23,7 @@
 					<td>
 					<!-- id can't be content, or it conflicts with portal markup, but java expects name to be content -->
 						<textarea name="content" id="contenttext" rows="30" cols="80" wrap="virtual">$validator.escapeHtmlTextarea("$!{pipe.contentstring}")</textarea>
-						#chef_setupformattedtextarea("contenttext")
+						#chef_setupformattedtextareaparams("contenttext" "" "" "FullNoKaltura")
 					</td>
 				</tr>
 			</table>
