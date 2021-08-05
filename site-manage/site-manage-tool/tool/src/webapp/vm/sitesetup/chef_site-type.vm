@@ -31,7 +31,7 @@
     #if ($alertMessage)<div class="sak-banner-error">$tlang.getString("sitetype.alert") $alertMessage</div>  #end
     #if ($multipleTypes)
         <p class="instruction">
-            $tlang.getString("sitetype.chothetyp.different.ways")
+            $tlang.getString("sitetype.chothetyp.withouttemplate")
         </p>
     #end
     <form name="typeform" id="typeform" action="#toolForm("$action")&special=upload" method="post">
@@ -45,7 +45,7 @@
         #else
             ## otherwise, default to the choice
             <input type="hidden" name="createMode" id="buildOwn" value="buildOwn" />
-            <p>$tlang.getString("sitetype.chothetyp.withouttemplate")</p>
+            <p>$tlang.getString("sitetype.sitetype.buildown")</p>
         #end
 
         ## NOTE: end if create from template enabled
