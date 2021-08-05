@@ -2325,6 +2325,14 @@ public class DeliveryBean implements Serializable {
     return pastDueDate;
   }
 
+  public boolean pastFinalSubmissionDate() {
+    if (isAcceptLateSubmission()) {
+      return isRetracted(false);
+    } else {
+      return pastDueDate();
+    }
+  }
+
   public boolean isAcceptLateSubmission() {
     verifyExtendedTimeDeliveryService();
     if (extendedTimeDeliveryService.isExtendedTime()) {
