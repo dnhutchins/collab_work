@@ -28,6 +28,7 @@ import org.sakaiproject.tool.assessment.facade.PublishedAssessmentFacade;
 import org.sakaiproject.tool.assessment.services.assessment.PublishedAssessmentService;
 import org.sakaiproject.tool.assessment.ui.bean.delivery.DeliveryBean;
 import org.sakaiproject.tool.assessment.ui.listener.util.ContextUtil;
+import org.sakaiproject.tool.assessment.util.ExtendedTimeDeliveryService;
 
 /* For evaluation: Retake Assessment backing bean. */
 @Slf4j
@@ -100,6 +101,10 @@ public class RetakeAssessmentBean implements Serializable {
         pubAssessmentService.getPublishedAssessment(publishedAssessmentId.toString());
     DeliveryBean deliveryBean = (DeliveryBean) ContextUtil.lookupBean("delivery");
     deliveryBean.setPublishedAssessment(pubAssessment);
-    return deliveryBean.isAvailable() && !deliveryBean.pastFinalSubmissionDate();
+    // Take possible student exceptions into account when checking availability
+    ExtendedTimeDeliveryService extendedTimeDeliveryService =
+        new ExtendedTimeDeliveryService(pubAssessment, agentId);
+    return deliveryBean.isAvailable(extendedTimeDeliveryService)
+        && !deliveryBean.pastFinalSubmissionDate(extendedTimeDeliveryService);
   }
 }

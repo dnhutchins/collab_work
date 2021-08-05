@@ -2045,7 +2045,7 @@ public class DeliveryBean implements Serializable {
 
     log.debug("check 2");
     // check 2: is it still available?
-    if (!isFromTimer && isRetracted(isSubmitForGrade) && acceptLateSubmission) {
+    if (!isFromTimer && isRetracted() && acceptLateSubmission) {
       // In case it was auto submitted
       if (assessmentGrading != null && getAssessmentHasBeenSubmitted(assessmentGrading)) {
         return "assessmentHasBeenSubmitted";
@@ -2158,7 +2158,7 @@ public class DeliveryBean implements Serializable {
           }
         }
       } else {
-        if (!isRetracted(isSubmitForGrade)) {
+        if (!isRetracted()) {
           log.debug("take from bean: actualNumberRetake ={}", actualNumberRetake);
           // Not during a Retake
           if (actualNumberRetake == numberRetake) {
@@ -2287,10 +2287,14 @@ public class DeliveryBean implements Serializable {
   }
 
   public boolean isAvailable() {
+    verifyExtendedTimeDeliveryService();
+    return isAvailable(extendedTimeDeliveryService);
+  }
+
+  public boolean isAvailable(ExtendedTimeDeliveryService extendedTimeDeliveryService) {
     boolean isAvailable = true;
     Date currentDate = new Date();
     Date startDate;
-    verifyExtendedTimeDeliveryService();
     if (extendedTimeDeliveryService.isExtendedTime()) {
       startDate = extendedTimeDeliveryService.getStartDate();
     } else {
@@ -2303,13 +2307,17 @@ public class DeliveryBean implements Serializable {
   }
 
   public boolean pastDueDate() {
+    verifyExtendedTimeDeliveryService();
+    return pastDueDate(extendedTimeDeliveryService);
+  }
+
+  public boolean pastDueDate(ExtendedTimeDeliveryService extendedTimeDeliveryService) {
     boolean pastDueDate = true;
     Date currentDate = new Date();
-    Date due = getDueOrExtendedDate();
+    Date due = getDueOrExtendedDate(extendedTimeDeliveryService);
     if (due == null
         && AssessmentAccessControlIfc.ACCEPT_LATE_SUBMISSION.equals(
             publishedAssessment.getAssessmentAccessControl().getLateHandling())) {
-      verifyExtendedTimeDeliveryService();
       Date retract =
           extendedTimeDeliveryService.isExtendedTime()
               ? extendedTimeDeliveryService.getRetractDate()
@@ -2326,15 +2334,24 @@ public class DeliveryBean implements Serializable {
   }
 
   public boolean pastFinalSubmissionDate() {
-    if (isAcceptLateSubmission()) {
-      return isRetracted(false);
+    verifyExtendedTimeDeliveryService();
+    return pastFinalSubmissionDate(extendedTimeDeliveryService);
+  }
+
+  public boolean pastFinalSubmissionDate(ExtendedTimeDeliveryService extendedTimeDeliveryService) {
+    if (isAcceptLateSubmission(extendedTimeDeliveryService)) {
+      return isRetracted(extendedTimeDeliveryService);
     } else {
-      return pastDueDate();
+      return pastDueDate(extendedTimeDeliveryService);
     }
   }
 
   public boolean isAcceptLateSubmission() {
     verifyExtendedTimeDeliveryService();
+    return isAcceptLateSubmission(extendedTimeDeliveryService);
+  }
+
+  public boolean isAcceptLateSubmission(ExtendedTimeDeliveryService extendedTimeDeliveryService) {
     if (extendedTimeDeliveryService.isExtendedTime()) {
       return AssessmentAccessControlIfc.ACCEPT_LATE_SUBMISSION.equals(
           extendedTimeDeliveryService.getLateHandling());
@@ -2344,19 +2361,28 @@ public class DeliveryBean implements Serializable {
     }
   }
 
-  public boolean isRetracted(boolean isSubmitForGrade) {
+  public boolean isRetracted() {
+    verifyExtendedTimeDeliveryService();
+    return isRetracted(extendedTimeDeliveryService);
+  }
+
+  public boolean isRetracted(ExtendedTimeDeliveryService extendedTimeDeliveryService) {
     Date currentDate = new Date();
-    Date retractDate = getRetractOrExtendedDate();
+    Date retractDate = getRetractOrExtendedDate(extendedTimeDeliveryService);
     return retractDate != null && retractDate.before(currentDate);
+  }
+
+  public Date getRetractOrExtendedDate() {
+    verifyExtendedTimeDeliveryService();
+    return getRetractOrExtendedDate();
   }
 
   /**
    * Gets the retract date. Returns the retract date provided by the ExtendedTimeDeliveryService
    * when applicable
    */
-  public Date getRetractOrExtendedDate() {
-    if (isAcceptLateSubmission()) {
-      verifyExtendedTimeDeliveryService();
+  public Date getRetractOrExtendedDate(ExtendedTimeDeliveryService extendedTimeDeliveryService) {
+    if (isAcceptLateSubmission(extendedTimeDeliveryService)) {
       if (extendedTimeDeliveryService.isExtendedTime()) {
         return extendedTimeDeliveryService.getRetractDate();
       } else {
@@ -2368,6 +2394,10 @@ public class DeliveryBean implements Serializable {
 
   public Date getDueOrExtendedDate() {
     verifyExtendedTimeDeliveryService();
+    return getDueOrExtendedDate();
+  }
+
+  public Date getDueOrExtendedDate(ExtendedTimeDeliveryService extendedTimeDeliveryService) {
     return extendedTimeDeliveryService.isExtendedTime()
         ? extendedTimeDeliveryService.getDueDate()
         : publishedAssessment.getAssessmentAccessControl().getDueDate();

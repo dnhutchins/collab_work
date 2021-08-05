@@ -175,7 +175,7 @@ public class DeliveryActionListener implements ActionListener {
             return;
           }
         }
-        if (delivery.isRetracted(false)) {
+        if (delivery.isRetracted()) {
           log.debug("processAction returning because assessment is retracted");
           return;
         }
