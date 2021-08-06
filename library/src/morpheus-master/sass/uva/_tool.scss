@@ -1159,7 +1159,7 @@ body {
 body {
   .#{$namespace}sakai-site-roster2 {
     #roster_type_selector {
-      display: none;
+      //display: none;
     }
 
     #roster-members {
@@ -1585,7 +1585,9 @@ body {
 			vertical-align: top;
 		}
 	}
-        form#detailsForm, form#inputForm, form#readview, form#syllabusMainEdit {
+        form#pvtMsgFolderAdd, form#pvtMsgSettings, form#permissionForm, form#compose, form#detailsForm, div.Mrphs-sakai-poll form, div.Mrphs-sakai-postem form, div.Mrphs-sakai-mailbox form,
+	form#inputForm, form#readview, form#syllabusMainEdit, form#prefs_pvt_form, form[name="customizeForm"], form#meeting,
+	form[name="optionsForm"], form[name="Options"], form[name="toolbar"] {
 		input[type="text"] {
 			height: 35px;
 			@include uva_base_textarea_no_unset();
@@ -1593,6 +1595,9 @@ body {
 		input[type="text"].hasDatepicker {
 			border-top-right-radius: 0px !important;
 			border-bottom-right-radius: 0px !important;
+		}
+		input#meeting\:startTime, input#meeting\:endTime {
+			margin-right: 0;
 		}
 		button.ui-datepicker-trigger {
 			border-top-left-radius: 0px !important;
@@ -1733,5 +1738,8 @@ body {
 		padding: 0;
 		position: absolute;
 		width: 1px;
+	}
+	.navPanel.nav_table {
+		display: inline-block;
 	}
 }
