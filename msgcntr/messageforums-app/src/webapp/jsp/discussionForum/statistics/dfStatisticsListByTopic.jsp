@@ -27,6 +27,7 @@
 %>
 <f:view>
   <sakai:view >
+
   	<h:form id="dfStatisticsForm" rendered="#{ForumTool.instructor}">
 <!-- discussionForum/statistics/dfStatisticsList.jsp-->
 	<script>
