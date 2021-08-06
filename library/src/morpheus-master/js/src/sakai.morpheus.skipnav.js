@@ -29,6 +29,9 @@ $PBJQ( document ).ready(function() {
 	   	   	$PBJQ(".Mrphs-skipNav__menu").removeClass('moving');
 	   	   	$PBJQ(".Mrphs-sitesNav__menuitem--myworkspace").removeClass('moving');
 	   }
+	   $PBJQ(".Mrphs-topHeader").css("position", "relative");
+	   $PBJQ(".Mrphs-topHeader").css("z-index", "1000");
+
 	   lastScrollTop = st;
 	});
 
