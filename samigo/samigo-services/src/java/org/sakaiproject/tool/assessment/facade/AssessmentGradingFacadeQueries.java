@@ -17,6 +17,8 @@
 package org.sakaiproject.tool.assessment.facade;
 
 import java.io.File;
+import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.text.Collator;
@@ -2223,6 +2225,15 @@ public class AssessmentGradingFacadeQueries extends HibernateDaoSupport
     return sullied.replaceAll("<br\\s*/>", "");
   }
 
+  // Copied from org.sakaiproject.tool.assessment.ui.listener.util.ContextUtil
+  private Double getRoundedValue(Double orig, int maxdigit) {
+    if (orig == null) {
+      return null;
+    } else {
+      return new BigDecimal(orig).setScale(maxdigit, RoundingMode.HALF_UP).doubleValue();
+    }
+  }
+
   public AssessmentExport getExportAssessmentForAPI(String assessmentId) {
     AssessmentExport assessmentExport = new AssessmentExport();
     PublishedAssessmentFacade paf =
@@ -2422,8 +2433,8 @@ public class AssessmentGradingFacadeQueries extends HibernateDaoSupport
       studentResponse.submittedForGrade = gradingData.getForGrade();
       studentResponse.isLate = gradingData.getIsLate();
       studentResponse.isRecorded = gradingData.getIsRecorded();
-      studentResponse.finalScore = gradingData.getFinalScore();
-      studentResponse.totalAutoScore = gradingData.getTotalAutoScore();
+      studentResponse.finalScore = getRoundedValue(gradingData.getFinalScore(), 2);
+      studentResponse.totalAutoScore = getRoundedValue(gradingData.getTotalAutoScore(), 2);
       studentResponse.totalOverrideScore = gradingData.getTotalOverrideScore();
       studentResponse.attempDate = gradingData.getAttemptDate();
       studentResponse.gradeDate = gradingData.getGradedDate();
@@ -2532,7 +2543,7 @@ public class AssessmentGradingFacadeQueries extends HibernateDaoSupport
         questionResponseItem.questionAsked = stuQuestion;
         questionResponseItem.id = questionResponseItemId;
         questionResponseItem.questionTextId = itemGradingData.getPublishedItemTextId();
-        questionResponseItem.autoScore = itemGradingData.getAutoScore();
+        questionResponseItem.autoScore = getRoundedValue(itemGradingData.getAutoScore(), 2);
         questionResponseItem.overrideScore = itemGradingData.getOverrideScore();
         questionResponseItem.pubItemId = pubId;
         questionResponseItem.gradingId = itemGradingData.getItemGradingId();
@@ -2542,7 +2553,9 @@ public class AssessmentGradingFacadeQueries extends HibernateDaoSupport
             questionResponse.responseItems.add(questionResponseItem);
             if (questionResponse.autoScore == null) questionResponse.autoScore = 0.0d;
             questionResponse.autoScore +=
-                itemGradingData.getAutoScore() != null ? itemGradingData.getAutoScore() : 0;
+                itemGradingData.getAutoScore() != null
+                    ? getRoundedValue(itemGradingData.getAutoScore(), 2)
+                    : 0;
           }
         }
       }
