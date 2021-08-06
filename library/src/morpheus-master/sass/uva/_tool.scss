@@ -1187,7 +1187,7 @@ body {
 body {
   .#{$namespace}kaltura-media, .#{$namespace}kaltura-my-media {
     iframe {
-      height: calc(100vh - 260px);
+      height: calc(120vh - 260px);
     }
   }
 }
