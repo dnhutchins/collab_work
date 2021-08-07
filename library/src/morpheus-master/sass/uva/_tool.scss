@@ -1746,7 +1746,7 @@ body {
 		@include uva_base_textarea();
 		color: #000;
 	}
-	span.icon-sakai--sakai-search {
+	nav#mastLogin span.icon-sakai--sakai-search {
 		color: #FFFFFF !important;
 	}
 }

@@ -2986,9 +2986,7 @@ public abstract class BaseMessage implements MessageService, DoubleStorageUser {
      */
     public String getPath() {
       if (m_channel == null) return "";
-      return m_serverConfigurationService.getConfig("portalPath", "/portal")
-          + m_serverConfigurationService.getAccessPath()
-          + getReference();
+      return m_serverConfigurationService.getAccessPath() + getReference();
     } // getPath
 
     /**

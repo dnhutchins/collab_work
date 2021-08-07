@@ -695,7 +695,7 @@ public class LessonBuilderEntityProducer extends AbstractEntityProvider
       if (path == null || "".equals(path)) {
         // Return a default as portal tool page for now
         SimplePage currentPage = simplePageToolDao.getPage(item.getPageId());
-        path = "/site/" + currentPage.getSiteId() + "/page/" + currentPage.getToolId();
+        path = "/portal/site/" + currentPage.getSiteId() + "/page/" + currentPage.getToolId();
       }
     }
     return path;

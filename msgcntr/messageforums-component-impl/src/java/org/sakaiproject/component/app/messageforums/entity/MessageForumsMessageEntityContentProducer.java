@@ -16,7 +16,7 @@ package org.sakaiproject.component.app.messageforums.entity;
 import java.io.Reader;
 import java.io.StringReader;
 import java.util.ArrayList;
-import java.util.HashMap;
+import java.util.Date;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
@@ -141,9 +141,31 @@ public class MessageForumsMessageEntityContentProducer
     Topic topic = m.getTopic();
     boolean canRead = false;
     DiscussionTopic dt = discussionForumManager.getTopicById(topic.getId());
+    final Date dateNow = new Date();
+    if (m.getDeleted()) {
+      return false;
+    }
     if (dt != null) {
       DiscussionForum df = discussionForumManager.getForumById(dt.getOpenForum().getId());
       canRead = uIPermissionManager.isRead(dt, df);
+      final Date dtOpenDate = dt.getOpenDate();
+      final Date dtCloseDate = dt.getCloseDate();
+      if (df != null) {
+        final Date dfOpenDate = df.getOpenDate();
+        final Date dfCloseDate = df.getCloseDate();
+        if (dfOpenDate != null && df.getAvailabilityRestricted() && dateNow.before(dfOpenDate)) {
+          canRead = false;
+        }
+        if (dfCloseDate != null && df.getAvailabilityRestricted() && dateNow.after(dfCloseDate)) {
+          canRead = false;
+        }
+      }
+      if (dtOpenDate != null && dt.getAvailabilityRestricted() && dateNow.before(dtOpenDate)) {
+        canRead = false;
+      }
+      if (dtCloseDate != null && dt.getAvailabilityRestricted() && dateNow.after(dtCloseDate)) {
+        canRead = false;
+      }
     }
     return canRead;
   }
@@ -284,35 +306,13 @@ public class MessageForumsMessageEntityContentProducer
 
   public String getUrl(String reference) {
     log.debug("getUrl(" + reference + ")");
-
     String url = null;
-    Map<String, String> params = new HashMap<String, String>();
     String msgId = EntityReference.getIdFromRefByKey(reference, "Message");
     Message m = messageForumsMessageManager.getMessageById(Long.valueOf(msgId));
-
     if (m != null) {
-      params.put("messageId", msgId);
-      params.put("topicId", m.getTopic().getId().toString());
-      log.debug("got topic: " + m.getTopic().getId().toString());
-
-      // Topic topic = developerHelperService.cloneBean(m.getTopic(), 1, null);
-      DiscussionTopic topic = discussionForumManager.getTopicById(m.getTopic().getId());
-      params.put("forumId", topic.getOpenForum().getId().toString());
-
-      String context = "/site/" + this.getSiteId(reference);
-      log.debug("context: " + context);
-
-      // seems not to work "/discussionForum/message/dfViewMessage"
-      String path = "/discussionForum/message/dfViewThreadDirect";
-
-      try {
-        url = developerHelperService.getToolViewPath("sakai.forums", path, params, context);
-        log.debug("got url" + url);
-      } catch (Exception e) {
-        log.warn("Could not get the url for message: " + msgId);
-      }
+      url = "/direct/forum_topic/" + m.getTopic().getId().toString();
     }
-    return developerHelperService.getConfigurationSetting("portalPath", "/portal") + url;
+    return url;
   }
 
   public boolean isContentFromReader(String reference) {

@@ -656,14 +656,10 @@ public class BaseSitePage implements SitePage, Identifiable {
   public String getUrl() {
     String rv = null;
     if (m_site == null) {
-      rv =
-          siteService.serverConfigurationService().getPortalUrl()
-              + siteService.sitePageReference(m_siteId, m_id);
+      rv = siteService.sitePageReference(m_siteId, m_id);
     } else {
 
-      rv =
-          siteService.serverConfigurationService().getPortalUrl()
-              + siteService.sitePageReference(m_site.getId(), m_id);
+      rv = siteService.sitePageReference(m_site.getId(), m_id);
     }
     return rv;
   }

@@ -3,7 +3,7 @@ package org.sakaiproject.component.app.messageforums.entity;
 import java.io.Reader;
 import java.io.StringReader;
 import java.util.ArrayList;
-import java.util.HashMap;
+import java.util.Date;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
@@ -117,8 +117,17 @@ public class MessageForumsForumEntityContentProducer
     String forumId = EntityReference.getIdFromRefByKey(reference, "Forum");
     boolean canRead = false;
     DiscussionForum df = discussionForumManager.getForumById(Long.valueOf(forumId));
+    final Date dateNow = new Date();
     if (df != null) {
+      final Date dfOpenDate = df.getOpenDate();
+      final Date dfCloseDate = df.getCloseDate();
       canRead = uIPermissionManager.isRead(df);
+      if (dfOpenDate != null && df.getAvailabilityRestricted() && dateNow.before(dfOpenDate)) {
+        canRead = false;
+      }
+      if (dfCloseDate != null && df.getAvailabilityRestricted() && dateNow.after(dfCloseDate)) {
+        canRead = false;
+      }
     }
     return canRead;
   }
@@ -256,28 +265,7 @@ public class MessageForumsForumEntityContentProducer
 
   public String getUrl(String reference) {
     log.debug("getUrl(" + reference + ")");
-
-    String url = null;
-    Map<String, String> params = new HashMap<String, String>();
-    String forumId = EntityReference.getIdFromRefByKey(reference, "Forum");
-    DiscussionForum df = discussionForumManager.getForumById(Long.valueOf(forumId));
-
-    if (df != null) {
-      params.put("forumId", forumId);
-
-      String context = "/site/" + this.getSiteId(reference);
-      log.debug("context: " + context);
-
-      String path = "/discussionForum/forum/dfForumDirect";
-
-      try {
-        url = developerHelperService.getToolViewPath("sakai.forums", path, params, context);
-        log.debug("got url" + url);
-      } catch (Exception e) {
-        log.warn("Could not get the url for forum: " + forumId);
-      }
-    }
-    return developerHelperService.getConfigurationSetting("portalPath", "/portal") + url;
+    return "/direct/forum/" + EntityReference.getIdFromRefByKey(reference, "Forum");
   }
 
   public boolean isContentFromReader(String reference) {

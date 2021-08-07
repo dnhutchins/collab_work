@@ -16,13 +16,5 @@
     <configuration name="endpoint" value="/ui/worksite" />
     <configuration name="dynamic" value="false" />
   </tool>
-  <tool id="shanti.wordpressprod.linktool"
-	  title="Placeholder For Removal Job"
-	  description="Placeholder For Removal Job">
-	  <category name="course" />
-	  <category name="collaboration" />
-	  <configuration name="endpoint" value="/ui/worksite" />
-	  <configuration name="dynamic" value="false" />
-  </tool>
 </registration>
 
