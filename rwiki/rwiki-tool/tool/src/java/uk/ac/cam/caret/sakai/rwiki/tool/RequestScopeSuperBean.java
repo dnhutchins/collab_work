@@ -45,7 +45,6 @@ import uk.ac.cam.caret.sakai.rwiki.tool.bean.AuthZGroupEditBean;
 import uk.ac.cam.caret.sakai.rwiki.tool.bean.DiffBean;
 import uk.ac.cam.caret.sakai.rwiki.tool.bean.EditBean;
 import uk.ac.cam.caret.sakai.rwiki.tool.bean.ErrorBean;
-import uk.ac.cam.caret.sakai.rwiki.tool.bean.FullSearchBean;
 import uk.ac.cam.caret.sakai.rwiki.tool.bean.HistoryBean;
 import uk.ac.cam.caret.sakai.rwiki.tool.bean.HomeBean;
 import uk.ac.cam.caret.sakai.rwiki.tool.bean.MultiRealmEditBean;
@@ -57,7 +56,6 @@ import uk.ac.cam.caret.sakai.rwiki.tool.bean.RecentlyVisitedBean;
 import uk.ac.cam.caret.sakai.rwiki.tool.bean.ReferencesBean;
 import uk.ac.cam.caret.sakai.rwiki.tool.bean.RenderBean;
 import uk.ac.cam.caret.sakai.rwiki.tool.bean.ResourceLoaderBean;
-import uk.ac.cam.caret.sakai.rwiki.tool.bean.SearchBean;
 import uk.ac.cam.caret.sakai.rwiki.tool.bean.ToolConfigBean;
 import uk.ac.cam.caret.sakai.rwiki.tool.bean.UpdatePermissionsBean;
 import uk.ac.cam.caret.sakai.rwiki.tool.bean.ViewBean;
@@ -450,33 +448,6 @@ public class RequestScopeSuperBean {
       map.put(key, ppb);
     }
     return (PrePopulateBean) map.get(key);
-  }
-
-  public FullSearchBean getFullSearchBean() {
-    if (searchExperimental) {
-      String key = "fullSearchBean";
-      if (map.get(key) == null) {
-        FullSearchBean sb =
-            new FullSearchBean(
-                getCurrentSearch(),
-                getCurrentSearchPage(),
-                getCurrentLocalSpace(),
-                searchService,
-                toolManager);
-        map.put(key, sb);
-      }
-      return (FullSearchBean) map.get(key);
-    }
-    return null;
-  }
-
-  public SearchBean getSearchBean() {
-    String key = "searchBean";
-    if (map.get(key) == null) {
-      SearchBean sb = new SearchBean(getCurrentSearch(), getCurrentLocalSpace(), objectService);
-      map.put(key, sb);
-    }
-    return (SearchBean) map.get(key);
   }
 
   public PermissionsBean getPermissionsBean() {

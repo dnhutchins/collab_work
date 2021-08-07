@@ -29,7 +29,6 @@ import java.util.List;
 import java.util.Map;
 import lombok.extern.slf4j.Slf4j;
 import org.sakaiproject.component.api.ServerConfigurationService;
-import org.sakaiproject.component.cover.ComponentManager;
 import org.sakaiproject.entity.api.Entity;
 import org.sakaiproject.entity.api.EntityManager;
 import org.sakaiproject.entity.api.EntityProducer;
@@ -49,18 +48,19 @@ import org.sakaiproject.search.api.SearchUtils;
 import org.sakaiproject.search.model.SearchBuilderItem;
 import org.sakaiproject.search.util.HTMLParser;
 import org.sakaiproject.site.api.SiteService;
-import org.sakaiproject.user.api.ContextualUserDisplayService;
 import org.sakaiproject.user.api.User;
-import org.sakaiproject.util.ResourceLoader;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /** @author ieb */
 @Slf4j
 public class MessageContentProducer implements EntityContentProducer {
 
   private static final String BUNDLE_NAME =
-      "org.sakaiproject.search.component.adapter.message.bundle.Messages"; // $NON-NLS-1$
+      "org.sakaiproject.search.component.adapter.message.bundle.Messages";
 
-  private static final ResourceLoader RESOURCE_BUNDLE = new ResourceLoader(BUNDLE_NAME);
+  /** debug logger */
+  private static Logger log = LoggerFactory.getLogger(MessageContentProducer.class);
 
   // runtime dependency
   private String toolName = null;
@@ -89,9 +89,6 @@ public class MessageContentProducer implements EntityContentProducer {
   // injected dependency
   private SiteService siteService;
 
-  // ContextualDisplayService
-  ContextualUserDisplayService contextualUserDisplayService;
-
   public void init() {
 
     if ("true".equals(serverConfigurationService.getString("search.enable", "false"))) {
@@ -103,10 +100,6 @@ public class MessageContentProducer implements EntityContentProducer {
       }
       searchIndexBuilder.registerEntityContentProducer(this);
     }
-
-    contextualUserDisplayService =
-        (ContextualUserDisplayService)
-            ComponentManager.get("org.sakaiproject.user.api.ContextualUserDisplayService");
   }
 
   /** {@inheritDoc} */
@@ -122,9 +115,7 @@ public class MessageContentProducer implements EntityContentProducer {
   protected Reference getReference(String reference) {
     try {
       Reference r = entityManager.newReference(reference);
-      if (log.isDebugEnabled()) {
-        log.debug("Message." + toolName + ".getReference" + reference + ":" + r);
-      }
+      log.debug("Message." + toolName + ".getReference" + reference + ":" + r);
       return r;
     } catch (Exception ex) {
       log.debug(ex.getMessage());
@@ -152,50 +143,15 @@ public class MessageContentProducer implements EntityContentProducer {
         Message m = ms.getMessage(ref);
         MessageHeader mh = m.getHeader();
         StringBuilder sb = new StringBuilder();
-        Class c = mh.getClass();
-        try {
-          Method getSubject =
-              c.getMethod(
-                  "getSubject", // $NON-NLS-1$
-                  new Class[] {});
-          Object o = getSubject.invoke(mh, new Object[] {});
-          sb.append(RESOURCE_BUNDLE.getString("MessageContentProducer.5"));
-          SearchUtils.appendCleanString(o.toString(), sb);
-          sb.append("\n"); // $NON-NLS-1$ //$NON-NLS-2$
-        } catch (Exception ex) {
-          // no subject, and I dont mind
-          log.debug("Didnt get Subject  from " + mh, ex); // $NON-NLS-1$
-        }
 
-        sb.append(RESOURCE_BUNDLE.getString("MessageContentProducer.3")); // $NON-NLS-1$
-        sb.append(RESOURCE_BUNDLE.getString("MessageContentProducer.4"));
-        // is the user aliased in this context?
-        String displayName = null;
-        if (contextualUserDisplayService != null) {
-          Reference ref1 = entityManager.newReference(m.getReference());
-          String context = siteService.siteReference(ref1.getContext());
-          displayName = contextualUserDisplayService.getUserDisplayName(mh.getFrom(), context);
-          // the service may return a null
-          if (displayName == null) displayName = mh.getFrom().getDisplayName();
-        } else {
-          displayName = mh.getFrom().getDisplayName();
-        }
-        SearchUtils.appendCleanString(displayName, sb); // $NON-NLS-1$
-        sb.append("\n"); // $NON-NLS-1$
-        sb.append(RESOURCE_BUNDLE.getString("MessageContentProducer.11")); // $NON-NLS-1$
         String mBody = m.getBody();
-
         for (HTMLParser hp = new HTMLParser(mBody); hp.hasNext(); ) {
           SearchUtils.appendCleanString(hp.next(), sb);
           sb.append(" ");
         }
 
-        sb.append("\n"); // $NON-NLS-1$
-        log.debug(
-            "Message Content for "
-                + ref.getReference()
-                + " is " // $NON-NLS-1$ //$NON-NLS-2$
-                + sb.toString());
+        sb.append("\n");
+        log.debug("Message Content for " + ref.getReference() + " is " + sb.toString());
 
         // resolve attachments
         List attachments = mh.getAttachments();
@@ -204,29 +160,23 @@ public class MessageContentProducer implements EntityContentProducer {
             Reference attr = (Reference) atti.next();
             String areference = attr.getReference();
             EntityContentProducer ecp = searchIndexBuilder.newEntityContentProducer(areference);
+            String attachementTitle = ecp.getTitle(areference);
             String attachementDigest = ecp.getContent(areference);
-            sb.append(RESOURCE_BUNDLE.getString("MessageContentProducer.23"))
-                .append(attachementDigest) // $NON-NLS-1$
-                .append("\n"); // $NON-NLS-1$
           } catch (Exception ex) {
-            log.info(
-                " Failed to digest attachement " // $NON-NLS-1$
-                    + ex.getMessage());
+            log.info(" Failed to digest attachement " + ex.getMessage());
           }
         }
         String r = sb.toString();
-        if (log.isDebugEnabled()) {
-          log.debug("Message." + toolName + ".getContent" + reference + ":" + r);
-        }
+        log.debug("Message." + toolName + ".getContent" + reference + ":" + r);
         return r;
       } catch (IdUnusedException e) {
-        throw new RuntimeException(" Failed to get message content ", e); // $NON-NLS-1$
+        throw new RuntimeException(" Failed to get message content ", e);
       } catch (PermissionException e) {
-        throw new RuntimeException(" Failed to get message content ", e); // $NON-NLS-1$
+        throw new RuntimeException(" Failed to get message content ", e);
       }
     }
 
-    throw new RuntimeException(" Not a Message Entity " + reference); // $NON-NLS-1$
+    throw new RuntimeException(" Not a Message Entity " + reference);
   }
 
   /** @{inheritDoc} */
@@ -239,57 +189,53 @@ public class MessageContentProducer implements EntityContentProducer {
         Message m = ms.getMessage(ref);
         MessageHeader mh = m.getHeader();
         Class c = mh.getClass();
-        String subject = RESOURCE_BUNDLE.getString("MessageContentProducer.2"); // $NON-NLS-1$
+        String subject = "";
         try {
-
-          Method getSubject =
-              c.getMethod(
-                  "getSubject", // $NON-NLS-1$
-                  new Class[] {});
+          Method getSubject = c.getMethod("getSubject", new Class[] {});
           Object o = getSubject.invoke(mh, new Object[] {});
-          subject =
-              RESOURCE_BUNDLE.getString("MessageContentProducer.33")
-                  + o.toString()
-                  + " "; // $NON-NLS-1$ //$NON-NLS-2$
+          subject = o.toString();
         } catch (Exception ex) {
-          log.debug("Didnt get Subject  from " + mh); // $NON-NLS-1$
+          log.debug("Didnt get Subject  from " + mh);
         }
 
-        // is the user aliased in this context?
-        String displayName = null;
-        if (contextualUserDisplayService != null) {
-          Reference ref1 = entityManager.newReference(m.getReference());
-          String context = siteService.siteReference(ref1.getContext());
-          displayName = contextualUserDisplayService.getUserDisplayName(mh.getFrom(), context);
-          // the service may return a null
-          if (displayName == null) displayName = mh.getFrom().getDisplayName();
-        } else {
-          displayName = mh.getFrom().getDisplayName();
-        }
-
-        String title =
-            subject
-                + RESOURCE_BUNDLE.getString("MessageContentProducer.36") // $NON-NLS-1$
-                + displayName;
-
-        String r = SearchUtils.appendCleanString(title, null).toString();
-        if (log.isDebugEnabled()) {
-          log.debug("Message." + toolName + ".getTitle" + reference + ":" + r);
-        }
+        String r = SearchUtils.appendCleanString(subject, null).toString().trim();
+        log.debug("Message." + toolName + ".getTitle" + reference + ":" + r);
         return r;
       } catch (IdUnusedException e) {
-        throw new RuntimeException(" Failed to get message content ", e); // $NON-NLS-1$
+        throw new RuntimeException(" Failed to get message content ", e);
       } catch (PermissionException e) {
-        throw new RuntimeException(" Failed to get message content ", e); // $NON-NLS-1$
+        throw new RuntimeException(" Failed to get message content ", e);
       }
     }
-    throw new RuntimeException(" Not a Message Entity " + reference); // $NON-NLS-1$
+    throw new RuntimeException(" Not a Message Entity " + reference);
+  }
+
+  /** @{inheritDoc} */
+  public String getAuthor(String reference) {
+    Reference ref = getReference(reference);
+    EntityProducer ep = getProducer(ref);
+    if (ep instanceof MessageService) {
+      try {
+        MessageService ms = (MessageService) ep;
+        Message m = ms.getMessage(ref);
+        MessageHeader mh = m.getHeader();
+        User author = mh.getFrom();
+        String r = author.getId();
+        log.debug("Message." + toolName + ".getAuthor" + reference + ":" + r);
+        return r;
+      } catch (IdUnusedException e) {
+        throw new RuntimeException(" Failed to get message content ", e);
+      } catch (PermissionException e) {
+        throw new RuntimeException(" Failed to get message content ", e);
+      }
+    }
+    throw new RuntimeException(" Not a Message Entity " + reference);
   }
 
   /** @{inheritDoc} */
   public String getUrl(String reference) {
     Reference ref = getReference(reference);
-    return ref.getUrl();
+    return ref.getPath();
   }
 
   public String getUrl(String ref, Entity.UrlType urlType) {
@@ -391,21 +337,18 @@ public class MessageContentProducer implements EntityContentProducer {
     for (Iterator i = l.iterator(); i.hasNext(); ) {
       String chanellId = (String) i.next();
       try {
-
         MessageChannel c =
             messageService.getChannel(messageService.channelReference(context, chanellId));
 
         List messages = c.getMessages(null, true);
         // WARNING: I think the implementation caches on thread, if this
-        // is
-        // a builder
-        // thread this may not work
+        // is a builder thread this may not work
         for (Iterator mi = messages.iterator(); mi.hasNext(); ) {
           Message m = (Message) mi.next();
           all.add(m.getReference());
         }
       } catch (Exception ex) {
-        log.warn("Failed to get channel " + chanellId); // $NON-NLS-1$
+        log.warn("Failed to get channel " + chanellId);
       }
     }
     return all;
@@ -436,7 +379,6 @@ public class MessageContentProducer implements EntityContentProducer {
 
       private boolean nextIterator() {
         while (ci.hasNext()) {
-
           String chanellId = (String) ci.next();
           try {
             mc = messageService.getChannel(messageService.channelReference(context, chanellId));
@@ -446,7 +388,7 @@ public class MessageContentProducer implements EntityContentProducer {
               return true;
             }
           } catch (Exception ex) {
-            log.warn("Failed to get channel " + chanellId); // $NON-NLS-1$
+            log.warn("Failed to get channel " + chanellId);
           }
         }
         mc = null;
@@ -479,7 +421,7 @@ public class MessageContentProducer implements EntityContentProducer {
             return m.getReference();
           }
         } catch (Exception ex) {
-          log.warn("Failed to get message " + nextMessage); // $NON-NLS-1$
+          log.warn("Failed to get message " + nextMessage);
         }
         // We are done looping through this channel
         nextMessage = messageCount + 1;
@@ -487,7 +429,7 @@ public class MessageContentProducer implements EntityContentProducer {
       }
 
       public void remove() {
-        throw new UnsupportedOperationException("Remove not implemented"); // $NON-NLS-1$
+        throw new UnsupportedOperationException("Remove not implemented");
       }
     };
   }
@@ -501,16 +443,14 @@ public class MessageContentProducer implements EntityContentProducer {
         MessageService ms = (MessageService) ep;
         Message m = ms.getMessage(ref);
         if (m == null) {
-          log.debug("Rejected null message " + ref.getReference()); // $NON-NLS-1$
+          log.debug("Rejected null message " + ref.getReference());
           return false;
         }
       } catch (IdUnusedException e) {
-        log.debug(
-            "Rejected Missing message or Collection " // $NON-NLS-1$
-                + ref.getReference());
+        log.debug("Rejected Missing message or Collection " + ref.getReference());
         return false;
       } catch (PermissionException e) {
-        log.warn("Rejected private message " + ref.getReference()); // $NON-NLS-1$
+        log.warn("Rejected private message " + ref.getReference());
         return false;
       }
       return true;
@@ -657,27 +597,5 @@ public class MessageContentProducer implements EntityContentProducer {
 
   public String getDigesterClass(String ref) {
     return this.getClass().getSimpleName();
-  }
-
-  /** @{inheritDoc} */
-  public String getAuthor(String reference) {
-    Reference ref = getReference(reference);
-    EntityProducer ep = getProducer(ref);
-    if (ep instanceof MessageService) {
-      try {
-        MessageService ms = (MessageService) ep;
-        Message m = ms.getMessage(ref);
-        MessageHeader mh = m.getHeader();
-        User author = mh.getFrom();
-        String r = author.getId();
-        log.debug("Message." + toolName + ".getAuthor" + reference + ":" + r);
-        return r;
-      } catch (IdUnusedException e) {
-        throw new RuntimeException(" Failed to get message content ", e);
-      } catch (PermissionException e) {
-        throw new RuntimeException(" Failed to get message content ", e);
-      }
-    }
-    throw new RuntimeException(" Not a Message Entity " + reference);
   }
 }

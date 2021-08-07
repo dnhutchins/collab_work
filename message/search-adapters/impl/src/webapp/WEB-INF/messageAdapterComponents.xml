@@ -41,7 +41,7 @@
      <property name="searchIndexBuilder"><ref bean="org.sakaiproject.search.api.SearchIndexBuilder" /></property>
      <property name="serverConfigurationService"><ref bean="org.sakaiproject.component.api.ServerConfigurationService"/></property>
      <property name="siteService" ref="org.sakaiproject.site.api.SiteService"/>
-    <property name="toolName" ><value>announcement</value></property>
+    <property name="toolName" ><value>announcements</value></property>
     <property name="addEvents" >
       <list>
         <value>annc.new</value>

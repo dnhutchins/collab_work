@@ -729,7 +729,9 @@ public class BaseSite implements Site {
     if (controllingPortal != null) {
       siteString = "/" + controllingPortal + "/";
     }
-    return siteService.serverConfigurationService().getAccessPath() + siteString + m_id;
+    return siteService.serverConfigurationService().getConfig("portalPath", "/portal")
+        + siteString
+        + m_id;
   }
 
   /** @inheritDoc */

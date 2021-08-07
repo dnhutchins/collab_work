@@ -2280,6 +2280,24 @@ public abstract class BaseSiteService implements SiteService, Observer {
   }
 
   /** {@inheritDoc} */
+  public String getEntityPath(Reference ref) {
+    String path = null;
+    if (ref != null) {
+      try {
+        Site site = getSite(ref.getId());
+        path = site.getPath();
+      } catch (IdUnusedException e) {
+        // this could happen if the site reference is invalid
+        if (log.isDebugEnabled()) log.debug("getEntityPath(): " + e);
+      } catch (Exception e) {
+        // this is a real failure
+        log.error("getEntityPath(): " + e.getClass().getName() + ": " + e, e);
+      }
+    }
+    return path;
+  }
+
+  /** {@inheritDoc} */
   public String archive(
       String siteId, Document doc, Stack stack, String archivePath, List attachments) {
     return "";

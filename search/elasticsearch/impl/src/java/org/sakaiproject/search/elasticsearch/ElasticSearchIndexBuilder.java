@@ -722,6 +722,7 @@ public class ElasticSearchIndexBuilder implements SearchIndexBuilder {
       for (final EntityContentProducer ecp : getProducers()) {
 
         if (ecp == null) continue; // null ecp, no need to continue here.
+        if (ecp.getSiteContentIterator(siteId) == null) continue; // or iterator back from ECP
         for (Iterator<String> i = ecp.getSiteContentIterator(siteId); i.hasNext(); ) {
 
           String reference = i.next();

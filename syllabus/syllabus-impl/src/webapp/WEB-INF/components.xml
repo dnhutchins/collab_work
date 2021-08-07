@@ -126,4 +126,44 @@
      <property name="expandByDefault"><value>true</value></property>
    </bean>
 
+   <bean id="syllabusECP"
+                class="org.sakaiproject.component.app.syllabus.SyllabusEntityContentProducer"
+                init-method="init">
+                <property name="searchService">
+                        <ref bean="org.sakaiproject.search.api.SearchService" />
+                </property>
+                <property name="formattedText">
+                        <ref bean="org.sakaiproject.util.api.FormattedText" />
+                </property>
+                <property name="searchIndexBuilder">
+                        <ref bean="org.sakaiproject.search.api.SearchIndexBuilder" />
+                </property>
+                <property name="serverConfigurationService">
+                        <ref bean="org.sakaiproject.component.api.ServerConfigurationService" />
+                </property>
+                <property name="toolName">
+                        <value>syllabus</value>
+                </property>
+                <property name="syllabusManager"
+                        ref="org.sakaiproject.api.app.syllabus.SyllabusManager" />
+                <property name="siteService"
+                        ref="org.sakaiproject.site.api.SiteService" />
+                <property name="developerHelperService"
+                        ref="org.sakaiproject.entitybroker.DeveloperHelperService" />
+                <property name="toolManager"
+                        ref="org.sakaiproject.tool.api.ToolManager" />
+                <property name="addEvents">
+                        <list>
+                                <value>syllabus.post.change</value>
+                                <value>syllabus.post.new</value>
+                        </list>
+                </property>
+                <property name="removeEvents">
+                        <list>
+                                <value>syllabus.delete</value>
+                        </list>
+                </property>
+	</bean>
+
+
 </beans>
