@@ -1749,5 +1749,8 @@ body {
 	nav#mastLogin span.icon-sakai--sakai-search {
 		color: #FFFFFF !important;
 	}
+	.adjustedScore {
+		min-width: max-content;
+	}
 }
 
