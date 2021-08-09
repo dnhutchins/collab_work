@@ -1751,10 +1751,11 @@ public class ItemAddListener implements ActionListener {
 
       // for single choice
       // String theanswer=bean.getCorrAnswer();
-      Iterator iter = bean.getMultipleChoiceAnswers().iterator();
       Answer answer = null;
-      while (iter.hasNext()) {
-        AnswerBean answerbean = (AnswerBean) iter.next();
+      for (AnswerBean answerbean : bean.getMultipleChoiceAnswers()) {
+        if (StringUtils.isBlank(answerbean.getText())) {
+          continue;
+        }
         if (isCorrectChoice(bean, answerbean.getLabel().trim())) {
           answer =
               new Answer(
@@ -2182,6 +2183,9 @@ public class ItemAddListener implements ActionListener {
       if (answerSet.size() < newAnswersSize) {
         for (Long sequence = answerSet.size() + 1L; sequence < (newAnswersSize + 1); sequence++) {
           AnswerBean answerBean = newAnswerMap.get(sequence);
+          if (StringUtils.isBlank(answerBean.getText())) {
+            continue;
+          }
           String oneAnswer = stripPtags(answerBean.getText());
           String oneLabel = answerBean.getLabel();
           AnswerIfc answer;
