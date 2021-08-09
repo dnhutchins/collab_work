@@ -243,7 +243,7 @@
 }
 
 .manage-hidden-entry.site-entry.entry-hidden {
-    background-color: #f0f0f0;
+    background-color: #FAFAFA;
     border-color: #888;
     color: #000;
 }
@@ -257,7 +257,7 @@
 
 .site-entry {
     border: 1px solid #dfdfdf;
-    background-color: #f5f5f5;
+    background-color: #FAFAFA;
     margin-top: 5px;
     margin-bottom: 5px;
     padding-left: 0.5em;
@@ -274,7 +274,6 @@
     font-family: FontAwesome;
     content: '\f005';
     color: #e57101;
-    text-shadow: 1px 1px 2px #000, -1px -1px 2px #000, 1px -1px 2px #000, -1px 1px 2px #000;
 }
 
 .site-entry.favorite-site .site-entry-star {
