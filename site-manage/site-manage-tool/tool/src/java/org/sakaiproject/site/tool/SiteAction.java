@@ -2572,6 +2572,9 @@ public class SiteAction extends PagedResourceActionII {
             siteInfo.site_contact_name = u != null ? u.getDisplayName() : "";
             siteInfo.site_contact_email = u != null ? u.getEmail() : "";
           }
+          // If template site then set the descriptions to blank
+          siteInfo.description = "";
+          siteInfo.short_description = "";
         }
 
         // those manual inputs
