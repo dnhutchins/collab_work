@@ -2374,7 +2374,7 @@ public class DeliveryBean implements Serializable {
 
   public Date getRetractOrExtendedDate() {
     verifyExtendedTimeDeliveryService();
-    return getRetractOrExtendedDate();
+    return getRetractOrExtendedDate(extendedTimeDeliveryService);
   }
 
   /**
@@ -2394,7 +2394,7 @@ public class DeliveryBean implements Serializable {
 
   public Date getDueOrExtendedDate() {
     verifyExtendedTimeDeliveryService();
-    return getDueOrExtendedDate();
+    return getDueOrExtendedDate(extendedTimeDeliveryService);
   }
 
   public Date getDueOrExtendedDate(ExtendedTimeDeliveryService extendedTimeDeliveryService) {
