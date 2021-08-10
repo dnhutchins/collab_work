@@ -55,6 +55,8 @@ public interface SyllabusService extends EntityProducer {
 
   public void postNewSyllabus(SyllabusData data);
 
+  public void postNewSyllabus(SyllabusData data, String siteId);
+
   public void postChangeSyllabus(SyllabusData data);
 
   public void deletePostedSyllabus(SyllabusData data);

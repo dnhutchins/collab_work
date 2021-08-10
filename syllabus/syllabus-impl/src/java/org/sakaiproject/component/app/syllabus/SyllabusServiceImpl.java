@@ -703,8 +703,17 @@ public class SyllabusServiceImpl implements SyllabusService, EntityTransferrer {
     return access_string + m_relativeAccessPoint;
   }
 
+  public void postNewSyllabus(SyllabusData data, String siteId) {
+    BaseResourceEdit bre = new BaseResourceEdit(data.getSyllabusId().toString(), data, siteId);
+    postNewSyllabus(bre, data);
+  }
+
   public void postNewSyllabus(SyllabusData data) {
     BaseResourceEdit bre = new BaseResourceEdit(data.getSyllabusId().toString(), data);
+    postNewSyllabus(bre, data);
+  }
+
+  public void postNewSyllabus(BaseResourceEdit bre, SyllabusData data) {
 
     addLiveSyllabusProperties(bre);
 

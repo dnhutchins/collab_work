@@ -335,6 +335,14 @@ public class SyllabusEntityProvider extends AbstractEntityProvider
               log.error(e.getMessage(), e);
             }
             syllabusManager.addSyllabusToSyllabusItem(item, data);
+            item = syllabusManager.getSyllabusItemByContextId(siteId);
+            Set<SyllabusData> allSyllabi = item.getSyllabi();
+            int finalPosition = syllabusManager.findLargestSyllabusPosition(item);
+            for (SyllabusData eachSyllabus : allSyllabi) {
+              if (eachSyllabus.getPosition() == finalPosition) {
+                syllabusService.postNewSyllabus(eachSyllabus, siteId);
+              }
+            }
           }
         }
       } else {
