@@ -4177,7 +4177,13 @@ public class SiteAction extends PagedResourceActionII {
         context.put("page", page);
         context.put("site", site);
         context.put("layouts", layoutsList());
-
+        boolean fromHome =
+            state.getAttribute("fromHome") != null
+                ? (boolean) state.getAttribute("fromHome")
+                : false;
+        if (fromHome) {
+          context.put("back", page.getId());
+        }
         return (String) getContext(data).get("template") + TEMPLATE[65];
     }
     // should never be reached
@@ -4951,6 +4957,14 @@ public class SiteAction extends PagedResourceActionII {
 
     // launch the helper
     startHelper(data.getRequest(), "sakai-site-manage-link-helper");
+  }
+
+  /** Launch the Manage Overview helper from home */
+  public void doManageOverviewFromHome(RunData data) {
+    SessionState state =
+        ((JetspeedRunData) data).getPortletSessionState(((JetspeedRunData) data).getJs_peid());
+    state.setAttribute("fromHome", true);
+    doManageOverview(data);
   }
 
   /** Launch the Manage Overview helper -- for managing overview layout */
@@ -7297,6 +7311,18 @@ public class SiteAction extends PagedResourceActionII {
         // this is the Add extra Roster(s) case after a site is created
         state.setAttribute(STATE_TEMPLATE_INDEX, "44");
       } else if (index == 65) { // after manage overview, go back to main site info page.
+        String pageId = params.getString("back");
+        if (StringUtils.isNotEmpty(pageId) && !"12".equals(pageId)) {
+          String redirectionUrl =
+              getDefaultSiteUrl(ToolManager.getCurrentPlacement().getContext())
+                  + "/"
+                  + SiteService.PAGE_SUBTYPE
+                  + "/"
+                  + pageId;
+          sendParentRedirect(
+              (HttpServletResponse) ThreadLocalManager.get(RequestFilter.CURRENT_HTTP_RESPONSE),
+              redirectionUrl);
+        }
         state.setAttribute(STATE_TEMPLATE_INDEX, "12");
       } else if (params.getString("continue") != null) {
         state.setAttribute(STATE_TEMPLATE_INDEX, params.getString("continue"));
@@ -8269,7 +8295,7 @@ public class SiteAction extends PagedResourceActionII {
     state.removeAttribute("overview");
     state.removeAttribute("site");
     state.removeAttribute("allWidgets");
-
+    state.removeAttribute("fromHome");
     doCancel(data);
   }
 
@@ -8363,6 +8389,21 @@ public class SiteAction extends PagedResourceActionII {
       state.removeAttribute(SITE_USER_SEARCH);
       state.removeAttribute(STATE_SITE_PARTICIPANT_FILTER);
       state.setAttribute(STATE_TEMPLATE_INDEX, SiteConstants.SITE_INFO_TEMPLATE_INDEX);
+    } else if ("65"
+        .equals(currentIndex)) { // after manage overview, go back to where the call was made
+      String pageId = params.getString("back");
+      if (StringUtils.isNotEmpty(pageId) && !"12".equals(pageId)) {
+        String redirectionUrl =
+            getDefaultSiteUrl(ToolManager.getCurrentPlacement().getContext())
+                + "/"
+                + SiteService.PAGE_SUBTYPE
+                + "/"
+                + pageId;
+        sendParentRedirect(
+            (HttpServletResponse) ThreadLocalManager.get(RequestFilter.CURRENT_HTTP_RESPONSE),
+            redirectionUrl);
+      }
+      state.setAttribute(STATE_TEMPLATE_INDEX, "12");
     }
     // if all fails to match
     else if (isTemplateVisited(state, SiteConstants.SITE_INFO_TEMPLATE_INDEX)) {
@@ -16793,7 +16834,7 @@ public class SiteAction extends PagedResourceActionII {
     state.removeAttribute("overview");
     state.removeAttribute("site");
     state.removeAttribute("allWidgets");
-
+    state.removeAttribute("fromHome");
     // make sure auto-updates are enabled
     enableObserver(state);
 
