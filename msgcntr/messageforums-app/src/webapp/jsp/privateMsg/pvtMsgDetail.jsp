@@ -138,6 +138,7 @@
                             <h:outputText value=" #{msgs.pvt_closeb}" />
                         </td>
                     </tr>
+                    <%-- COL-8218 remove author group display
                     <tr>
                         <th>
                             <h:outputText value="#{msgs.pvt_group}"/>
@@ -146,13 +147,14 @@
                             <h:outputText value="#{PrivateMessagesTool.senderRoleAndGroups} "/>
                         </td>
                     </tr>
+                    --%>
                     <tr>
                         <th>
                             <h:outputText value="#{msgs.pvt_to}" />
                         </th>
                         <td>
                             <h:outputText value="#{PrivateMessagesTool.detailMsg.recipientsAsText}" />
-                            <h:outputText value=", (#{msgs.pvt_sent_as_email})" rendered="#{PrivateMessagesTool.detailMsg.msg.externalEmail}"/>
+                            <h:outputText value=" (#{msgs.pvt_sent_as_email})" rendered="#{PrivateMessagesTool.booleanEmailOut}"/>
                         </td>
                     </tr>
                     <f:subview id="bccRecipients" rendered="#{ForumTool.userId == PrivateMessagesTool.detailMsg.msg.createdBy && PrivateMessagesTool.detailMsg.recipientsAsTextBcc != null && PrivateMessagesTool.detailMsg.recipientsAsTextBcc != ''}">
