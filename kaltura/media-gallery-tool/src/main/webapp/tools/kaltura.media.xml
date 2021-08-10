@@ -3,13 +3,44 @@
 Copyright ©2016 Kaltura, Inc.
 
 -->
-
 <registration>
 	<tool id="kaltura.media"
 		title="Media Gallery"
 		description="For creating a media gallery using uploaded video, audio, and image content">
+
+		<configuration name="icon" value="fa-film" />
+
+		<configuration name="subName" value="Powered by Kaltura" />
+
+		<configuration name="longDescription">
+			Media Gallery harnesses the capability and potential of the Kaltura video management platform to add an interactive dimension to your site. Upload unlimited numbers of videos or other media, then use the integrated button in the editor to embed them in announcements, assignments, lessons, or exams. Create curated playlists and group related media for easy access. Review the analytics dashboards to monitor engagement with your content, or build in-video quizzes that encourage and track progress. Uploaded items are also stored in your My Media repository to facilitate import into other sites.
+		</configuration>
+
+		<configuration name="gallery">
+			[
+			  {
+			    "asset": {
+			      "type": "image",
+			      "src": "/access/content/public/sitebuilder/kaltura.media/mediagallery-noplaylists.png",
+			      "height": 480,
+			      "width": 640
+			    },
+			    "caption": ""
+			  },{
+			    "asset": {
+			      "type": "image",
+			      "src": "/access/content/public/sitebuilder/kaltura.media/mediagallery-withplaylists.png",
+			      "height": 480,
+			      "width": 640
+			    },
+			    "caption": ""
+			  }
+			]
+		</configuration>
+
 		<category name="course" />
 		<category name="collaboration" />
 		<category name="project" />
 	</tool>
 </registration>
+
