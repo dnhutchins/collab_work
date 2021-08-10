@@ -1585,7 +1585,8 @@ body {
 			vertical-align: top;
 		}
 	}
-        form#pvtMsgFolderAdd, form#pvtMsgSettings, form#permissionForm, form#compose, form#detailsForm, div.Mrphs-sakai-poll form, div.Mrphs-sakai-postem form, div.Mrphs-sakai-mailbox form,
+        form#pvtMsgFolderAdd, form#pvtMsgSettings, form#permissionForm, form#compose, form#detailsForm, 
+	div.Mrphs-sakai-poll form, div.Mrphs-sakai-postem form, div.Mrphs-sakai-mailbox form, form.controlsPanel,
 	form#inputForm, form#readview, form#syllabusMainEdit, form#prefs_pvt_form, form[name="customizeForm"], form#meeting,
 	form[name="optionsForm"], form[name="Options"], form[name="toolbar"] {
 		input[type="text"] {
@@ -1751,6 +1752,9 @@ body {
 	}
 	.adjustedScore {
 		min-width: max-content;
+	}
+	form.controlsPanel span.instruction {
+		color: #333;
 	}
 }
 

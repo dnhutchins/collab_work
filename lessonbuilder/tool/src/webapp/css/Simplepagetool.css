@@ -174,7 +174,7 @@ div.action span .nextbutton, .Mrphs-siteHierarchy span .nextbutton{
 }
 .instructionPanel,.controlsPanel {
     border:1px solid #bbb;
-    font-size:12px;
+    font-size:1em;
     background: #ddd;
     padding:5px;
     margin:5px 0
@@ -191,7 +191,9 @@ div.action span .nextbutton, .Mrphs-siteHierarchy span .nextbutton{
 .controlsPanel {
     padding:0;
     background:none;
+    color: #333;
     border: 1px solid transparent;
+    font-family: "Open Sans",sans-serif;
 }
 .controlsPanel .shorttext, .controlsPanel .longtext, .controlsPanel .filepicker{
     margin:.4em 0
