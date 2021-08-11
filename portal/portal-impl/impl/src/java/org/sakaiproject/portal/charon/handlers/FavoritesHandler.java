@@ -158,6 +158,8 @@ public class FavoritesHandler extends BasePortalHandler {
 
     if (autoFavorite) {
       // If the user wants new sites to be automatically added as favorites, slot them in now.
+      // Run once to initaize, ignore result, then reload the property list
+      applyAutoFavorites(userId, props, favoriteSiteIds);
       result.favoriteSiteIds = applyAutoFavorites(userId, props, favoriteSiteIds);
     } else {
       result.favoriteSiteIds = favoriteSiteIds;
@@ -196,20 +198,7 @@ public class FavoritesHandler extends BasePortalHandler {
             SelectionType.MEMBER, null, null, null, SortType.CREATED_ON_DESC, null);
     Set<String> newFavorites = new LinkedHashSet<String>();
 
-    for (String userSite : userSites) {
-      // If this is the first time running favorites and below the first time limit of sites
-      // or if there are some sites that haven't been set as favorite before, add it
-      if (firstTimeFavs && newFavorites.size() >= firstTimeLimit) {
-        log.debug("First time favorites size limit exceeded {} for {}", firstTimeLimit, userId);
-        break;
-      }
-      if (firstTimeFavs
-          || (!oldSiteSet.contains(userSite) && !existingFavorites.contains(userSite))) {
-        log.debug("Adding {} as a favorite for {}", userSite, userId);
-        // newFavorites.add(userSite);
-      }
-    }
-    newFavorites.addAll(existingFavorites);
+    // Add our new properties and any existing favorite sites after them
 
     if (!newFavorites.equals(existingFavorites) || firstTimeFavs) {
       // There are new favourites and need to update database.
@@ -219,6 +208,17 @@ public class FavoritesHandler extends BasePortalHandler {
         edit = preferencesService.edit(userId);
         ResourcePropertiesEdit props =
             edit.getPropertiesEdit(org.sakaiproject.user.api.PreferencesService.SITENAV_PREFS_KEY);
+        for (String userSite : userSites) {
+          // If this is the first time running favorites and below the first time limit of sites
+          // or if there are some sites that haven't been set as favorite before, add it
+          if (!oldSiteSet.contains(userSite)
+              && !existingFavorites.contains(userSite)
+              && !firstTimeFavs) {
+            newFavorites.add(userSite);
+          }
+          props.addPropertyToList(SEEN_SITES_PROPERTY, userSite);
+        }
+        newFavorites.addAll(existingFavorites);
         if (firstTimeFavs) {
           props.removeProperty(FIRST_TIME_PROPERTY);
           props.addProperty(FIRST_TIME_PROPERTY, String.valueOf(false));
