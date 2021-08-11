@@ -1584,6 +1584,12 @@ body {
 			height: 35px;
 			vertical-align: top;
 		}
+		li {
+			list-style: none;
+		}
+		ul {
+			padding-left: 0;
+		}
 	}
         form#pvtMsgFolderAdd, form#pvtMsgSettings, form#permissionForm, form#compose, form#detailsForm, 
 	div.Mrphs-sakai-poll form, div.Mrphs-sakai-postem form, div.Mrphs-sakai-mailbox form, form.controlsPanel,
