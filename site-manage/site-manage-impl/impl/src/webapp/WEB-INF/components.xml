@@ -196,6 +196,7 @@
         <property name="idManager" ref="org.sakaiproject.id.api.IdManager"/>
         <property name="groupProvider" ref="org.sakaiproject.authz.api.GroupProvider"/>
         <property name="userDirectoryService" ref="org.sakaiproject.user.api.UserDirectoryService"/>
+        <property name="userNotificationProvider" ref="org.sakaiproject.sitemanage.api.UserNotificationProvider"/>
         <property name="authzGroupService" ref="org.sakaiproject.authz.api.AuthzGroupService" />
         <property name="toolCopyService" ref="org.sakaiproject.sitemanage.api.ToolCopyService" />
         <property name="aliasService" ref="org.sakaiproject.alias.api.AliasService" />

@@ -60,6 +60,7 @@ import org.sakaiproject.site.api.SiteService.SortType;
 import org.sakaiproject.site.api.ToolConfiguration;
 import org.sakaiproject.sitemanage.api.SiteManageApiService;
 import org.sakaiproject.sitemanage.api.ToolCopyService;
+import org.sakaiproject.sitemanage.api.UserNotificationProvider;
 import org.sakaiproject.sitemanage.api.model.AcademicTerm;
 import org.sakaiproject.sitemanage.api.model.Asset;
 import org.sakaiproject.sitemanage.api.model.Gallery;
@@ -117,6 +118,8 @@ public class SiteManageApiServiceImpl implements SiteManageApiService {
   @Setter private GroupProvider groupProvider;
 
   @Setter private UserDirectoryService userDirectoryService;
+
+  @Setter private UserNotificationProvider userNotificationProvider;
 
   @Setter private AuthzGroupService authzGroupService;
 
@@ -1065,7 +1068,48 @@ public class SiteManageApiServiceImpl implements SiteManageApiService {
         "Hydrated site: {}",
         ToStringBuilder.reflectionToString(newSakaiSite, ToStringStyle.MULTI_LINE_STYLE));
 
+    String termName = "";
+    String termEid = site.getTerm();
+    if (termEid != null) {
+      AcademicTerm term = getAcademicTerm(termEid);
+      if (term != null) {
+        termName = term.getName();
+      }
+    }
+
+    boolean courseSite = "course".equals(site.getType());
+    List<String> rosters = new ArrayList<>(site.getRosters());
+    Collections.sort(rosters);
+
+    // get the request email from configuration
+    String requestEmail = getSetupRequestEmailAddress();
+    User currentUser = userDirectoryService.getCurrentUser();
+    boolean sendToRequestEmail =
+        serverConfigurationService.getBoolean("site.setup.creation.notification", true);
+    boolean sendToUser =
+        serverConfigurationService.getBoolean("site.setup.creation.notification.user", true);
+    if (requestEmail != null && currentUser != null && (sendToRequestEmail || sendToUser)) {
+      userNotificationProvider.notifySiteCreation(
+          newSakaiSite,
+          rosters,
+          courseSite,
+          termName,
+          requestEmail,
+          sendToRequestEmail,
+          sendToUser);
+    }
+
     return toSite(newSakaiSite);
+  }
+
+  // Copied from SiteAction
+  private String getSetupRequestEmailAddress() {
+    String from = serverConfigurationService.getString("setup.request", null);
+    if (from == null) {
+      from = "postmaster@".concat(serverConfigurationService.getServerName());
+      log.warn(this + " - no 'setup.request' in configuration, using: " + from);
+    }
+    return from;
   }
 
   private void reorderTools(org.sakaiproject.site.api.Site targetSite, Site site)
