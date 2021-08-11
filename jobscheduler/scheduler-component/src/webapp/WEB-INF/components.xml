@@ -482,6 +482,18 @@
                     <property name="descriptionResourceKey" value="email.to.description"/>
                     <property name="defaultValue" value=""/>
                </bean>
+	       <bean id="log.interval" class="org.sakaiproject.component.app.scheduler.jobs.SpringConfigurableJobProperty">
+                    <property name="required" value="false"/>
+                    <property name="labelResourceKey" value="log.interval"/>
+                    <property name="descriptionResourceKey" value="log.interval.description"/>
+                    <property name="defaultValue" value="1200"/>
+               </bean>
+               <bean id="remove.duplicates" class="org.sakaiproject.component.app.scheduler.jobs.SpringConfigurableJobProperty">
+                    <property name="required" value="true"/>
+                    <property name="labelResourceKey" value="remove.duplicates"/>
+                    <property name="descriptionResourceKey" value="remove.duplicates.description"/>
+                    <property name="defaultValue" value="false"/>
+               </bean>
            </set>
         </property>
         <property name="configurableJobPropertyValidator">
