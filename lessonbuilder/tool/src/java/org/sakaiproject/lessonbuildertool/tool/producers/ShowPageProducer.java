@@ -1664,9 +1664,7 @@ public class ShowPageProducer
                 || i.getType() == SimplePageItem.PEEREVAL
                 || i.getType() == SimplePageItem.RESOURCE_FOLDER
                 || i.getType() == SimplePageItem.CHECKLIST
-                || i.getType() == SimplePageItem.FORUM_SUMMARY
                 || i.getType() == SimplePageItem.BREAK
-                || i.getType() == SimplePageItem.ANNOUNCEMENTS
                 || i.getType() == SimplePageItem.CALENDAR
                 || i.getType() == SimplePageItem.TWITTER);
         // (i.getType() == SimplePageItem.PAGE &&
@@ -1726,12 +1724,6 @@ public class ShowPageProducer
             break;
           case SimplePageItem.TWITTER:
             itemClassName += "twitter";
-            break;
-          case SimplePageItem.FORUM_SUMMARY:
-            itemClassName += "forumSummary";
-            break;
-          case SimplePageItem.ANNOUNCEMENTS:
-            itemClassName += "announcementsType";
             break;
           case SimplePageItem.CALENDAR:
             itemClassName += "calendar";
@@ -3609,128 +3601,6 @@ public class ShowPageProducer
                   tableRow, "student-group-owned-see-only-own", (i.getAttribute("see-only-own")));
             }
           }
-        } else if (i.getType() == SimplePageItem.ANNOUNCEMENTS) {
-          UIOutput.make(tableRow, "announcementsSpan");
-          String itemGroupString = null;
-          String itemGroupTitles = null;
-          if (canSeeAll) {
-            itemGroupString = simplePageBean.getItemGroupString(i, null, true);
-            if (itemGroupString != null)
-              itemGroupTitles = simplePageBean.getItemGroupTitles(itemGroupString, i);
-            if (itemGroupTitles != null) {
-              itemGroupTitles = "[" + itemGroupTitles + "]";
-            }
-            if (canEditPage) UIOutput.make(tableRow, "item-groups", itemGroupString);
-            if (itemGroupTitles != null)
-              UIOutput.make(tableRow, "announcements-groups-titles", itemGroupTitles);
-          }
-          boolean available = simplePageBean.isItemAvailable(i);
-          // note that there's currently no UI for setting availability check
-          if (canSeeAll || available) {
-            if (!available)
-              UIOutput.make(
-                  tableRow,
-                  "notAvailableText",
-                  messageLocator.getMessage("simplepage.fake-item-unavailable"));
-            // create html for announcements widget
-            String html = "<div align=\"left\" class=\"announcements-div\"></div>";
-            UIVerbatim.make(tableRow, "content", html);
-            UIOutput.make(tableRow, "announcements-id", String.valueOf(i.getId()));
-            // setting announcements url to get all announcements for the site
-            UIOutput.make(
-                tableRow,
-                "announcements-site-url",
-                myUrl() + "/direct/announcement/site/" + simplePageBean.getCurrentSiteId());
-            // setting this variable to redirect user to the particular announcement
-            UIOutput.make(
-                tableRow,
-                "announcements-view-url",
-                myUrl()
-                    + "/portal/directtool/"
-                    + simplePageBean.getCurrentTool(simplePageBean.ANNOUNCEMENTS_TOOL_ID)
-                    + "?itemReference=/announcement/msg/"
-                    + simplePageBean.getCurrentSiteId()
-                    + "/main/");
-            // get numberOfAnnouncements for the widget
-            String numberOfAnnouncements =
-                i.getAttribute("numberOfAnnouncements") != null
-                    ? i.getAttribute("numberOfAnnouncements")
-                    : "";
-            UIOutput.make(tableRow, "numberOfAnnouncements", numberOfAnnouncements);
-          } else {
-            UIOutput.make(
-                tableRow,
-                "notAvailableText",
-                messageLocator.getMessage("simplepage.textItemUnavailable"));
-          }
-          if (canEditPage) {
-            UIOutput.make(tableRow, "announcements-td");
-            UILink.make(tableRow, "edit-announcements", (String) null, "");
-          }
-        } else if (i.getType() == SimplePageItem.FORUM_SUMMARY) {
-          UIOutput.make(tableRow, "forumSummarySpan");
-          String itemGroupString = null;
-          String itemGroupTitles = null;
-          if (canSeeAll) {
-            itemGroupString = simplePageBean.getItemGroupString(i, null, true);
-            if (itemGroupString != null)
-              itemGroupTitles = simplePageBean.getItemGroupTitles(itemGroupString, i);
-            if (itemGroupTitles != null) {
-              itemGroupTitles = "[" + itemGroupTitles + "]";
-            }
-            if (canEditPage) UIOutput.make(tableRow, "item-groups", itemGroupString);
-            if (itemGroupTitles != null)
-              UIOutput.make(tableRow, "forum-summary-groups-titles", itemGroupTitles);
-          }
-          boolean available = simplePageBean.isItemAvailable(i);
-          // note that there's currently no UI for setting availability check
-          if (canSeeAll || available) {
-            if (!available)
-              UIOutput.make(
-                  tableRow,
-                  "notAvailableText",
-                  messageLocator.getMessage("simplepage.fake-item-unavailable"));
-            // create html for forum-summary widget
-            String html = "<div align=\"left\" class=\"forum-summary-div\"></div>";
-            UIVerbatim.make(tableRow, "content", html);
-            UIOutput.make(tableRow, "forum-summary-id", String.valueOf(i.getId()));
-            // setting forums-messages url to get all recent messages for the site
-            UIOutput.make(
-                tableRow,
-                "forum-summary-site-url",
-                myUrl() + "/direct/forums/messages/" + simplePageBean.getCurrentSiteId());
-            // setting the url such that request goes to ShowItemProducer to display forum
-            // conversations inside Lessons tool
-            UIOutput.make(
-                tableRow,
-                "forum-summary-view-url",
-                myUrl()
-                    + "/portal/site/"
-                    + simplePageBean.getCurrentSiteId()
-                    + "/tool/"
-                    + placement.getId()
-                    + "/"
-                    + ShowItemProducer.VIEW_ID
-                    + "?itemId="
-                    + i.getId()
-                    + "&sendingPage="
-                    + currentPage.getPageId());
-            // get numberOfConversations for the widget
-            String numberOfConversations =
-                i.getAttribute("numberOfConversations") != null
-                    ? i.getAttribute("numberOfConversations")
-                    : "";
-            UIOutput.make(tableRow, "numberOfConversations", numberOfConversations);
-          } else {
-            UIOutput.make(
-                tableRow,
-                "notAvailableText",
-                messageLocator.getMessage("simplepage.textItemUnavailable"));
-          }
-          if (canEditPage) {
-            UIOutput.make(tableRow, "forum-summary-td");
-            UILink.make(tableRow, "edit-forum-summary", (String) null, "");
-          }
         } else if (i.getType() == SimplePageItem.RESOURCE_FOLDER) {
           UIOutput.make(tableRow, "resourceFolderSpan");
           if (canSeeAll) {
@@ -4433,9 +4303,7 @@ public class ShowPageProducer
     createStudentContentDialog(tofill, currentPage);
     createQuestionDialog(tofill, currentPage);
     createTwitterDialog(tofill, currentPage);
-    createForumSummaryDialog(tofill, currentPage);
     createDeleteItemDialog(tofill, currentPage);
-    createAnnouncementsDialog(tofill, currentPage);
     createColumnDialog(tofill, currentPage);
   }
 
@@ -4979,55 +4847,6 @@ public class ShowPageProducer
     if (bltiEntity == null) bltiEntity = e;
   }
 
-  // Create a latest forum conversations dialog where user can enter other settings for the forum
-  // summary div
-  private void createForumSummaryDialog(UIContainer tofill, SimplePage currentPage) {
-    UIOutput.make(tofill, "add-forum-summary-dialog")
-        .decorate(
-            new UIFreeAttributeDecorator(
-                "title", messageLocator.getMessage("simplepage.forumSummaryLinkText")));
-    UIForm form = UIForm.make(tofill, "add-forum-summary-form");
-    makeCsrf(form, "csrf24");
-    // check if site has forum tool added?if not then display info and return
-    if (simplePageBean.getCurrentTool(simplePageBean.FORUMS_TOOL_ID) == null) {
-      UIOutput.make(tofill, "forum-summary-error-div");
-      UIOutput.make(
-          tofill,
-          "forum-summary-error-span",
-          messageLocator.getMessage("simplepage.no_forum_tools"));
-      UICommand.make(
-          form, "forum-summary-cancel", messageLocator.getMessage("simplepage.cancel"), null);
-      return;
-    }
-    UIInput.make(form, "forumSummaryEditId", "#{simplePageBean.itemId}");
-    String[] options = {"5", "10", "15", "20", "30", "50"};
-    String[] labels = {"5", "10", "15", "20", "30", "50"};
-    UIOutput.make(
-        form,
-        "forumNumberDropdownLabel",
-        messageLocator.getMessage("simplepage.forum-number-dropdown-label"));
-    UISelect.make(
-        form,
-        "forumNumberDropdown",
-        options,
-        labels,
-        "#{simplePageBean.forumSummaryDropDown}",
-        "5");
-    UICommand.make(
-        form,
-        "forum-summary-add-item",
-        messageLocator.getMessage("simplepage.save_message"),
-        "#{simplePageBean.addForumSummary}");
-    UIInput.make(form, "forum-summary-add-before", "#{simplePageBean.addBefore}");
-    UICommand.make(
-        form, "forum-summary-cancel", messageLocator.getMessage("simplepage.cancel"), null);
-    UICommand.make(
-        form,
-        "delete-forum-summary-item",
-        messageLocator.getMessage("simplepage.delete"),
-        "#{simplePageBean.deleteItem}");
-  }
-
   public void setToolManager(ToolManager m) {
     toolManager = m;
   }
@@ -5227,11 +5046,6 @@ public class ShowPageProducer
             "simplepage.website.tooltip");
       }
 
-      // Adding 'Embed Announcements' component
-      UIOutput.make(tofill, "announcements-li");
-      UILink announcementsLink = UIInternalLink.makeURL(tofill, "announcements-link", "#");
-      announcementsLink.decorate(
-          new UITooltipDecorator(messageLocator.getMessage("simplepage.announcements-descrip")));
       if (!this.getViewFlag(
           localPropertyMap, globalPropertyMap, "lessonbuilder.hideAddAssignment")) {
         UIOutput.make(tofill, "assignment-li");
@@ -5265,12 +5079,6 @@ public class ShowPageProducer
             currentPage,
             "simplepage.quiz");
       }
-
-      // Adding 'Embed forum conversations' component
-      UIOutput.make(tofill, "forum-summary-li");
-      UILink forumSummaryLink = UIInternalLink.makeURL(tofill, "forum-summary-link", "#");
-      forumSummaryLink.decorate(
-          new UITooltipDecorator(messageLocator.getMessage("simplepage.forum-summary-descrip")));
 
       if (!this.getViewFlag(localPropertyMap, globalPropertyMap, "lessonbuilder.hideForums")) {
         UIOutput.make(tofill, "forum-li");
@@ -5758,58 +5566,6 @@ public class ShowPageProducer
       UIOutput.make(row, prefix + "select-group-text", entry.name);
       index++;
     }
-  }
-  // To display dialog to add Announcements widget in Lessons
-  private void createAnnouncementsDialog(UIContainer tofill, SimplePage currentPage) {
-    UIOutput.make(tofill, "add-announcements-dialog")
-        .decorate(
-            new UIFreeAttributeDecorator(
-                "title", messageLocator.getMessage("simplepage.announcementsLinkText")));
-    UIForm form = UIForm.make(tofill, "add-announcements-form");
-    makeCsrf(form, "csrf23");
-    // check if site has announcements tool added?if not then display info and return
-    if (simplePageBean.getCurrentTool(simplePageBean.ANNOUNCEMENTS_TOOL_ID) == null) {
-      UIOutput.make(tofill, "announcements-error-div");
-      UIOutput.make(
-          tofill,
-          "announcements-error-span",
-          messageLocator.getMessage("simplepage.no_announcements_tool"));
-      UICommand.make(
-          form, "announcements-cancel", messageLocator.getMessage("simplepage.cancel"), null);
-      UICommand.make(
-          form,
-          "delete-announcements-item",
-          messageLocator.getMessage("simplepage.delete"),
-          "#{simplePageBean.deleteItem}");
-      return;
-    }
-    UIInput.make(form, "announcementsEditId", "#{simplePageBean.itemId}");
-    String[] options = {"5", "10", "15", "20", "30", "50"};
-    String[] labels = {"5", "10", "15", "20", "30", "50"};
-    UIOutput.make(
-        form,
-        "announcementsNumberDropdownLabel",
-        messageLocator.getMessage("simplepage.announcements-number-dropdown-label"));
-    UISelect.make(
-        form,
-        "announcementsNumberDropdown",
-        options,
-        labels,
-        "#{simplePageBean.announcementsDropdown}",
-        "5");
-    UICommand.make(
-        form,
-        "announcements-add-item",
-        messageLocator.getMessage("simplepage.save_message"),
-        "#{simplePageBean.addAnnouncements}");
-    UIInput.make(form, "announcements-add-before", "#{simplePageBean.addBefore}");
-    UICommand.make(
-        form, "announcements-cancel", messageLocator.getMessage("simplepage.cancel"), null);
-    UICommand.make(
-        form,
-        "delete-announcements-item",
-        messageLocator.getMessage("simplepage.delete"),
-        "#{simplePageBean.deleteItem}");
   }
   // for both add multimedia and add resource, as well as updating resources
   // in the edit dialogs
