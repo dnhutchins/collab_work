@@ -272,6 +272,13 @@ public abstract class ActiveToolComponent extends ToolComponent implements Activ
         String name = kidElement.getAttribute("name").trim();
         String value = kidElement.getAttribute("value").trim();
         String type = kidElement.getAttribute("type").trim();
+
+        // body content overrides an attribute value
+        String body = StringUtils.trim(kidElement.getTextContent());
+        if (StringUtils.isNotBlank(body)) {
+          value = body;
+        }
+
         if (name.length() > 0) {
           if ("final".equals(type)) {
             finalConfig.put(name, value);
