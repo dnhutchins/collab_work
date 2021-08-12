@@ -131,7 +131,10 @@ class SakaiSearch extends SakaiElement {
 		    }
 	    });
 	    iframe.attr({width: (window.innerWidth-100),height: (window.innerHeight-100), src: "/ui/search?type=grouped&singleSiteMode=false&siteIds=any&q=test&pageIndex=1&pageSize=5"});
-	    dialog.dialog("option", "title", "Search Results").dialog("open");
+            dialog.dialog({"title": "Search Results","modal": true,"beforeClose": function(e,u){$("BODY").css("overflow", "auto");}} ).dialog("open");
+            $(".ui-dialog").css("z-index", "9999");
+            iframe.focus();
+            $("BODY").css("overflow", "hidden");
     } else {
       this.clear();
     }
