@@ -46,6 +46,7 @@ import javax.servlet.http.HttpServletRequest;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang.RandomStringUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.sakaiproject.component.cover.ComponentManager;
 import org.sakaiproject.component.cover.ServerConfigurationService;
@@ -346,6 +347,11 @@ public class DeliveryBean implements Serializable {
   private static String questionProgressMardPath =
       ServerConfigurationService.getString(
           "samigo.questionprogress.mardpath", "/images/questionMarkBubble15.png");
+
+  // String used on the .jsp side for cache breaking old javascript files
+  private static final String VERSION_SERVICE =
+      ServerConfigurationService.getString(
+          "version.service", RandomStringUtils.randomAlphabetic(5).toUpperCase());
 
   // delivery action
   public static final int TAKE_ASSESSMENT = 1;
@@ -2871,6 +2877,10 @@ public class DeliveryBean implements Serializable {
 
   public String getQuestionProgressMardPath() {
     return questionProgressMardPath;
+  }
+
+  public String getVersionService() {
+    return VERSION_SERVICE;
   }
 
   public String getMinReqScale() {

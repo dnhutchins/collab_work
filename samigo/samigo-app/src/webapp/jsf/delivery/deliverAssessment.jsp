@@ -34,11 +34,11 @@
       <head><%= request.getAttribute("html.head") %>
       <title> <h:outputText value="#{delivery.assessmentTitle}"/> </title>
       <%@ include file="/jsf/delivery/deliveryjQuery.jsp" %>
-      <script src="/sakai-editor/editor-bootstrap.js"></script>
-      <script src="/sakai-editor/editor.js"></script>
-      <script src="/sakai-editor/editor-launch.js"></script>
-      <script src="/samigo-app/js/saveForm.js"></script>
-      <script src="/samigo-app/js/finInputValidator.js"></script>
+      <script src="/sakai-editor/editor-bootstrap.js?ver=<h:outputText value="#{delivery.versionService}"/>"></script>
+      <script src="/sakai-editor/editor.js?ver=<h:outputText value="#{delivery.versionService}"/>"></script>
+      <script src="/sakai-editor/editor-launch.js?ver=<h:outputText value="#{delivery.versionService}"/>"></script>
+      <script src="/samigo-app/js/saveForm.js?ver=<h:outputText value="#{delivery.versionService}"/>"></script>
+      <script src="/samigo-app/js/finInputValidator.js?ver=<h:outputText value="#{delivery.versionService}"/>"></script>
       <script src="/webcomponents/rubrics/sakai-rubrics-utils.js<h:outputText value="#{studentScores.CDNQuery}" />"></script>
       <script type="module" src="/webcomponents/rubrics/rubric-association-requirements.js<h:outputText value="#{questionScores.CDNQuery}" />"></script>
 
