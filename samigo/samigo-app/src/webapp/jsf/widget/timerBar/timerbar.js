@@ -85,7 +85,7 @@
 	      scrollSep = scrollSep + document.getElementById("timerBlock").getBoundingClientRect().top;
           } else {
 	      // calculate the starting point of the timer to the top of the window:
-              scrollSep = scrollSep + Math.round(viewType.getBoundingClientRect().top);
+              scrollSep = scrollSep + Math.round(window.pageYOffset + viewType.getBoundingClientRect().top);
           }
 	  inFrame = $("main").length === 0 ? false : true;
       }
