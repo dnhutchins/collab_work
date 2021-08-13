@@ -118,6 +118,7 @@ class SakaiSearch extends SakaiElement {
     var keycode = e.keyCode ? e.keyCode : e.which;
     if (keycode == "13" && e.target.value.length > 3) {
 	    // Call UVACollab Search UI in modal
+	    var searchTerms = $('#sakai-search-input').val();
 	    var iframe = $('<iframe frameborder="0" marginwidth="0" marginheight="0" allowfullscreen></iframe>');
 	    var dialog = $("<div></div>").append(iframe).appendTo("body").dialog({
 		    autoOpen: false,
@@ -130,7 +131,7 @@ class SakaiSearch extends SakaiElement {
 			    iframe.attr("src", "");
 		    }
 	    });
-	    iframe.attr({width: (window.innerWidth-100),height: (window.innerHeight-100), src: "/ui/search?type=grouped&singleSiteMode=false&siteIds=any&q=test&pageIndex=1&pageSize=5"});
+	    iframe.attr({width: (window.innerWidth-100),height: (window.innerHeight-100), src: "/ui/search?type=grouped&singleSiteMode=false&siteIds=any&q="+searchTerms+"&pageIndex=1&pageSize=5"});
             dialog.dialog({"title": "Search Results","modal": true,"beforeClose": function(e,u){$("BODY").css("overflow", "auto");}} ).dialog("open");
             $(".ui-dialog").css("z-index", "9999");
 	    $("ui-dialog-titlebar-close").attr('tabindex',1);
