@@ -46,7 +46,12 @@ function processKalturaLtiMedia() {
         MEDIA_DISPLAY_STATIC_URL: '/media-gallery-tool/mediadisplaystatic.htm',
 
         onReady: function() {
-            if (typeof portal == 'undefined') {
+            var sakaiPortal;
+            if (PI.isGoodPortal(portal)) { sakaiPortal = portal; }
+            else if (PI.isGoodPortal(parent.portal)) { sakaiPortal = parent.portal; }
+            else if (PI.isGoodPortal(parent.parent.portal)) { sakaiPortal = parent.parent.portal; }
+            else if (PI.isGoodPortal(window.top.portal)) { sakaiPortal = window.top.portal; }
+            if (typeof sakaiPortal == 'undefined') {
                 var path = window.location.pathname;
                 console.log("Sakai context is missing, searching path: " + path);
                 var segments = path.split('/');
@@ -72,8 +77,17 @@ function processKalturaLtiMedia() {
             } else {
                 // in a sakai context
                 console.log("Sakai context found");
-                PI.processDocument(portal.user.id, portal.siteId);
+                PI.processDocument(sakaiPortal.user.id, sakaiPortal.siteId);
             }
+        },
+
+        isGoodPortal: function(portal) {
+            if (typeof portal != 'undefined') {
+                if ('siteId' in portal) {
+                    return true;
+                }
+            }
+            return false;
         },
 
         processDocument: function(userId, siteId) {

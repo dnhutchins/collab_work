@@ -20,6 +20,9 @@ var ckeditorId;
                 else if (typeof(parent.parent.portal) != "undefined") {
                     siteId = parent.parent.portal.siteId;
                 }
+		else if (typeof(window.top.portal) != "undefined") {
+￼                    siteId = window.top.portal.siteId;
+￼               }
 
                 CKEDITOR.dialog.addIframe(pluginName,
                     'Kaltura',
