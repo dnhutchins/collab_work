@@ -47,10 +47,10 @@ function processKalturaLtiMedia() {
 
         onReady: function() {
             var sakaiPortal;
-            if (PI.isGoodPortal(portal)) { sakaiPortal = portal; }
-            else if (PI.isGoodPortal(parent.portal)) { sakaiPortal = parent.portal; }
-            else if (PI.isGoodPortal(parent.parent.portal)) { sakaiPortal = parent.parent.portal; }
-            else if (PI.isGoodPortal(window.top.portal)) { sakaiPortal = window.top.portal; }
+            if (typeof portal != 'undefined' && PI.isGoodPortal(portal)) { sakaiPortal = portal; }
+            else if (typeof parent.portal != 'undefined' && PI.isGoodPortal(parent.portal)) { sakaiPortal = parent.portal; }
+            else if (typeof parent.parent.portal != 'undefined' && PI.isGoodPortal(parent.parent.portal)) { sakaiPortal = parent.parent.portal; }
+            else if (typeof window.top.portal != 'undefined' && PI.isGoodPortal(window.top.portal)) { sakaiPortal = window.top.portal; }
             if (typeof sakaiPortal == 'undefined') {
                 var path = window.location.pathname;
                 console.log("Sakai context is missing, searching path: " + path);

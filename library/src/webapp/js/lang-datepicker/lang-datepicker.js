@@ -1445,16 +1445,31 @@ $.datepicker._updateDatepicker = function(inst) {
 
 $.datepicker._getPreferredSakaiDatetime = function () {
 
-  if (portal.serverTimeMillis && portal.user && portal.user.offsetFromServerMillis) {
+  var sakaiPortal;
+  if (typeof portal != 'undefined' && $.datepicker._isGoodPortal(portal)) { sakaiPortal = portal; }
+  else if (typeof parent.portal != 'undefined' && $.datepicker._isGoodPortal(parent.portal)) { sakaiPortal = parent.portal; }
+  else if (typeof parent.parent.portal != 'undefined' && $.datepicker._isGoodPortal(parent.parent.portal)) { sakaiPortal = parent.parent.portal; }
+  else if (typeof window.top.portal != 'undefined' && $.datepicker._isGoodPortal(window.top.portal)) { sakaiPortal = window.top.portal; }
+
+  if (sakaiPortal.serverTimeMillis && sakaiPortal.user && sakaiPortal.user.offsetFromServerMillis) {
     let osTzOffset = (new Date()).getTimezoneOffset();
-    return moment(parseInt(portal.serverTimeMillis))
-      .add(portal.user.offsetFromServerMillis, 'ms')
+    return moment(parseInt(sakaiPortal.serverTimeMillis))
+      .add(sakaiPortal.user.offsetFromServerMillis, 'ms')
       .add(osTzOffset, 'm')
       .toDate();
   } else {
     window.console && console.debug("No user timezone or server time set. Using agent's time and timezone for initial datetime");
     return new Date();
   }
+};
+
+$.datepicker._isGoodPortal = function(portal) {
+	if (typeof portal != 'undefined') {
+		if ('siteId' in portal) {
+			return true;
+		}
+	}
+	return false;
 };
 
 $.datepicker._gotoToday = function (id) {
