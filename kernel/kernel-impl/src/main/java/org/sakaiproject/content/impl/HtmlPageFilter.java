@@ -65,16 +65,16 @@ public class HtmlPageFilter implements ContentFilter {
 
   private String mathjaxTemplate =
       "<script type=\"text/x-mathjax-config\">\n"
-          + "MathJax.Hub.Config({\n"
-          + "    tex2jax: {\n"
-          + "        inlineMath:  [['$','$'], ['\\\\(','\\\\)']],\n"
-          + "        displayMath: [['$$','$$'], ['\\\\[','\\\\]']]\n"
-          + "    },\n"
-          + "    asciimath2jax: {\n"
-          + "        delimiters: [['`','`']]\n"
-          + "    },\n"
-          + "    extensions: ['jsMath2jax.js']\n"
-          + "});\n"
+          + "MathJax.Hub.Config('{'\n"
+          + "    tex2jax: '{'\n"
+          + "        inlineMath:  [['''$''','''$'''], ['''(''',''')''']],\n"
+          + "        displayMath: [['''$$''','''$$'''], ['''[''',''']''']]\n"
+          + "    '}',\n"
+          + "    asciimath2jax: '{'\n"
+          + "        delimiters: [['''`''','''`''']]\n"
+          + "    '}',\n"
+          + "    extensions: ['''jsMath2jax.js''']\n"
+          + "'}');\n"
           + "</script>\n"
           + "    <script src=\"{0}\" type=\"text/javascript\"></script>\n";
 
