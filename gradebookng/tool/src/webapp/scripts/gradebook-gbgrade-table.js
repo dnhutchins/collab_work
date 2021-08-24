@@ -485,7 +485,7 @@ GbGradeTable.cellRenderer = function (instance, td, row, col, prop, value, cellP
 
   var isExtraCredit = false;
 
-  if (value.length > 0) { // skip empty cells
+  if (value != null && value.length > 0) { // skip empty cells
     // COL-8287
     // JS.parseFloat() used by extra-credit detection below doesn't like grouping
     // separators, and expects the decimal separator to be a point (.)
