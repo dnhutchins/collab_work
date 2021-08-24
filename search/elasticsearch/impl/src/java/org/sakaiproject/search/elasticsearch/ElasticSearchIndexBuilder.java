@@ -462,10 +462,14 @@ public class ElasticSearchIndexBuilder implements SearchIndexBuilder {
         synchronized (pendingUpdates) {
           pendingUpdates.add(resourceName);
         }
-        RefreshRequest request = new RefreshRequest(indexName);
-        client.admin().indices().refresh(request);
-        deleteDocumentsByReference(resourceName, siteId);
-        indexAdd(resourceName, ecp);
+        try {
+          RefreshRequest request = new RefreshRequest(indexName);
+          client.admin().indices().refresh(request);
+          deleteDocumentsByReference(resourceName, siteId);
+          indexAdd(resourceName, ecp);
+        } catch (Exception ex) {
+          log.warn("Error indexing content", ex);
+        }
         break;
       case DELETE:
         deleteDocumentsByReference(resourceName, siteId);
