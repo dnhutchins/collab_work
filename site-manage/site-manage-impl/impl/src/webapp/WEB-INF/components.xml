@@ -10,12 +10,11 @@
 		<property name="contentHostingService" ref="org.sakaiproject.content.api.ContentHostingService"/>
 		<property name="entityManager" ref="org.sakaiproject.entity.api.EntityManager"/>
 		<property name="eventTrackingService" ref="org.sakaiproject.event.api.EventTrackingService"/>
-		<property name="linkMigrationHelper" ref="org.sakaiproject.util.api.LinkMigrationHelper"/>
 		<property name="preferencesService" ref="org.sakaiproject.user.api.PreferencesService"/>
 		<property name="securityService" ref="org.sakaiproject.authz.api.SecurityService"/>
 		<property name="serverConfigurationService" ref="org.sakaiproject.component.api.ServerConfigurationService"/>
 		<property name="sessionManager" ref="org.sakaiproject.tool.api.SessionManager"/>
-		<property name="shortenedUrlService" ref="org.sakaiproject.shortenedurl.api.ShortenedUrlService"/>
+		<property name="siteCreationHelper" ref="org.sakaiproject.sitemanage.api.SiteCreationHelper"/>
 		<property name="siteImportThreadCount" value="10"/>
 		<property name="siteService" ref="org.sakaiproject.site.api.SiteService"/>
 		<property name="threadLocalManager" ref="org.sakaiproject.thread_local.api.ThreadLocalManager" />
@@ -163,16 +162,27 @@
 		</property>
 	</bean>
 
+    <bean id="org.sakaiproject.sitemanage.api.SiteCreationHelper" class="org.sakaiproject.sitemanage.impl.SiteCreationHelperImpl">
+        <property name="entityManager" ref="org.sakaiproject.entity.api.EntityManager"/>
+        <property name="linkMigrationHelper" ref="org.sakaiproject.util.api.LinkMigrationHelper"/>
+        <property name="serverConfigurationService" ref="org.sakaiproject.component.api.ServerConfigurationService"/>
+        <property name="shortenedUrlService" ref="org.sakaiproject.shortenedurl.api.ShortenedUrlService"/>
+        <property name="siteService" ref="org.sakaiproject.site.api.SiteService"/>
+        <property name="transactionTemplate">
+            <bean class="org.springframework.transaction.support.TransactionTemplate">
+                <property name="transactionManager" ref="org.sakaiproject.springframework.orm.hibernate.GlobalTransactionManager"/>
+            </bean>
+        </property>
+    </bean>
+
     <bean id="org.sakaiproject.sitemanage.api.ToolCopyService" class="org.sakaiproject.sitemanage.impl.ToolCopyServiceImpl" init-method="init" destroy-method="destroy">
         <property name="contentHostingService" ref="org.sakaiproject.content.api.ContentHostingService"/>
         <property name="entityManager" ref="org.sakaiproject.entity.api.EntityManager"/>
         <property name="eventTrackingService" ref="org.sakaiproject.event.api.EventTrackingService"/>
-        <property name="linkMigrationHelper" ref="org.sakaiproject.util.api.LinkMigrationHelper"/>
-        <property name="preferencesService" ref="org.sakaiproject.user.api.PreferencesService"/>
         <property name="securityService" ref="org.sakaiproject.authz.api.SecurityService"/>
         <property name="serverConfigurationService" ref="org.sakaiproject.component.api.ServerConfigurationService"/>
         <property name="sessionManager" ref="org.sakaiproject.tool.api.SessionManager"/>
-        <property name="shortenedUrlService" ref="org.sakaiproject.shortenedurl.api.ShortenedUrlService"/>
+        <property name="siteCreationHelper" ref="org.sakaiproject.sitemanage.api.SiteCreationHelper"/>
         <property name="siteImportThreadCount" value="10"/>
         <property name="siteService" ref="org.sakaiproject.site.api.SiteService"/>
         <property name="threadLocalManager" ref="org.sakaiproject.thread_local.api.ThreadLocalManager" />
