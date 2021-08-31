@@ -143,22 +143,19 @@
 				}
 			</script>
 
-        <%-- COL-8194 hide tabs, restore old print button
-           <%@ include file="/jsp/discussionForum/menu/forumsMenu.jsp" %>
-        --%>
+  			<% if(isDialogBox){ %>
         <sakai:tool_bar>
           <h:outputLink id="print" value="javascript:printFriendly('#{ForumTool.printFriendlyAllAuthoredMsg}');" title="#{msgs.cdfm_print}">
             <h:graphicImage url="/../../library/image/silk/printer.png" alt="#{msgs.print_friendly}" title="#{msgs.print_friendly}" />
           </h:outputLink>
         </sakai:tool_bar>
-
-  			<% if(isDialogBox){ %>
 				<h:panelGroup layout="block" styleClass="itemNav">
 					<h:panelGroup layout="block" styleClass="breadCrumb">
 						<h3><h:outputText value="#{mfStatisticsBean.selectedSiteUser}"/></h3>
 					</h:panelGroup>
 				</h:panelGroup>
 			<% }else {%>
+           <%@ include file="/jsp/discussionForum/menu/forumsMenu.jsp" %>
           	 <h:panelGroup layout="block" styleClass="breadCrumb"><h3>
 			      <h:commandLink action="#{ForumTool.processActionHome}" value="#{msgs.cdfm_message_forums}" title=" #{msgs.cdfm_message_forums}"
 			      		rendered="#{ForumTool.messagesandForums}" />

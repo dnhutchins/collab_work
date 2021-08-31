@@ -404,7 +404,7 @@ public class MessageForumStatisticsBean {
   private static final String FORUM_STATISTICS_BY_TOPIC = "dfStatisticsListByTopic";
   private static final String FORUM_STATISTICS_USER = "dfStatisticsUser";
   private static final String FORUM_STATISTICS_ALL_AUTHORED_MSG =
-      "dfStatisticsAllAuthoredMessageForOneUser";
+      "dfStatisticsAllAuthoredMsgForOneUser";
   private static final String FORUM_STATISTICS_MSG = "dfStatisticsFullTextForOne";
 
   public String selectedSiteUserId = null;
