@@ -5,7 +5,6 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashSet;
 import java.util.Locale;
-import java.util.Map;
 import java.util.Properties;
 import java.util.Set;
 import java.util.concurrent.ConcurrentSkipListSet;
@@ -48,7 +47,7 @@ import org.sakaiproject.user.api.User;
 import org.sakaiproject.user.api.UserDirectoryService;
 import org.sakaiproject.util.api.LinkMigrationHelper;
 import org.springframework.transaction.TransactionStatus;
-import org.springframework.transaction.support.TransactionCallback;
+import org.springframework.transaction.support.TransactionCallbackWithoutResult;
 import org.springframework.transaction.support.TransactionTemplate;
 
 @Slf4j
@@ -524,20 +523,18 @@ public class ToolCopyServiceImpl implements ToolCopyService {
                 sourceContext,
                 targetContext);
 
-            Map<String, String> entityMap =
-                transactionTemplate.execute(
-                    new TransactionCallback<Map<String, String>>() {
-                      @Override
-                      public Map<String, String> doInTransaction(TransactionStatus status) {
-                        return et.transferCopyEntities(
-                            sourceContext,
-                            targetContext,
-                            new ArrayList<>(),
-                            new ArrayList<>(),
-                            cleanup);
-                      }
-                    });
-            et.updateEntityReferences(targetContext, entityMap);
+            transactionTemplate.execute(
+                new TransactionCallbackWithoutResult() {
+                  @Override
+                  protected void doInTransactionWithoutResult(TransactionStatus status) {
+                    et.transferCopyEntities(
+                        sourceContext,
+                        targetContext,
+                        new ArrayList<>(),
+                        new ArrayList<>(),
+                        cleanup);
+                  }
+                });
           }
         } catch (Exception e) {
           log.info(
