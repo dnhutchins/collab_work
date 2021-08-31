@@ -3,7 +3,6 @@ package org.sakaiproject.sitemanage.impl;
 import com.google.common.collect.ImmutableSet;
 import java.util.ArrayList;
 import java.util.Collection;
-import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Locale;
 import java.util.Map;
@@ -29,6 +28,8 @@ import org.sakaiproject.entity.api.EntityTransferrer;
 import org.sakaiproject.event.api.EventTrackingService;
 import org.sakaiproject.event.api.NotificationService;
 import org.sakaiproject.exception.IdUnusedException;
+import org.sakaiproject.exception.PermissionException;
+import org.sakaiproject.shortenedurl.api.ShortenedUrlService;
 import org.sakaiproject.site.api.Group;
 import org.sakaiproject.site.api.Site;
 import org.sakaiproject.site.api.SiteService;
@@ -42,8 +43,10 @@ import org.sakaiproject.tool.api.SessionManager;
 import org.sakaiproject.tool.api.Tool;
 import org.sakaiproject.tool.api.ToolManager;
 import org.sakaiproject.tool.api.ToolSession;
+import org.sakaiproject.user.api.PreferencesService;
 import org.sakaiproject.user.api.User;
 import org.sakaiproject.user.api.UserDirectoryService;
+import org.sakaiproject.util.api.LinkMigrationHelper;
 import org.springframework.transaction.TransactionStatus;
 import org.springframework.transaction.support.TransactionCallback;
 import org.springframework.transaction.support.TransactionTemplate;
@@ -54,10 +57,12 @@ public class ToolCopyServiceImpl implements ToolCopyService {
   @Setter private ContentHostingService contentHostingService;
   @Setter private EntityManager entityManager;
   @Setter private EventTrackingService eventTrackingService;
+  @Setter private LinkMigrationHelper linkMigrationHelper;
+  @Setter private PreferencesService preferencesService;
   @Setter private SecurityService securityService;
   @Setter private ServerConfigurationService serverConfigurationService;
   @Setter private SessionManager sessionManager;
-  @Setter private SiteCreationHelper siteCreationHelper;
+  @Setter private ShortenedUrlService shortenedUrlService;
   @Setter private SiteService siteService;
   @Setter private ThreadLocalManager threadLocalManager;
   @Setter private ToolManager toolManager;
@@ -207,8 +212,6 @@ public class ToolCopyServiceImpl implements ToolCopyService {
       // nothing to do for overview so remove this as well
       toolIds.remove(OVERVIEW_TOOL_ID);
 
-      Map<String, String> transversalMap = new HashMap<>();
-
       for (String toolId : toolIds) {
 
         log.debug("copyTools, processing tool: {}", toolId);
@@ -220,22 +223,22 @@ public class ToolCopyServiceImpl implements ToolCopyService {
 
         // special handling for resources
         else if (StringUtils.equalsIgnoreCase(toolId, RESOURCES_TOOL_ID)) {
-          transversalMap.putAll(copyResources(sourceSite, targetSite));
+          copyResources(sourceSite, targetSite);
         }
 
         // special handling for web content tool
         else if (StringUtils.equalsIgnoreCase(toolId, WEB_CONTENT_TOOL_ID)) {
-          transversalMap.putAll(copyWebContent(sourceSite, targetSite));
+          copyWebContent(sourceSite, targetSite);
         }
 
         // special handling for lessons tool
         else if (StringUtils.equalsIgnoreCase(toolId, LESSONS_TOOL_ID)) {
-          transversalMap.putAll(copyLessons(sourceSite, targetSite));
+          copyLessons(sourceSite, targetSite);
         }
 
         // all other tools
         else {
-          transversalMap.putAll(copyTool(toolId, sourceSite, targetSite));
+          copyTool(toolId, sourceSite, targetSite);
         }
 
         // fetch a fresh copy
@@ -251,13 +254,6 @@ public class ToolCopyServiceImpl implements ToolCopyService {
       }
 
       log.debug("copyTools, finished processing tools.");
-
-      log.debug("copyTools, starting entity reference updates.");
-      // update entity references
-      for (String toolId : toolIds) {
-        siteCreationHelper.updateEntityReferences(toolId, targetSiteId, transversalMap, targetSite);
-      }
-      log.debug("copyTools, finished entity reference updates.");
 
     } catch (Exception e) {
       log.warn("Error during tool import for site {}, {}", targetSiteId, e);
@@ -300,7 +296,7 @@ public class ToolCopyServiceImpl implements ToolCopyService {
               .setTitleCustom(sourceTc.getContainingPage().getTitleCustom());
           targetTc.setTitle(sourceTc.getTitle());
         }
-        siteCreationHelper.saveSite(targetSite);
+        saveSite(targetSite);
       } else {
         log.info("setToolTitle, site: {} does not have the tool: {}", targetSite.getId(), toolId);
       }
@@ -322,6 +318,8 @@ public class ToolCopyServiceImpl implements ToolCopyService {
    * @param targetSite the target site
    */
   private void copySiteInformation(Site sourceSite, Site targetSite) {
+
+    // TODO urls here should be parsed and updated so they reference the new site
 
     log.debug(
         "copySiteInformation, sourceSite: {}, targetSite: {}",
@@ -362,7 +360,7 @@ public class ToolCopyServiceImpl implements ToolCopyService {
             });
 
     // commit
-    siteCreationHelper.saveSite(targetSite);
+    saveSite(targetSite);
   }
 
   /**
@@ -373,13 +371,12 @@ public class ToolCopyServiceImpl implements ToolCopyService {
    * @param sourceSite the source site
    * @param targetSite the target site
    */
-  private Map<String, String> copyResources(Site sourceSite, Site targetSite) {
+  private void copyResources(Site sourceSite, Site targetSite) {
 
     String sourceSiteCollectionId = contentHostingService.getSiteCollection(sourceSite.getId());
     String targetSiteCollectionId = contentHostingService.getSiteCollection(targetSite.getId());
 
-    return transferCopyEntities(
-        RESOURCES_TOOL_ID, sourceSiteCollectionId, targetSiteCollectionId, false);
+    transferCopyEntities(RESOURCES_TOOL_ID, sourceSiteCollectionId, targetSiteCollectionId, false);
   }
 
   /**
@@ -392,8 +389,8 @@ public class ToolCopyServiceImpl implements ToolCopyService {
    * @param sourceSite the source site
    * @param targetSite the target site
    */
-  private Map<String, String> copyLessons(Site sourceSite, Site targetSite) {
-    return transferCopyEntities(LESSONS_TOOL_ID, sourceSite.getId(), targetSite.getId(), true);
+  private void copyLessons(Site sourceSite, Site targetSite) {
+    transferCopyEntities(LESSONS_TOOL_ID, sourceSite.getId(), targetSite.getId(), true);
   }
 
   /**
@@ -405,8 +402,8 @@ public class ToolCopyServiceImpl implements ToolCopyService {
    * @param sourceSite the source site
    * @param targetSite the target site
    */
-  private Map<String, String> copyWebContent(Site sourceSite, Site targetSite) {
-    return transferCopyEntities(WEB_CONTENT_TOOL_ID, sourceSite.getId(), targetSite.getId(), true);
+  private void copyWebContent(Site sourceSite, Site targetSite) {
+    transferCopyEntities(WEB_CONTENT_TOOL_ID, sourceSite.getId(), targetSite.getId(), true);
   }
 
   /**
@@ -421,8 +418,8 @@ public class ToolCopyServiceImpl implements ToolCopyService {
    * @param sourceSite the source site
    * @param targetSite the target site
    */
-  private Map<String, String> copyTool(String toolId, Site sourceSite, Site targetSite) {
-    return transferCopyEntities(toolId, sourceSite.getId(), targetSite.getId(), false);
+  private void copyTool(String toolId, Site sourceSite, Site targetSite) {
+    transferCopyEntities(toolId, sourceSite.getId(), targetSite.getId(), false);
   }
 
   /**
@@ -463,7 +460,22 @@ public class ToolCopyServiceImpl implements ToolCopyService {
         targetToolConfig.getPlacementConfig());
 
     sourceToolConfig.save();
-    siteCreationHelper.saveSite(targetSite);
+    saveSite(targetSite);
+  }
+
+  /**
+   * Save a site
+   *
+   * @param site the site to save
+   */
+  private void saveSite(Site site) {
+    try {
+      siteService.save(site);
+    } catch (IdUnusedException iue) {
+      log.warn("The site {} must exist in order to update it, {}", site.getId(), iue.getMessage());
+    } catch (PermissionException pe) {
+      log.warn("The user cannot update the site {}, {}", site.getId(), pe.getMessage());
+    }
   }
 
   /**
@@ -487,9 +499,9 @@ public class ToolCopyServiceImpl implements ToolCopyService {
    * @param sourceContext The context to import from
    * @param targetContext The context to import into
    */
-  private Map<String, String> transferCopyEntities(
+  private void transferCopyEntities(
       String toolId, String sourceContext, String targetContext, boolean cleanup) {
-    Map<String, String> transversalMap = new HashMap<>();
+
     log.debug(
         "transferCopyEntities, toolId: {}, sourceContext: {}, targetContext: {}",
         toolId,
@@ -525,10 +537,7 @@ public class ToolCopyServiceImpl implements ToolCopyService {
                             cleanup);
                       }
                     });
-            transversalMap.putAll(entityMap);
-            transversalMap.putAll(
-                siteCreationHelper.getDirectToolUrlEntityReferences(
-                    toolId, sourceContext, targetContext));
+            et.updateEntityReferences(targetContext, entityMap);
           }
         } catch (Exception e) {
           log.info(
@@ -539,7 +548,6 @@ public class ToolCopyServiceImpl implements ToolCopyService {
         }
       }
     }
-    return transversalMap;
   }
 
   /**

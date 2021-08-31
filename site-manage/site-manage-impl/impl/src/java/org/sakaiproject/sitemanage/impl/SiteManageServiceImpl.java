@@ -3,8 +3,10 @@ package org.sakaiproject.sitemanage.impl;
 import java.net.URI;
 import java.net.URISyntaxException;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.Iterator;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -29,6 +31,8 @@ import org.sakaiproject.entity.api.Reference;
 import org.sakaiproject.event.api.EventTrackingService;
 import org.sakaiproject.event.api.NotificationService;
 import org.sakaiproject.exception.IdUnusedException;
+import org.sakaiproject.exception.PermissionException;
+import org.sakaiproject.shortenedurl.api.ShortenedUrlService;
 import org.sakaiproject.site.api.Site;
 import org.sakaiproject.site.api.SitePage;
 import org.sakaiproject.site.api.SiteService;
@@ -46,6 +50,8 @@ import org.sakaiproject.user.api.PreferencesService;
 import org.sakaiproject.user.api.User;
 import org.sakaiproject.user.api.UserDirectoryService;
 import org.sakaiproject.util.ArrayUtil;
+import org.sakaiproject.util.Web;
+import org.sakaiproject.util.api.LinkMigrationHelper;
 import org.springframework.transaction.TransactionStatus;
 import org.springframework.transaction.support.TransactionCallbackWithoutResult;
 import org.springframework.transaction.support.TransactionTemplate;
@@ -56,11 +62,12 @@ public class SiteManageServiceImpl implements SiteManageService {
   @Setter private ContentHostingService contentHostingService;
   @Setter private EntityManager entityManager;
   @Setter private EventTrackingService eventTrackingService;
+  @Setter private LinkMigrationHelper linkMigrationHelper;
   @Setter private PreferencesService preferencesService;
   @Setter private SecurityService securityService;
   @Setter private ServerConfigurationService serverConfigurationService;
   @Setter private SessionManager sessionManager;
-  @Setter private SiteCreationHelper siteCreationHelper;
+  @Setter private ShortenedUrlService shortenedUrlService;
   @Setter private SiteService siteService;
   @Setter private ThreadLocalManager threadLocalManager;
   @Setter private ToolManager toolManager;
@@ -209,8 +216,7 @@ public class SiteManageServiceImpl implements SiteManageService {
                         contentHostingService.getSiteCollection(nSiteId),
                         toolOptions,
                         false));
-                transversalMap.putAll(
-                    siteCreationHelper.getDirectToolUrlEntityReferences(toolId, oSiteId, nSiteId));
+                transversalMap.putAll(getDirectToolUrlEntityReferences(toolId, oSiteId, nSiteId));
 
               } else if (StringUtils.equalsIgnoreCase(
                   toolId, SiteManageConstants.SITE_INFO_TOOL_ID)) {
@@ -218,15 +224,13 @@ public class SiteManageServiceImpl implements SiteManageService {
                 // needed
                 String newSiteInfoUrl = transferSiteResource(oSiteId, nSiteId, site.getInfoUrl());
                 site.setInfoUrl(newSiteInfoUrl);
-                siteCreationHelper.saveSite(site);
+                saveSite(site);
               } else if (StringUtils.isNotBlank(toolId)) {
                 // all other tools
                 if (!toolsCopied.contains(toolId)) {
                   transversalMap.putAll(
                       transferCopyEntities(toolId, oSiteId, nSiteId, toolOptions, false));
-                  transversalMap.putAll(
-                      siteCreationHelper.getDirectToolUrlEntityReferences(
-                          toolId, oSiteId, nSiteId));
+                  transversalMap.putAll(getDirectToolUrlEntityReferences(toolId, oSiteId, nSiteId));
                   toolsCopied.add(toolId);
                 }
               }
@@ -236,8 +240,7 @@ public class SiteManageServiceImpl implements SiteManageService {
           }
         }
         // after all site pages have been processed time to update references for each tool copied
-        toolsCopied.forEach(
-            t -> siteCreationHelper.updateEntityReferences(t, nSiteId, transversalMap, site));
+        toolsCopied.forEach(t -> updateEntityReferences(t, nSiteId, transversalMap, site));
       }
     } catch (Exception e) {
       log.warn("Error during tool import for site {}, {}", nSiteId, e.getMessage());
@@ -384,7 +387,7 @@ public class SiteManageServiceImpl implements SiteManageService {
       toSite = siteService.getSite(toSiteId);
       toSite.setDescription(fromSite.getDescription());
       toSite.setInfoUrl(fromSite.getInfoUrl());
-      siteCreationHelper.saveSite(toSite);
+      saveSite(toSite);
     } catch (IdUnusedException iue) {
       log.warn("Site not found, {}", iue.getMessage());
     }
@@ -419,7 +422,7 @@ public class SiteManageServiceImpl implements SiteManageService {
         // and add
         for (String missingToolId : missingToolIds) {
           site = addToolToSiteIfMissing(site, missingToolId);
-          siteCreationHelper.saveSite(site);
+          saveSite(site);
         }
 
         // now update toolIds to match importTools so that the content is imported
@@ -434,7 +437,7 @@ public class SiteManageServiceImpl implements SiteManageService {
           try {
             String siteFromId = importTools.get(toolId).get(0);
             site = setToolTitle(site, siteFromId, toolId);
-            siteCreationHelper.saveSite(site);
+            saveSite(site);
           } catch (Exception e) {
             log.warn("Problem with {}: {}", toolId, e.getMessage());
           }
@@ -461,8 +464,7 @@ public class SiteManageServiceImpl implements SiteManageService {
             transversalMap.putAll(
                 transferCopyEntities(
                     toolId, fromSiteCollectionId, toSiteCollectionId, toolOptions, cleanup));
-            transversalMap.putAll(
-                siteCreationHelper.getDirectToolUrlEntityReferences(toolId, fromSiteId, toSiteId));
+            transversalMap.putAll(getDirectToolUrlEntityReferences(toolId, fromSiteId, toSiteId));
             resourcesImported = true;
           }
         }
@@ -481,9 +483,7 @@ public class SiteManageServiceImpl implements SiteManageService {
             } else {
               transversalMap.putAll(
                   transferCopyEntities(toolId, fromSiteId, toSiteId, toolOptions, cleanup));
-              transversalMap.putAll(
-                  siteCreationHelper.getDirectToolUrlEntityReferences(
-                      toolId, fromSiteId, toSiteId));
+              transversalMap.putAll(getDirectToolUrlEntityReferences(toolId, fromSiteId, toSiteId));
             }
           }
         }
@@ -495,10 +495,25 @@ public class SiteManageServiceImpl implements SiteManageService {
           List<String> importSiteIds = importTools.get(toolId);
           for (int k = 0; k < importSiteIds.size(); k++) {
             String toSiteId = site.getId();
-            siteCreationHelper.updateEntityReferences(toolId, toSiteId, transversalMap, site);
+            updateEntityReferences(toolId, toSiteId, transversalMap, site);
           }
         }
       }
+    }
+  }
+
+  /**
+   * Save a site
+   *
+   * @param site the site to save
+   */
+  private void saveSite(Site site) {
+    try {
+      siteService.save(site);
+    } catch (IdUnusedException iue) {
+      log.warn("The site {} must exist in order to update it, {}", site.getId(), iue.getMessage());
+    } catch (PermissionException pe) {
+      log.warn("The user cannot update the site {}, {}", site.getId(), pe.getMessage());
     }
   }
 
@@ -553,5 +568,132 @@ public class SiteManageServiceImpl implements SiteManageService {
       }
     }
     return transversalMap;
+  }
+
+  private Map<String, String> getDirectToolUrlEntityReferences(
+      String toolId, String fromSiteId, String toSiteId) {
+
+    Map<String, String> transversalMap = new HashMap<>();
+    // record direct URL for this tool in old and new sites, so anyone using the URL in HTML text
+    // will
+    // get a proper update for the HTML in the new site
+    // Some tools can have more than one instance. Because getTools should always return tools
+    // in order, we can assume that if there's more than one instance of a tool, the instances
+    // correspond
+
+    Collection<ToolConfiguration> fromTools = null;
+    Collection<ToolConfiguration> toTools = null;
+    try {
+      Site fromSite = siteService.getSite(fromSiteId);
+      Site toSite = siteService.getSite(toSiteId);
+      fromTools = fromSite.getTools(toolId);
+      toTools = toSite.getTools(toolId);
+    } catch (Exception e) {
+      log.warn("Can't get site, {}", e.getMessage());
+    }
+
+    // getTools appears to return tools in order. So we should be able to match them
+    if (fromTools != null && toTools != null) {
+      Iterator<ToolConfiguration> toToolIt = toTools.iterator();
+      // step through tools in old and new site in parallel
+      // I believe the first time this is called for a given
+      // tool all instances will be copied, but stop if not
+      // all instances have been copied yet
+      for (ToolConfiguration fromTool : fromTools) {
+        if (toToolIt.hasNext()) {
+          ToolConfiguration toTool = toToolIt.next();
+          String fromUrl =
+              serverConfigurationService.getPortalUrl()
+                  + "/directtool/"
+                  + Web.escapeUrl(fromTool.getId())
+                  + "/";
+          String toUrl =
+              serverConfigurationService.getPortalUrl()
+                  + "/directtool/"
+                  + Web.escapeUrl(toTool.getId())
+                  + "/";
+          transversalMap.putIfAbsent(fromUrl, toUrl);
+          if (shortenedUrlService.shouldCopy(fromUrl)) {
+            fromUrl = shortenedUrlService.shorten(fromUrl, false);
+            toUrl = shortenedUrlService.shorten(toUrl, false);
+            if (fromUrl != null && toUrl != null) transversalMap.put(fromUrl, toUrl);
+          }
+        } else {
+          break;
+        }
+      }
+    }
+    return transversalMap;
+  }
+
+  /**
+   * Updates the references to entities that have been copied.
+   *
+   * @param toolId the tool continaing references to be updated
+   * @param toContext the context (site) related to the references that will be updated
+   * @param transversalMap Map containing new references -> old references
+   * @param site the new site
+   */
+  private void updateEntityReferences(
+      String toolId, String toContext, Map<String, String> transversalMap, Site site) {
+    if (toolId.equalsIgnoreCase(SiteManageConstants.SITE_INFO_TOOL_ID)) {
+      updateSiteInfoToolEntityReferences(transversalMap, site);
+    } else {
+      for (EntityProducer ep : entityManager.getEntityProducers()) {
+        if (ep instanceof EntityTransferrer) {
+          try {
+            EntityTransferrer et = (EntityTransferrer) ep;
+
+            // if this producer claims this tool id
+            if (ArrayUtil.contains(et.myToolIds(), toolId)) {
+              transactionTemplate.execute(
+                  new TransactionCallbackWithoutResult() {
+                    @Override
+                    protected void doInTransactionWithoutResult(TransactionStatus status) {
+                      et.updateEntityReferences(toContext, transversalMap);
+                    }
+                  });
+            }
+          } catch (Exception e) {
+            log.error(
+                "Error encountered while asking EntityTransfer to updateEntityReferences at site: {}",
+                toContext,
+                e);
+          }
+        }
+      }
+    }
+  }
+
+  /**
+   * Updates links in the site information to point to the new site. It uses the {@link
+   * LinkMigrationHelper} service to migrate the links to the new site.
+   *
+   * @param transversalMap the map of tools
+   * @param site the new site where links should be updated
+   */
+  private void updateSiteInfoToolEntityReferences(Map<String, String> transversalMap, Site site) {
+    if (transversalMap != null && !transversalMap.isEmpty() && site != null) {
+      Set<Map.Entry<String, String>> entrySet = transversalMap.entrySet();
+
+      String msgBody = site.getDescription();
+      if (StringUtils.isNotBlank(msgBody)) {
+        String msgBodyPreMigrate = msgBody;
+        msgBody = linkMigrationHelper.migrateAllLinks(entrySet, msgBody);
+
+        if (!msgBody.equals(msgBodyPreMigrate)) {
+          // update the site b/c some tools (Lessonbuilder) updates the site structure (add/remove
+          // pages) and we don't want to
+          // over write this
+          try {
+            site = siteService.getSite(site.getId());
+            site.setDescription(msgBody);
+            saveSite(site);
+          } catch (IdUnusedException iue) {
+            log.warn("A site with id {} doesn't exist, {}", site.getId(), iue.getMessage());
+          }
+        }
+      }
+    }
   }
 }
