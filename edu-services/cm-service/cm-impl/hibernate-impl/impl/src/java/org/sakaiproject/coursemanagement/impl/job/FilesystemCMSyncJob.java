@@ -92,6 +92,13 @@ public class FilesystemCMSyncJob extends CmSynchronizerUva implements Job {
       return;
     }
 
+    // COL-8477 prevent recovery-mode jobs to prevent quartz multi-firing the job after erroneously
+    //   determining it needs recovery
+    if (ctx.isRecovering()) {
+      log.warn("CmSync job doesn't support running via quartz recovery; exiting.");
+      return;
+    }
+
     if (authzGroupService == null)
       log.warn("AuthzGroupService is null; realm updates will not be triggered.");
 
@@ -142,6 +149,9 @@ public class FilesystemCMSyncJob extends CmSynchronizerUva implements Job {
       reconcileOod = false;
       oodLogMessage = "Skipping out-of-date processing for support-only job.";
     }
+
+    log.info("Starting CM Synchronization");
+    pause(1000);
 
     // get list of files
     List<File> fileList = getFileList(xmlDirectory);
@@ -227,6 +237,7 @@ public class FilesystemCMSyncJob extends CmSynchronizerUva implements Job {
 
     // finish work
     pause(1);
+
     log.info("Finished CM Synchronization");
     logoutFromSakai();
   }
@@ -240,6 +251,7 @@ public class FilesystemCMSyncJob extends CmSynchronizerUva implements Job {
     InputStream stream = null;
 
     log.info("Start Processing: " + xmlFile.getAbsolutePath());
+    pause(1);
 
     try {
       stream = new BufferedInputStream(new FileInputStream(xmlFile));
@@ -312,6 +324,7 @@ public class FilesystemCMSyncJob extends CmSynchronizerUva implements Job {
     if (log.isInfoEnabled()) {
       for (int i = 0; i < files.length; i++) {
         log.info("getFileList(\"" + xmlDirectory + "\"):" + i + ": " + files[i].getName());
+        pause(1);
       }
     }
 
