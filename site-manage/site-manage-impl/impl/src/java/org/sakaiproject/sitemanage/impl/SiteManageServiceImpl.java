@@ -420,6 +420,8 @@ public class SiteManageServiceImpl implements SiteManageService {
 
         List<String> missingToolIds = new ArrayList<String>(selectedTools);
         missingToolIds.removeAll(toolIds);
+        // If we have SiteInfo then we also have SiteGroup since groups are
+        // found in SiteInfo.
         if (toolIds.contains(SiteManageConstants.TOOL_ID_SITEINFO)) {
           missingToolIds.remove(SiteManageConstants.TOOL_ID_SITEGROUPS);
         }

@@ -9,9 +9,9 @@ public class SiteManageConstants {
   // Site Info tool id
   public static final String TOOL_ID_SITEINFO = "sakai.siteinfo";
 
-  // Site Groups tool id
+  // Site Groups tool id, note this is not a real tool, but rather a placeholder
+  // to let us import site groups found in SiteInfo
   public static final String TOOL_ID_SITEGROUPS = "sakai.siteinfo.groups";
-  public static final String TOOL_NAME_SITEGROUPS = "Groups (members will not be included)";
 
   private SiteManageConstants() {
     throw new RuntimeException(this.getClass().getCanonicalName() + " is not to be instantiated");

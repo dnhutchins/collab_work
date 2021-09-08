@@ -3113,7 +3113,7 @@ public class SiteAction extends PagedResourceActionII {
           // real tool (due to actually being a part of SiteInfo
           MyTool importGroupTool = new MyTool();
           importGroupTool.id = SiteManageConstants.TOOL_ID_SITEGROUPS;
-          importGroupTool.title = SiteManageConstants.TOOL_NAME_SITEGROUPS;
+          importGroupTool.title = rb.getString("java.import.group");
           allTools.add(importGroupTool);
 
           context.put(STATE_TOOL_REGISTRATION_LIST, allTools);
@@ -3135,8 +3135,8 @@ public class SiteAction extends PagedResourceActionII {
             toolsToInclude = importableToolsIdsInDestinationSite;
           }
 
-          // COL-6930 As a special case we add in a special flag if we allow siteinfo
-          // imports, but only so we can import the groups found within Site Settings.
+          // If we allow siteinfo imports then we add the SiteGroup 'tool' that
+          // lets us import groups between sites.
           if (ServerConfigurationService.getBoolean("site-manage.importoption.siteinfo", false)) {
             toolsToInclude.add(SiteManageConstants.TOOL_ID_SITEGROUPS);
           }
@@ -3311,7 +3311,7 @@ public class SiteAction extends PagedResourceActionII {
           // real tool (due to actually being a part of SiteInfo
           MyTool importGroupTool = new MyTool();
           importGroupTool.id = SiteManageConstants.TOOL_ID_SITEGROUPS;
-          importGroupTool.title = SiteManageConstants.TOOL_NAME_SITEGROUPS;
+          importGroupTool.title = rb.getString("java.import.group");
           allTools.add(importGroupTool);
 
           // ensure this is the original tool list and set the sorted list back into context.
@@ -3333,8 +3333,8 @@ public class SiteAction extends PagedResourceActionII {
 
             selectedTools = allImportableToolIdsInOriginalSites;
 
-            // COL-6930 As a special case we add in a special flag if we allow siteinfo
-            // imports, but only so we can import the groups found within Site Settings.
+            // If we allow siteinfo imports then we add the SiteGroup 'tool' that
+            // lets us import groups between sites.
             if (ServerConfigurationService.getBoolean("site-manage.importoption.siteinfo", false)) {
               selectedTools.add(SiteManageConstants.TOOL_ID_SITEGROUPS);
             }
