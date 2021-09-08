@@ -29,6 +29,7 @@ import org.sakaiproject.entity.api.Reference;
 import org.sakaiproject.event.api.EventTrackingService;
 import org.sakaiproject.event.api.NotificationService;
 import org.sakaiproject.exception.IdUnusedException;
+import org.sakaiproject.site.api.Group;
 import org.sakaiproject.site.api.Site;
 import org.sakaiproject.site.api.SitePage;
 import org.sakaiproject.site.api.SiteService;
@@ -414,6 +415,9 @@ public class SiteManageServiceImpl implements SiteManageService {
 
         List<String> missingToolIds = new ArrayList<String>(selectedTools);
         missingToolIds.removeAll(toolIds);
+        if (toolIds.contains(SiteManageConstants.TOOL_ID_SITEINFO)) {
+          missingToolIds.remove(SiteManageConstants.TOOL_ID_SITEGROUPS);
+        }
         log.debug("missingToolIds: " + missingToolIds);
 
         // and add
@@ -478,6 +482,19 @@ public class SiteManageServiceImpl implements SiteManageService {
             String toSiteId = site.getId();
             if (SiteManageConstants.SITE_INFO_TOOL_ID.equals(toolId)) {
               site = copySiteInformation(fromSiteId, toSiteId);
+            } else if (SiteManageConstants.TOOL_ID_SITEGROUPS.equals(toolId)) {
+              try {
+                Site fromSite = siteService.getSite(fromSiteId);
+                for (Group oldGroup : fromSite.getGroups()) {
+                  final Group newGroup = site.addGroup();
+                  newGroup.setTitle(oldGroup.getTitle());
+                  newGroup.setDescription(oldGroup.getDescription());
+                  newGroup.getProperties().addAll(oldGroup.getProperties());
+                }
+                siteCreationHelper.saveSite(site);
+              } catch (IdUnusedException e) {
+                log.warn("Issue while grabbing import-from site to import groups from", e);
+              }
             } else {
               transversalMap.putAll(
                   transferCopyEntities(toolId, fromSiteId, toSiteId, toolOptions, cleanup));

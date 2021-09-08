@@ -344,6 +344,9 @@ public class SiteAction extends PagedResourceActionII {
     "-siteInfo-manageOverview" // 65
   };
 
+  // Index for chef_site-importSites.vm
+  private static final int IMPORT_SITE_INDEX = 27;
+
   /** Name of state attribute for Site instance id */
   private static final String STATE_SITE_INSTANCE_ID = "site.instance.id";
 
@@ -751,8 +754,6 @@ public class SiteAction extends PagedResourceActionII {
 
   // home tool id
   private static final String TOOL_ID_HOME = "home";
-  // Site Info tool id
-  private static final String TOOL_ID_SITEINFO = "sakai.siteinfo";
 
   // synoptic tool ids
   private static final String TOOL_ID_SUMMARY_CALENDAR = "sakai.summary.calendar";
@@ -3004,7 +3005,7 @@ public class SiteAction extends PagedResourceActionII {
         context.put("maxToolTitleLength", MAX_TOOL_TITLE_LENGTH);
 
         return (String) getContext(data).get("template") + TEMPLATE[26];
-      case 27:
+      case IMPORT_SITE_INDEX:
         {
           /*
            * buildContextForTemplate chef_site-importSites.vm
@@ -3040,6 +3041,14 @@ public class SiteAction extends PagedResourceActionII {
             // if the site exists, there may be other tools available for import
             importableToolsIdsInDestinationSite =
                 getToolsAvailableForImport(state, importableToolsIdsInDestinationSite);
+            // Add SiteGroups to the list of tools in the destination site if SiteInfo is
+            // in the list, even though SiteGroups is not a real tool adding it to this
+            // list will stop the + from displaying in the UI which signifies a tool that
+            // will be added to the site.
+            if (importableToolsIdsInDestinationSite.contains(
+                SiteManageConstants.TOOL_ID_SITEINFO)) {
+              importableToolsIdsInDestinationSite.add(SiteManageConstants.TOOL_ID_SITEGROUPS);
+            }
 
           } else {
             // new site, go to edit access page
@@ -3097,6 +3106,11 @@ public class SiteAction extends PagedResourceActionII {
                 }
               });
 
+          MyTool importGroupTool = new MyTool();
+          importGroupTool.id = SiteManageConstants.TOOL_ID_SITEGROUPS;
+          importGroupTool.title = SiteManageConstants.TOOL_NAME_SITEGROUPS;
+          allTools.add(importGroupTool);
+
           context.put(STATE_TOOL_REGISTRATION_LIST, allTools);
 
           // if option is enabled, show the import for all tools in the original site, not just the
@@ -3114,6 +3128,12 @@ public class SiteAction extends PagedResourceActionII {
           } else {
             // just just the ones in the destination site
             toolsToInclude = importableToolsIdsInDestinationSite;
+          }
+
+          // COL-6930 As a special case we add in a special flag if we allow siteinfo
+          // imports, but only so we can import the groups found within Site Settings.
+          if (ServerConfigurationService.getBoolean("site-manage.importoption.siteinfo", false)) {
+            toolsToInclude.add(SiteManageConstants.TOOL_ID_SITEGROUPS);
           }
 
           List<String> selectedTools = new ArrayList<>();
@@ -3178,7 +3198,7 @@ public class SiteAction extends PagedResourceActionII {
             context.put("siteInfoToolTitle", siteInfoTool.getTitle());
           }
 
-          return (String) getContext(data).get("template") + TEMPLATE[27];
+          return (String) getContext(data).get("template") + TEMPLATE[IMPORT_SITE_INDEX];
         }
       case 60:
         {
@@ -8346,7 +8366,7 @@ public class SiteAction extends PagedResourceActionII {
           .equalsIgnoreCase(SITE_MODE_SITEINFO)) {
         state.setAttribute(STATE_TEMPLATE_INDEX, "18");
       }
-    } else if ("27".equals(currentIndex)
+    } else if (String.valueOf(IMPORT_SITE_INDEX).equals(currentIndex)
         || "28".equals(currentIndex)
         || "59".equals(currentIndex)
         || "60".equals(currentIndex)) {
@@ -10331,7 +10351,7 @@ public class SiteAction extends PagedResourceActionII {
           }
         }
         break;
-      case 27:
+      case IMPORT_SITE_INDEX:
         /*
          * actionForTemplate chef_site-importSites.vm
          *
@@ -12003,7 +12023,7 @@ public class SiteAction extends PagedResourceActionII {
             }
           }
         }
-      } else if (choice.equals(TOOL_ID_SITEINFO)) {
+      } else if (choice.equals(SiteManageConstants.TOOL_ID_SITEINFO)) {
         hasSiteInfo = true;
       }
     }
@@ -12385,7 +12405,7 @@ public class SiteAction extends PagedResourceActionII {
       if (hasSiteInfo) {
         SitePage siteInfoPage = null;
         pageList = site.getPages();
-        String[] toolIds = {TOOL_ID_SITEINFO};
+        String[] toolIds = {SiteManageConstants.TOOL_ID_SITEINFO};
         if (pageList != null && pageList.size() != 0) {
           for (ListIterator i = pageList.listIterator(); siteInfoPage == null && i.hasNext(); ) {
             SitePage page = (SitePage) i.next();
@@ -12704,7 +12724,7 @@ public class SiteAction extends PagedResourceActionII {
     if (state.getAttribute(STATE_MESSAGE) == null) {
       if (state.getAttribute(STATE_IMPORT) != null) {
         // go to import tool page
-        state.setAttribute(STATE_TEMPLATE_INDEX, "27");
+        state.setAttribute(STATE_TEMPLATE_INDEX, String.valueOf(IMPORT_SITE_INDEX));
       } else if (goToToolConfigPage) {
         state.setAttribute(
             STATE_MULTIPLE_TOOL_INSTANCE_SELECTED, Boolean.valueOf(goToToolConfigPage));
@@ -13052,14 +13072,14 @@ public class SiteAction extends PagedResourceActionII {
     boolean foundSiteInfoTool = false;
     for (int i = 0; i < count; i++) {
       ToolConfiguration toolConfiguration = (ToolConfiguration) pageToolList.get(i);
-      if (toolConfiguration.getToolId().equals(TOOL_ID_SITEINFO)) {
+      if (toolConfiguration.getToolId().equals(SiteManageConstants.TOOL_ID_SITEINFO)) {
         foundSiteInfoTool = true;
         break;
       }
     }
     if (foundSiteInfoTool) {
-      rv.add(TOOL_ID_SITEINFO);
-      rv.add(TOOL_ID_SITEINFO);
+      rv.add(SiteManageConstants.TOOL_ID_SITEINFO);
+      rv.add(SiteManageConstants.TOOL_ID_SITEINFO);
       return rv;
     }
 
@@ -14437,6 +14457,7 @@ public class SiteAction extends PagedResourceActionII {
 
     if (ServerConfigurationService.getBoolean("site-manage.importoption.siteinfo", true)) {
       rv.put(SiteManageConstants.SITE_INFO_TOOL_ID, Optional.empty());
+      rv.put(SiteManageConstants.TOOL_ID_SITEGROUPS, Optional.empty());
     }
 
     return rv;
@@ -16436,6 +16457,20 @@ public class SiteAction extends PagedResourceActionII {
       Set<String> toolsWithContent = new HashSet<>();
 
       for (String toolId : toolIds) {
+
+        // SiteGroups isn't a real tool but a special case for us to be able
+        // to import groups from SiteInfo
+        if (SiteManageConstants.TOOL_ID_SITEGROUPS.equals(toolId)) {
+          if (site.getToolForCommonId(SiteManageConstants.TOOL_ID_SITEINFO) != null) {
+
+            // check the tool has content
+            if (hasContent(SiteManageConstants.TOOL_ID_SITEINFO, site.getId())) {
+              toolsWithContent.add(SiteManageConstants.TOOL_ID_SITEGROUPS);
+            }
+          }
+          continue;
+        }
+
         if (site.getToolForCommonId(toolId) != null
             || (StringUtils.isNotBlank(toolId) && toolId.contains("sakai.gradebook"))
                 && (site.getToolForCommonId("sakai.gradebook.tool") != null
