@@ -75,7 +75,7 @@ public class SiteManageServiceImpl implements SiteManageService {
 
   private ExecutorService executorService;
   private Set<String> currentSiteImports;
-  private static ResourceLoader rb = new ResourceLoader("sitesetupgeneric");
+  private static ResourceLoader rb = new ResourceLoader("UserNotificationProvider");
 
   private static final int MAX_GROUP_COPY_TRIES = 100;
 
@@ -553,7 +553,7 @@ public class SiteManageServiceImpl implements SiteManageService {
   private String getGroupTitle(final Group fromGroup, final Site toSite) {
     String groupTitle = fromGroup.getTitle();
     String copyAppend = rb.getString("import.append.copy.title");
-    String copyTitle = groupTitle + copyAppend;
+    String copyTitle = groupTitle + " " + copyAppend;
     // If we are merging and the toSite already has a group with the same name
     // as one we are trying to merge over, then we append 'Copy' to the name
     // of the new group, much the same way as we do with copying assignments.
