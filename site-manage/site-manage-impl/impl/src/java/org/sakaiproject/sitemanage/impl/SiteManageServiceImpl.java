@@ -47,6 +47,7 @@ import org.sakaiproject.user.api.PreferencesService;
 import org.sakaiproject.user.api.User;
 import org.sakaiproject.user.api.UserDirectoryService;
 import org.sakaiproject.util.ArrayUtil;
+import org.sakaiproject.util.ResourceLoader;
 import org.springframework.transaction.TransactionStatus;
 import org.springframework.transaction.support.TransactionCallbackWithoutResult;
 import org.springframework.transaction.support.TransactionTemplate;
@@ -73,6 +74,9 @@ public class SiteManageServiceImpl implements SiteManageService {
 
   private ExecutorService executorService;
   private Set<String> currentSiteImports;
+  private static ResourceLoader rb = new ResourceLoader("sitesetupgeneric");
+
+  private static final int MAX_GROUP_COPY_TRIES = 100;
 
   public void init() {
     // while this Set isn't cluster wide sessions are node specific
@@ -517,6 +521,60 @@ public class SiteManageServiceImpl implements SiteManageService {
         }
       }
     }
+  }
+
+  private void copyGroupInformation(final String fromSiteId, final Site toSite) {
+    try {
+      Site fromSite = siteService.getSite(fromSiteId);
+      fromSite
+          .getGroups()
+          .forEach(
+              (oldGroup) -> {
+                final Group newGroup = toSite.addGroup();
+                newGroup.setTitle(getGroupTitle(oldGroup, toSite));
+                newGroup.setDescription(oldGroup.getDescription());
+                newGroup.getProperties().addAll(oldGroup.getProperties());
+              });
+      siteCreationHelper.saveSite(toSite);
+    } catch (IdUnusedException e) {
+      log.warn("Issue while grabbing import-from site to import groups from", e);
+    }
+  }
+
+  private String getGroupTitle(final Group fromGroup, final Site toSite) {
+    String groupTitle = fromGroup.getTitle();
+    String copyAppend = rb.getString("import.append.copy.title");
+    String copyTitle = groupTitle + copyAppend;
+    // If we are merging and the toSite already has a group with the same name
+    // as one we are trying to merge over, then we append 'Copy' to the name
+    // of the new group, much the same way as we do with copying assignments.
+    // A number also gets put at the end, so if a 'Copy #1' is also found
+    // as a group name on the site we are merging to we increment numbers
+    // until we find a group name that isn't taken.
+    int copyNumber = 1;
+    boolean matchFound;
+    do {
+      final String findGroupTitle = groupTitle;
+      // See if findGroupTitle exists as a title in the toSite group collection
+      matchFound =
+          toSite
+              .getGroups()
+              .stream()
+              .filter((group) -> (findGroupTitle.equals(group.getTitle())))
+              .findAny()
+              .isPresent();
+      if (matchFound) {
+        groupTitle = copyTitle + copyNumber;
+        copyNumber++;
+      }
+    } while (matchFound && copyNumber < MAX_GROUP_COPY_TRIES);
+    if (matchFound && copyNumber >= MAX_GROUP_COPY_TRIES) {
+      log.warn(
+          "Could not copy group '{}' to site '{}', could not find a valid group name",
+          fromGroup.getId(),
+          toSite.getId());
+    }
+    return groupTitle;
   }
 
   /**
