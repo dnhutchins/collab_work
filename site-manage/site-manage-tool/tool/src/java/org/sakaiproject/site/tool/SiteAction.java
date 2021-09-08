@@ -347,6 +347,9 @@ public class SiteAction extends PagedResourceActionII {
   // Index for chef_site-importSites.vm
   private static final int IMPORT_SITE_INDEX = 27;
 
+  // Index for chef_site-importSitesMigrate.vm
+  private static final int IMPORT_SITE_MIGRATE_INDEX = 60;
+
   /** Name of state attribute for Site instance id */
   private static final String STATE_SITE_INSTANCE_ID = "site.instance.id";
 
@@ -3106,6 +3109,8 @@ public class SiteAction extends PagedResourceActionII {
                 }
               });
 
+          // Manually add the 'tool' for importing site groups as it is not a
+          // real tool (due to actually being a part of SiteInfo
           MyTool importGroupTool = new MyTool();
           importGroupTool.id = SiteManageConstants.TOOL_ID_SITEGROUPS;
           importGroupTool.title = SiteManageConstants.TOOL_NAME_SITEGROUPS;
@@ -3200,7 +3205,7 @@ public class SiteAction extends PagedResourceActionII {
 
           return (String) getContext(data).get("template") + TEMPLATE[IMPORT_SITE_INDEX];
         }
-      case 60:
+      case IMPORT_SITE_MIGRATE_INDEX:
         {
           /*
            * buildContextForTemplate chef_site-importSitesMigrate.vm
@@ -3237,6 +3242,14 @@ public class SiteAction extends PagedResourceActionII {
             // if the site exists, there may be other tools available for import
             importableToolsIdsInDestinationSite =
                 getToolsAvailableForImport(state, importableToolsIdsInDestinationSite);
+            // Add SiteGroups to the list of tools in the destination site if SiteInfo is
+            // in the list, even though SiteGroups is not a real tool adding it to this
+            // list will stop the + from displaying in the UI which signifies a tool that
+            // will be added to the site.
+            if (importableToolsIdsInDestinationSite.contains(
+                SiteManageConstants.TOOL_ID_SITEINFO)) {
+              importableToolsIdsInDestinationSite.add(SiteManageConstants.TOOL_ID_SITEGROUPS);
+            }
 
           } else {
             // new site, go to edit access page
@@ -3294,6 +3307,13 @@ public class SiteAction extends PagedResourceActionII {
                 }
               });
 
+          // Manually add the 'tool' for importing site groups as it is not a
+          // real tool (due to actually being a part of SiteInfo
+          MyTool importGroupTool = new MyTool();
+          importGroupTool.id = SiteManageConstants.TOOL_ID_SITEGROUPS;
+          importGroupTool.title = SiteManageConstants.TOOL_NAME_SITEGROUPS;
+          allTools.add(importGroupTool);
+
           // ensure this is the original tool list and set the sorted list back into context.
           context.put(STATE_TOOL_REGISTRATION_LIST, allTools);
           state.setAttribute(
@@ -3312,6 +3332,12 @@ public class SiteAction extends PagedResourceActionII {
           if (addMissingTools) {
 
             selectedTools = allImportableToolIdsInOriginalSites;
+
+            // COL-6930 As a special case we add in a special flag if we allow siteinfo
+            // imports, but only so we can import the groups found within Site Settings.
+            if (ServerConfigurationService.getBoolean("site-manage.importoption.siteinfo", false)) {
+              selectedTools.add(SiteManageConstants.TOOL_ID_SITEGROUPS);
+            }
 
             context.put("selectedTools", selectedTools);
             // set tools in destination site into context so we can markup the lists and show which
@@ -3345,7 +3371,7 @@ public class SiteAction extends PagedResourceActionII {
             context.put("siteInfoToolTitle", siteInfoTool.getTitle());
           }
 
-          return (String) getContext(data).get("template") + TEMPLATE[60];
+          return (String) getContext(data).get("template") + TEMPLATE[IMPORT_SITE_MIGRATE_INDEX];
         }
       case 28:
         /*
@@ -8369,7 +8395,7 @@ public class SiteAction extends PagedResourceActionII {
     } else if (String.valueOf(IMPORT_SITE_INDEX).equals(currentIndex)
         || "28".equals(currentIndex)
         || "59".equals(currentIndex)
-        || "60".equals(currentIndex)) {
+        || String.valueOf(IMPORT_SITE_MIGRATE_INDEX).equals(currentIndex)) {
       // from import
       if (((String) state.getAttribute(STATE_SITE_MODE)).equalsIgnoreCase(SITE_MODE_SITESETUP)) {
         // worksite setup
@@ -10400,7 +10426,7 @@ public class SiteAction extends PagedResourceActionII {
           select_import_tools(params, state);
         }
         break;
-      case 60:
+      case IMPORT_SITE_MIGRATE_INDEX:
         /*
          * actionForTemplate chef_site-importSitesMigrate.vm
          *

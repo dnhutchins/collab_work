@@ -487,18 +487,11 @@ public class SiteManageServiceImpl implements SiteManageService {
             if (SiteManageConstants.SITE_INFO_TOOL_ID.equals(toolId)) {
               site = copySiteInformation(fromSiteId, toSiteId);
             } else if (SiteManageConstants.TOOL_ID_SITEGROUPS.equals(toolId)) {
-              try {
-                Site fromSite = siteService.getSite(fromSiteId);
-                for (Group oldGroup : fromSite.getGroups()) {
-                  final Group newGroup = site.addGroup();
-                  newGroup.setTitle(oldGroup.getTitle());
-                  newGroup.setDescription(oldGroup.getDescription());
-                  newGroup.getProperties().addAll(oldGroup.getProperties());
-                }
-                siteCreationHelper.saveSite(site);
-              } catch (IdUnusedException e) {
-                log.warn("Issue while grabbing import-from site to import groups from", e);
+              // We use cleanup here as a cheap way to determine if this is an import or migrate
+              if (cleanup) {
+                site.getGroups().clear();
               }
+              copyGroupInformation(fromSiteId, site);
             } else {
               transversalMap.putAll(
                   transferCopyEntities(toolId, fromSiteId, toSiteId, toolOptions, cleanup));

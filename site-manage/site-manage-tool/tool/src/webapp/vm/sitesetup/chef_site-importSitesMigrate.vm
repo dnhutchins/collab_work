@@ -76,6 +76,10 @@
 									#if(!$toolsWithContent.contains($toolId))
 										#set($toolFound = false)
 									#end
+
+                                                                        #if($toolId == "sakai.siteinfo.groups")
+                                                                            #set($toolFound = true)
+                                                                        #end
 								
 									#if ($toolFound)
 										<input type="checkbox" id="toolSite$toolCount$siteCount"
