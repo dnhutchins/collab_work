@@ -34,6 +34,7 @@ import org.sakaiproject.site.api.Site;
 import org.sakaiproject.site.api.SitePage;
 import org.sakaiproject.site.api.SiteService;
 import org.sakaiproject.site.api.ToolConfiguration;
+import org.sakaiproject.site.util.SiteConstants;
 import org.sakaiproject.sitemanage.api.SiteManageConstants;
 import org.sakaiproject.sitemanage.api.SiteManageService;
 import org.sakaiproject.sitemanage.api.UserNotificationProvider;
@@ -519,6 +520,7 @@ public class SiteManageServiceImpl implements SiteManageService {
   private void copyGroupInformation(final String fromSiteId, final Site toSite) {
     try {
       Site fromSite = siteService.getSite(fromSiteId);
+      log.debug("copyGroupInformation, fromSite: {}, toSite: {}", fromSiteId, toSite.getId());
       fromSite
           .getGroups()
           .forEach(
@@ -527,6 +529,18 @@ public class SiteManageServiceImpl implements SiteManageService {
                 newGroup.setTitle(getGroupTitle(oldGroup, toSite));
                 newGroup.setDescription(oldGroup.getDescription());
                 newGroup.getProperties().addAll(oldGroup.getProperties());
+                // If the group has a role provider we want to ensure that role exists on
+                // the site we are copying to, if not then we remove the role (this may
+                // happen when we are copying groups between different site types).
+                String groupRole =
+                    newGroup.getProperties().getProperty(SiteConstants.GROUP_PROP_ROLE_PROVIDERID);
+                if (!StringUtils.isEmpty(groupRole) && toSite.getRole(groupRole) == null) {
+                  newGroup.getProperties().removeProperty(SiteConstants.GROUP_PROP_ROLE_PROVIDERID);
+                }
+                log.debug(
+                    "copyGroupInformation, oldGroupId: {}, newGroupId: {}",
+                    oldGroup.getId(),
+                    newGroup.getId());
               });
       siteCreationHelper.saveSite(toSite);
     } catch (IdUnusedException e) {
