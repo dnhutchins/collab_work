@@ -6,8 +6,7 @@
   	if (thisId == null) 
   	{
     	thisId = "Main" + org.sakaiproject.tool.cover.ToolManager.getCurrentPlacement().getId();
- 		 }
- 	
+ 	}
 %>
 <script>
 
@@ -21,6 +20,11 @@
 	function dialogLinkClick(link){
 		var position =  $(link).position();
 		dialogutil.openDialog('dialogDiv', 'dialogFrame', position.top);
+	}
+
+	function escapeAmpersand(href){
+	    let modifiedHref = href.replace(/&/g, '%26');
+        window.location.href = modifiedHref;
 	}
 </script>
 
@@ -123,9 +127,8 @@
 					<%-- Email --%>
                     <h:panelGroup>
                         <%-- Always show separator, or else we see "Reply Grade" --%>
-                    	<h:outputLink id="createEmail1" value="mailto:#{message.authorEmail}" rendered="#{message.userCanEmail}" styleClass="button">
-                        	<f:param value="Feedback on #{message.message.title}" name="subject" />
-                        	<h:outputText value="#{msgs.cdfm_button_bar_email}"/>
+                        <h:outputLink id="createEmail1" value="#" onclick="javascript:escapeAmpersand('mailto:#{message.authorEmail}?subject=Feedback on #{message.message.title}')" rendered="#{message.userCanEmail}" styleClass="button">
+                            <h:outputText value="#{msgs.cdfm_button_bar_email}"/>
                         </h:outputLink>
                     </h:panelGroup>
 					<%-- link to grade --%>
