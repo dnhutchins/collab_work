@@ -39,7 +39,11 @@
           	<h:commandLink action="#{ForumTool.processActionStatistics}" value="#{msgs.cdfm_statistics} #{msgs.stat_byUser}" title="#{msgs.cdfm_statistics} #{msgs.stat_byUser}"/>
 			<h:outputText value=" #{msgs.cdfm_toolbar_separator} " />
 			<h:outputText value="#{msgs.cdfm_statistics} #{msgs.stat_byTopic}"/>
-		  </h:panelGroup>
+			<f:verbatim>&nbsp;&nbsp;</f:verbatim>
+			<h:commandLink action="#{mfStatisticsBean.processExportDataTableByTopic}" title="#{msgs.stat_explort_table}">
+			<f:verbatim><i class="fa fa-download" aria-hidden="true"></i></f:verbatim>
+			</h:commandLink>
+          </h:panelGroup>
         </h:panelGrid>
   	
   	

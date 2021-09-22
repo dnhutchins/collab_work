@@ -20,6 +20,8 @@
  */
 package org.sakaiproject.tool.messageforums.ui;
 
+import java.io.IOException;
+import java.text.NumberFormat;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
@@ -42,6 +44,8 @@ import javax.faces.context.ExternalContext;
 import javax.faces.context.FacesContext;
 import javax.faces.event.ValueChangeEvent;
 import javax.faces.model.SelectItem;
+import javax.servlet.ServletOutputStream;
+import javax.servlet.http.HttpServletResponse;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.sakaiproject.api.app.messageforums.AnonymousManager;
@@ -2243,6 +2247,98 @@ public class MessageForumStatisticsBean {
 
   public String processActionBackToUser() {
     return FORUM_STATISTICS_USER;
+  }
+
+  public void processExportDataTableByUser() {
+
+    List<DecoratedCompiledMessageStatistics> statistics = getAllUserStatistics();
+    ExternalContext context = FacesContext.getCurrentInstance().getExternalContext();
+    HttpServletResponse httpServletResponse = (HttpServletResponse) context.getResponse();
+    ServletOutputStream out = null;
+    httpServletResponse.setHeader("Content-Disposition", "attachment;filename=download_users.csv");
+    try {
+      out = httpServletResponse.getOutputStream();
+      httpServletResponse.setHeader("Pragma", "No-Cache");
+      httpServletResponse.setHeader("Cache-Control", "no-cache,no-store,max-age=0");
+      httpServletResponse.setDateHeader("Expires", 1);
+
+      StringBuilder builderHeader = new StringBuilder();
+      builderHeader.append("Name,Authored,Read,Unread,Percent Read");
+      out.println(builderHeader.toString());
+      NumberFormat format = NumberFormat.getPercentInstance();
+      for (DecoratedCompiledMessageStatistics messageStatistics : statistics) {
+        StringBuilder builder = new StringBuilder();
+        builder.append("\"");
+        builder.append(messageStatistics.getSiteUser());
+        builder.append("\",");
+        builder.append(messageStatistics.getAuthoredForumsAmt());
+        builder.append(",");
+        builder.append(messageStatistics.getReadForumsAmt());
+        builder.append(",");
+        builder.append(messageStatistics.getUnreadForumsAmt());
+        builder.append(",");
+        builder.append(format.format(messageStatistics.getPercentReadForumsAmt()));
+        out.println(builder.toString());
+      }
+      out.flush();
+
+    } catch (IOException e) {
+      log.error(e.getMessage(), e);
+    } finally {
+      try {
+        if (out != null) {
+          out.close();
+        }
+      } catch (IOException err) {
+        log.error(err.getMessage(), err);
+      }
+    }
+    FacesContext.getCurrentInstance().responseComplete();
+  }
+
+  public void processExportDataTableByTopic() {
+
+    List<DecoratedCompiledStatisticsByTopic> statistics = getAllTopicStatistics();
+    ExternalContext context = FacesContext.getCurrentInstance().getExternalContext();
+    HttpServletResponse httpServletResponse = (HttpServletResponse) context.getResponse();
+    ServletOutputStream out = null;
+    httpServletResponse.setHeader("Content-Disposition", "attachment;filename=download_topics.csv");
+    try {
+      out = httpServletResponse.getOutputStream();
+      httpServletResponse.setHeader("Pragma", "No-Cache");
+      httpServletResponse.setHeader("Cache-Control", "no-cache,no-store,max-age=0");
+      httpServletResponse.setDateHeader("Expires", 1);
+
+      StringBuilder builderHeader = new StringBuilder();
+      builderHeader.append("Forum Title,Topic Title,Date,Total Messages");
+      out.println(builderHeader.toString());
+
+      for (DecoratedCompiledStatisticsByTopic messageStatistics : statistics) {
+        StringBuilder builder = new StringBuilder();
+        builder.append("\"");
+        builder.append(messageStatistics.getForumTitle());
+        builder.append("\",");
+        builder.append(messageStatistics.getTopicTitle());
+        builder.append(",");
+        builder.append(messageStatistics.getForumDate());
+        builder.append(",");
+        builder.append(messageStatistics.getTotalTopicMessages());
+        out.println(builder.toString());
+      }
+      out.flush();
+
+    } catch (IOException e) {
+      log.error(e.getMessage(), e);
+    } finally {
+      try {
+        if (out != null) {
+          out.close();
+        }
+      } catch (IOException err) {
+        log.error(err.getMessage(), err);
+      }
+    }
+    FacesContext.getCurrentInstance().responseComplete();
   }
 
   // **************************************** helper methods**********************************

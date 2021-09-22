@@ -35,8 +35,12 @@
 			  </div>
           </h:panelGroup>
           <h:panelGroup styleClass="itemNav specialLink">
-			<h:outputText value="#{msgs.cdfm_statistics} #{msgs.stat_byUser} " />
-			<h:outputText value="#{msgs.cdfm_toolbar_separator} " />
+            <h:outputText value="#{msgs.cdfm_statistics} #{msgs.stat_byUser} " />
+            <f:verbatim>&nbsp;&nbsp;</f:verbatim>
+            <h:commandLink action="#{mfStatisticsBean.processExportDataTableByUser}" title="#{msgs.stat_explort_table}">
+            <f:verbatim><i class="fa fa-download" aria-hidden="true"></i></f:verbatim>
+            </h:commandLink>
+            <h:outputText value="#{msgs.cdfm_toolbar_separator} " />
 			<h:commandLink action="#{mfStatisticsBean.processActionStatisticsByAllTopics}" value="#{msgs.cdfm_statistics} #{msgs.stat_byTopic}" title="#{msgs.cdfm_statistics} #{msgs.stat_byTopic}"/>
 		  </h:panelGroup>
         </h:panelGrid>
