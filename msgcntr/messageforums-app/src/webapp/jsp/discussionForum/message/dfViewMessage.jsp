@@ -51,6 +51,10 @@
 					menuLinkSpan.html(menuLink.text());
 
 					});
+				function escapeAmpersand(href){
+                    let modifiedHref = href.replace(/&/g, '%26');
+                    window.location.href = modifiedHref;
+                }
 			</script>
             <%@ include file="/jsp/discussionForum/menu/forumsMenu.jsp" %>
 
@@ -181,8 +185,7 @@
 						<h:outputText value=" #{msgs.cdfm_button_bar_grade}" />
 					</h:commandLink>
 					<%-- Email --%>
-					<h:outputLink styleClass="button"  id="createEmail1" value="mailto:#{ForumTool.selectedMessage.authorEmail}" rendered="#{ForumTool.selectedMessage.userCanEmail && ForumTool.selectedMessage.authorEmail != '' && ForumTool.selectedMessage.authorEmail != null}"> 
-						<f:param value="Feedback on #{ForumTool.selectedMessage.message.title}" name="subject" />
+					<h:outputLink styleClass="button"  id="createEmail1" value="#" onclick="javascript:escapeAmpersand('mailto:#{ForumTool.selectedMessage.authorEmail}?subject=Feedback on #{ForumTool.selectedMessage.message.title}')"  rendered="#{ForumTool.selectedMessage.userCanEmail && ForumTool.selectedMessage.authorEmail != '' && ForumTool.selectedMessage.authorEmail != null}">
 						<h:graphicImage value="/../../library/image/silk/email_edit.png" alt="#{msgs.cdfm_button_bar_email}" />
   						<h:outputText value=" #{msgs.cdfm_button_bar_email}"/>
 					</h:outputLink>
