@@ -540,6 +540,32 @@ public class MessageForumsMessageManagerImpl extends HibernateDaoSupport
     return getHibernateTemplate().execute(hcb);
   }
 
+  public List<Object[]> findAuthoredNewMessageCountForAllStudents() {
+    if (log.isDebugEnabled()) log.debug("findAuthoredNewMessageCountForAllStudents executing");
+
+    HibernateCallback<List<Object[]>> hcb =
+        session -> {
+          Query q = session.getNamedQuery("findAuthoredNewMessageCountForAllStudents");
+          q.setString("contextId", getContextId());
+          return q.list();
+        };
+
+    return getHibernateTemplate().execute(hcb);
+  }
+
+  public List<Object[]> findAuthoredRepliesMessageCountForAllStudents() {
+    if (log.isDebugEnabled()) log.debug("findAuthoredRepliesMessageCountForAllStudents executing");
+
+    HibernateCallback<List<Object[]>> hcb =
+        session -> {
+          Query q = session.getNamedQuery("findAuthoredRepliesMessageCountForAllStudents");
+          q.setString("contextId", getContextId());
+          return q.list();
+        };
+
+    return getHibernateTemplate().execute(hcb);
+  }
+
   public List<Object[]> findAuthoredMessageCountForAllStudentsByTopicId(final Long topicId) {
     if (log.isDebugEnabled())
       log.debug("findAuthoredMessageCountForAllStudentsByTopicId executing");

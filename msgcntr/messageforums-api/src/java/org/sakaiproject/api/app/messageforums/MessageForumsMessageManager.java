@@ -153,6 +153,10 @@ public interface MessageForumsMessageManager {
    */
   public List<Object[]> findAuthoredMessageCountForAllStudents();
 
+  public List<Object[]> findAuthoredNewMessageCountForAllStudents();
+
+  public List<Object[]> findAuthoredRepliesMessageCountForAllStudents();
+
   public List<Object[]> findAuthoredMessageCountForAllStudentsByTopicId(final Long topicId);
 
   public List<Object[]> findAuthoredMessageCountForAllStudentsByForumId(final Long forumId);
