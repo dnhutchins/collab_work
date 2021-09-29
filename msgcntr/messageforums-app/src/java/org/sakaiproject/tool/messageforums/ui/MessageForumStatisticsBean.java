@@ -101,6 +101,7 @@ public class MessageForumStatisticsBean {
     private int unreadForumsAmt;
     private Double percentReadForumsAmt;
     private DecoratedGradebookAssignment gradebookAssignment;
+    private UserDirectoryService userDirectoryService;
 
     public String getSiteName() {
       return this.siteName;
@@ -2436,9 +2437,19 @@ public class MessageForumStatisticsBean {
           "Student ID,Name,Authored - New,Authored - Replies,Authored - Total,Read,Unread,Percent Read");
       out.println(builderHeader.toString());
       NumberFormat format = NumberFormat.getPercentInstance();
+
+      List<String> userIdList = new ArrayList<>();
+      for (DecoratedCompiledMessageStatistics messageStatistics : statistics) {
+        userIdList.add(messageStatistics.getSiteUserId());
+      }
+      List<User> usersList = userDirectoryService.getUsers(userIdList);
+      HashMap<String, String> usersMap = new HashMap<>();
+      for (User user : usersList) {
+        usersMap.put(user.getId(), user.getEid());
+      }
       for (DecoratedCompiledMessageStatistics messageStatistics : statistics) {
         StringBuilder builder = new StringBuilder();
-        builder.append(messageStatistics.getSiteUserId());
+        builder.append(usersMap.get(messageStatistics.getSiteUserId()));
         builder.append(",");
         builder.append("\"");
         builder.append(messageStatistics.getSiteUser());
