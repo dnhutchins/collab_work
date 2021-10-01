@@ -36,6 +36,8 @@ $Id$
       <title><h:outputText value="#{evaluationMessages.title_question}" /></title>
       <script src="/webcomponents/rubrics/sakai-rubrics-utils.js<h:outputText value="#{questionScores.CDNQuery}" />"></script>
       <script type="module" src="/webcomponents/rubrics/rubric-association-requirements.js<h:outputText value="#{questionScores.CDNQuery}" />"></script>
+      <script type="text/javascript">includeWebjarLibrary('awesomplete')</script>
+      <script type="text/javascript" src="/library/js/sakai-reminder.js"></script>
       </head>
       <body onload="<%= request.getAttribute("html.body.onload") %>">
 
@@ -47,6 +49,18 @@ $Id$
     // The current class is assigned using Javascript because we don't use facelets and the include directive does not support parameters.
     var currentLink = $('#editTotalResults\\:questionScoresMenuLink');
     currentLink.addClass('current');
+
+    var sakaiReminder = new SakaiReminder();
+    $('.awesomplete').each(function() {
+      new Awesomplete(this, {
+        list: sakaiReminder.getAll()
+      });
+    });
+    $('#editTotalResults').submit(function(e) {
+      $('textarea.awesomplete').each(function() {
+        sakaiReminder.new($(this).val());
+      });
+    });
   });
 
   function downloadAll(url) {
@@ -1167,7 +1181,7 @@ $Id$
       </h:outputLink>
 	  </h:panelGroup>
      </f:facet>
-     <h:inputTextarea value="#{description.comments}" rows="3" cols="30"/>
+     <h:inputTextarea value="#{description.comments}" rows="3" cols="30" styleClass="awesomplete"/>
      <%@ include file="/jsf/evaluation/questionScoreAttachment.jsp" %>
     </h:column>
 
