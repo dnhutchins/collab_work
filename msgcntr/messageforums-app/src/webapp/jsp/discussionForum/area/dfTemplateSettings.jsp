@@ -37,6 +37,27 @@
              var menuLinkSpan = menuLink.closest('span');
              menuLinkSpan.addClass('current');
              menuLinkSpan.html(menuLink.text());
+
+             $('#revise\\:moderated\\:0, #revise\\:moderated\\:1').each(function() {
+                    let label = $('#revise\\:forumPostingLabel1').text() + " " + $('#revise\\:outputLabel4').text() + " " + $(this).next().text();
+                    $(this).attr('aria-label', label);
+             });
+
+             $('#revise\\:postFirst\\:0, #revise\\:postFirst\\:1').each(function() {
+                     let label = $('#revise\\:forumPostingLabel1').text() + " " + $('#revise\\:outputLabel15').text() + " " + $(this).next().text();
+                     $(this).attr('aria-label', label);
+             });
+
+             $('#revise\\:autoMarkThreadsRead\\:0, #revise\\:autoMarkThreadsRead\\:1').each(function() {
+                      let label = $('#revise\\:outputLabel5').text() + " " + $(this).next().text();
+                      $(this).attr('aria-label', label);
+             });
+
+             $('#revise\\:availabilityRestricted\\:0, #revise\\:availabilityRestricted\\:1').each(function() {
+                       let label = $('#revise\\:forumAvailabilityLabel').text() + " " + $(this).next().text();
+                       $(this).attr('aria-label', label);
+             });
+
          });
 
 	</script> 
@@ -67,14 +88,14 @@
 		  		  <h:outputText id="instruction" value="#{msgs.cdfm_default_template_settings_instruction}"/>
 				</div>
 				<h:messages styleClass="messageAlert" id="errorMessages" rendered="#{! empty facesContext.maximumSeverity}" />
-				<h4><h:outputText  value="#{msgs.cdfm_forum_posting}" /></h4>
+				<h4><h:outputText id="forumPostingLabel1" value="#{msgs.cdfm_forum_posting}" /></h4>
 				<h:panelGrid columns="1" columnClasses="shorttext,checkbox">
 				  <h:panelGroup><h:outputText id="outputLabel4"   value="#{msgs.cdfm_moderate_forums}"/>	</h:panelGroup>
 				  <h:panelGroup>
 					  <h:selectOneRadio layout="pageDirection" disabled="#{not ForumTool.editMode}" id="moderated"  value="#{ForumTool.template.moderated}"
 					  	onclick="javascript:disableOrEnableModeratePerm();">
-    					<f:selectItem itemValue="true" itemLabel="#{msgs.cdfm_yes}"/>
-    					<f:selectItem itemValue="false" itemLabel="#{msgs.cdfm_no}"/>
+    					<f:selectItem itemValue="true" itemLabel="#{msgs.cdfm_yes}" />
+    					<f:selectItem itemValue="false" itemLabel="#{msgs.cdfm_no}" />
   					</h:selectOneRadio>
 				  </h:panelGroup>
 				  <h:panelGroup><h:outputText id="outputLabel15"   value="#{msgs.cdfm_postFirst}"/>	</h:panelGroup>
@@ -86,7 +107,7 @@
 				  </h:panelGroup>
 			  </h:panelGrid>
 			  
-			  <h4><h:outputText  value="#{msgs.cdfm_forum_availability}" /></h4>
+			  <h4><h:outputText id="forumAvailabilityLabel" value="#{msgs.cdfm_forum_availability}" /></h4>
             <h:panelGrid columns="1" columnClasses="longtext,checkbox">
               <h:panelGroup>
                  <h:selectOneRadio layout="pageDirection" onclick="this.blur()" onchange="setDatesEnabled(this);" disabled="#{not ForumTool.editMode}" id="availabilityRestricted"  value="#{ForumTool.template.availabilityRestricted}">
@@ -128,7 +149,7 @@
             </script>
 
 
-				<h4><h:outputText  value="#{msgs.cdfm_forum_mark_read}" /></h4>
+				<h4><h:outputText id="forumMarkReadLabel"  value="#{msgs.cdfm_forum_mark_read}" /></h4>
 				<h:panelGrid columns="1" columnClasses="shorttext,checkbox" style="margin-bottom:1em">
 				  <h:panelGroup><h:outputLabel id="outputLabel5" for="autoMarkThreadsRead"  value="#{msgs.cdfm_auto_mark_threads_read}"/>	</h:panelGroup>
 				  <h:panelGroup>

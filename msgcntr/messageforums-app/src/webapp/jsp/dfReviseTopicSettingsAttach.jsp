@@ -251,26 +251,26 @@
 		</div>
 
 		<%--general posting  topic settings --%>
-		<h4><h:outputText  value="#{msgs.cdfm_topic_posting}"/></h4>
+		<h4 id="topic_posting_head"><h:outputText value="#{msgs.cdfm_topic_posting}"/></h4>
 
 		<div class="indnt1">
 			<p class="checkbox">
 				<h:selectBooleanCheckbox
 					title="topicLocked" value="#{ForumTool.selectedTopic.topicLocked}"
 					id="topic_locked">
-				</h:selectBooleanCheckbox> <h:outputLabel for="topic_locked" value="#{msgs.cdfm_lock_topic}" />
+				</h:selectBooleanCheckbox> <h:outputLabel for="topic_locked" id="topic_locked_label" value="#{msgs.cdfm_lock_topic}" />
 			</p>
 			<p class="checkbox">
 				<h:selectBooleanCheckbox
 					title="Moderated" value="#{ForumTool.selectedTopic.topicModerated}"
 					id="topic_moderated">
-				</h:selectBooleanCheckbox> <h:outputLabel for="topic_moderated" value="#{msgs.cdfm_moderate_topic}" />
+				</h:selectBooleanCheckbox> <h:outputLabel for="topic_moderated" id="topic_moderated_label" value="#{msgs.cdfm_moderate_topic}" />
 			</p>
 			<p class="checkbox">
 				<h:selectBooleanCheckbox
 					title="postFirst" value="#{ForumTool.selectedTopic.topicPostFirst}"
 					id="topic_postFirst">
-				</h:selectBooleanCheckbox> <h:outputLabel for="topic_postFirst" value="#{msgs.cdfm_postFirst}" />
+				</h:selectBooleanCheckbox> <h:outputLabel for="topic_postFirst" id="topic_postFirst_label" value="#{msgs.cdfm_postFirst}" />
 			</p>
 			<t:htmlTag value="p" styleClass="checkbox anonTopic" rendered="#{ForumTool.anonymousEnabled}">
 				<h:selectBooleanCheckbox
@@ -279,7 +279,7 @@
 					onclick='togglePostAnonymousOption(this.checked);'
 					disabled="#{!ForumTool.newTopicOrPostAnonymousRevisable}">
 				</h:selectBooleanCheckbox>
-				<h:outputLabel for="topic_postAnonymous">
+				<h:outputLabel for="topic_postAnonymous" id="topic_postAnonymous_label">
 					<h:outputText value="#{msgs.cdfm_postAnonymous}"/>
 				</h:outputLabel>
 				<h:outputText value="#{msgs.cdfm_noReviseAfter}" styleClass="sak-banner-info" rendered="#{!ForumTool.postAnonymousRevisable && !ForumTool.existingTopic}"/>
@@ -298,7 +298,7 @@
 				<h:outputText value="#{msgs.cdfm_noRevise}" styleClass="sak-banner-info" rendered="#{!ForumTool.revealIDsToRolesRevisable && ForumTool.existingTopic}"/>
 			</t:htmlTag>
 		</div>
-		<h4><h:outputText  value="#{msgs.cdfm_forum_availability}" /></h4>
+		<h4><h:outputText id="forumAvailabilityLabel3"  value="#{msgs.cdfm_forum_availability}" /></h4>
 		<div class="indnt1">
 			<h:panelGrid columns="1" columnClasses="longtext,checkbox" cellpadding="0" cellspacing="0">
 				<h:panelGroup>
@@ -477,8 +477,8 @@
 				<h:dataTable value="#{ForumTool.siteGroups}" var="siteGroup" cellpadding="0" cellspacing="0" styleClass="indnt1 jsfFormTable"
 							 rendered="#{ForumTool.selectedTopic.topic.id==null}">
 					<h:column>
-						<h:selectBooleanCheckbox value="#{siteGroup.createTopicForGroup}" />
-						<h:outputText value="#{siteGroup.group.title}" />
+						<h:selectBooleanCheckbox value="#{siteGroup.createTopicForGroup}" id="topic_siteGroupCheck" />
+						<h:outputText value="#{siteGroup.group.title}" id="topic_siteGroupCheck_label" />
 					</h:column>
 				</h:dataTable>
 			</h:panelGroup>
@@ -549,6 +549,22 @@
 			var menuLinkSpan = menuLink.closest('span');
 			menuLinkSpan.addClass('current');
 			menuLinkSpan.html(menuLink.text());
+
+			$('#revise\\:topic_locked, #revise\\:topic_moderated, #revise\\:topic_postFirst').each(function() {
+                $(this).attr('aria-labelledby', 'topic_posting_head ' + $(this).attr('id') + '_label');
+            });
+
+            if($('#revise\\:topic_postAnonymous').length){
+                $('#revise\\:topic_postAnonymous').attr('aria-labelledby', 'topic_posting_head revise:topic_postAnonymous_label');
+            }
+            $('#revise\\:availabilityRestricted\\:0, #revise\\:availabilityRestricted\\:1').each(function() {
+               let label = $('#revise\\:forumAvailabilityLabel3').text() + " " + $(this).next().text();
+               $(this).attr('aria-label', label);
+            });
+
+            $('input[id*="topic_siteGroupCheck"]').each(function() {
+                 $(this).attr('aria-labelledby', 'revise:createTopicsForGroups:1 ' + $(this).attr('id') + '_label');
+            });
 
 		 });
 	</script>
