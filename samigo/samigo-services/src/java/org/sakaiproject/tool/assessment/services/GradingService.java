@@ -708,7 +708,7 @@ public class GradingService {
           .getAssessmentGradingFacadeQueries()
           .updateElapsedTimeAssessmentGrading(assessment);
     } catch (Exception e) {
-      e.printStackTrace();
+      log.error(e.getMessage(), e);
     }
   }
 

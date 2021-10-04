@@ -1223,7 +1223,7 @@ public class AssessmentGradingFacadeQueries extends HibernateDaoSupport
         getHibernateTemplate().saveOrUpdate(item);
         retryCount = 0;
       } catch (Exception e) {
-        log.warn("problem saving itemGrading: " + e.getMessage());
+        log.warn("problem saving itemGrading: " + e.getMessage(), e);
         retryCount = persistenceHelper.retryDeadlock(e, retryCount);
       }
     }
@@ -1245,7 +1245,7 @@ public class AssessmentGradingFacadeQueries extends HibernateDaoSupport
         getHibernateTemplate().execute(hcb);
         retryCount = 0;
       } catch (Exception e) {
-        log.warn("problem updating elapsedTime in assessmentGrading: " + e.getMessage());
+        log.warn("problem updating elapsedTime in assessmentGrading: " + e.getMessage(), e);
         retryCount = persistenceHelper.retryDeadlock(e, retryCount);
       }
     }
@@ -1264,7 +1264,7 @@ public class AssessmentGradingFacadeQueries extends HibernateDaoSupport
         retryCount = 0;
         success = true;
       } catch (Exception e) {
-        log.warn("problem inserting/updating assessmentGrading: {}", e.getMessage());
+        log.warn("problem inserting/updating assessmentGrading: {}", e.getMessage(), e);
         retryCount = persistenceHelper.retryDeadlock(e, retryCount);
       }
     }
@@ -3881,6 +3881,10 @@ public class AssessmentGradingFacadeQueries extends HibernateDaoSupport
 
     List<AssessmentGradingData> list = query.list();
 
+    if (list != null && list.size() > 0) {
+      log.info("Found {} AssessmentGradingData objects for auto-submit", list.size());
+    }
+
     Iterator iter = list.iterator();
     String lastAgentId = "";
     Long lastPublishedAssessmentId = 0L;
@@ -3918,6 +3922,9 @@ public class AssessmentGradingFacadeQueries extends HibernateDaoSupport
 
       try {
         adata = (AssessmentGradingData) iter.next();
+        log.info(
+            "Auto-submitting AssessmentGradingData object with ID '{}'",
+            adata.getAssessmentGradingId());
         adata.setHasAutoSubmissionRun(Boolean.TRUE);
 
         Date endDate = new Date();
@@ -3936,7 +3943,7 @@ public class AssessmentGradingFacadeQueries extends HibernateDaoSupport
               sq.setLong("assessmentGradingId", adata.getAssessmentGradingId());
               sq.executeUpdate();
             } catch (Exception e) {
-              log.warn("Could not mark hasAutoSubmissionRun: " + e.getMessage());
+              log.warn("Could not mark hasAutoSubmissionRun: " + e.getMessage(), e);
             }
             continue;
           }
@@ -4031,6 +4038,9 @@ public class AssessmentGradingFacadeQueries extends HibernateDaoSupport
           gs.notifyGradebookByScoringType(adata, publishedAssessment);
         } else if (!success) {
           ++failures;
+          log.error(
+              "Error while trying to save or update assessment grading with id '{}'",
+              adata.getAssessmentGradingId());
         }
       } catch (Exception e) {
         ++failures;
