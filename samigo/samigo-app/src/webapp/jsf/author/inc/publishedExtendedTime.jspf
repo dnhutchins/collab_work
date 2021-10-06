@@ -60,7 +60,7 @@
             <h:panelGroup styleClass="form-group row" layout="block" rendered="#{publishedSettings.valueMap.lateHandling_isInstructorEditable==true}">
                 <h:outputLabel styleClass="col-md-2" for="newEntry-retract_date" value="#{assessmentSettingsMessages.late_accept}"/>
                 <h:panelGroup styleClass="col-md-10" layout="block">
-                    <t:selectOneRadio id="newEntry-late_handling" value="#{publishedSettings.extendedTime.lateHandling}" onclick="checkLastHandling('newEntry-late_handling', 'newEntry-retract_date');" layout="spread">
+                    <t:selectOneRadio id="newEntry-late_handling" value="#{publishedSettings.extendedTime.lateHandling}" onclick="checkLastHandling('newEntry-late_handling', 'newEntry-late_handling_deadline_label', 'newEntry-retract_date');" layout="spread">
                         <f:selectItem itemValue="2" itemLabel="#{assessmentSettingsMessages.no_late}"/>
                         <f:selectItem itemValue="1" itemLabel="#{assessmentSettingsMessages.yes_late}"/>
                     </t:selectOneRadio>
@@ -68,6 +68,8 @@
                         <li><t:radio renderLogicalId="true" for="newEntry-late_handling" index="0" /></li>
                         <li>
                             <t:radio renderLogicalId="true" for="newEntry-late_handling" index="1" />
+                            <h:outputText value="&#160;" escape="false" />
+                            <h:outputLabel id="newEntry-late_handling_deadline_label" value="#{assessmentSettingsMessages.yes_late_deadline}" />
                             <h:outputText value="&#160;" escape="false" />
                             <h:inputText id="newEntry-retract_date" size="25" value="#{publishedSettings.extendedTimeRetractString}"/>
                         </li>

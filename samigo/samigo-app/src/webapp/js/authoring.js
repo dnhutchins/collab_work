@@ -654,7 +654,7 @@ function showExtendedTimeOptions() {
     $('input[id$="newEntry-retract_date"]').val(assessmentRetractDate.val());
     $('input[id="newEntry-retract_date-iso8601"]').val(assessmentRetractDateHidden.val());
     checkUncheckTimeBox('selTimeAssessException', 'newEntry-hours', 'newEntry-mins');
-    checkLastHandling('newEntry-late_handling', 'newEntry-retract_date');
+    checkLastHandling('newEntry-late_handling', 'newEntry-late_handling_deadline_label', 'newEntry-retract_date');
   }
 }
 
@@ -747,16 +747,20 @@ function show_multiple_text(show_multiple_link){
 	$(show_multiple_link).hide();
 }
 
-function checkLastHandling(lateHandlingId, retractDateId) {
+function checkLastHandling(lateHandlingId, lateHandlingDeadlineLabelId, retractDateId) {
   var isDisabled = $('input[id*="' + lateHandlingId + '"]:checked').val();
+  var lateHandlingDeadline = $('label[id*="' + lateHandlingDeadlineLabelId + '"]');
+  var retractDate = $('input[id*="' + retractDateId + '"]');
   if (isDisabled === "2") {
-    var retractDate = $('input[id*="' + retractDateId + '"]');
+    $(lateHandlingDeadline).prop("disabled", true);
+    $(lateHandlingDeadline).hide();
     $(retractDate).prop("disabled", true);
     // The calendar button gets created dynamically so we use .next() to hide it
     $(retractDate).next().hide();
     $(retractDate).hide();
   } else {
-    var retractDate = $('input[id*="' + retractDateId + '"]');
+    $(lateHandlingDeadline).show();
+    $(lateHandlingDeadline).removeProp('disabled');
     $(retractDate).show();
     $(retractDate).removeProp('disabled');
     // The calendar button gets created dynamically so we use .next() to show it

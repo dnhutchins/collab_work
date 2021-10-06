@@ -161,11 +161,11 @@
           // Init the timed checkbox and last handling for assessments
           initTimedCheckBox('selTimeAssess', 'timedHours', 'timedMinutes');
           checkUncheckTimeBox('selTimeAssess', 'timedHours', 'timedMinutes');
-          checkLastHandling('lateHandling', 'retractDate');
+          checkLastHandling('lateHandling', 'lateHandlingDeadlineLabel', 'retractDate');
           // Init the timed checkbox and last handling for assessment exceptions
           initTimedCheckBox('selTimeAssessException', 'newEntry-hours', 'newEntry-mins');
           checkUncheckTimeBox('selTimeAssessException', 'newEntry-hours', 'newEntry-mins');
-          checkLastHandling('newEntry-late_handling', 'newEntry-retract_date');
+          checkLastHandling('newEntry-late_handling', 'newEntry-late_handling_deadline_label', 'newEntry-retract_date');
           // set up the accordion for settings
           var accordionPanel = 1;
           var itemName = "samigo_publishedsettings_" + <h:outputText value="#{publishedSettings.assessmentId}"/>;
@@ -420,7 +420,7 @@
       <div class="row">
         <h:outputLabel styleClass="col-md-2" value="#{assessmentSettingsMessages.late_accept}" />
         <div class="col-md-10">
-          <t:selectOneRadio id="lateHandling" onclick="checkLastHandling('lateHandling', 'retractDate');" value="#{publishedSettings.lateHandling}"  layout="spread">
+          <t:selectOneRadio id="lateHandling" onclick="checkLastHandling('lateHandling', 'lateHandlingDeadlineLabel', 'retractDate');" value="#{publishedSettings.lateHandling}"  layout="spread">
             <f:selectItem itemValue="2" itemLabel="#{assessmentSettingsMessages.no_late}"/>
             <f:selectItem itemValue="1" itemLabel="#{assessmentSettingsMessages.yes_late}"/>
           </t:selectOneRadio>
@@ -428,6 +428,8 @@
           <li><t:radio renderLogicalId="true" for="lateHandling" index="0" /></li>
           <li>
             <t:radio renderLogicalId="true" for="lateHandling" index="1" />
+            <h:outputText value="&#160;" escape="false" />
+            <h:outputLabel id="lateHandlingDeadlineLabel" value="#{assessmentSettingsMessages.yes_late_deadline}" />
             <h:outputText value="&#160;" escape="false" />
             <h:inputText value="#{publishedSettings.retractDateString}" size="25" id="retractDate"/>
           </li>
