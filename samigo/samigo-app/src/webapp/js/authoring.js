@@ -222,10 +222,12 @@ function initCalcQuestion() {
 
 $( document ).ready( function() {
 
-    // Add aria-described by manually as our current JSF version doesn't support this
+    // Add aria-describedby manually as our current JSF version doesn't support this
     // nicely (should look into incorporating passthrough attributes at some point).
     $( "#itemForm\\:minPoints\\:answerminptr").attr("aria-describedby", "answerminptr_info");
     $( "#itemForm\\:answerdsc" ).attr("aria-describedby", "answerdsc_info");
+    $( "#assessmentSettingsAction\\:retractDate" ).attr("aria-describedby", "assessmentSettingsAction:lateHandlingDeadlineLabel");
+    $( "#assessmentSettingsAction\\:newEntry-retract_date" ).attr("aria-describedby", "assessmentSettingsAction:newEntry-late_handling_deadline_label");
 
     // validation for points
     $( "#itemForm\\:answerptr" ).change( function() {
