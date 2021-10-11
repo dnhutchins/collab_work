@@ -22,7 +22,7 @@
                   menuLinkSpan.html(menuLink.text());
 
                   $('#revise\\:emailNotificationOption1, #revise\\:emailNotificationOption2, #revise\\:emailNotificationOption3').each(function() {
-                     let label = $('#notifications_options_head').text() + " " + $(this).next().text();
+                     let label = $('#revise\\:notify_for_all_postings_head').text() + " " + $(this).next().text();
                      $(this).attr('aria-label', label);
                   });
               });
@@ -32,12 +32,13 @@
 				<div class="page-header">
 					<h1 id="notifications_options_head"><h:outputText value="#{msgs.watch_forums_options}" /></h1>
 				</div>
-				<p class="instruction">
+				<div>
 					<h:outputText escape="false" value="#{msgs.watch_forums_options_instruction}" />
-					<h:outputText escape="false" value="#{msgs.watch_forums_options_instruction_note}" />
-				</p>
+					<h:outputText  styleClass="sak-banner-info" escape="false" value="#{msgs.watch_forums_options_instruction_note}" />
+					<f:verbatim><br/></f:verbatim>
+				</div>
 				<h:panelGroup>
-				      <h:outputText escape="false" value="#{msgs.notify_for_all_postings_head}" />
+				      <h:outputText style="display:block" id="notify_for_all_postings_head" escape="false" value="#{msgs.notify_for_all_postings_head}" />
 				      <ul style="list-style: none;">
                           <li>
                             <h:selectOneRadio id="emailNotificationOption1" group="emailNotificationOption" value="#{ForumTool.watchSettingsBean.emailNotification.notificationLevel}">
