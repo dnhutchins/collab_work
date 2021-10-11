@@ -50,6 +50,7 @@ import org.sakaiproject.api.app.messageforums.ui.DiscussionForumManager;
 import org.sakaiproject.api.app.messageforums.ui.UIPermissionsManager;
 import org.sakaiproject.authz.api.AuthzGroupService;
 import org.sakaiproject.component.app.messageforums.MembershipItem;
+import org.sakaiproject.component.app.messageforums.dao.hibernate.DBMembershipItemImpl;
 import org.sakaiproject.component.cover.ComponentManager;
 import org.sakaiproject.component.cover.ServerConfigurationService;
 import org.sakaiproject.db.cover.SqlService;
@@ -1097,6 +1098,7 @@ public class ForumEntity extends HibernateDaoSupport implements LessonEntity, Fo
             permissionLevelManager.createDBMembershipItem(
                 newGroupName, "Contributor", MembershipItem.TYPE_GROUP);
         membershipItem.setPermissionLevel(contributorLevel);
+        ((DBMembershipItemImpl) membershipItem).setTopic(topic);
         membershipItem = permissionLevelManager.saveDBMembershipItem(membershipItem);
         oldMembershipItemSet.add(membershipItem);
       }
