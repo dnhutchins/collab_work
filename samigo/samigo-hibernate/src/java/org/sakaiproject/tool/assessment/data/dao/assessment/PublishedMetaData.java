@@ -70,12 +70,4 @@ public class PublishedMetaData implements Serializable, AssessmentMetaDataIfc {
   public void setEntry(String entry) {
     this.entry = entry;
   }
-
-  private void writeObject(java.io.ObjectOutputStream out) throws IOException {
-    out.defaultWriteObject();
-  }
-
-  private void readObject(java.io.ObjectInputStream in) throws IOException, ClassNotFoundException {
-    in.defaultReadObject();
-  }
 }

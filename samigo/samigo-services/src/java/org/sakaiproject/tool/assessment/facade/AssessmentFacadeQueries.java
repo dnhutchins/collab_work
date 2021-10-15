@@ -2071,9 +2071,7 @@ public class AssessmentFacadeQueries extends HibernateDaoSupport
       if (anonymousAllowed) {
         // generate an alias to the pub assessment
         String alias = AgentFacade.getAgentString() + (new Date()).getTime();
-        AssessmentMetaData meta = new AssessmentMetaData(newAssessment, "ALIAS", alias);
-        newMetaDataSet.add(meta);
-        newAssessment.setAssessmentMetaDataSet(newMetaDataSet);
+        newAssessment.addAssessmentMetaData("ALIAS", alias);
       } else {
         // if it's not anonymous, then set it to the whole site (removes group access too)
         if (toContext != null) {

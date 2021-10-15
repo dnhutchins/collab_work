@@ -224,8 +224,6 @@ public interface PublishedAssessmentFacadeQueriesAPI {
 
   public PublishedAssessmentFacade getPublishedAssessmentIdByAlias(String alias);
 
-  public PublishedAssessmentFacade getPublishedAssessmentIdByMetaLabel(String label, String entry);
-
   public void saveOrUpdateMetaData(PublishedMetaData meta);
 
   public Map<Long, PublishedFeedback> getFeedbackHash();

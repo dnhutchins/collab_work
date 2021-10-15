@@ -1733,35 +1733,68 @@ public class PublishedAssessmentFacadeQueries extends HibernateDaoSupport
   }
 
   public PublishedAssessmentFacade getPublishedAssessmentIdByAlias(String alias) {
-    return getPublishedAssessmentIdByMetaLabel("ALIAS", alias);
-  }
-
-  public PublishedAssessmentFacade getPublishedAssessmentIdByMetaLabel(
-      final String label, final String entry) {
     final HibernateCallback<List<PublishedAssessmentData>> hcb =
         session ->
             session
                 .createQuery(
                     "select p from PublishedAssessmentData p, PublishedMetaData m where p=m.assessment and m.label = :label and m.entry = :entry")
-                .setString("label", label)
-                .setString("entry", entry)
+                .setString("label", "ALIAS")
+                .setString("entry", alias)
                 .list();
     List<PublishedAssessmentData> list = getHibernateTemplate().execute(hcb);
+    Set<PublishedAssessmentData> set = new HashSet<>(list);
 
-    switch (list.size()) {
+    switch (set.size()) {
       case 0:
-        log.warn("No matching assessment where ALIAS = {}", entry);
+        log.warn("No matching assessment where ALIAS = {}", alias);
         break;
       case 1:
-        PublishedAssessmentData data = list.get(0);
+        PublishedAssessmentData data = set.iterator().next();
         data.setSectionSet(getSectionSetForAssessment(data));
         PublishedAssessmentFacade assessment = new PublishedAssessmentFacade(data);
         assessment.setFeedbackComponentOption(
             data.getAssessmentFeedback().getFeedbackComponentOption());
+        // If the set size was 1 and the list size greater than 1, then it means we have a
+        // PublishedAssessment
+        // object with duplicate ALIAS entries (due to a bug with duplicating assessments), so lets
+        // remove them.
+        if (list.size() > 1) {
+          final HibernateCallback<List<PublishedMetaData>> metadataCallback =
+              session ->
+                  session
+                      .createQuery(
+                          "select m from PublishedMetaData m where m.assessment = :id and m.label = :label and m.entry = :entry")
+                      .setLong("id", data.getPublishedAssessmentId())
+                      .setString("label", "ALIAS")
+                      .setString("entry", alias)
+                      .list();
+          List<PublishedMetaData> metadata = getHibernateTemplate().execute(metadataCallback);
+          if (metadata != null && !metadata.isEmpty()) {
+            // Remove one of the entries from the list to delete, so we will just have one ALIAS for
+            // the assessment
+            metadata.remove(0);
+            List<Long> metadataIds =
+                metadata.stream().map(PublishedMetaData::getId).collect(Collectors.toList());
+            int numberDeleted =
+                getHibernateTemplate()
+                    .execute(
+                        (HibernateCallback<Integer>)
+                            session -> {
+                              return session
+                                  .createQuery("delete PublishedMetaData m where m.id in (:ids)")
+                                  .setParameterList("ids", metadataIds)
+                                  .executeUpdate();
+                            });
+            log.debug(
+                "Deleted '{}' ALIAS records for published assessment '{}'",
+                numberDeleted,
+                assessment.getPublishedAssessmentId());
+          }
+        }
         return assessment;
       default:
         log.warn(
-            "More than 1 assessment found with the same ALIAS = {}, this should be unique.", entry);
+            "More than 1 assessment found with the same ALIAS = {}, this should be unique.", alias);
         break;
     }
     return null;
