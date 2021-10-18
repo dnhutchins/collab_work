@@ -288,7 +288,7 @@ public class MyPreferences extends BasePage {
             target.appendJavaScript("$('#" + formFeedbackId + "').fadeOut();");
           }
         });
-
+    worksiteNew.setVisible(sakaiProxy.isAddToNewWorksiteEmailsEnabledGlobally());
     // TWITTER SECTION
 
     // headings

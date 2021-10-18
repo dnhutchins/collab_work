@@ -1954,6 +1954,12 @@ public class SakaiProxyImpl implements SakaiProxy {
         "profile2.profile.name.pronunciation.duration", 10);
   }
 
+  public boolean isAddToNewWorksiteEmailsEnabledGlobally() {
+    return this.serverConfigurationService.getBoolean(
+        "profile2.addToNewWorksiteEmails.enabled",
+        ProfileConstants.SAKAI_PROP_PROFILE2_ADD_TO_NEW_WORKSITE_EMAILS_ENABLED);
+  }
+
   /** init */
   public void init() {
     log.info("Profile2 SakaiProxy init()");

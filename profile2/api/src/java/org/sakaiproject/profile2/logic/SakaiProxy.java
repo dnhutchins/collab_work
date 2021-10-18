@@ -1128,4 +1128,15 @@ public interface SakaiProxy {
    *     sakai.properties
    */
   public int getNamePronunciationDuration();
+
+  /**
+   * Is the profile2.addToNewWorksiteEmails.enabled flag set in sakai.properties? If not set,
+   * defaults to true.
+   *
+   * <p>If enabled, the Kudos feature will be displayed.
+   *
+   * @return <code>true</code> if the profile2.myKudos.enabled flag is set, otherwise returns <code>
+   *     false</code>.
+   */
+  public boolean isAddToNewWorksiteEmailsEnabledGlobally();
 }

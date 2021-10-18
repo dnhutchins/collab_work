@@ -254,7 +254,8 @@ public class ProfileConstants {
       true; // profile2.myKudos.enabled
   public static final boolean SAKAI_PROP_PROFILE2_ONLINE_STATUS_ENABLED =
       true; // profile2.onlineStatus.enabled
-
+  public static final boolean SAKAI_PROP_PROFILE2_ADD_TO_NEW_WORKSITE_EMAILS_ENABLED =
+      true; // profile2.addToNewWorksiteEmails.enabled
   /*
    * MESSAGING
    */
