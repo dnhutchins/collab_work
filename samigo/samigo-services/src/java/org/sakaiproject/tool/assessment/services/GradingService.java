@@ -2529,19 +2529,14 @@ public class GradingService {
 
   private void setIsLate(AssessmentGradingData data, PublishedAssessmentIfc pub) {
     Boolean isLate = Boolean.FALSE;
-    AssessmentAccessControlIfc a = pub.getAssessmentAccessControl();
-    if (a.getDueDate() != null && a.getDueDate().before(new Date())) {
-      isLate = Boolean.TRUE;
-    }
-
-    if (isLate) {
-      ExtendedTimeDeliveryService assessmentExtended =
-          new ExtendedTimeDeliveryService((PublishedAssessmentFacade) pub, data.getAgentId());
-      if (assessmentExtended.isExtendedTime()
-          && assessmentExtended.getDueDate() != null
-          && assessmentExtended.getDueDate().after(new Date())) {
-        isLate = Boolean.FALSE;
-      }
+    ExtendedTimeDeliveryService assessmentExtended =
+        new ExtendedTimeDeliveryService((PublishedAssessmentFacade) pub, data.getAgentId());
+    if (assessmentExtended.isExtendedTime()) {
+      Date dueDate = assessmentExtended.getDueDate();
+      isLate = (dueDate != null && dueDate.before(new Date()));
+    } else {
+      AssessmentAccessControlIfc a = pub.getAssessmentAccessControl();
+      isLate = a.getDueDate() != null && a.getDueDate().before(new Date());
     }
 
     data.setIsLate(isLate);

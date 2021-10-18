@@ -1072,20 +1072,13 @@ public class SubmitToGradingActionListener implements ActionListener {
     }
 
     Boolean isLate = false;
-    if (a.getDueDate() != null && a.getDueDate().before(new Date())) {
-      isLate = Boolean.TRUE;
+    ExtendedTimeDeliveryService assessmentExtended =
+        new ExtendedTimeDeliveryService((PublishedAssessmentFacade) pub, adataAgentId);
+    if (assessmentExtended.isExtendedTime()) {
+      Date dueDate = assessmentExtended.getDueDate();
+      isLate = (dueDate != null && dueDate.before(new Date()));
     } else {
-      isLate = Boolean.FALSE;
-    }
-
-    if (isLate) {
-      ExtendedTimeDeliveryService assessmentExtended =
-          new ExtendedTimeDeliveryService((PublishedAssessmentFacade) pub, adataAgentId);
-      if (assessmentExtended.isExtendedTime()
-          && assessmentExtended.getDueDate() != null
-          && assessmentExtended.getDueDate().after(new Date())) {
-        isLate = Boolean.FALSE;
-      }
+      isLate = a.getDueDate() != null && a.getDueDate().before(new Date());
     }
 
     return isLate;

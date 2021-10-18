@@ -33,14 +33,15 @@ import org.sakaiproject.thread_local.api.ThreadLocalManager;
 import org.sakaiproject.tool.api.Session;
 import org.sakaiproject.tool.api.SessionManager;
 import org.sakaiproject.tool.assessment.data.dao.assessment.EventLogData;
-import org.sakaiproject.tool.assessment.data.dao.assessment.PublishedAssessmentData;
 import org.sakaiproject.tool.assessment.data.dao.grading.AssessmentGradingData;
+import org.sakaiproject.tool.assessment.data.ifc.assessment.AssessmentAccessControlIfc;
 import org.sakaiproject.tool.assessment.facade.EventLogFacade;
 import org.sakaiproject.tool.assessment.facade.PublishedAssessmentFacade;
 import org.sakaiproject.tool.assessment.services.GradingService;
 import org.sakaiproject.tool.assessment.services.assessment.EventLogService;
 import org.sakaiproject.tool.assessment.services.assessment.PublishedAssessmentService;
 import org.sakaiproject.tool.assessment.ui.model.delivery.TimedAssessmentGradingModel;
+import org.sakaiproject.tool.assessment.util.ExtendedTimeDeliveryService;
 import org.sakaiproject.user.cover.UserDirectoryService;
 import org.sakaiproject.util.api.FormattedText;
 import org.slf4j.MDC;
@@ -176,7 +177,7 @@ public class TimedAssessmentRunnable implements Runnable {
             ag.setForGrade(Boolean.TRUE);
             ag.setTimeElapsed(timedAG.getTimeLimit());
             ag.setStatus(AssessmentGradingData.SUBMITTED); // this will change status 0 -> 1
-            ag.setIsLate(islate(ag.getPublishedAssessmentId()));
+            ag.setIsLate(islate(publishedAssessment, ag.getAgentId()));
             ag.setSubmittedDate(submitDate);
             // SAK-7302, users taking a timed assessment may exit without completing the assessment
             // set these two scores to 0 instaed of null
@@ -254,13 +255,15 @@ public class TimedAssessmentRunnable implements Runnable {
     }
   }
 
-  private Boolean islate(Long publishedId) {
-    PublishedAssessmentService service = new PublishedAssessmentService();
-    PublishedAssessmentData pub = service.getBasicInfoOfPublishedAssessment(publishedId.toString());
-    if (pub.getDueDate() != null && pub.getDueDate().before(new Date())) {
-      return Boolean.TRUE;
+  private Boolean islate(PublishedAssessmentFacade publishedAssessment, String agentId) {
+    ExtendedTimeDeliveryService assessmentExtended =
+        new ExtendedTimeDeliveryService(publishedAssessment, agentId);
+    if (assessmentExtended.isExtendedTime()) {
+      Date dueDate = assessmentExtended.getDueDate();
+      return (dueDate != null && dueDate.before(new Date()));
     } else {
-      return Boolean.FALSE;
+      AssessmentAccessControlIfc a = publishedAssessment.getAssessmentAccessControl();
+      return a.getDueDate() != null && a.getDueDate().before(new Date());
     }
   }
 }
