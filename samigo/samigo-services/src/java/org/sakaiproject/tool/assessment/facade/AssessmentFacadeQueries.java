@@ -30,6 +30,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.TreeMap;
+import java.util.UUID;
 import java.util.stream.Collectors;
 import lombok.extern.slf4j.Slf4j;
 import org.hibernate.Hibernate;
@@ -2070,7 +2071,7 @@ public class AssessmentFacadeQueries extends HibernateDaoSupport
       boolean anonymousAllowed = ((releaseTo).indexOf(AuthoringConstantStrings.ANONYMOUS) > -1);
       if (anonymousAllowed) {
         // generate an alias to the pub assessment
-        String alias = AgentFacade.getAgentString() + (new Date()).getTime();
+        String alias = UUID.randomUUID().toString();
         newAssessment.addAssessmentMetaData("ALIAS", alias);
       } else {
         // if it's not anonymous, then set it to the whole site (removes group access too)

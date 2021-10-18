@@ -28,6 +28,7 @@ import java.util.Date;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 import lombok.extern.slf4j.Slf4j;
 import org.sakaiproject.component.cover.ServerConfigurationService;
 import org.sakaiproject.db.cover.SqlService;
@@ -676,7 +677,7 @@ public class SamigoEntity implements LessonEntity, QuizEntity {
         if (!hide) {
           publishedAssessment = pService.publishAssessment(assessment);
 
-          String alias = SessionManager.getCurrentSessionUserId() + (new Date()).getTime();
+          String alias = UUID.randomUUID().toString();
           PublishedMetaData meta =
               new PublishedMetaData(publishedAssessment.getData(), "ALIAS", alias);
           pService.saveOrUpdateMetaData(meta);

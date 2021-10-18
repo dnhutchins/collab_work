@@ -21,6 +21,7 @@ package org.sakaiproject.tool.assessment.ui.listener.author;
 import java.util.Arrays;
 import java.util.Date;
 import java.util.List;
+import java.util.UUID;
 import java.util.stream.Collectors;
 import javax.faces.application.FacesMessage;
 import javax.faces.context.ExternalContext;
@@ -39,7 +40,6 @@ import org.sakaiproject.tool.assessment.data.dao.assessment.AssessmentAccessCont
 import org.sakaiproject.tool.assessment.data.dao.assessment.ExtendedTime;
 import org.sakaiproject.tool.assessment.data.ifc.assessment.AssessmentAccessControlIfc;
 import org.sakaiproject.tool.assessment.data.ifc.assessment.EvaluationModelIfc;
-import org.sakaiproject.tool.assessment.facade.AgentFacade;
 import org.sakaiproject.tool.assessment.facade.AssessmentFacade;
 import org.sakaiproject.tool.assessment.integration.context.IntegrationContextFactory;
 import org.sakaiproject.tool.assessment.integration.helper.ifc.GradebookServiceHelper;
@@ -528,7 +528,7 @@ public class ConfirmPublishAssessmentListener extends AbstractSaveAssessmentSett
     String releaseTo = assessment.getAssessmentAccessControl().getReleaseTo();
     if (releaseTo != null) {
       // generate an alias to the pub assessment
-      String alias = AgentFacade.getAgentString() + (new Date()).getTime();
+      String alias = UUID.randomUUID().toString();
       assessmentSettings.setAlias(alias);
 
       String server =
