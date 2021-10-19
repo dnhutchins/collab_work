@@ -30,7 +30,7 @@
                 </h:panelGroup>
         </h:panelGroup>
         <div id="extendedTimeOptions">
-            <div id="extendedTimeMultipleGroupWarning" class="form-group row sak-banner-warn" style="display: none;">
+            <div id="extendedTimeMultipleGroupWarning" class="form-group row sak-banner-info" style="display: none;">
                 <h:outputText value="#{assessmentSettingsMessages.extendedTime_user_multiple_group_warning}" escape="false"/>
             </div>
             <h:panelGroup styleClass="form-group row" layout="block">
