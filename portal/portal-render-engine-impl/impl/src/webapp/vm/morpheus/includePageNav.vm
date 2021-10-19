@@ -46,7 +46,7 @@
 						#if (${page.toolpopup})
 	
 							<li>
-								<a class="Mrphs-toolsNav__menuitem--link #if(${page.hidden})is-invisible#end" href="${page.pageRefUrl}?sakai.popup=yes" title="${page.description}" onclick="window.open('${page.toolpopupurl}');">
+								<a class="Mrphs-toolsNav__menuitem--link #if(${page.hidden})is-invisible#end" href="${page.pageRefUrl}?sakai.popup=yes" title="${page.pageTitle}" onclick="window.open('${page.toolpopupurl}');">
 									<span class="Mrphs-toolsNav__menuitem--icon ${page.menuClass} $!{page.menuClassOverride}"></span>
 									<span class="Mrphs-toolsNav__menuitem--title">${page.pageTitle}</span>
 								</a>
