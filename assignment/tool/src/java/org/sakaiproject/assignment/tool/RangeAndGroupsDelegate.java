@@ -231,13 +231,25 @@ class RangeAndGroupsDelegate {
         lockedGroupsReferences.add(group.getReference());
         log.debug("Adding group to lock list: {}", group.getReference());
 
+        // COL-8459 instead of lock.ALL, use lock.DELETE (prevent group deletion but not editing)
+        //   also replace existing lock.ALL so that saving pre-existing assignments enables editing
         if (!aOldGroups.contains(group.getReference())
-            || group.getLockForReference(assignmentReference) == AuthzGroup.RealmLockMode.NONE) {
-          log.debug("locking group: {}", group.getReference());
-          group.setLockForReference(assignmentReference, AuthzGroup.RealmLockMode.ALL);
-          log.debug("locked group: {}", group.getReference());
-
+            || group.getLockForReference(assignmentReference) == AuthzGroup.RealmLockMode.NONE
+            || group.getLockForReference(assignmentReference) == AuthzGroup.RealmLockMode.ALL) {
           try {
+            if (group.getLockForReference(assignmentReference) == AuthzGroup.RealmLockMode.ALL) {
+              // have to clear/save the ALL before setting DELETE
+              // NOTE: if assignments ever has cause to set locks to MODIFY, or other reasons to set
+              //       to ALL, this logic will need adjustment
+              log.debug("clearing existing ALL lock");
+              group.setLockForReference(assignmentReference, AuthzGroup.RealmLockMode.NONE);
+              siteService.save(group.getContainingSite());
+            }
+
+            log.debug("locking group: {}", group.getReference());
+            group.setLockForReference(assignmentReference, AuthzGroup.RealmLockMode.DELETE);
+            log.debug("locked group: {}", group.getReference());
+
             siteService.save(group.getContainingSite());
           } catch (IdUnusedException e) {
             log.warn("Cannot find site with id {}", siteId);

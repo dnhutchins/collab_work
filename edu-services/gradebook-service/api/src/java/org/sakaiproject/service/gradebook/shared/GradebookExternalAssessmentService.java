@@ -18,6 +18,7 @@ import java.util.Date;
 import java.util.List;
 import java.util.Map;
 import java.util.OptionalLong;
+import java.util.Set;
 
 /**
  * This service is designed for use by external assessment engines. These use the Gradebook as a
@@ -211,6 +212,14 @@ public interface GradebookExternalAssessmentService {
    * @param externalId the UID of the assessment
    */
   public void removeExternalAssessment(String gradebookUid, String externalId)
+      throws GradebookNotFoundException, AssessmentNotFoundException;
+
+  public void removeExternalAssessmentScore(
+      String gradebookUid, String externalId, String studentId)
+      throws GradebookNotFoundException, AssessmentNotFoundException;
+
+  public void removeExternalAssessmentScores(
+      String gradebookUid, String externalId, Set<String> studentIds)
       throws GradebookNotFoundException, AssessmentNotFoundException;
 
   /**

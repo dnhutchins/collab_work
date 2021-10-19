@@ -351,6 +351,70 @@ public class GradebookExternalAssessmentServiceImpl extends BaseHibernateManager
         getUserUid());
   }
 
+  @Override
+  public void removeExternalAssessmentScore(
+      final String gradebookUid, final String externalId, final String studentId)
+      throws GradebookNotFoundException, AssessmentNotFoundException {
+    Set<String> studentIds = new HashSet<String>();
+    studentIds.add(studentId);
+    this.removeExternalAssessmentScores(gradebookUid, externalId, studentIds);
+  }
+
+  @Override
+  public void removeExternalAssessmentScores(
+      final String gradebookUid, final String externalId, final Set<String> studentIds)
+      throws GradebookNotFoundException, AssessmentNotFoundException {
+    // null/empty student list, nothing to do
+    if (studentIds == null || studentIds.isEmpty()) return;
+
+    // Get the external assignment
+    final GradebookAssignment asn = getExternalAssignment(gradebookUid, externalId);
+    if (asn == null) {
+      throw new AssessmentNotFoundException(
+          "There is no external assessment id=" + externalId + " in gradebook uid=" + gradebookUid);
+    }
+
+    final HibernateTemplate hibTempl = getHibernateTemplate();
+    hibTempl.execute(
+        (HibernateCallback<?>)
+            session -> {
+              int numDeleted =
+                  session
+                      .createQuery(
+                          "delete GradingEvent where gradableObject=:go and studentId in (:stu)")
+                      .setParameter("go", asn)
+                      .setParameterList("stu", studentIds)
+                      .executeUpdate();
+              log.debug("Deleted {} externally defined events", numDeleted);
+
+              numDeleted =
+                  session
+                      .createQuery(
+                          "delete AssignmentGradeRecord where gradableObject=:go and studentId in (:stu)")
+                      .setParameter("go", asn)
+                      .setParameterList("stu", studentIds)
+                      .executeUpdate();
+              log.debug("Deleted {} externally defined scores", numDeleted);
+
+              numDeleted =
+                  session
+                      .createQuery(
+                          "delete Comment where gradableObject=:go and studentId in (:stu)")
+                      .setParameter("go", asn)
+                      .setParameterList("stu", studentIds)
+                      .executeUpdate();
+              log.debug("Deleted {} externally defined comments", numDeleted);
+              return null;
+            });
+
+    log.debug(
+        "External assessment scores removed from gradebookUid={}, externalId={} for {} by userUid={}",
+        gradebookUid,
+        externalId,
+        studentIds,
+        getUserUid());
+  }
+
   private GradebookAssignment getExternalAssignment(
       final String gradebookUid, final String externalId) throws GradebookNotFoundException {
     final Gradebook gradebook = getGradebook(gradebookUid);
