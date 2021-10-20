@@ -2508,7 +2508,7 @@ public class MessageForumStatisticsBean {
         builder.append("\",");
         builder.append(messageStatistics.getTopicTitle());
         builder.append(",");
-        builder.append(messageStatistics.getForumDate());
+        builder.append(messageStatistics.getTopicDate());
         builder.append(",");
         builder.append(messageStatistics.getTotalTopicMessages());
         out.println(builder.toString());
