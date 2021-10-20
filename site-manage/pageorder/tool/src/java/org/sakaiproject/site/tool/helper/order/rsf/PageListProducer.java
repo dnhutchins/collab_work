@@ -61,7 +61,7 @@ public class PageListProducer
   public String ALLOW_TITLE_EDIT =
       "org.sakaiproject.site.tool.helper.order.rsf.PageListProducer.allowTitleEdit";
   public String ALLOW_REORDER = "site-manage.pageorder.allowreorder";
-  private static final int MAX_TOOL_TITLE_LENGTH = 20;
+  private static final int MAX_TOOL_TITLE_LENGTH = 40;
 
   public String getViewID() {
     return VIEW_ID;

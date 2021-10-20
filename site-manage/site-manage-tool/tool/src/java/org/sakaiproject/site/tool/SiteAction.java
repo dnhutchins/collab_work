@@ -818,7 +818,7 @@ public class SiteAction extends PagedResourceActionII {
   private static final String STATE_COURSE_SET = "state_course_set";
 
   // the maximum tool title length enforced in UI
-  private static final int MAX_TOOL_TITLE_LENGTH = 20;
+  private static final int MAX_TOOL_TITLE_LENGTH = 40;
 
   // UVa valid email characters
   protected static final String UVA_VALID_EMAIL =
