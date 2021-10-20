@@ -2496,11 +2496,9 @@ public class MessageForumStatisticsBean {
       httpServletResponse.setHeader("Pragma", "No-Cache");
       httpServletResponse.setHeader("Cache-Control", "no-cache,no-store,max-age=0");
       httpServletResponse.setDateHeader("Expires", 1);
-
       StringBuilder builderHeader = new StringBuilder();
       builderHeader.append("Forum Title,Topic Title,Date,Total Messages");
       out.println(builderHeader.toString());
-
       for (DecoratedCompiledStatisticsByTopic messageStatistics : statistics) {
         StringBuilder builder = new StringBuilder();
         builder.append("\"");
