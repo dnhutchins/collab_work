@@ -49,6 +49,9 @@ public class ExtendedTimeDeliveryService {
   @Getter @Setter private Date retractDate;
   @Getter @Setter private Integer lateHandling;
   @Getter private Long publishedAssessmentId;
+  @Getter @Setter private boolean userException;
+  @Getter @Setter private boolean groupException;
+  @Getter @Setter private String group;
 
   /**
    * Creates an ExtendedTimeService object using the userId in the agentFacade as the current user
@@ -89,28 +92,25 @@ public class ExtendedTimeDeliveryService {
         PersistenceService.getInstance().getExtendedTimeFacade();
     List<ExtendedTime> extendedTimes = extendedTimeFacade.getEntriesForPub(pubData);
     List<String> groups = getGroups(extendedTimes);
-    String group = isUserInGroups(groups, agentId);
+    this.group = isUserInGroups(groups, agentId);
 
     ExtendedTime extendedTime = extendedTimeFacade.getEntryForPubAndUser(pubData, agentId);
     ExtendedTime groupExtendedTime = null;
-    if (!group.isEmpty()) {
+    if (!this.group.isEmpty()) {
       groupExtendedTime = extendedTimeFacade.getEntryForPubAndGroup(pubData, group);
     }
 
+    this.userException = false;
+    this.groupException = false;
     this.extendedTime = (extendedTime != null || groupExtendedTime != null);
     if (this.extendedTime) {
       ExtendedTime useMe;
       if (extendedTime != null) {
         useMe = extendedTime;
-        log.info(
-            "User '{}' extended time settings found for user for assessment '{}'", agentId, pubId);
+        this.userException = true;
       } else {
         useMe = groupExtendedTime;
-        log.info(
-            "Group '{}' extended time settings found for user '{}' for assessment '{}'",
-            group,
-            agentId,
-            pubId);
+        this.groupException = true;
       }
 
       this.timeLimit = useMe.getTimeLimit();

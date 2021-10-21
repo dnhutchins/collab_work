@@ -142,17 +142,6 @@ public class DeliveryActionListener implements ActionListener {
       String agent = getAgentString();
       int action = delivery.getActionMode();
 
-      if (DeliveryBean.TAKE_ASSESSMENT == action
-          || DeliveryBean.TAKE_ASSESSMENT_VIA_URL == action) {
-        log.info(
-            "User '{}' attempting to take assessment '{}' with time limit '{}', due date '{}' and retract date '{}'",
-            agent,
-            id,
-            delivery.getTimeLimitString(),
-            delivery.getDueDate(),
-            delivery.getRetractDate());
-      }
-
       // 2. get assessment from deliveryBean if id matches. otherwise, this is the 1st time
       // that DeliveryActionListener is called, so pull it from DB
       PublishedAssessmentFacade publishedAssessment = getPublishedAssessment(delivery, id);
@@ -356,6 +345,39 @@ public class DeliveryActionListener implements ActionListener {
         case 1: // Take assessment
         case 5: // Take assessment via url
           log.debug("**** DeliveryActionListener #0");
+
+          // Log the take attempt when beginning or continuing the assessment
+          ExtendedTimeDeliveryService extendedTimeDeliveryService =
+              new ExtendedTimeDeliveryService(publishedAssessment);
+          if (extendedTimeDeliveryService.isUserException()) {
+            log.info(
+                "User '{}' extended time settings found for user for assessment '{}'", agent, id);
+          } else if (extendedTimeDeliveryService.isGroupException()) {
+            log.info(
+                "Group '{}' extended time settings found for user '{}' for assessment '{}'",
+                extendedTimeDeliveryService.getGroup(),
+                agent,
+                id);
+          }
+          if (ae != null) {
+            if (ae.getComponent().getId().startsWith("beginAssessment")) {
+              log.info(
+                  "User '{}' beginning to take linear assessment '{}' with time limit of '{}' seconds, due date '{}' and retract date '{}'",
+                  agent,
+                  id,
+                  delivery.getTimeLimit(),
+                  delivery.getDueDate(),
+                  delivery.getRetractDate());
+            } else if (ae.getComponent().getId().startsWith("continueAssessment")) {
+              log.info(
+                  "User '{}' continuing to take linear assessment '{}' with time limit of '{}' seconds, due date '{}' and retract date '{}'",
+                  agent,
+                  id,
+                  delivery.getTimeLimit(),
+                  delivery.getDueDate(),
+                  delivery.getRetractDate());
+            }
+          }
 
           if (ae != null && ae.getComponent().getId().startsWith("beginAssessment")) {
             // #1. check password

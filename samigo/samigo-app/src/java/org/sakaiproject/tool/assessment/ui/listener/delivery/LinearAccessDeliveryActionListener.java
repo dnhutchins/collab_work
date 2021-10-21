@@ -49,6 +49,7 @@ import org.sakaiproject.tool.assessment.shared.api.assessment.SecureDeliveryServ
 import org.sakaiproject.tool.assessment.ui.bean.delivery.DeliveryBean;
 import org.sakaiproject.tool.assessment.ui.listener.util.ContextUtil;
 import org.sakaiproject.tool.assessment.ui.web.session.SessionUtil;
+import org.sakaiproject.tool.assessment.util.ExtendedTimeDeliveryService;
 import org.sakaiproject.tool.assessment.util.SamigoLRSStatements;
 import org.sakaiproject.util.api.FormattedText;
 
@@ -85,6 +86,38 @@ public class LinearAccessDeliveryActionListener extends DeliveryActionListener
     setShowStudentScore(delivery, publishedAssessment);
     setShowStudentQuestionScore(delivery, publishedAssessment);
     setDeliverySettings(delivery, publishedAssessment);
+
+    // Log the take attempt when beginning or continuing the assessment
+    ExtendedTimeDeliveryService extendedTimeDeliveryService =
+        new ExtendedTimeDeliveryService(publishedAssessment);
+    if (extendedTimeDeliveryService.isUserException()) {
+      log.info("User '{}' extended time settings found for user for assessment '{}'", agent, id);
+    } else if (extendedTimeDeliveryService.isGroupException()) {
+      log.info(
+          "Group '{}' extended time settings found for user '{}' for assessment '{}'",
+          extendedTimeDeliveryService.getGroup(),
+          agent,
+          id);
+    }
+    if (ae != null) {
+      if (ae.getComponent().getId().startsWith("beginAssessment")) {
+        log.info(
+            "User '{}' beginning to take linear assessment '{}' with time limit of '{}' seconds, due date '{}' and retract date '{}'",
+            agent,
+            id,
+            delivery.getTimeLimit(),
+            delivery.getDueDate(),
+            delivery.getRetractDate());
+      } else if (ae.getComponent().getId().startsWith("continueAssessment")) {
+        log.info(
+            "User '{}' continuing to take linear assessment '{}' with time limit of '{}' seconds, due date '{}' and retract date '{}'",
+            agent,
+            id,
+            delivery.getTimeLimit(),
+            delivery.getDueDate(),
+            delivery.getRetractDate());
+      }
+    }
 
     if (ae != null && ae.getComponent().getId().startsWith("beginAssessment")) {
       // #1. check password
