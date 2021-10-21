@@ -95,17 +95,27 @@ public class MyPreferences extends BasePage {
     // EMAIL SECTION
 
     // email settings
-    form.add(new Label("emailSectionHeading", new ResourceModel("heading.section.email")));
-    form.add(
+    Label emailSectionHeading =
+        new Label("emailSectionHeading", new ResourceModel("heading.section.email"));
+    Label emailSectionText =
         new Label(
-                "emailSectionText",
-                new StringResourceModel(
-                    "preferences.email.message", null, new Object[] {emailAddress}))
-            .setEscapeModelStrings(false));
-
+            "emailSectionText",
+            new StringResourceModel(
+                "preferences.email.message", null, new Object[] {emailAddress}));
+    form.add(emailSectionHeading);
+    form.add(emailSectionText.setEscapeModelStrings(false));
+    Label prefOn = new Label("prefOn", new ResourceModel("preference.option.on"));
+    Label prefOff = new Label("prefOff", new ResourceModel("preference.option.off"));
     // on/off labels
-    form.add(new Label("prefOn", new ResourceModel("preference.option.on")));
-    form.add(new Label("prefOff", new ResourceModel("preference.option.off")));
+    form.add(prefOn);
+    form.add(prefOff);
+
+    // Disabling email section according to COL-8495
+    emailSectionHeading.setVisible(false);
+    emailSectionText.setVisible(false);
+    prefOn.setVisible(false);
+    prefOff.setVisible(false);
+    heading.setVisible(false);
 
     // request emails
     final RadioGroup<Boolean> emailRequests =
