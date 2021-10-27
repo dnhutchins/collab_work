@@ -322,9 +322,8 @@ public class HierDataTableRender extends HtmlBasicRenderer {
           // write the toggle td if necessary
           if (dmb.getChildCount() > 0) {
 
-            writer.startElement("img", null);
-            writer.writeAttribute("alt", "", null);
-            writer.writeAttribute("src", BARIMG, null);
+            writer.startElement("i", null);
+            writer.writeAttribute("class", "fa fa-caret-right", null);
             writer.writeAttribute("style", CURSOR, null);
             writer.writeAttribute(
                 "id", "_id_" + dmb.getMessage().getId() + "__img_hide_division_", null);
@@ -341,10 +340,10 @@ public class HierDataTableRender extends HtmlBasicRenderer {
                     + "');"
                     + "if (msgExpanded['"
                     + dmb.getMessage().getId()
-                    + "']) { this.src='"
-                    + BARIMG
-                    + "'; } else { this.src='"
-                    + EXPIMG
+                    + "']) { this.class='"
+                    + "fa fa-caret-right"
+                    + "'; } else { this.class='"
+                    + "fa fa-caret-down"
                     + "'; }"
                     + "msgExpanded['"
                     + dmb.getMessage().getId()

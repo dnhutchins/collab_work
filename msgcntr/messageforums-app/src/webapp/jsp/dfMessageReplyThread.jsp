@@ -65,13 +65,13 @@
 
 					<p style="padding:0;margin:.5em 0" id="openLinkBlock" class="toggleParent">
 						<a href="#" id="showMessage" class="toggle show">
-							<h:graphicImage url="/images/collapse.gif" alt="" />	
+						    <f:verbatim><i class="fa fa-caret-right" aria-hidden="true"></i></f:verbatim>
 							<h:outputText value=" #{msgs.cdfm_read_full_rep_tomessage}" />
 						</a>
 					</p>
 					<p style="padding:0;margin:.5em 0" id="hideLinkBlock" class="toggleParent">
 						<a href="#" id="hideMessage" class="toggle show">
-							<h:graphicImage url="/images/expand.gif" alt=""  />					
+							<f:verbatim><i class="fa fa-caret-down" aria-hidden="true"></i></f:verbatim>
 							<h:outputText value=" #{msgs.cdfm_hide_full_rep_tomessage}"/>
 						</a>
 					</p>
@@ -129,10 +129,10 @@
 		    <h:inputHidden id="msgHidden" value="#{ForumTool.selectedMessage.message.body}" />
 		    <h:inputHidden id="titleHidden" value="#{ForumTool.selectedMessage.message.title}" />
 		<h:outputText value="&nbsp;&nbsp;&nbsp; " escape="false" />
-		<img src="/library/image/silk/paste_plain.png" />
+		<i class="fa fa-clipboard" aria-hidden="true"></i>
 		<a  href="javascript:void(0)"  onclick="InsertHTML('<b><i><h:outputText value="#{msgs.cdfm_insert_original_text_comment}"/></i></b><br/><b><i><h:outputText value="#{msgs.cdfm_from}" /></i></b> <i><h:outputText value="#{ForumTool.selectedTopic.topic.postAnonymous ? ForumTool.selectedMessage.anonId : ForumTool.selectedMessage.message.authorEscaped}" /><h:outputText value=" #{msgs.cdfm_openb}" /><h:outputText value="#{ForumTool.selectedMessage.message.created}" ><f:convertDateTime pattern="#{msgs.date_format_static}" locale="#{ForumTool.userLocale}" timeZone="#{ForumTool.userTimeZone}"/></h:outputText><h:outputText value="#{msgs.cdfm_closeb}" /></i><br/><b><i><h:outputText value="#{msgs.cdfm_subject}" /></i></b>');">
 		<h:outputText value="#{msgs.cdfm_message_insert}" /></a>
-			<span style="margin-left:3em"><img src="/library/image/silk/table_add.png" />&nbsp;<h:outputText value="#{msgs.cdfm_message_count}" />:&nbsp;<span  id="counttotal"> </span></span>		
+			<span style="margin-left:3em"><i class="fa fa-file-word-o" aria-hidden="true"></i>&nbsp;<h:outputText value="#{msgs.cdfm_message_count}" />:&nbsp;<span  id="counttotal"> </span></span>
 			
 		</div>
             <sakai:inputRichText textareaOnly="#{PrivateMessagesTool.mobileSession}" value="#{ForumTool.composeBody}" id="df_compose_body" rows="#{ForumTool.editorRows}" cols="132">

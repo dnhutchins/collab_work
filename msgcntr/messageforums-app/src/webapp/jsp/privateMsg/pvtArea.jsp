@@ -37,7 +37,7 @@
           
           <h:panelGrid columns="2" width="100%"  cellpadding="0" cellspacing="0"  styleClass="listHier" style="margin:0">
     	        <h:panelGroup   rendered="#{!topic.topic.mutable}">
-   			       <h:graphicImage url="/images/dir_closed.gif" alt="" />
+   			       <f:verbatim><i class="fa fa-folder-o" aria-hidden="true"></i></f:verbatim>
 					<h:commandLink action="#{PrivateMessagesTool.processPvtMsgTopic}" immediate="true" title=" #{msgs[topic.topic.title]}"> 
     			        <h:outputText value="  " />    
     			        <h:outputText value="#{msgs[topic.topic.title]}" /> 
@@ -51,7 +51,7 @@
     	        </h:panelGroup>
     	        <h:panelGroup rendered="#{!topic.topic.mutable}"><h:outputText value=" " /></h:panelGroup>
     	        <h:panelGroup  rendered="#{topic.topic.mutable}">
-				    <h:graphicImage url="/images/dir_closed.gif" alt="" />
+				  <f:verbatim><i class="fa fa-folder-o" aria-hidden="true"></i></f:verbatim>
     	          <h:commandLink action="#{PrivateMessagesTool.processPvtMsgTopic}" immediate="true" title=" #{topic.topic.title}"> 
 					  
     			        <h:outputText value="  " />     

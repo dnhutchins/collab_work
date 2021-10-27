@@ -94,7 +94,7 @@
 	  						<h:outputText value="#{hiddenGroup.groupId}"/>
 	  						<h:commandLink action="#{PrivateMessagesTool.processActionRemoveHiddenGroup}">
 				      			<f:param value="#{hiddenGroup.groupId}" name="groupId"/>
-				      			<h:graphicImage url="/images/silk/cross.png" title="#{msgs.hiddenGroups_remove}" alt="#{msgs.hiddenGroups_remove}" style="margin-left:.5em"/>
+				      			<f:verbatim><i class="fa fa-times" aria-hidden="true" style="margin-left:.5em" title="Remove"></i></f:verbatim>
 				      		</h:commandLink>
 	  					</h:column>
 	  				</h:dataTable>

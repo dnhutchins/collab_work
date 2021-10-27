@@ -363,7 +363,7 @@ function mySetMainFrameHeightViewCell(id)
 %>
 <div>
 <br>
-<h:graphicImage url="#{mfSynopticBeanLite.serverUrl}/library/image/silk/email.png"/>
+<f:verbatim><i class="fa fa-envelope" aria-hidden="true"></i></f:verbatim>
 &nbsp;<a href="#" onclick="load();"><h:outputText value="#{msgs.viewSynopticInfo}"/></a>
 </div>
 <% 

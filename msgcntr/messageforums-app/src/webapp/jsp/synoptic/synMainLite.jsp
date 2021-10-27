@@ -279,10 +279,9 @@ function mySetMainFrameHeightViewCell(id)
 								escape="false" title="#{msgs.syn_goto_messages}" rendered="#{eachSite.newMessagesCount > 0}"/>
 							
 							<h:outputText value="  " rendered="#{eachSite.newMessagesCount > 0}" />
-		
-				 			<h:graphicImage url="#{mfSynopticBeanLite.serverUrl}/library/image/silk/email.png" rendered="#{eachSite.newMessagesCount > 0}" />
+		                    <f:verbatim rendered="#{eachSite.newMessagesCount > 0}"><i class="fa fa-envelope" aria-hidden="true"></i></f:verbatim>
 							<%--<h:outputText value="  "/>	
-									
+
 							<h:graphicImage url="#{mfSynopticBeanLite.serverUrl}/library/image/sakai/information_sm.png" title="#{msgs.syn_date_heading}: #{eachSite.messagesFormattedDate}"/> --%>
 						</h:panelGroup>
 					</t:column>
@@ -296,7 +295,7 @@ function mySetMainFrameHeightViewCell(id)
 							<h:outputText value="#{msgs.syn_no_messages}" rendered="#{eachSite.newMessagesCount == 0}"/>
 							<h:outputText value="#{eachSite.newMessagesCount}" rendered="#{eachSite.newMessagesCount > 0}"/>
 							<h:outputText value="  " rendered="#{eachSite.newMessagesCount > 0}" />
-				 			<h:graphicImage url="#{mfSynopticBeanLite.serverUrl}/library/image/silk/email.png" rendered="#{eachSite.newMessagesCount > 0}" />
+							<f:verbatim rendered="#{eachSite.newMessagesCount > 0}"><i class="fa fa-envelope" aria-hidden="true"></i></f:verbatim>
 						</h:panelGroup>
 					</t:column>
 					<t:column rendered="#{mfSynopticBeanLite.performance != '2' && !mfSynopticBeanLite.disableForums}" headerstyleClass="forumsHeader">
@@ -316,8 +315,7 @@ function mySetMainFrameHeightViewCell(id)
 								escape="false" title="#{msgs.syn_goto_forums}" rendered="#{eachSite.newForumCount > 0}"/>
 
 							<h:outputText value="  " rendered="#{eachSite.newForumCount > 0}" />
-
-							<h:graphicImage url="#{mfSynopticBeanLite.serverUrl}/library/image/silk/email.png" rendered="#{eachSite.newForumCount > 0}" />
+                            <f:verbatim rendered="#{eachSite.newForumCount > 0}"><i class="fa fa-envelope" aria-hidden="true"></i></f:verbatim>
 							<%--<h:outputText value="  "/>
 							<h:graphicImage url="#{mfSynopticBeanLite.serverUrl}/library/image/sakai/information_sm.png" title="#{msgs.syn_date_heading}: #{eachSite.forumFormattedDate}"/> --%>
 						</h:panelGroup>
@@ -331,7 +329,7 @@ function mySetMainFrameHeightViewCell(id)
 							<h:outputText value="#{msgs.syn_no_messages}" rendered="#{eachSite.newForumCount == 0}"/>
 							<h:outputText value="#{eachSite.newForumCount}" rendered="#{eachSite.newForumCount > 0}"/>
 							<h:outputText value="  " rendered="#{eachSite.newForumCount > 0}" />
-			 				<h:graphicImage url="#{mfSynopticBeanLite.serverUrl}/library/image/silk/email.png" rendered="#{eachSite.newForumCount > 0}" />
+							<f:verbatim rendered="#{eachSite.newForumCount > 0}"><i class="fa fa-envelope" aria-hidden="true"></i></f:verbatim>
 						</h:panelGroup>
 					</t:column>
 					<t:column headerstyleClass="siteHeader">
@@ -383,8 +381,8 @@ function mySetMainFrameHeightViewCell(id)
 							escape="false" title="#{msgs.syn_goto_messages}" rendered="#{mfSynopticBeanLite.siteHomepageContent.newMessagesCount > 0}" />
 					<h:outputText value="  " rendered="true" />
 					<h:outputText value="  " rendered="#{mfSynopticBeanLite.siteHomepageContent.newMessagesCount > 0}" />
-		 			<h:graphicImage url="#{mfSynopticBeanLite.serverUrl}/library/image/silk/email.png" rendered="#{mfSynopticBeanLite.siteHomepageContent.newMessagesCount > 0}" />
-					</h:panelGroup>
+					<f:verbatim rendered="#{mfSynopticBeanLite.siteHomepageContent.newMessagesCount > 0}"><i class="fa fa-envelope" aria-hidden="true"></i></f:verbatim>
+		 			</h:panelGroup>
 
 					<%--<h:outputText value="  "/>
 					<h:graphicImage url="#{mfSynopticBeanLite.serverUrl}/library/image/sakai/information_sm.png" title="#{msgs.syn_date_heading}: #{mfSynopticBeanLite.siteHomepageContent.messagesFormattedDate}"/>  --%>
@@ -402,9 +400,8 @@ function mySetMainFrameHeightViewCell(id)
 								escape="false" title="#{msgs.syn_goto_forums}" rendered="#{mfSynopticBeanLite.siteHomepageContent.newForumCount > 0}"/>
 			
 					<h:outputText value="  " rendered="#{mfSynopticBeanLite.siteHomepageContent.newForumCount > 0}" />
+                    <f:verbatim rendered="#{mfSynopticBeanLite.siteHomepageContent.newForumCount > 0}"><i class="fa fa-envelope" aria-hidden="true"></i></f:verbatim>
 
-					<h:graphicImage url="#{mfSynopticBeanLite.serverUrl}/library/image/silk/email.png" rendered="#{mfSynopticBeanLite.siteHomepageContent.newForumCount > 0}" />
-					
 					<%--			<h:outputText value="  "/>
 					
 					<h:graphicImage url="#{mfSynopticBeanLite.serverUrl}/library/image/sakai/information_sm.png" title="#{msgs.syn_date_heading}: #{mfSynopticBeanLite.siteHomepageContent.forumFormattedDate}"/>  --%>

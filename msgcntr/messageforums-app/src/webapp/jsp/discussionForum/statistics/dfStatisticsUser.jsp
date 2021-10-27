@@ -207,8 +207,8 @@
   				<f:facet name="header"> 				
   					<h:commandLink action="#{mfStatisticsBean.toggleForumTitleSort}" title="#{msgs.stat_forum_title}">
 					   	<h:outputText value="#{msgs.stat_forum_title}" />
-						<h:graphicImage value="/images/sortascending.gif" rendered="#{mfStatisticsBean.forumTitleSort && mfStatisticsBean.ascendingForUser}" alt="#{msgs.stat_forum_title}"/>
-						<h:graphicImage value="/images/sortdescending.gif" rendered="#{mfStatisticsBean.forumTitleSort && !mfStatisticsBean.ascendingForUser}" alt="#{msgs.stat_forum_title}"/>
+					   	<f:verbatim rendered="#{mfStatisticsBean.forumTitleSort && mfStatisticsBean.ascendingForUser}"><i class="fa fa-sort-amount-asc" aria-hidden="true"></i></f:verbatim>
+                        <f:verbatim rendered="#{mfStatisticsBean.forumTitleSort && !mfStatisticsBean.ascendingForUser}"><i class="fa fa-sort-amount-desc" aria-hidden="true"></i></f:verbatim>
 					</h:commandLink>
    				</f:facet>
 			   	<h:outputText value="#{stat.forumTitle}" />
@@ -217,8 +217,8 @@
   				<f:facet name="header"> 				
   					<h:commandLink action="#{mfStatisticsBean.toggleTopicTitleSort}" title="#{msgs.stat_topic_title}">
 					   	<h:outputText value="#{msgs.stat_topic_title}" />
-						<h:graphicImage value="/images/sortascending.gif" rendered="#{mfStatisticsBean.topicTitleSort && mfStatisticsBean.ascendingForUser}" alt="#{msgs.stat_topic_title}"/>
-						<h:graphicImage value="/images/sortdescending.gif" rendered="#{mfStatisticsBean.topicTitleSort && !mfStatisticsBean.ascendingForUser}" alt="#{msgs.stat_topic_title}"/>
+					   	<f:verbatim rendered="#{mfStatisticsBean.topicTitleSort && mfStatisticsBean.ascendingForUser}"><i class="fa fa-sort-amount-asc" aria-hidden="true"></i></f:verbatim>
+                        <f:verbatim rendered="#{mfStatisticsBean.topicTitleSort && !mfStatisticsBean.ascendingForUser}"><i class="fa fa-sort-amount-desc" aria-hidden="true"></i></f:verbatim>
 					</h:commandLink>
    				</f:facet>
 			   	<h:outputText value="#{stat.topicTitle}" />
@@ -227,8 +227,8 @@
   				<f:facet name="header">
 				   <h:commandLink action="#{mfStatisticsBean.toggleDateSort}" title="#{msgs.stat_forum_date}">
 					   	<h:outputText value="#{msgs.stat_forum_date}" />
-						<h:graphicImage value="/images/sortascending.gif" rendered="#{mfStatisticsBean.forumDateSort && mfStatisticsBean.ascendingForUser}" alt="#{msgs.stat_forum_date}"/>
-						<h:graphicImage value="/images/sortdescending.gif" rendered="#{mfStatisticsBean.forumDateSort && !mfStatisticsBean.ascendingForUser}" alt="#{msgs.stat_forum_date}"/>
+					   	<f:verbatim rendered="#{mfStatisticsBean.forumDateSort && mfStatisticsBean.ascendingForUser}"><i class="fa fa-sort-amount-asc" aria-hidden="true"></i></f:verbatim>
+                        <f:verbatim rendered="#{mfStatisticsBean.forumDateSort && !mfStatisticsBean.ascendingForUser}"><i class="fa fa-sort-amount-desc" aria-hidden="true"></i></f:verbatim>
 					</h:commandLink>
   				</f:facet>
   				<h:outputText value="#{stat.forumDate}">
@@ -239,8 +239,8 @@
   				<f:facet name="header">
 				   <h:commandLink action="#{mfStatisticsBean.toggleSubjectSort}" title="#{msgs.stat_forum_subject}">
 					   	<h:outputText value="#{msgs.stat_forum_subject}"  />
-						<h:graphicImage value="/images/sortascending.gif" rendered="#{mfStatisticsBean.forumSubjectSort && mfStatisticsBean.ascendingForUser}" alt="#{msgs.stat_forum_subject}"/>
-						<h:graphicImage value="/images/sortdescending.gif" rendered="#{mfStatisticsBean.forumSubjectSort && !mfStatisticsBean.ascendingForUser}" alt="#{msgs.stat_forum_subject}"/>						
+					   	<f:verbatim rendered="#{mfStatisticsBean.forumSubjectSort && mfStatisticsBean.ascendingForUser}" ><i class="fa fa-sort-amount-asc" aria-hidden="true"></i></f:verbatim>
+                        <f:verbatim rendered="#{mfStatisticsBean.forumSubjectSort && !mfStatisticsBean.ascendingForUser}"><i class="fa fa-sort-amount-desc" aria-hidden="true"></i></f:verbatim>
 					</h:commandLink>
   				</f:facet>
   				<h:commandLink action="#{mfStatisticsBean.processActionDisplayMsgBody}" value="#{stat.forumSubject}">
@@ -258,7 +258,7 @@
 						<f:param value="dialogDiv" name="dialogDivId"/>
 						<f:param value="dialogFrame" name="frameId"/>
 						<f:param value="gradesSavedDiv" name="gradesSavedDiv"/>
-						<h:graphicImage value="/../../library/image/silk/award_star_gold_1.png" alt="#{msgs.cdfm_button_bar_grade}" />
+						<f:verbatim><i class="fa fa-trophy" aria-hidden="true"></i></f:verbatim>
 						<h:outputText value=" #{msgs.cdfm_button_bar_grade}" />
 					</h:outputLink>
 					<h:outputText value=" #{msgs.cdfm_toolbar_separator} " />
@@ -283,8 +283,8 @@
   				<f:facet name="header">
 		   			<h:commandLink action="#{mfStatisticsBean.toggleForumTitleSort2}" title="#{msgs.stat_forum_title}">
 					   	<h:outputText value="#{msgs.stat_forum_title}" />
-						<h:graphicImage value="/images/sortascending.gif" rendered="#{mfStatisticsBean.forumTitleSort2 && mfStatisticsBean.ascendingForUser2}" alt="#{msgs.stat_forum_title}"/>
-						<h:graphicImage value="/images/sortdescending.gif" rendered="#{mfStatisticsBean.forumTitleSort2 && !mfStatisticsBean.ascendingForUser2}" alt="#{msgs.stat_forum_title}"/>
+					   	<f:verbatim rendered="#{mfStatisticsBean.forumTitleSort2 && mfStatisticsBean.ascendingForUser2}" ><i class="fa fa-sort-amount-asc" aria-hidden="true"></i></f:verbatim>
+                        <f:verbatim rendered="#{mfStatisticsBean.forumTitleSort2 && !mfStatisticsBean.ascendingForUser2}"><i class="fa fa-sort-amount-desc" aria-hidden="true"></i></f:verbatim>
 					</h:commandLink>
   				</f:facet>
 			   	<h:outputText value="#{stat2.forumTitle}" />
@@ -293,8 +293,8 @@
   				<f:facet name="header"> 				
   					<h:commandLink action="#{mfStatisticsBean.toggleTopicTitleSort2}" title="#{msgs.stat_topic_title}">
 					   	<h:outputText value="#{msgs.stat_topic_title}" />
-						<h:graphicImage value="/images/sortascending.gif" rendered="#{mfStatisticsBean.topicTitleSort2 && mfStatisticsBean.ascendingForUser2}" alt="#{msgs.stat_topic_title}"/>
-						<h:graphicImage value="/images/sortdescending.gif" rendered="#{mfStatisticsBean.topicTitleSort2 && !mfStatisticsBean.ascendingForUser2}" alt="#{msgs.stat_topic_title}"/>
+					   	<f:verbatim rendered="#{mfStatisticsBean.topicTitleSort2 && mfStatisticsBean.ascendingForUser2}"><i class="fa fa-sort-amount-asc" aria-hidden="true"></i></f:verbatim>
+                        <f:verbatim rendered="#{mfStatisticsBean.topicTitleSort2 && !mfStatisticsBean.ascendingForUser2}"><i class="fa fa-sort-amount-desc" aria-hidden="true"></i></f:verbatim>
 					</h:commandLink>
    				</f:facet>
 			   	<h:outputText value="#{stat2.topicTitle}" />
@@ -304,8 +304,8 @@
   				<f:facet name="header">
 				 <h:commandLink action="#{mfStatisticsBean.toggleDateSort2}" title="#{msgs.stat_forum_date}">
 					   	<h:outputText value="#{msgs.stat_forum_date}" />
-						<h:graphicImage value="/images/sortascending.gif" rendered="#{mfStatisticsBean.forumDateSort2 && mfStatisticsBean.ascendingForUser2}" alt="#{msgs.stat_forum_date}"/>
-						<h:graphicImage value="/images/sortdescending.gif" rendered="#{mfStatisticsBean.forumDateSort2 && !mfStatisticsBean.ascendingForUser2}" alt="#{msgs.stat_forum_date}"/>
+					   	<f:verbatim rendered="#{mfStatisticsBean.forumDateSort2 && mfStatisticsBean.ascendingForUser2}"><i class="fa fa-sort-amount-asc" aria-hidden="true"></i></f:verbatim>
+                        <f:verbatim rendered="#{mfStatisticsBean.forumDateSort2 && !mfStatisticsBean.ascendingForUser2}"><i class="fa fa-sort-amount-desc" aria-hidden="true"></i></f:verbatim>
 					</h:commandLink>
   				</f:facet>
   				<h:outputText value="#{stat2.forumDate}">
@@ -316,8 +316,8 @@
   				<f:facet name="header">
 				   	<h:commandLink action="#{mfStatisticsBean.toggleSubjectSort2}" title="#{msgs.stat_forum_subject}">
 					   	<h:outputText value="#{msgs.stat_forum_subject}" />
-						<h:graphicImage value="/images/sortascending.gif" rendered="#{mfStatisticsBean.forumSubjectSort2 && mfStatisticsBean.ascendingForUser2}" alt="#{msgs.stat_forum_subject}"/>
-						<h:graphicImage value="/images/sortdescending.gif" rendered="#{mfStatisticsBean.forumSubjectSort2 && !mfStatisticsBean.ascendingForUser2}" alt="#{msgs.stat_forum_subject}"/>
+					   	<f:verbatim rendered="#{mfStatisticsBean.forumSubjectSort2 && mfStatisticsBean.ascendingForUser2}"><i class="fa fa-sort-amount-asc" aria-hidden="true"></i></f:verbatim>
+                        <f:verbatim rendered="#{mfStatisticsBean.forumSubjectSort2 && !mfStatisticsBean.ascendingForUser2}"><i class="fa fa-sort-amount-desc" aria-hidden="true"></i></f:verbatim>
 					</h:commandLink>
   				</f:facet>
   				<h:outputText value="#{stat2.forumSubject}" />

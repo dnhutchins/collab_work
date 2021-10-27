@@ -115,10 +115,9 @@
 			<%-- topic short description and long description --%>
 			<h:panelGroup layout="block" styleClass="topicBloc">
 				<h:panelGroup layout="block" styleClass="textPanel">
-					<h:graphicImage url="/images/silk/date_delete.png" title="#{msgs.topic_restricted_message}" alt="#{msgs.topic_restricted_message}" rendered="#{ForumTool.selectedTopic.availability == 'false'}" style="margin-right:.5em"/>
-					<h:graphicImage url="/images/silk/lock.png" alt="#{msgs.cdfm_forum_locked}" 
-						 rendered="#{ForumTool.selectedTopic.locked =='true'}" style="margin-right:.5em"/>
-					<h:outputText value="#{ForumTool.selectedTopic.topic.shortDescription}" />
+				    <f:verbatim rendered="#{ForumTool.selectedTopic.availability == 'false'}"><i class="fa fa-calendar-times-o" aria-hidden="true" style="margin-right:.5em" title="Topic is in restricted availability mode"></i></f:verbatim>
+                    <f:verbatim rendered="#{ForumTool.selectedTopic.locked =='true'}"><i class="fa fa-lock" aria-hidden="true" style="margin-right:.5em"></i></f:verbatim>
+                    <h:outputText value="#{ForumTool.selectedTopic.topic.shortDescription}" />
 				</h:panelGroup>
 				<%-- link to open and close long desc. --%>
 				<h:outputText value="#{ForumTool.selectedForum.forum.title} /  #{ForumTool.selectedTopic.topic.title}"  styleClass="title"/> 
@@ -128,13 +127,13 @@
 				<h:panelGroup layout="block">
 					<p id="openLinkBlock" class="toggleParent openLinkBlock display-none">
 						<a href="#" id="showMessage" class="toggle show">
-							<h:graphicImage url="/images/expand.gif" alt=""/>
+							<f:verbatim><i class="fa fa-caret-down" aria-hidden="true"></i></f:verbatim>
 							<h:outputText value=" #{msgs.cdfm_read_full_description}" />
 						</a>
 					</p>
 					<p id="hideLinkBlock" class="toggleParent hideLinkBlock">
 						<a href="#" id="hideMessage" class="toggle show">
-							<h:graphicImage url="/images/collapse.gif" alt="" />
+							<f:verbatim><i class="fa fa-caret-right" aria-hidden="true"></i></f:verbatim>
 							<h:outputText value=" #{msgs.cdfm_hide_full_description}"/>
 						</a>
 					</p>
@@ -145,7 +144,7 @@
 			</h:panelGroup>
 			<h:messages globalOnly="true" infoClass="success" errorClass="alertMessage" rendered="#{! empty facesContext.maximumSeverity}"/>
 			<h:panelGroup styleClass="margin-left:1em;">
-				<h:graphicImage url="/../../library/image/silk/table_add.png" alt="#{msgs.cdfm_message_count}" />&nbsp;<h:outputText value="#{msgs.cdfm_message_count}" />:&nbsp;
+				<f:verbatim><i class="fa fa-file-word-o" aria-hidden="true"></i></f:verbatim>&nbsp;<h:outputText value="#{msgs.cdfm_message_count}" />:&nbsp;
 				<h:panelGroup id="counttotal"></h:panelGroup>
 			</h:panelGroup>
 			<h:panelGrid columns="2" 
@@ -158,57 +157,57 @@
 				<h:panelGroup style="display:block">
 					<h:commandLink styleClass="button" title="#{msgs.cdfm_button_bar_reply_to_msg}" action="#{ForumTool.processDfMsgReplyMsg}" 
 							rendered="#{ForumTool.selectedTopic.isNewResponseToResponse && ForumTool.selectedMessage.msgApproved && !ForumTool.selectedTopic.locked && !ForumTool.selectedForum.locked == 'true'}">
-						<h:graphicImage value="/../../library/image/silk/email_go.png" alt="#{msgs.cdfm_button_bar_reply_to_msg}" rendered="#{ForumTool.selectedTopic.isNewResponseToResponse}" />
+						<f:verbatim rendered="#{ForumTool.selectedTopic.isNewResponseToResponse}"><i class="fa fa-reply" aria-hidden="true"></i></f:verbatim>
 						<h:outputText value=" #{msgs.cdfm_button_bar_reply_to_msg}" />
 					</h:commandLink>
 					
 					<h:commandLink styleClass="button"  title="#{msgs.cdfm_button_bar_reply_to_thread}" action="#{ForumTool.processDfMsgReplyThread}" 
 							rendered="#{ForumTool.selectedTopic.isNewResponseToResponse && ForumTool.selectedThreadHead.msgApproved && !ForumTool.selectedTopic.locked && !ForumTool.selectedForum.locked == 'true'}">
-						<h:graphicImage value="/../../library/image/silk/folder_go.png" alt="#{msgs.cdfm_button_bar_reply_to_thread}" />
+						<f:verbatim><i class="fa fa-share" aria-hidden="true"></i></f:verbatim>
 						<h:outputText value=" #{msgs.cdfm_button_bar_reply_to_thread}" />
 					</h:commandLink>
 					
 					<h:commandLink styleClass="button"  title="#{msgs.cdfm_button_bar_delete_msg}" action="#{ForumTool.processDfMsgDeleteConfirm}" rendered="#{ForumTool.selectedMessage.userCanDelete}" >
-						<h:graphicImage value="/../../library/image/silk/email_delete.png" alt="#{msgs.cdfm_button_bar_delete_msg}" />
+						<f:verbatim><i class="fa fa-minus-square-o" aria-hidden="true"></i></f:verbatim>
 						<h:outputText value=" #{msgs.cdfm_button_bar_delete_msg}" />
 					</h:commandLink>
 					
 					<h:commandLink styleClass="button"  title="#{msgs.cdfm_button_bar_revise}" action="#{ForumTool.processDfMsgRvs}" 
 							rendered="#{ForumTool.selectedMessage.revise}">
-						<h:graphicImage value="/../../library/image/silk/email_edit.png" alt="#{msgs.cdfm_button_bar_revise}" />
+					    <f:verbatim><i class="fa fa-pencil-square-o" aria-hidden="true"></i></f:verbatim>
 						<h:outputText value=" #{msgs.cdfm_button_bar_revise}" />
 					</h:commandLink>
 					
 					<h:commandLink styleClass="button"  title="#{msgs.cdfm_button_bar_grade}" action="#{ForumTool.processDfMsgGrd}" 
 							rendered="#{ForumTool.selectedTopic.isPostToGradebook && ForumTool.gradebookExist}">
-						<h:graphicImage value="/../../library/image/silk/award_star_gold_1.png" alt="#{msgs.cdfm_button_bar_grade}" />
+						<f:verbatim><i class="fa fa-trophy" aria-hidden="true"></i></f:verbatim>
 						<h:outputText value=" #{msgs.cdfm_button_bar_grade}" />
 					</h:commandLink>
 					<%-- Email --%>
 					<h:outputLink styleClass="button"  id="createEmail1" value="#" onclick="javascript:escapeAmpersand('mailto:#{ForumTool.selectedMessage.authorEmail}?subject=Feedback on #{ForumTool.selectedMessage.message.title}')"  rendered="#{ForumTool.selectedMessage.userCanEmail && ForumTool.selectedMessage.authorEmail != '' && ForumTool.selectedMessage.authorEmail != null}">
-						<h:graphicImage value="/../../library/image/silk/email_edit.png" alt="#{msgs.cdfm_button_bar_email}" />
+						<f:verbatim><i class="fa fa-envelope-o" aria-hidden="true"></i></f:verbatim>
   						<h:outputText value=" #{msgs.cdfm_button_bar_email}"/>
 					</h:outputLink>
 					<%-- premalink --%>
-					<h:outputLink id="permalink1" value="#{ForumTool.messageURL}" styleClass="button permaLink" title="#{msgs.cdfm_button_bar_permalink_message}"> 
-						<h:graphicImage value="/../../library/image/silk/folder_go.png" alt="#{msgs.cdfm_button_bar_permalink}" />
-  						<h:outputText value=" #{msgs.cdfm_button_bar_permalink}"/>
+					<h:outputLink id="permalink1" value="#{ForumTool.messageURL}" styleClass="button permaLink" title="#{msgs.cdfm_button_bar_permalink_message}">
+					    <f:verbatim><i class="fa fa-clone" aria-hidden="true"></i></f:verbatim>
+						<h:outputText value=" #{msgs.cdfm_button_bar_permalink}"/>
 					</h:outputLink>
 				</h:panelGroup>
 				<h:panelGroup style="display:block;white-space:nowrap;">
 					<h:commandLink styleClass="button" title="#{msgs.cdfm_button_bar_deny}" action="#{ForumTool.processDfMsgDeny}" 
 							rendered="#{ForumTool.allowedToDenyMsg}">
-						<h:graphicImage value="/../../library/image/silk/cross.png" alt="#{msgs.cdfm_button_bar_deny}" />
+						<f:verbatim><i class="fa fa-times" aria-hidden="true"></i></f:verbatim>
 						<h:outputText value=" #{msgs.cdfm_button_bar_deny}" />
 					</h:commandLink>
 					<h:commandLink styleClass="button" title="#{msgs.cdfm_button_bar_add_comment}" action="#{ForumTool.processDfMsgAddComment}" 
 							rendered="#{ForumTool.allowedToApproveMsg && ForumTool.selectedMessage.msgDenied}">
-						<h:graphicImage value="/../../library/image/silk/comment.png" alt="#{msgs.cdfm_button_bar_add_comment}" />
+						<f:verbatim><i class="fa fa-comment-o" aria-hidden="true"></i></f:verbatim>
 						<h:outputText value=" #{msgs.cdfm_button_bar_add_comment}" />
 					</h:commandLink>
 					<h:commandLink styleClass="button" title="#{msgs.cdfm_button_bar_approve}" action="#{ForumTool.processDfMsgApprove}" 
 							rendered="#{ForumTool.allowedToApproveMsg}">
-						<h:graphicImage value="/../../library/image/silk/tick.png" alt="#{msgs.cdfm_button_bar_approve}" />
+						<f:verbatim><i class="fa fa-check" aria-hidden="true"></i></f:verbatim>
 						<h:outputText value=" #{msgs.cdfm_button_bar_approve}" />
 					</h:commandLink>
 				</h:panelGroup>

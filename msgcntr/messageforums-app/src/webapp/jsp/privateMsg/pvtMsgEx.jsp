@@ -46,9 +46,9 @@
 		  </h:column>
 		  <h:column>
 				<f:facet name="header">
-					<h:graphicImage value="/images/attachment.gif" alt="#{msgs.msg_has_attach}"/>
+				    <f:verbatim><i class="fa fa-paperclip" aria-hidden="true"></i></f:verbatim>
 				</f:facet>
-				<h:graphicImage value="/images/attachment.gif" rendered="#{rcvdItems.msg.hasAttachments}" alt="#{msgs.msg_has_attach}" />
+				<f:verbatim rendered="#{rcvdItems.msg.hasAttachments}"><i class="fa fa-paperclip" aria-hidden="true"></i></f:verbatim>
 			</h:column>
 		  <h:column>
 		    <f:facet name="header">
@@ -113,9 +113,9 @@
 		  </h:column>
 		  <h:column>
 				<f:facet name="header">
-					<h:graphicImage value="/images/attachment.gif" alt="#{msgs.msg_has_attach}" />
+					<f:verbatim><i class="fa fa-paperclip" aria-hidden="true"></i></f:verbatim>
 				</f:facet>
-				<h:graphicImage value="/images/attachment.gif" rendered="#{rcvdItems.msg.hasAttachments}" alt="#{msgs.msg_has_attach}" />
+				<f:verbatim rendered="#{rcvdItems.msg.hasAttachments}"><i class="fa fa-paperclip" aria-hidden="true"></i></f:verbatim>
 			</h:column>
 			<h:column id="_msg_subject">
 		    <f:facet name="header">

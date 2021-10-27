@@ -255,8 +255,8 @@
   				<f:facet name="header">
   					<h:commandLink action="#{mfStatisticsBean.toggleTopicNameSort}" title="#{mfStatisticsBean.pureAnon ? msgs.stat_anon_user : msgs.stat_name}">
 					   	<h:outputText value="#{mfStatisticsBean.pureAnon ? msgs.stat_anon_user : msgs.stat_name}" />
-						<h:graphicImage value="/images/sortascending.gif" rendered="#{mfStatisticsBean.nameSort && mfStatisticsBean.ascending}" alt="#{msgs.stat_sort_name}"/>
-						<h:graphicImage value="/images/sortdescending.gif" rendered="#{mfStatisticsBean.nameSort && !mfStatisticsBean.ascending}" alt="#{msgs.stat_sort_name}"/>
+					   	<f:verbatim rendered="#{mfStatisticsBean.nameSort && mfStatisticsBean.ascending}" ><i class="fa fa-sort-amount-asc" aria-hidden="true"></i></f:verbatim>
+                        <f:verbatim rendered="#{mfStatisticsBean.nameSort && !mfStatisticsBean.ascending}"><i class="fa fa-sort-amount-desc" aria-hidden="true"></i></f:verbatim>
 					</h:commandLink>
   				</f:facet>
   				<h:outputLink value="/tool/#{ForumTool.currentToolId}/discussionForum/statistics/dfStatisticsAllAuthoredMsgForOneUser" target="dialogFrame"
@@ -281,8 +281,8 @@
   				<f:facet name="header">
   					<h:commandLink action="#{mfStatisticsBean.toggleTopicAuthoredSort}" title="#{msgs.stat_authored}">
 					   	<h:outputText value="#{msgs.stat_authored}" />
-						<h:graphicImage value="/images/sortascending.gif" rendered="#{mfStatisticsBean.authoredSort && mfStatisticsBean.ascending}" alt="#{msgs.stat_sort_authored}"/>
-						<h:graphicImage value="/images/sortdescending.gif" rendered="#{mfStatisticsBean.authoredSort && !mfStatisticsBean.ascending}" alt="#{msgs.stat_sort_authored}"/>
+					   	<f:verbatim rendered="#{mfStatisticsBean.authoredSort && mfStatisticsBean.ascending}" ><i class="fa fa-sort-amount-asc" aria-hidden="true"></i></f:verbatim>
+                        <f:verbatim rendered="#{mfStatisticsBean.authoredSort && !mfStatisticsBean.ascending}"><i class="fa fa-sort-amount-desc" aria-hidden="true"></i></f:verbatim>
 					</h:commandLink>
   				</f:facet>
   				<h:outputText value="#{stat.authoredForumsAmt}" />
@@ -291,8 +291,8 @@
   				<f:facet name="header">
   					<h:commandLink action="#{mfStatisticsBean.toggleTopicReadSort}" title="#{msgs.stat_read}">
 					   	<h:outputText value="#{msgs.stat_read}" />
-						<h:graphicImage value="/images/sortascending.gif" rendered="#{mfStatisticsBean.readSort && mfStatisticsBean.ascending}" alt="#{msgs.stat_sort_read}"/>
-						<h:graphicImage value="/images/sortdescending.gif" rendered="#{mfStatisticsBean.readSort && !mfStatisticsBean.ascending}" alt="#{msgs.stat_sort_read}"/>
+					   	<f:verbatim rendered="#{mfStatisticsBean.readSort && mfStatisticsBean.ascending}" ><i class="fa fa-sort-amount-asc" aria-hidden="true"></i></f:verbatim>
+                        <f:verbatim rendered="#{mfStatisticsBean.readSort && !mfStatisticsBean.ascending}"><i class="fa fa-sort-amount-desc" aria-hidden="true"></i></f:verbatim>
 					</h:commandLink>
   				</f:facet>
   				<h:outputText value="#{stat.readForumsAmt}" />
@@ -301,8 +301,8 @@
   				<f:facet name="header">
   					<h:commandLink action="#{mfStatisticsBean.toggleTopicUnreadSort}" title="#{msgs.stat_unread}">
 					   	<h:outputText value="#{msgs.stat_unread}" />
-						<h:graphicImage value="/images/sortascending.gif" rendered="#{mfStatisticsBean.unreadSort && mfStatisticsBean.ascending}" alt="#{msgs.stat_sort_unread}"/>
-						<h:graphicImage value="/images/sortdescending.gif" rendered="#{mfStatisticsBean.unreadSort && !mfStatisticsBean.ascending}" alt="#{msgs.stat_sort_unread}"/>
+					   	<f:verbatim rendered="#{mfStatisticsBean.unreadSort && mfStatisticsBean.ascending}" ><i class="fa fa-sort-amount-asc" aria-hidden="true"></i></f:verbatim>
+                        <f:verbatim rendered="#{mfStatisticsBean.unreadSort && !mfStatisticsBean.ascending}"><i class="fa fa-sort-amount-desc" aria-hidden="true"></i></f:verbatim>
 					</h:commandLink>
   				</f:facet>
   				<h:outputText value="#{stat.unreadForumsAmt}" />
@@ -311,8 +311,8 @@
   				<f:facet name="header">
   					<h:commandLink action="#{mfStatisticsBean.toggleTopicPercentReadSort}" title="#{msgs.stat_percent_read}">
 					   	<h:outputText value="#{msgs.stat_percent_read}" />
-						<h:graphicImage value="/images/sortascending.gif" rendered="#{mfStatisticsBean.percentReadSort && mfStatisticsBean.ascending}" alt="#{msgs.stat_sort_percent_read}"/>
-						<h:graphicImage value="/images/sortdescending.gif" rendered="#{mfStatisticsBean.percentReadSort && !mfStatisticsBean.ascending}" alt="#{msgs.stat_sort_percent_read}"/>
+					   	<f:verbatim rendered="#{mfStatisticsBean.percentReadSort && mfStatisticsBean.ascending}" ><i class="fa fa-sort-amount-asc" aria-hidden="true"></i></f:verbatim>
+                        <f:verbatim rendered="#{mfStatisticsBean.percentReadSort && !mfStatisticsBean.ascending}"><i class="fa fa-sort-amount-desc" aria-hidden="true"></i></f:verbatim>
 					</h:commandLink>
   				</f:facet>
   				<h:outputText value="#{stat.percentReadForumsAmt}">
@@ -331,7 +331,7 @@
 						<f:param value="dialogDiv" name="dialogDivId"/>
 						<f:param value="dialogFrame" name="frameId"/>
 						<f:param value="gradesSavedDiv" name="gradesSavedDiv"/>
-						<h:graphicImage value="/../../library/image/silk/award_star_gold_1.png" alt="#{msgs.cdfm_button_bar_grade}" />
+						<f:verbatim><i class="fa fa-trophy" aria-hidden="true"></i></f:verbatim>
 						<h:outputText value=" #{msgs.cdfm_button_bar_grade}" />
 					</h:outputLink>
   			</h:column>
@@ -339,8 +339,8 @@
   				<f:facet name="header">
   					<h:commandLink action="#{mfStatisticsBean.toggleTopicGradeSort}" title="#{mfStatisticsBean.selAssignName}">
 					   	<h:outputText value="#{mfStatisticsBean.selAssignName}" />
-						<h:graphicImage value="/images/sortascending.gif" rendered="#{mfStatisticsBean.gradeSort && mfStatisticsBean.ascending}" alt="#{mfStatisticsBean.selAssignName}"/>
-						<h:graphicImage value="/images/sortdescending.gif" rendered="#{mfStatisticsBean.gradeSort && !mfStatisticsBean.ascending}" alt="#{mfStatisticsBean.selAssignName}"/>
+					   	<f:verbatim rendered="#{mfStatisticsBean.gradeSort && mfStatisticsBean.ascending}" ><i class="fa fa-sort-amount-asc" aria-hidden="true"></i></f:verbatim>
+                        <f:verbatim rendered="#{mfStatisticsBean.gradeSort && !mfStatisticsBean.ascending}"><i class="fa fa-sort-amount-desc" aria-hidden="true"></i></f:verbatim>
 						<f:verbatim><br/></f:verbatim>
 						<h:outputFormat value=" #{msgs.cdfm_points_possible}" rendered="#{mfStatisticsBean.gradeByPoints}">
 							<f:param value="#{mfStatisticsBean.gbItemPointsPossible}"/>

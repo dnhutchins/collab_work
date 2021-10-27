@@ -146,7 +146,7 @@
   			<% if(isDialogBox){ %>
         <sakai:tool_bar>
           <h:outputLink id="print" value="javascript:printFriendly('#{ForumTool.printFriendlyAllAuthoredMsg}');" title="#{msgs.cdfm_print}">
-            <h:graphicImage url="/../../library/image/silk/printer.png" alt="#{msgs.print_friendly}" title="#{msgs.print_friendly}" />
+            <f:verbatim><i class="fa fa-print" aria-hidden="true"></i></f:verbatim>
           </h:outputLink>
         </sakai:tool_bar>
 				<h:panelGroup layout="block" styleClass="itemNav">
@@ -190,7 +190,7 @@
 
 			<h:panelGroup id="forumsAction">
 				<h:outputLink styleClass="button" id="print" value="javascript:printFriendly('#{ForumTool.printFriendlyAllAuthoredMsg}');" title="#{msgs.cdfm_print}">
-					<h:graphicImage url="/../../library/image/silk/printer.png" alt="#{msgs.print_friendly}" title="#{msgs.print_friendly}" />
+					<f:verbatim><i class="fa fa-print" aria-hidden="true"></i></f:verbatim>
 				</h:outputLink>
 			</h:panelGroup>
 
@@ -210,14 +210,14 @@
 			  <f:verbatim><div style="font-weight:bold;" styleClass="specialLink"></f:verbatim>
 					<h:commandLink  action="#{mfStatisticsBean.toggleTopicTitleSort3}" title=" #{msgs.stat_sort_by_topic}">
 						<h:outputText value="#{msgs.stat_sort_by_topic}" />
-						<h:graphicImage value="/images/sortascending.gif" rendered="#{mfStatisticsBean.topicTitleSort3 && mfStatisticsBean.ascendingForUser3}" alt="#{msgs.stat_topic_title}"/>
-						<h:graphicImage value="/images/sortdescending.gif" rendered="#{mfStatisticsBean.topicTitleSort3 && !mfStatisticsBean.ascendingForUser3}" alt="#{msgs.stat_topic_title}"/>
+						<f:verbatim rendered="#{mfStatisticsBean.topicTitleSort3 && mfStatisticsBean.ascendingForUser3}" ><i class="fa fa-sort-amount-asc" aria-hidden="true"></i></f:verbatim>
+                        <f:verbatim rendered="#{mfStatisticsBean.topicTitleSort3 && !mfStatisticsBean.ascendingForUser3}" ><i class="fa fa-sort-amount-desc" aria-hidden="true"></i></f:verbatim>
 					</h:commandLink>
 	  				<h:outputText value=" " /><h:outputText value=" | " /><h:outputText value=" " />
 					<h:commandLink action="#{mfStatisticsBean.toggleDateSort3}" title=" #{msgs.stat_sort_by_date}">	
 						<h:outputText value="#{msgs.stat_sort_by_date}" />
-						<h:graphicImage value="/images/sortascending.gif" rendered="#{mfStatisticsBean.forumDateSort3 && mfStatisticsBean.ascendingForUser3}" alt="#{msgs.stat_forum_date}"/>
-						<h:graphicImage value="/images/sortdescending.gif" rendered="#{mfStatisticsBean.forumDateSort3 && !mfStatisticsBean.ascendingForUser3}" alt="#{msgs.stat_forum_date}"/>
+						<f:verbatim rendered="#{mfStatisticsBean.forumDateSort3 && mfStatisticsBean.ascendingForUser3}" ><i class="fa fa-sort-amount-asc" aria-hidden="true"></i></f:verbatim>
+                        <f:verbatim rendered="#{mfStatisticsBean.forumDateSort3 && !mfStatisticsBean.ascendingForUser3}" ><i class="fa fa-sort-amount-desc" aria-hidden="true"></i></f:verbatim>
 					</h:commandLink>
 			  <f:verbatim></div></f:verbatim>
   			<h:dataTable id="staticAllMessages" value="#{mfStatisticsBean.userAuthoredStatistics2}" var="stat" styleClass="messagesFlat" columnClasses="bogus">	
@@ -231,7 +231,7 @@
 					<f:verbatim>
 	  					</span>
 		  				<h4 style="border-bottom:1px solid #ccc;padding-bottom:5px;overflow:hidden">
-						<span><img src="/library/image/silk/table_add.png" />&nbsp;</f:verbatim><h:outputText value="#{msgs.cdfm_message_count}" /><f:verbatim>:&nbsp;<span  id="wordCountSpan</f:verbatim><h:outputText value="#{stat.msgId}"/><f:verbatim>"> </span></span>
+						<span><i class="fa fa-file-word-o" aria-hidden="true"></i>&nbsp;</f:verbatim><h:outputText value="#{msgs.cdfm_message_count}" /><f:verbatim>:&nbsp;<span  id="wordCountSpan</f:verbatim><h:outputText value="#{stat.msgId}"/><f:verbatim>"> </span></span>
 						<br>
 						<p style="width:74%;float:left;margin:0;padding:0;font-size:110%;color:#000"></f:verbatim>
 						<h:outputText value="#{stat.forumTitle}" />
@@ -254,7 +254,7 @@
 								<f:param value="dialogFrame" name="frameId"/>
 								<f:param value="gradesSavedDiv" name="gradesSavedDiv"/>
 								<f:param value="#{mfStatisticsBean.selectedSiteUserId}" name="userId"/>
-								<h:graphicImage value="/../../library/image/silk/award_star_gold_1.png" alt="#{msgs.cdfm_button_bar_grade}" />
+								<f:verbatim><i class="fa fa-trophy" aria-hidden="true"></i></f:verbatim>
 								<h:outputText value=" #{msgs.cdfm_button_bar_grade}" />
 							</h:outputLink>
 							<h:outputText value=" #{msgs.cdfm_toolbar_separator} " />

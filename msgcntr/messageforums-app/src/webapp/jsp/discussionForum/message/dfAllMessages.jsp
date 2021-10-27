@@ -166,7 +166,7 @@
 					  <h:outputText value="#{ForumTool.selectedTopic.topic.title}" />
 						<%--//designNote: up arrow should go here - get decent image and put title into link. --%>
 						<h:commandLink action="#{ForumTool.processActionDisplayForum}"  title="#{msgs.cdfm_up_level_title}" rendered="#{ForumTool.showForumLinksInNav}" style="margin-left:.3em">
-							<h:graphicImage url="/images/silk/arrow_turn_up.gif" style="vertical-align:top;padding:0;margin-top:-2px" alt="" />	
+							<f:verbatim><i class="fa fa-level-up" aria-hidden="true" style="vertical-align:top;padding:0;margin-top:-2px"></i></f:verbatim>
 							<f:param value="#{ForumTool.selectedForum.forum.id}" name="forumId"/>
 						</h:commandLink>
 					  <f:verbatim></h1></div></f:verbatim>
@@ -181,8 +181,8 @@
 				<f:param value="#{ForumTool.selectedTopic.topic.id}" name="topicId"/>
 				<h:outputText value="#{msgs.cdfm_topic_settings}"/>
 			</h:commandLink>&nbsp;
-			<h:outputLink styleClass="button" id="print" value="javascript:printFriendly('#{ForumTool.printFriendlyUrl}');">
-				<h:graphicImage url="/../../library/image/silk/printer.png" alt="#{msgs.print_friendly}" title="#{msgs.print_friendly}" />
+			<h:outputLink styleClass="button" id="print" value="javascript:printFriendly('#{ForumTool.printFriendlyUrl}');" title="#{msgs.print_friendly}">
+			    <f:verbatim><i class="fa fa-print" aria-hidden="true"></i></f:verbatim>
 			</h:outputLink>
  		</h:panelGroup>
 
@@ -190,9 +190,9 @@
 				<h:panelGroup>
 					<h:outputText styleClass="highlight title" id="draft" value="#{msgs.cdfm_draft}" rendered="#{ForumTool.selectedTopic.topic.draft == 'true'}"/>
 					<h:outputText id="draft_space" value="  - " rendered="#{ForumTool.selectedTopic.topic.draft == 'true'}" styleClass="title"/>
-					<h:graphicImage url="/images/silk/date_delete.png" title="#{msgs.topic_restricted_message}" alt="#{msgs.topic_restricted_message}" rendered="#{ForumTool.selectedTopic.topic.availability == 'false'}" style="margin-right:.5em"/>
-					<h:graphicImage url="/images/silk/lock.png" alt="#{msgs.cdfm_forum_locked}" rendered="#{ForumTool.selectedForum.forum.locked == 'true' || ForumTool.selectedTopic.topic.locked == 'true'}" style="margin-right:.5em"/>
-					<%-- Rubrics marker --%>
+					<f:verbatim rendered="#{ForumTool.selectedTopic.topic.availability == 'false'}"><i class="fa fa-calendar-times-o" aria-hidden="true" style="margin-right:.5em" title="Topic is in restricted availability mode"></i></f:verbatim>
+                    <f:verbatim rendered="#{ForumTool.selectedForum.forum.locked == 'true' || ForumTool.selectedTopic.topic.locked == 'true'}"><i class="fa fa-lock" aria-hidden="true" style="margin-right:.5em"></i></f:verbatim>
+                    <%-- Rubrics marker --%>
 					<h:panelGroup rendered="#{ForumTool.selectedTopic.hasRubric == 'true'}" >
 					  <sakai-rubric-student-preview-button
 						  token="<h:outputText value="#{ForumTool.rbcsToken}" />"
@@ -219,7 +219,7 @@
 					<h:panelGroup rendered="#{!empty ForumTool.selectedTopic.attachList || ForumTool.selectedTopic.topic.extendedDescription != '' && ForumTool.selectedTopic.topic.extendedDescription != null && ForumTool.selectedTopic.topic.extendedDescription != '<br/>'}">
 						<p id="openLinkBlock" class="toggleParent openLinkBlock">
 							<a href="#" id="showMessage" class="toggle show">
-								<h:graphicImage url="/images/expand.gif" alt=""/>
+								<f:verbatim><i class="fa fa-caret-down" aria-hidden="true"></i></f:verbatim>
 								<h:outputText value=" #{msgs.cdfm_read_full_description}" />
 								<h:outputText value=" #{msgs.cdfm_and}" rendered="#{!empty ForumTool.selectedTopic.attachList}"/>
 								<h:outputText value=" #{msgs.cdfm_attach}" rendered="#{!empty ForumTool.selectedTopic.attachList}"/>
@@ -227,7 +227,7 @@
 						</p>
 						<p id="hideLinkBlock" class="toggleParent hideLinkBlock display-none">
 							<a href="#" id="hideMessage" class="toggle show">
-								<h:graphicImage url="/images/collapse.gif" alt="" />
+								<f:verbatim><i class="fa fa-caret-right" aria-hidden="true"></i></f:verbatim>
 								<h:outputText value=" #{msgs.cdfm_hide_full_description}"/>
 								<h:outputText value=" #{msgs.cdfm_and}" rendered="#{!empty ForumTool.selectedTopic.attachList}" />
 								<h:outputText value=" #{msgs.cdfm_attach}" rendered="#{!empty ForumTool.selectedTopic.attachList}"/>
@@ -280,7 +280,7 @@
 					columnClasses="attach, attach,messageTitle,attach,bogus,bogus">		
 			<h:column id="_checkbox">
 				<f:facet name="header">
-					<h:graphicImage value="/images/expand-collapse.gif" style="vertical-align:middle" alt="#{msgs.expandAll}" title="#{msgs.expandAll}" />
+				    <f:verbatim><i class="fa fa-sort" aria-hidden="true"></i></f:verbatim>
 				</f:facet>
 			</h:column>
 			<h:column id="_toggle">

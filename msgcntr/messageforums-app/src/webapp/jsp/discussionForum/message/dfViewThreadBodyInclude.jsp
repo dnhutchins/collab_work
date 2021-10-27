@@ -101,7 +101,7 @@
 				<%-- Reply link --%>
 				<h:panelGroup rendered="#{ForumTool.selectedTopic.isNewResponseToResponse && message.msgApproved && !ForumTool.selectedTopic.locked && !ForumTool.selectedForum.locked == 'true'}">
 					<h:commandLink action="#{ForumTool.processDfMsgReplyMsgFromEntire}" title="#{msgs.cdfm_reply}" styleClass="button"> 
-						<h:graphicImage value="/../../library/image/silk/email_go.png" styleClass="middle" alt="#{msgs.cdfm_button_bar_reply_to_msg}" />
+						<f:verbatim><i class="fa fa-reply" aria-hidden="true" styleClass="middle" ></i></f:verbatim>
 						<h:outputText value=" #{msgs.cdfm_reply}" />
 						<f:param value="#{message.message.id}" name="messageId" />
 						<f:param value="#{ForumTool.selectedTopic.topic.id}" name="topicId" />
@@ -115,7 +115,7 @@
 						|| message.userCanDelete}" style="display:none">
 						<h:outputText value=" #{msgs.cdfm_toolbar_separator} " rendered="#{ForumTool.selectedTopic.isNewResponseToResponse && message.msgApproved && !ForumTool.selectedTopic.locked}" />
 						<h:outputLink value="#" onclick="toggleDisplayInline('#{message.message.id}_advanced_box'); return false;">
-						<h:graphicImage value="/../../library/image/silk/cog.png" alt="#{msgs.cdfm_other_actions}" />
+						<f:verbatim><i class="fa fa-cog" aria-hidden="true"></i></f:verbatim>
 						<h:outputText value="#{msgs.cdfm_other_actions}" />
 					</h:outputLink>
 				</h:panelGroup>
@@ -128,6 +128,7 @@
                     <h:panelGroup>
                         <%-- Always show separator, or else we see "Reply Grade" --%>
                         <h:outputLink id="createEmail1" value="#" onclick="javascript:escapeAmpersand('mailto:#{message.authorEmail}?subject=Feedback on #{message.message.title}')" rendered="#{message.userCanEmail}" styleClass="button">
+                            <f:verbatim><i class="fa fa-envelope-o" aria-hidden="true"></i>&nbsp;</f:verbatim>
                             <h:outputText value="#{msgs.cdfm_button_bar_email}"/>
                         </h:outputLink>
                     </h:panelGroup>
@@ -142,12 +143,17 @@
 							<f:param value="dialogFrame" name="frameId"/>
 							<f:param value="gradesSavedDiv" name="gradesSavedDiv"/>
 							<f:param value="#{message.message.createdBy}" name="userId"/>
+							<f:verbatim><i class="fa fa-trophy" aria-hidden="true"></i>&nbsp;</f:verbatim>
 							<h:outputText value=" #{msgs.cdfm_button_bar_grade}" />
 						</h:outputLink>
 					</h:panelGroup>
 					<%-- Revise other action --%>
 					<h:panelGroup rendered="#{message.revise}">
-						<h:commandLink action="#{ForumTool.processDfMsgRvsFromThread}" value="#{msgs.cdfm_button_bar_revise}" styleClass="button">
+						<h:commandLink action="#{ForumTool.processDfMsgRvsFromThread}" styleClass="button">
+						    <f:verbatim>
+						    <i class="fa fa-pencil-square-o" aria-hidden="true"></i>
+						    <span>Edit</span>
+						    </f:verbatim>
 							<f:param value="#{message.message.id}" name="messageId" />
 							<f:param value="#{ForumTool.selectedTopic.topic.id}" name="topicId" />
 							<f:param value="#{ForumTool.selectedTopic.topic.baseForum.id}" name="forumId" />
@@ -155,7 +161,11 @@
 					</h:panelGroup>
 					<%-- Delete other action --%>
 					<h:panelGroup rendered="#{message.userCanDelete}" >
-						<h:commandLink action="#{ForumTool.processDfMsgDeleteConfirm}" value="#{msgs.cdfm_button_bar_delete_message}" styleClass="button">
+						<h:commandLink action="#{ForumTool.processDfMsgDeleteConfirm}" styleClass="button">
+						    <f:verbatim>
+						    <i class="fa fa-minus-square-o" aria-hidden="true"></i>
+						    <span>Delete Message</span>
+						    </f:verbatim>
 							<f:param value="#{message.message.id}" name="messageId" />
 							<f:param value="#{ForumTool.selectedTopic.topic.id}" name="topicId" />
 							<f:param value="#{ForumTool.selectedTopic.topic.baseForum.id}" name="forumId" />

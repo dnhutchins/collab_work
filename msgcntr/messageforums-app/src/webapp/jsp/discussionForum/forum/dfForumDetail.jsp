@@ -43,8 +43,8 @@
 			<h:panelGroup>
 				<h:outputText styleClass="highlight title" id="draft" value="#{msgs.cdfm_draft}" rendered="#{ForumTool.selectedForum.forum.draft == 'true'}"/>
 				<h:outputText id="draft_space" value=" -  " rendered="#{ForumTool.selectedForum.forum.draft == 'true'}" styleClass="title"/>
-				<h:graphicImage url="/images/silk/date_delete.png" title="#{msgs.forum_restricted_message}" alt="#{msgs.forum_restricted_message}" rendered="#{ForumTool.selectedForum.forum.availability == 'false'}" style="margin-right:.5em"/>
-				<h:graphicImage url="/images/silk/lock.png" alt="#{msgs.cdfm_forum_locked}" rendered="#{ForumTool.selectedForum.forum.locked == 'true'}" style="margin-right:.5em"/>	
+				<f:verbatim rendered="#{ForumTool.selectedForum.forum.availability == 'false'}"><i class="fa fa-calendar-times-o" aria-hidden="true" style="margin-right:.5em" title="Forum is in restricted availability mode"></i></f:verbatim>
+                <f:verbatim rendered="#{ForumTool.selectedForum.forum.locked == 'true'}"><i class="fa fa-lock" aria-hidden="true" style="margin-right:.5em"></i></f:verbatim>
 				<%-- Rubrics marker --%>
 				<h:panelGroup rendered="#{ForumTool.selectedForum.hasRubric == 'true'}">
 					<sakai-rubric-student-preview-button
@@ -81,7 +81,7 @@
 				<h:panelGroup>
 					<h:panelGroup layout="block" id="openLinkBlock" styleClass="toggleParent openLinkBlock #{ForumTool.alwaysShowFullDesc ? 'display-none' : ''}">
 						<a href="#" id="showMessage" class="toggle show">
-							<h:graphicImage url="/images/expand.gif" alt=""/>
+						    <f:verbatim><i class="fa fa-caret-down" aria-hidden="true"></i></f:verbatim>
 							<h:outputText value=" #{msgs.cdfm_read_full_description}" />
 							<h:outputText value=" #{msgs.cdfm_and}" rendered="#{!empty ForumTool.selectedForum.attachList}"/>
 							<h:outputText value=" #{msgs.cdfm_attach}" rendered="#{!empty ForumTool.selectedForum.attachList}"/>
@@ -89,7 +89,7 @@
 					</h:panelGroup>
 					<h:panelGroup layout="block" id="hideLinkBlock" styleClass="toggleParent hideLinkBlock #{ForumTool.alwaysShowFullDesc ? '' : 'display-none'}">
 						<a href="#" id="hideMessage" class="toggle show">
-							<h:graphicImage url="/images/collapse.gif" alt="" />
+						    <f:verbatim><i class="fa fa-caret-right" aria-hidden="true"></i></f:verbatim>
 							<h:outputText value=" #{msgs.cdfm_hide_full_description}"/>
 							<h:outputText value=" #{msgs.cdfm_and}" rendered="#{!empty ForumTool.selectedForum.attachList}" />
 							<h:outputText value=" #{msgs.cdfm_attach}" rendered="#{!empty ForumTool.selectedForum.attachList}"/>
@@ -128,14 +128,13 @@
 				<h:panelGrid columns="1" width="100%"  styleClass="topicBloc specialLink"  cellspacing="0" cellpadding="0">
           <h:panelGroup>
 
-						<h:graphicImage url="/images/folder.gif" alt="Topic Folder" rendered="#{topic.unreadNoMessages == 0 }" styleClass="topicIcon" style="margin-right:.5em"/>
-						<h:graphicImage url="/images/folder_unread.gif" alt="Topic Folder" rendered="#{topic.unreadNoMessages > 0 }" styleClass="topicIcon" style="margin-right:.5em"/>
-
-						<h:outputText styleClass="highlight title" id="draft" value="#{msgs.cdfm_draft}" rendered="#{topic.topic.draft == 'true'}"/>
+                        <f:verbatim rendered="#{topic.unreadNoMessages == 0 }"><i class="fa fa-comment-o" aria-hidden="true" styleClass="topicIcon" style="margin-right:.5em"></i></f:verbatim>
+                        <f:verbatim rendered="#{topic.unreadNoMessages > 0 }"><i class="fa fa-comment" aria-hidden="true" styleClass="topicIcon" style="margin-right:.5em"></i></f:verbatim>
+                        <h:outputText styleClass="highlight title" id="draft" value="#{msgs.cdfm_draft}" rendered="#{topic.topic.draft == 'true'}"/>
 						<h:outputText id="draft_space" value="  - " rendered="#{topic.topic.draft == 'true'}" styleClass="title"/>
-						<h:graphicImage url="/images/silk/date_delete.png" title="#{msgs.topic_restricted_message}" alt="#{msgs.topic_restricted_message}" rendered="#{topic.availability == 'false'}" style="margin-right:.5em"/>
-						<h:graphicImage url="/images/silk/lock.png" alt="#{msgs.cdfm_forum_locked}" rendered="#{ForumTool.selectedForum.forum.locked == 'true' || topic.locked == 'true'}" style="margin-right:.5em"/>
-						<%-- Rubrics marker --%>
+						<f:verbatim rendered="#{topic.availability == 'false'}"><i class="fa fa-calendar-times-o" aria-hidden="true" style="margin-right:.5em" title="Topic is in restricted availability mode"></i></f:verbatim>
+                        <f:verbatim rendered="#{ForumTool.selectedForum.forum.locked == 'true' || topic.locked == 'true'}"><i class="fa fa-lock" aria-hidden="true" style="margin-right:.5em"></i></f:verbatim>
+                        <%-- Rubrics marker --%>
 						<h:panelGroup rendered="#{topic.hasRubric == 'true'}">
 							<sakai-rubric-student-preview-button
 								display="icon"
@@ -202,7 +201,7 @@
 						<h:panelGroup>
 							<h:panelGroup layout="block" id="openLinkBlock" styleClass="toggleParent openLinkBlock #{ForumTool.alwaysShowFullDesc ? 'display-none' : ''}">
 								<a href="#" id="showMessage" class="toggle show">
-									<h:graphicImage url="/images/expand.gif" alt=""/>
+									<f:verbatim><i class="fa fa-caret-down" aria-hidden="true"></i></f:verbatim>
 									<h:outputText value=" #{msgs.cdfm_read_full_description}" />
 									<h:outputText value=" #{msgs.cdfm_and}" rendered="#{!empty topic.attachList}"/>
 									<h:outputText value=" #{msgs.cdfm_attach}" rendered="#{!empty topic.attachList}"/>
@@ -210,7 +209,7 @@
 							</h:panelGroup>
 							<h:panelGroup layout="block" id="hideLinkBlock" styleClass="toggleParent hideLinkBlock #{ForumTool.alwaysShowFullDesc ? '' : 'display-none'}">
 								<a href="#" id="hideMessage" class="toggle show">
-									<h:graphicImage url="/images/collapse.gif" alt="" />
+									<f:verbatim><i class="fa fa-caret-right" aria-hidden="true"></i></f:verbatim>
 									<h:outputText value=" #{msgs.cdfm_hide_full_description}"/>
 									<h:outputText value=" #{msgs.cdfm_and}" rendered="#{!empty topic.attachList}" />
 									<h:outputText value=" #{msgs.cdfm_attach}" rendered="#{!empty topic.attachList}"/>
@@ -225,7 +224,7 @@
 							<h:panelGroup rendered="#{!empty topic.attachList}">
 								<h:dataTable styleClass="table table-hover table-striped table-bordered attachListTable" value="#{topic.attachList}" var="eachAttach" border="0" cellpadding="3" cellspacing="0" columnClasses="attach,bogus">
 									<h:column>
-										<h:graphicImage url="/images/attachment.gif" alt="" />
+										<f:verbatim><i class="fa fa-paperclip" aria-hidden="true"></i></f:verbatim>
 									</h:column>
 									<h:column>
 										<h:outputLink value="#{eachAttach.url}" target="_blank">

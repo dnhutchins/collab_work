@@ -37,13 +37,13 @@
 						<div>
 							<p id="openLinkBlock" class="toggleParent openLinkBlock display-none">
 								<a href="#" id="showMessage" class="toggle show">
-									<h:graphicImage url="/images/expand.gif" alt=""/>
+									<f:verbatim><i class="fa fa-caret-down" aria-hidden="true"></i></f:verbatim>
 									<h:outputText value=" #{msgs.cdfm_read_full_description}" />
 								</a>
 							</p>
 							<p id="hideLinkBlock" class="toggleParent hideLinkBlock">
 								<a href="#" id="hideMessage" class="toggle show">
-									<h:graphicImage url="/images/collapse.gif" alt="" />
+									<f:verbatim><i class="fa fa-caret-right" aria-hidden="true"></i></f:verbatim>
 									<h:outputText value=" #{msgs.cdfm_hide_full_description}"/>
 								</a>
 							</p>
@@ -83,7 +83,7 @@
 	            <h:outputText value="#{msgs.cdfm_message}" />
 	            
 			
-			<span style="margin-left:3em"><img src="/library/image/silk/table_add.png" />&nbsp;<h:outputText value="#{msgs.cdfm_message_count}" />:&nbsp;<span  id="counttotal"> </span></span>
+			<span style="margin-left:3em"><i class="fa fa-file-word-o" aria-hidden="true"></i>&nbsp;<h:outputText value="#{msgs.cdfm_message_count}" />:&nbsp;<span  id="counttotal"> </span></span>
 					
 
 	            <sakai:inputRichText textareaOnly="#{PrivateMessagesTool.mobileSession}" value="#{ForumTool.composeBody}" id="df_compose_body" rows="#{ForumTool.editorRows}" cols="132">

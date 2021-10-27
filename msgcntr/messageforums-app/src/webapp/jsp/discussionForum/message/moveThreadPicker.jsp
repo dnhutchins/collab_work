@@ -22,7 +22,7 @@
                 </select>
             </div>
             <div class="sak-banner-warn">
-                <img src="../../images/exclamation.gif" alt="warning"/>
+                <f:verbatim><i class="fa fa-exclamation" aria-hidden="true"></i></f:verbatim>
                 <h:outputText value="#{msgs.locked_topics_hidden}"  />
             </div>
         </div>

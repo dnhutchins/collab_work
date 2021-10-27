@@ -54,8 +54,8 @@
   				<f:facet name="header">
   					<h:commandLink action="#{mfStatisticsBean.toggleAllTopicsForumTitleSort}" title="#{msgs.stat_forum_title}">
 					   	<h:outputText value="#{msgs.stat_forum_title}" />
-						<h:graphicImage value="/images/sortascending.gif" rendered="#{mfStatisticsBean.allTopicsForumTitleSort && mfStatisticsBean.ascendingForAllTopics}" alt="#{msgs.stat_forum_title}"/>
-						<h:graphicImage value="/images/sortdescending.gif" rendered="#{mfStatisticsBean.allTopicsForumTitleSort && !mfStatisticsBean.ascendingForAllTopics}" alt="#{msgs.stat_forum_title}"/>
+					   	<f:verbatim rendered="#{mfStatisticsBean.allTopicsForumTitleSort && mfStatisticsBean.ascendingForAllTopics}"><i class="fa fa-sort-amount-asc" aria-hidden="true"></i></f:verbatim>
+						<f:verbatim rendered="#{mfStatisticsBean.allTopicsForumTitleSort && !mfStatisticsBean.ascendingForAllTopics}"><i class="fa fa-sort-amount-desc" aria-hidden="true"></i></f:verbatim>
 					</h:commandLink>
   				</f:facet>
 				<h:commandLink action="#{mfStatisticsBean.processActionStatisticsByTopic}" immediate="true">
@@ -68,8 +68,8 @@
   				<f:facet name="header">
   					<h:commandLink action="#{mfStatisticsBean.toggleAllTopicsTopicTitleSort}" title="#{msgs.stat_topic_title}">
 					   	<h:outputText value="#{msgs.stat_topic_title}" />
-						<h:graphicImage value="/images/sortascending.gif" rendered="#{mfStatisticsBean.allTopicsTopicTitleSort && mfStatisticsBean.ascendingForAllTopics}" alt="#{msgs.stat_topic_title}"/>
-						<h:graphicImage value="/images/sortdescending.gif" rendered="#{mfStatisticsBean.allTopicsTopicTitleSort && !mfStatisticsBean.ascendingForAllTopics}" alt="#{msgs.stat_topic_title}"/>
+					   	<f:verbatim rendered="#{mfStatisticsBean.allTopicsTopicTitleSort && mfStatisticsBean.ascendingForAllTopics}"><i class="fa fa-sort-amount-asc" aria-hidden="true"></i></f:verbatim>
+                        <f:verbatim rendered="#{mfStatisticsBean.allTopicsTopicTitleSort && !mfStatisticsBean.ascendingForAllTopics}"><i class="fa fa-sort-amount-desc" aria-hidden="true"></i></f:verbatim>
 					</h:commandLink>
   				</f:facet>
   				<h:commandLink action="#{mfStatisticsBean.processActionStatisticsByTopic}" immediate="true">
@@ -82,8 +82,8 @@
   				<f:facet name="header">
   					<h:commandLink action="#{mfStatisticsBean.toggleAllTopicsForumDateSort}" title="#{msgs.stat_forum_date}">
 					   	<h:outputText value="#{msgs.stat_forum_date}" />
-						<h:graphicImage value="/images/sortascending.gif" rendered="#{mfStatisticsBean.allTopicsTopicDateSort && mfStatisticsBean.ascendingForAllTopics}" alt="#{msgs.stat_forum_date}"/>
-						<h:graphicImage value="/images/sortdescending.gif" rendered="#{mfStatisticsBean.allTopicsTopicDateSort && !mfStatisticsBean.ascendingForAllTopics}" alt="#{msgs.stat_forum_date}"/>
+					   	<f:verbatim rendered="#{mfStatisticsBean.allTopicsTopicDateSort && mfStatisticsBean.ascendingForAllTopics}"><i class="fa fa-sort-amount-asc" aria-hidden="true"></i></f:verbatim>
+                        <f:verbatim rendered="#{mfStatisticsBean.allTopicsTopicDateSort && !mfStatisticsBean.ascendingForAllTopics}"><i class="fa fa-sort-amount-desc" aria-hidden="true"></i></f:verbatim>
 					</h:commandLink>
   				</f:facet>
   				<h:outputText value="#{stat.topicDate}">
@@ -94,9 +94,9 @@
   				<f:facet name="header">
   					<h:commandLink action="#{mfStatisticsBean.toggleAllTopicsTopicTotalMessagesSort}" title="#{msgs.stat_totalMessages}">
 					   	<h:outputText value="#{msgs.stat_totalMessages}" />
-						<h:graphicImage value="/images/sortascending.gif" rendered="#{mfStatisticsBean.allTopicsTopicTotalMessagesSort && mfStatisticsBean.ascendingForAllTopics}" alt="#{msgs.stat_authored}"/>
-						<h:graphicImage value="/images/sortdescending.gif" rendered="#{mfStatisticsBean.allTopicsTopicTotalMessagesSort && !mfStatisticsBean.ascendingForAllTopics}" alt="#{msgs.stat_authored}"/>
-					</h:commandLink>
+					   	<f:verbatim rendered="#{mfStatisticsBean.allTopicsTopicTotalMessagesSort && mfStatisticsBean.ascendingForAllTopics}"><i class="fa fa-sort-amount-asc" aria-hidden="true"></i></f:verbatim>
+                        <f:verbatim rendered="#{mfStatisticsBean.allTopicsTopicTotalMessagesSort && !mfStatisticsBean.ascendingForAllTopics}"><i class="fa fa-sort-amount-desc" aria-hidden="true"></i></f:verbatim>
+        			</h:commandLink>
   				</f:facet>
   				<h:outputText value="#{stat.totalTopicMessages}" />
   			</h:column>  			

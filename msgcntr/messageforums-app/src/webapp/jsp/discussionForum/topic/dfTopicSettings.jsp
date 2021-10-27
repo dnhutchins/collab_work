@@ -51,8 +51,8 @@
 		<div class="topicBloc" style="padding:0 .5em"><h:messages styleClass="sak-banner-warn" id="errorMessages" rendered="#{! empty facesContext.maximumSeverity}" />
 			<p>
 				<span class="title">
-					<h:graphicImage url="/images/silk/lock.png" alt="#{msgs.cdfm_forum_locked}" rendered="#{ForumTool.selectedTopic.topic.locked=='true'}"  style="margin-right:.3em"/>
-					<h:graphicImage url="/images/silk/lock_open.png" alt="#{msgs.cdfm_forum_locked}" rendered="#{ForumTool.selectedTopic.topic.locked=='false'}"  style="margin-right:.3em"/>
+					<f:verbatim rendered="#{ForumTool.selectedTopic.topic.locked=='true'}"><i class="fa fa-lock" aria-hidden="true" style="margin-right:.3em"></i></f:verbatim>
+					<f:verbatim rendered="#{ForumTool.selectedTopic.topic.locked=='false'}"><i class="fa fa-unlock-alt" aria-hidden="true" style="margin-right:.3em"></i></f:verbatim>
 					<h:outputText value="#{ForumTool.selectedTopic.topic.title}" rendered="#{!ForumTool.selectedTopic.markForDuplication}"/>
                     <h:inputText size="50" value="#{ForumTool.selectedTopic.topic.title}" id="topic_title" rendered="#{ForumTool.selectedTopic.markForDuplication}">
                         <f:validateLength maximum="255" minimum="1" />
@@ -72,13 +72,13 @@
 			<h:panelGroup>
 				<h:panelGroup layout="block" id="openLinkBlock" styleClass="toggleParent openLinkBlock">
 					<a href="#" id="showMessage" class="toggle show">
-						<h:graphicImage url="/images/expand.gif" alt=""/>
+						<f:verbatim><i class="fa fa-caret-down" aria-hidden="true"></i></f:verbatim>
 						<h:outputText value=" #{msgs.cdfm_read_full_description}" />
 					</a>
 				</h:panelGroup>
 				<h:panelGroup layout="block" id="hideLinkBlock" styleClass="toggleParent hideLinkBlock display-none">
 					<a href="#" id="hideMessage" class="toggle show">
-						<h:graphicImage url="/images/collapse.gif" alt="" />
+						<f:verbatim><i class="fa fa-caret-right" aria-hidden="true"></i></f:verbatim>
 						<h:outputText value=" #{msgs.cdfm_hide_full_description}"/>
 					</a>
 				</h:panelGroup>

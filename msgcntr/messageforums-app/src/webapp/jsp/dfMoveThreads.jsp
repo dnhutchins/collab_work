@@ -42,7 +42,7 @@
                                            rendered="#{ForumTool.selectedTopic.hasExtendedDesciption}" 
                                            title="#{msgs.cdfm_read_full_description}"
                                            styleClass="show">
-                                <h:graphicImage url="/images/collapse.gif" alt="" />
+                                <f:verbatim><i class="fa fa-caret-right" aria-hidden="true"></i></f:verbatim>
                                 <h:outputText value="#{msgs.cdfm_read_full_description}" />
                                 <f:param value="dfCompose" name="redirectToProcessAction"/>
                                 <f:param value="true" name="composeExpand"/>
@@ -53,7 +53,7 @@
                                            rendered="#{ForumTool.selectedTopic.readFullDesciption}"
                                            title=" #{msgs.cdfm_hide_full_description}"
                                            styleClass="hide">
-                                <h:graphicImage url="/images/expand.gif" alt="" />
+                                <f:verbatim><i class="fa fa-caret-down" aria-hidden="true"></i></f:verbatim>
                                 <h:outputText value="#{msgs.cdfm_hide_full_description}" />
                                 <f:param value="dfCompose" name="redirectToProcessAction"/>
                             </h:commandLink>                    
@@ -90,7 +90,7 @@
             <p><h:message for="df_compose_body" styleClass="messageAlert" id="bodyErrorMessages" /></p>
             <h:outputText value="#{msgs.cdfm_message}" />
                 
-            <span style="margin-left:3em"><img src="/library/image/silk/table_add.png" />&nbsp;<h:outputText value="#{msgs.cdfm_message_count}" />:&nbsp;<span  id="counttotal"> </span></span>
+            <span style="margin-left:3em"><i class="fa fa-file-word-o" aria-hidden="true"></i>&nbsp;<h:outputText value="#{msgs.cdfm_message_count}" />:&nbsp;<span  id="counttotal"> </span></span>
     
             <sakai:inputRichText value="#{ForumTool.composeBody}" id="df_compose_body" rows="22" cols="132">
             </sakai:inputRichText>

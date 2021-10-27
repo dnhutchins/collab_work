@@ -54,8 +54,8 @@ if (thisId == null)
 		<table class="forumHeader">
 			  <tr>
 					<td><h:messages styleClass="sak-banner-warn" id="errorMessages" rendered="#{! empty facesContext.maximumSeverity}" />
-				<h:graphicImage url="/images/silk/lock.png" alt="#{msgs.cdfm_forum_locked}" rendered="#{ForumTool.selectedForum.locked=='true'}"  style="margin-right:.3em"/>
-				<h:graphicImage url="/images/silk/lock_open.png" alt="#{msgs.cdfm_forum_locked}" rendered="#{ForumTool.selectedForum.locked=='false'}"  style="margin-right:.3em"/>
+				<f:verbatim rendered="#{ForumTool.selectedForum.locked=='true'}"><i class="fa fa-lock" aria-hidden="true" style="margin-right:.3em"></i></f:verbatim>
+				<f:verbatim rendered="#{ForumTool.selectedForum.locked=='false'}"><i class="fa fa-unlock-alt" aria-hidden="true" style="margin-right:.3em"></i></f:verbatim>
 				<span class="title">
                     <h:outputText value="#{ForumTool.selectedForum.forum.title}" rendered="#{!ForumTool.selectedForum.markForDuplication}"/>
 				    <h:inputText size="50" value="#{ForumTool.selectedForum.forum.title}" id="forum_title" rendered="#{ForumTool.selectedForum.markForDuplication}">
@@ -73,13 +73,13 @@ if (thisId == null)
 			<h:panelGroup>
 				<h:panelGroup layout="block" id="openLinkBlock" styleClass="toggleParent openLinkBlock display-none">
 					<a href="#" id="showMessage" class="toggle show">
-						<h:graphicImage url="/images/expand.gif" alt=""/>
+						<f:verbatim><i class="fa fa-caret-down" aria-hidden="true"></i></f:verbatim>
 						<h:outputText value=" #{msgs.cdfm_read_full_description}" />
 					</a>
 				</h:panelGroup>
 				<h:panelGroup layout="block" id="hideLinkBlock" styleClass="toggleParent hideLinkBlock">
 					<a href="#" id="hideMessage" class="toggle show">
-						<h:graphicImage url="/images/collapse.gif" alt="" />
+					    <f:verbatim><i class="fa fa-caret-right" aria-hidden="true"></i></f:verbatim>
 						<h:outputText value=" #{msgs.cdfm_hide_full_description}"/>
 					</a>
 				</h:panelGroup>

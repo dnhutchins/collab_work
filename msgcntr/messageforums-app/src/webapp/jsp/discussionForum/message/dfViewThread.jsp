@@ -92,11 +92,10 @@
 					  	  <h:outputText value="#{ForumTool.selectedTopic.topic.title}"/>
 				  	  </h:commandLink>
 				  <h:outputText value=" " /><h:outputText value=" / " /><h:outputText value=" " />
-				  	<h:graphicImage url="/images/silk/date_delete.png" title="#{msgs.topic_restricted_message}" alt="#{msgs.topic_restricted_message}" rendered="#{ForumTool.selectedTopic.availability == 'false'}" style="margin-right:.5em"/>
-				  	<h:graphicImage url="/images/silk/lock.png" alt="#{msgs.cdfm_forum_locked}" 
-						 rendered="#{ForumTool.selectedTopic.locked =='true'}" style="margin-right:.5em"/>
-				  	  <h:outputText value="#{ForumTool.selectedThreadHead.message.title}" />
-					  <f:verbatim></h3></div></f:verbatim>
+				    <f:verbatim rendered="#{ForumTool.selectedTopic.availability == 'false'}"><i class="fa fa-calendar-times-o" aria-hidden="true" style="margin-right:.5em" title="Topic is in restricted availability mode"></i></f:verbatim>
+                    <f:verbatim rendered="#{ForumTool.selectedTopic.locked =='true'}"><i class="fa fa-lock" aria-hidden="true" style="margin-right:.5em"></i></f:verbatim>
+                    <h:outputText value="#{ForumTool.selectedThreadHead.message.title}" />
+					<f:verbatim></h3></div></f:verbatim>
 
 				 </h:panelGroup>
 
@@ -125,7 +124,7 @@
 				action="#{ForumTool.processDfMsgReplyThread}" immediate="true"/>&nbsp;
 			<h:commandLink styleClass="button" value=" #{msgs.cdfm_mark_all_as_read}" id="markAllRead" action="#{ForumTool.processActionMarkAllThreadAsRead}" rendered="#{ForumTool.selectedTopic.isMarkAsRead and not ForumTool.selectedTopic.topic.autoMarkThreadsRead}"/>&nbsp;
 			<h:outputLink styleClass="button" id="print" value="javascript:printFriendly('#{ForumTool.printFriendlyUrlThread}');">
-				<h:graphicImage url="/../../library/image/silk/printer.png" alt="#{msgs.print_friendly}" title="#{msgs.print_friendly}" />
+			    <f:verbatim><i class="fa fa-print" aria-hidden="true"></i></f:verbatim>
 			</h:outputLink>
 		</h:panelGroup>
 

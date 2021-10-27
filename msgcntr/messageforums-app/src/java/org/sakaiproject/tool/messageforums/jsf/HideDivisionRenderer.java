@@ -44,8 +44,8 @@ public class HideDivisionRenderer extends Renderer {
 
   static {
     RESOURCE_PATH = "/messageforums-tool";
-    FOLD_IMG_HIDE = RESOURCE_PATH + "/images/right_arrow.gif";
-    FOLD_IMG_SHOW = RESOURCE_PATH + "/images/down_arrow.gif";
+    FOLD_IMG_HIDE = "fa fa-arrow-right"; // RESOURCE_PATH + "/images/right_arrow.gif";
+    FOLD_IMG_SHOW = "fa fa-arrow-down"; // RESOURCE_PATH + "/images/down_arrow.gif";
     CURSOR = "cursor:pointer";
     /*ConfigurationResource cr = new ConfigurationResource();
     RESOURCE_PATH = "/" + cr.get("resources");
@@ -103,8 +103,8 @@ public class HideDivisionRenderer extends Renderer {
             + "', '"
             + RESOURCE_PATH
             + "');\">");
-    writer.write("  <img id=\"" + id + "__img_hide_division_" + "\" alt=\"" + title + "\"");
-    writer.write("    src=\"" + foldImage + "\" style=\"" + CURSOR + "\" />");
+    writer.write("  <i id=\"" + id + "__img_hide_division_" + "\" title=\"" + title + "\"");
+    writer.write("    class=\"" + foldImage + "\" style=\"" + CURSOR + "\" ></i>");
     writer.write("<h4>" + title + "</h4>");
     writer.write("</td><td class=\"discTria\">&nbsp;</td>");
     writer.write("<td  class=\"itemAction\" style=\"text-align: right;\">");

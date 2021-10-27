@@ -19,7 +19,7 @@ function showHideDivBlock(hideDivisionNo, context)
       divisionNo.style.display="none";
       if (imgNo)
       {
-        imgNo.src = context + "/images/right_arrow.gif";
+        imgNo.class = "fa fa-arrow-right"; //context + "/images/right_arrow.gif";
        }
     }
     else
@@ -27,7 +27,7 @@ function showHideDivBlock(hideDivisionNo, context)
       divisionNo.style.display="block";
       if(imgNo)
       {
-        imgNo.src = context + "/images/down_arrow.gif";
+        imgNo.class = "fa fa-arrow-down"; // context + "/images/down_arrow.gif";
       }
     }
     if(panelId != null)

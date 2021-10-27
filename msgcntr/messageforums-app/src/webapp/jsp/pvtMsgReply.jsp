@@ -139,7 +139,7 @@
 								<span>
 								&nbsp;
 							</f:verbatim>
-							<h:graphicImage url="/../../library/image/silk/delete.png" title="#{msgs.pvt_bccClear}" alt="#{msgs.pvt_bccClear}"/>
+							<f:verbatim><i class="fa fa-minus-square-o" aria-hidden="true" title="Clear Selection"></i></f:verbatim>
 							<f:verbatim>
 								<a href="#" onclick="clearSelection(document.getElementById('pvtMsgReply:list1'));">
 							</f:verbatim>
@@ -158,7 +158,7 @@
 								<f:verbatim>
 									&nbsp;
 								</f:verbatim>
-								<h:graphicImage url="/../../library/image/silk/add.png" title="#{msgs.pvt_addBcc}" alt="#{msgs.pvt_addBcc}"/>
+								<f:verbatim><i class="fa fa-plus-square-o" aria-hidden="true" title="Add Bcc"></i></f:verbatim>
 								<f:verbatim>
 									<a href="#" onclick="fadeInBcc(true);">
 								</f:verbatim>
@@ -174,7 +174,7 @@
 									<f:verbatim>
 										<br>
 									</f:verbatim>
-									<h:graphicImage url="/../../library/image/silk/cancel.png" title="#{msgs.pvt_removeBcc}" alt="#{msgs.pvt_removeBcc}"/>
+									<f:verbatim><i class="fa fa-times" aria-hidden="true" title="Remove Bcc"></i></f:verbatim>
 									<f:verbatim>
 										<a href="#" onclick="fadeOutBcc(true);">
 									</f:verbatim>
@@ -195,7 +195,7 @@
 							<f:verbatim>
 								&nbsp;
 							</f:verbatim>
-							<h:graphicImage url="/../../library/image/silk/delete.png" title="#{msgs.pvt_bccClear}" alt="#{msgs.pvt_bccClear}"/>
+							<f:verbatim><i class="fa fa-minus-square-o" aria-hidden="true" title="Clear Selection"></i></f:verbatim>
 							<f:verbatim>
 								<a href="#" onclick="clearSelection(document.getElementById('pvtMsgReply:list2'));">
 							</f:verbatim>

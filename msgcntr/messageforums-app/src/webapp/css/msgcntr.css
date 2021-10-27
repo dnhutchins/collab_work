@@ -155,18 +155,16 @@
 }
 
 .Mrphs-sakai-forums #msgForum a.button.markAsReadIcon::before{
-	content: "";
 	position:absolute;
-	background: url('../images/silk/email.png') 0 center no-repeat;
-	width: 20px;
-	height: 16px;
-	top: 50%;
+	font-family: FontAwesome;
+	content: "\f003";
+	top: 25%;
 	left: 5px;
-	transform: translateY(-50%);
 }
 
 .Mrphs-sakai-forums #msgForum a.markAsReadIcon:hover::before{
-	background-image: url('../images/silk/email_open.png');
+	font-family: FontAwesome;
+    content: "\f2b7";
 }
 .messagesFlat,.messagesThreaded{
 	margin: 10px 0;

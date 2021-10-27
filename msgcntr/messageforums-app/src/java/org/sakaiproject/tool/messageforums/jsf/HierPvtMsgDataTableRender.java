@@ -56,7 +56,7 @@ public class HierPvtMsgDataTableRender extends HtmlBasicRenderer {
 
   static {
     RESOURCE_PATH = "/messageforums-tool";
-    BARIMG = RESOURCE_PATH + "/" + "images/collapse.gif";
+    BARIMG = "fa fa-caret-right"; // RESOURCE_PATH + "/" + "images/collapse.gif";
     CURSOR = "cursor:pointer";
   }
 
@@ -344,7 +344,7 @@ public class HierPvtMsgDataTableRender extends HtmlBasicRenderer {
           if (column.getId().endsWith("_msg_subject")) {
             if (hasChildBoolean && dmb.getDepth() == 0) {
               writer.write(
-                  " <img src=\""
+                  " <i class=\""
                       + BARIMG
                       + "\" style=\""
                       + CURSOR

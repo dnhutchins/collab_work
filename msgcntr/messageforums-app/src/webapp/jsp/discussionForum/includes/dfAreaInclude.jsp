@@ -89,9 +89,9 @@ $(document).ready(function() {
 				<h:outputText styleClass="highlight title draftForum" id="draft" value="#{msgs.cdfm_draft}" rendered="#{forum.forum.draft == 'true'}"/>
 				<h:outputText id="draft_space" value=" -  " rendered="#{forum.forum.draft == 'true'}" styleClass="title"/>
 				<%-- availability marker --%>
-				<h:graphicImage url="/images/silk/date_delete.png" title="#{msgs.forum_restricted_message}" alt="#{msgs.forum_restricted_message}" rendered="#{forum.availability == 'false'}" style="margin-right:.5em"/>
-				<%-- locked marker --%>
-				<h:graphicImage url="/images/silk/lock.png" alt="#{msgs.cdfm_forum_locked}" rendered="#{forum.locked == 'true'}" style="margin-right:.5em"/>
+				<f:verbatim rendered="#{forum.availability == 'false'}"><i class="fa fa-calendar-times-o" aria-hidden="true" style="margin-right:.5em" title="Forum is in restricted availability mode"></i></f:verbatim>
+                <%-- locked marker --%>
+				<f:verbatim rendered="#{forum.locked == 'true'}"><i class="fa fa-lock" aria-hidden="true" style="margin-right:.5em"></i></f:verbatim>
 				<%-- Rubrics marker --%>
 				<h:panelGroup rendered="#{forum.hasRubric == 'true'}">
 					<sakai-rubric-student-preview-button
@@ -156,7 +156,7 @@ $(document).ready(function() {
 				<h:panelGroup>
 					<h:panelGroup layout="block" id="openLinkBlock" styleClass="toggleParent openLinkBlock #{ForumTool.alwaysShowFullDesc ? 'display-none' : ''}">
 						<a href="#" id="showMessage" class="toggle show">
-							<h:graphicImage url="/images/expand.gif" alt=""/>
+							<f:verbatim><i class="fa fa-caret-down" aria-hidden="true"></i></f:verbatim>
 							<h:outputText value=" #{msgs.cdfm_read_full_description}" />
 							<h:outputText value=" #{msgs.cdfm_and}" rendered="#{!empty forum.attachList}"/>
 							<h:outputText value=" #{msgs.cdfm_attach}" rendered="#{!empty forum.attachList}"/>
@@ -164,7 +164,7 @@ $(document).ready(function() {
 					</h:panelGroup>
 					<h:panelGroup layout="block" id="hideLinkBlock" styleClass="toggleParent hideLinkBlock #{ForumTool.alwaysShowFullDesc  ? '' : 'display-none'}">
 						<a href="#" id="hideMessage" class="toggle show">
-							<h:graphicImage url="/images/collapse.gif" alt="" />
+							<f:verbatim><i class="fa fa-caret-right" aria-hidden="true"></i></f:verbatim>
 							<h:outputText value=" #{msgs.cdfm_hide_full_description}"/>
 							<h:outputText value=" #{msgs.cdfm_and}" rendered="#{!empty forum.attachList}" />
 							<h:outputText value=" #{msgs.cdfm_attach}" rendered="#{!empty forum.attachList}"/>
@@ -192,12 +192,12 @@ $(document).ready(function() {
 				<f:subview id="dates" rendered="#{ForumTool.showAvailabilityDates == 'true' && forum.availabilityRestricted == 'true'}">
 					<h:outputLink id="forum_extended_show2" value="javascript:void(0)" title="#{msgs.cdfm_read_dates}"  styleClass="show" style="#{'display:block'}"
 							onclick="toggleDates($(this).next('.hide'), $('div.toggle2:first', $(this).parents('table.forumHeader')), $(this));">
-						<h:graphicImage url="/images/collapse.gif" /><h:outputText value="#{msgs.cdfm_read_dates}" />
+						<f:verbatim><i class="fa fa-caret-right" aria-hidden="true"></i></f:verbatim><h:outputText value="#{msgs.cdfm_read_dates}" />
 						
 					</h:outputLink>
 					<h:outputLink id="forum_extended_hide2" value="javascript:void(0)" title="#{msgs.cdfm_hide_dates}" styleClass="hide" style="#{'display:none'}"
 							onclick="toggleDates($(this).prev('.show'), $('div.toggle2:first', $(this).parents('table.forumHeader')), $(this));">
-						<h:graphicImage url="/images/expand.gif"/> <h:outputText value="#{msgs.cdfm_hide_dates}" />
+						<f:verbatim><i class="fa fa-caret-down" aria-hidden="true"></i></f:verbatim> <h:outputText value="#{msgs.cdfm_hide_dates}" />
 					</h:outputLink>
 					<f:subview id="showDate">
 						<f:verbatim><div class="toggle2" style="display:none;"></f:verbatim>
@@ -227,14 +227,14 @@ $(document).ready(function() {
                         <h:panelGroup layout="block" rendered="#{! topic.nonePermission}">
 					<h:panelGrid columns="1" width="100%" styleClass="specialLink topicBloc" cellpadding="0" cellspacing="0">
 		      	<h:panelGroup>
-							
-							<h:graphicImage url="/images/folder.gif" alt="Topic Folder" rendered="#{topic.unreadNoMessages == 0 }" styleClass="topicIcon" style="margin-right:.5em"/>
-							<h:graphicImage url="/images/folder_unread.gif" alt="Topic Folder" rendered="#{topic.unreadNoMessages > 0 }" styleClass="topicIcon" style="margin-right:.5em"/>
-							<h:outputText styleClass="highlight title draftTopic" id="draft" value="#{msgs.cdfm_draft}" rendered="#{topic.topic.draft == 'true'}"/>
+
+							<f:verbatim rendered="#{topic.unreadNoMessages == 0 }"><i class="fa fa-comment-o" aria-hidden="true" styleClass="topicIcon" style="margin-right:.5em"></i></f:verbatim>
+							<f:verbatim rendered="#{topic.unreadNoMessages > 0 }"><i class="fa fa-comment" aria-hidden="true" styleClass="topicIcon" style="margin-right:.5em"></i></f:verbatim>
+                            <h:outputText styleClass="highlight title draftTopic" id="draft" value="#{msgs.cdfm_draft}" rendered="#{topic.topic.draft == 'true'}"/>
 							<h:outputText id="draft_space" value="  - " rendered="#{topic.topic.draft == 'true'}" styleClass="title"/>
-							<h:graphicImage url="/images/silk/date_delete.png" title="#{msgs.topic_restricted_message}" alt="#{msgs.topic_restricted_message}" rendered="#{topic.availability == 'false'}" style="margin-right:.5em"/>
-							<h:graphicImage url="/images/silk/lock.png" alt="#{msgs.cdfm_forum_locked}" rendered="#{forum.locked == 'true' || topic.locked == 'true'}" style="margin-right:.5em"/>
-							<%-- Rubrics marker --%>
+							<f:verbatim rendered="#{topic.availability == 'false'}"><i class="fa fa-calendar-times-o" aria-hidden="true" style="margin-right:.5em" title="Topic is in restricted availability mode"></i></f:verbatim>
+                            <f:verbatim rendered="#{forum.locked == 'true' || topic.locked == 'true'}"><i class="fa fa-lock" aria-hidden="true" style="margin-right:.5em"></i></f:verbatim>
+                            <%-- Rubrics marker --%>
 							<h:panelGroup rendered="#{topic.hasRubric == 'true'}">
 								<sakai-rubric-student-preview-button
 									display="icon"
@@ -314,7 +314,7 @@ $(document).ready(function() {
 							<h:panelGroup>
 								<h:panelGroup layout="block" id="openLinkBlock" styleClass="toggleParent openLinkBlock #{ForumTool.alwaysShowFullDesc ? 'display-none' : ''}">
 									<a href="#" id="showMessage" class="toggle show">
-										<h:graphicImage url="/images/expand.gif" alt=""/>
+										<f:verbatim><i class="fa fa-caret-down" aria-hidden="true"></i></f:verbatim>
 										<h:outputText value=" #{msgs.cdfm_read_full_description}" />
 										<h:outputText value=" #{msgs.cdfm_and}" rendered="#{!empty topic.attachList}"/>
 										<h:outputText value=" #{msgs.cdfm_attach}" rendered="#{!empty topic.attachList}"/>
@@ -322,7 +322,7 @@ $(document).ready(function() {
 								</h:panelGroup>
 								<h:panelGroup layout="block" id="hideLinkBlock" styleClass="toggleParent hideLinkBlock #{ForumTool.alwaysShowFullDesc ? '' : 'display-none'}">
 									<a href="#" id="hideMessage" class="toggle show">
-										<h:graphicImage url="/images/collapse.gif" alt="" />
+										<f:verbatim><i class="fa fa-caret-right" aria-hidden="true"></i></f:verbatim>
 										<h:outputText value=" #{msgs.cdfm_hide_full_description}"/>
 										<h:outputText value=" #{msgs.cdfm_and}" rendered="#{!empty topic.attachList}" />
 										<h:outputText value=" #{msgs.cdfm_attach}" rendered="#{!empty topic.attachList}"/>
@@ -336,7 +336,7 @@ $(document).ready(function() {
 								<%--//desNote:attach list --%>
 								<h:dataTable  styleClass="attachListTable" value="#{topic.attachList}" var="eachAttach" rendered="#{!empty topic.attachList}" cellpadding="3" cellspacing="0" columnClasses="attach,bogus" border="0">
 									<h:column>
-										<h:graphicImage url="/images/attachment.gif" alt=""/>
+										<f:verbatim><i class="fa fa-paperclip" aria-hidden="true"></i></f:verbatim>
 										<h:outputText value=" " />
 											<h:outputLink value="#{eachAttach.url}" target="_blank">
 												<h:outputText value="#{eachAttach.attachment.attachmentName}" />
@@ -355,7 +355,7 @@ $(document).ready(function() {
 								<%--//desNote:attach list --%>
 								<h:dataTable  styleClass="attachListTable" value="#{topic.attachList}" var="eachAttach" rendered="#{!empty topic.attachList}" cellpadding="3" cellspacing="0" columnClasses="attach,bogus" style="font-size:.9em;width:auto;margin-left:1em" border="0">
 					  <h:column>
-										<h:graphicImage url="/images/attachment.gif" alt=""/>
+							<f:verbatim><i class="fa fa-paperclip" aria-hidden="true"></i></f:verbatim>
 <%--						<h:outputLink value="#{eachAttach.attachmentUrl}" target="_blank">
 							<h:outputText value="#{eachAttach.attachmentName}" />
 						</h:outputLink>--%>
@@ -379,12 +379,12 @@ $(document).ready(function() {
 			<f:subview id="topic_dates" rendered="#{ForumTool.showAvailabilityDates == 'true' && topic.availabilityRestricted == 'true'}">
 				<h:outputLink id="forum_extended_show2" value="javascript:void(0)" title="#{msgs.cdfm_read_dates}"  styleClass="show" style="#{'display:block'}"
 						onclick="toggleDates($(this).next('.hide'), $('div.toggle2:first', $(this).parents('tr:first')), $(this));">
-					<h:graphicImage url="/images/collapse.gif" /><h:outputText value="#{msgs.cdfm_read_dates}" />
+					<f:verbatim><i class="fa fa-caret-right" aria-hidden="true"></i></f:verbatim><h:outputText value="#{msgs.cdfm_read_dates}" />
 					
 				</h:outputLink>
 				<h:outputLink id="forum_extended_hide2" value="javascript:void(0)" title="#{msgs.cdfm_hide_dates}" styleClass="hide" style="#{'display:none'}"
 						onclick="toggleDates($(this).prev('.show'), $('div.toggle2:first', $(this).parents('tr:first')), $(this));">
-					<h:graphicImage url="/images/expand.gif"/> <h:outputText value="#{msgs.cdfm_hide_dates}" />
+					<f:verbatim><i class="fa fa-caret-down" aria-hidden="true"></i></f:verbatim> <h:outputText value="#{msgs.cdfm_hide_dates}" />
 				</h:outputLink>
 				<f:subview id="showTopicDate">
 					<f:verbatim><div class="toggle2" style="display:none;"></f:verbatim>

@@ -346,10 +346,10 @@ jQuery.fn.threadsSorter = function() {
 		 * to overwrite the out of box behavior, so that the table still remains sorted and sorting direction indicator
 		 * still shows up while it's expanding/collapsing.
 		 */
-		var imageCollapseExpandUrl = "../../images/collapse-expand.gif";
-		var imageExpandCollapseUrl = "../../images/expand-collapse.gif";		
-		var imageCollapseUrl = "../../images/collapse.gif";
-		var imageExpandUrl = "../../images/expand.gif";
+		var imageCollapseExpandUrl = "fa fa-compress" //"../../images/collapse-expand.gif";
+		var imageExpandCollapseUrl = "fa fa-expand" //"../../images/expand-collapse.gif";
+		var imageCollapseUrl = "fa fa-caret-right"; //"../../images/collapse.gif";
+		var imageExpandUrl = "fa fa-caret-down"; //"../../images/expand.gif";
 	
 		var expandCollapseCol = $this[0].tHead.rows[0].cells[0];
 		
@@ -361,12 +361,12 @@ jQuery.fn.threadsSorter = function() {
 
 		$(this).find("th:eq(0)").click(function(e){
 			flip++;
-			var imageObj = $(e.target).is("img")?$(e.target):$(e.target).find("img");
+			var imageObj = $(e.target).is("i")?$(e.target):$(e.target).find("i");
 			
 			var toggleThreadSorter = function (el, show) {
 				$(el.tBodies[0].rows).not(".hierItemBlock").toggle(show); 
-				imageObj.attr({'src': show ? imageExpandCollapseUrl : imageCollapseExpandUrl});
-				$("tr.hierItemBlock td:first-child img").attr({'src': show ? imageCollapseUrl : imageExpandUrl})
+				imageObj.attr({'class': show ? imageExpandCollapseUrl : imageCollapseExpandUrl});
+				$("tr.hierItemBlock td:first-child i").attr({'class': show ? imageCollapseUrl : imageExpandUrl})
 			};
 			toggleThreadSorter($this[0], flip %2 === 0);
 

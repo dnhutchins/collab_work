@@ -52,8 +52,8 @@
   				<f:facet name="header">
 					<h:commandLink action="#{mfStatisticsBean.toggleNameSort}" title="#{mfStatisticsBean.pureAnon ? msgs.stat_anon_user : msgs.stat_name}">
 					   	<h:outputText value="#{mfStatisticsBean.pureAnon ? msgs.stat_anon_user : msgs.stat_name}" />
-						<h:graphicImage value="/images/sortascending.gif" rendered="#{mfStatisticsBean.nameSort && mfStatisticsBean.ascending}" alt="#{msgs.stat_sort_name}"/>
-						<h:graphicImage value="/images/sortdescending.gif" rendered="#{mfStatisticsBean.nameSort && !mfStatisticsBean.ascending}" alt="#{msgs.stat_sort_name}"/>
+					   	<f:verbatim rendered="#{mfStatisticsBean.nameSort && mfStatisticsBean.ascending}" ><i class="fa fa-sort-amount-asc" aria-hidden="true"></i></f:verbatim>
+                        <f:verbatim rendered="#{mfStatisticsBean.nameSort && !mfStatisticsBean.ascending}" ><i class="fa fa-sort-amount-desc" aria-hidden="true"></i></f:verbatim>
 					</h:commandLink>
   				</f:facet>
   				<h:commandLink action="#{mfStatisticsBean.processActionStatisticsUser}" immediate="true">
@@ -66,8 +66,8 @@
                 <f:facet name="header">
                     <h:commandLink action="#{mfStatisticsBean.toggleAuthoredNewSort}" title="#{msgs.stat_authored_new}">
                         <h:outputText value="#{msgs.stat_authored_new}" />
-                        <h:graphicImage value="/images/sortascending.gif" rendered="#{mfStatisticsBean.authoredNewSort && mfStatisticsBean.ascending}" alt="#{msgs.stat_sort_authored_new}"/>
-                        <h:graphicImage value="/images/sortdescending.gif" rendered="#{mfStatisticsBean.authoredNewSort && !mfStatisticsBean.ascending}" alt="#{msgs.stat_sort_authored_new}"/>
+                        <f:verbatim rendered="#{mfStatisticsBean.authoredNewSort && mfStatisticsBean.ascending}" ><i class="fa fa-sort-amount-asc" aria-hidden="true"></i></f:verbatim>
+                        <f:verbatim rendered="#{mfStatisticsBean.authoredNewSort && !mfStatisticsBean.ascending}" ><i class="fa fa-sort-amount-desc" aria-hidden="true"></i></f:verbatim>
                     </h:commandLink>
                 </f:facet>
                 <h:outputText value="#{stat.authoredForumsNewAmt}" />
@@ -76,8 +76,8 @@
                 <f:facet name="header">
                     <h:commandLink action="#{mfStatisticsBean.toggleAuthoredRepliesSort}" title="#{msgs.stat_authored_replies}">
                         <h:outputText value="#{msgs.stat_authored_replies}" />
-                        <h:graphicImage value="/images/sortascending.gif" rendered="#{mfStatisticsBean.authoredRepliesSort && mfStatisticsBean.ascending}" alt="#{msgs.stat_sort_authored_replies}"/>
-                        <h:graphicImage value="/images/sortdescending.gif" rendered="#{mfStatisticsBean.authoredRepliesSort && !mfStatisticsBean.ascending}" alt="#{msgs.stat_sort_authored_replies}"/>
+                        <f:verbatim rendered="#{mfStatisticsBean.authoredRepliesSort && mfStatisticsBean.ascending}" ><i class="fa fa-sort-amount-asc" aria-hidden="true"></i></f:verbatim>
+                        <f:verbatim rendered="#{mfStatisticsBean.authoredRepliesSort && !mfStatisticsBean.ascending}" ><i class="fa fa-sort-amount-desc" aria-hidden="true"></i></f:verbatim>
                     </h:commandLink>
                 </f:facet>
                 <h:outputText value="#{stat.authoredForumsRepliesAmt}" />
@@ -86,8 +86,8 @@
   				<f:facet name="header">
   					<h:commandLink action="#{mfStatisticsBean.toggleAuthoredSort}" title="#{msgs.stat_authored_total}">
 					   	<h:outputText value="#{msgs.stat_authored_total}" />
-						<h:graphicImage value="/images/sortascending.gif" rendered="#{mfStatisticsBean.authoredSort && mfStatisticsBean.ascending}" alt="#{msgs.stat_authored_total}"/>
-						<h:graphicImage value="/images/sortdescending.gif" rendered="#{mfStatisticsBean.authoredSort && !mfStatisticsBean.ascending}" alt="#{msgs.stat_authored_total}"/>
+					   	<f:verbatim rendered="#{mfStatisticsBean.authoredSort && mfStatisticsBean.ascending}" ><i class="fa fa-sort-amount-asc" aria-hidden="true"></i></f:verbatim>
+                        <f:verbatim rendered="#{mfStatisticsBean.authoredSort && !mfStatisticsBean.ascending}" ><i class="fa fa-sort-amount-desc" aria-hidden="true"></i></f:verbatim>
 					</h:commandLink>
   				</f:facet>
   				<h:outputText value="#{stat.authoredForumsAmt}" />
@@ -96,8 +96,8 @@
   				<f:facet name="header">
   					<h:commandLink action="#{mfStatisticsBean.toggleReadSort}" title="#{msgs.stat_read}">
 					   	<h:outputText value="#{msgs.stat_read}" />
-						<h:graphicImage value="/images/sortascending.gif" rendered="#{mfStatisticsBean.readSort && mfStatisticsBean.ascending}" alt="#{msgs.stat_sort_read}"/>
-						<h:graphicImage value="/images/sortdescending.gif" rendered="#{mfStatisticsBean.readSort && !mfStatisticsBean.ascending}" alt="#{msgs.stat_sort_read}"/>
+					   	<f:verbatim rendered="#{mfStatisticsBean.readSort && mfStatisticsBean.ascending}" ><i class="fa fa-sort-amount-asc" aria-hidden="true"></i></f:verbatim>
+                        <f:verbatim rendered="#{mfStatisticsBean.readSort && !mfStatisticsBean.ascending}" ><i class="fa fa-sort-amount-desc" aria-hidden="true"></i></f:verbatim>
 					</h:commandLink>
   				</f:facet>
   				<h:outputText value="#{stat.readForumsAmt}" />
@@ -106,8 +106,8 @@
   				<f:facet name="header">
   					<h:commandLink action="#{mfStatisticsBean.toggleUnreadSort}" title="#{msgs.stat_unread}">
 					   	<h:outputText value="#{msgs.stat_unread}" />
-						<h:graphicImage value="/images/sortascending.gif" rendered="#{mfStatisticsBean.unreadSort && mfStatisticsBean.ascending}" alt="#{msgs.stat_sort_unread}"/>
-						<h:graphicImage value="/images/sortdescending.gif" rendered="#{mfStatisticsBean.unreadSort && !mfStatisticsBean.ascending}" alt="#{msgs.stat_sort_unread}"/>
+					   	<f:verbatim rendered="#{mfStatisticsBean.unreadSort && mfStatisticsBean.ascending}" ><i class="fa fa-sort-amount-asc" aria-hidden="true"></i></f:verbatim>
+                        <f:verbatim rendered="#{mfStatisticsBean.unreadSort && !mfStatisticsBean.ascending}" ><i class="fa fa-sort-amount-desc" aria-hidden="true"></i></f:verbatim>
 					</h:commandLink>
   				</f:facet>
   				<h:outputText value="#{stat.unreadForumsAmt}" />
@@ -116,8 +116,8 @@
   				<f:facet name="header">
   					<h:commandLink action="#{mfStatisticsBean.togglePercentReadSort}" title="#{msgs.stat_percent_read}">
 					   	<h:outputText value="#{msgs.stat_percent_read}" />
-						<h:graphicImage value="/images/sortascending.gif" rendered="#{mfStatisticsBean.percentReadSort && mfStatisticsBean.ascending}" alt="#{msgs.stat_sort_percent_read}"/>
-						<h:graphicImage value="/images/sortdescending.gif" rendered="#{mfStatisticsBean.percentReadSort && !mfStatisticsBean.ascending}" alt="#{msgs.stat_sort_percent_read}"/>
+					   	<f:verbatim rendered="#{mfStatisticsBean.percentReadSort && mfStatisticsBean.ascending}" ><i class="fa fa-sort-amount-asc" aria-hidden="true"></i></f:verbatim>
+                        <f:verbatim rendered="#{mfStatisticsBean.percentReadSort && !mfStatisticsBean.ascending}" ><i class="fa fa-sort-amount-desc" aria-hidden="true"></i></f:verbatim>
 					</h:commandLink>
   				</f:facet>
   				<h:outputText value="#{stat.percentReadForumsAmt}">
