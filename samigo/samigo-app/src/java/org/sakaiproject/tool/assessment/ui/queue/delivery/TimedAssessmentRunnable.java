@@ -258,12 +258,26 @@ public class TimedAssessmentRunnable implements Runnable {
   private Boolean islate(PublishedAssessmentFacade publishedAssessment, String agentId) {
     ExtendedTimeDeliveryService assessmentExtended =
         new ExtendedTimeDeliveryService(publishedAssessment, agentId);
+    // If we don't accept late submissions then we set the submission as not late.  This is to
+    // prevent issues where
+    // the assessment can be flagged as late when the timed assessment gets submitted right at the
+    // due date (this
+    // is due to the fact that the processing here would happen a few seconds after the due date).
+    Date currentTime = new Date();
     if (assessmentExtended.isExtendedTime()) {
+      if (AssessmentAccessControlIfc.NOT_ACCEPT_LATE_SUBMISSION.equals(
+          assessmentExtended.getLateHandling())) {
+        return false;
+      }
       Date dueDate = assessmentExtended.getDueDate();
-      return (dueDate != null && dueDate.before(new Date()));
+      return (dueDate != null && dueDate.before(currentTime));
     } else {
+      if (AssessmentAccessControlIfc.NOT_ACCEPT_LATE_SUBMISSION.equals(
+          publishedAssessment.getLateHandling())) {
+        return false;
+      }
       AssessmentAccessControlIfc a = publishedAssessment.getAssessmentAccessControl();
-      return a.getDueDate() != null && a.getDueDate().before(new Date());
+      return a.getDueDate() != null && a.getDueDate().before(currentTime);
     }
   }
 }
