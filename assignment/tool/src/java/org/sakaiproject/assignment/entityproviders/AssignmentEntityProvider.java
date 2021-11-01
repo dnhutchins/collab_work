@@ -681,6 +681,7 @@ public class AssignmentEntityProvider extends AbstractEntityProvider
 
     String resubmitNumber = (String) params.get("resubmitNumber");
     String resubmitDate = (String) params.get("resubmitDate");
+    String overrideAcceptUntilDate = (String) params.get("overrideAcceptUntilDate");
 
     List<String> alerts = new ArrayList<>();
 
@@ -703,6 +704,9 @@ public class AssignmentEntityProvider extends AbstractEntityProvider
 
     if (!StringUtils.isBlank(resubmitDate)) {
       options.put(ALLOW_RESUBMIT_CLOSE_EPOCH_MILLIS, resubmitDate);
+    }
+    if (!StringUtils.isBlank(overrideAcceptUntilDate)) {
+      options.put(ALLOW_LATESUBMIT_CLOSETIME, overrideAcceptUntilDate);
     }
 
     Set<String> attachmentKeys =

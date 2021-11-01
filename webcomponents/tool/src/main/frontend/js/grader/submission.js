@@ -51,7 +51,7 @@ export class Submission {
       if (this.resubmitsAllowed > 0) {
         this.resubmitDate = moment(parseInt(init.properties["allow_resubmit_closeTime"], 10)).valueOf();
       }
-
+      this.properties = init.properties || [];
       // We need this for setting the default resubmission date
       this.assignmentCloseTime = init.assignmentCloseTime.epochSecond * 1000;
     } else {

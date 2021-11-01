@@ -28,6 +28,7 @@ export class SakaiGrader extends gradableDataMixin(SakaiElement) {
     this.hasUngraded = false;
     this.hasUnsubmitted = false;
     this.resubmitNumber = "1";
+    this.includeOverride = false;
 
     this.assignmentsI18n = {};
 
@@ -64,6 +65,7 @@ export class SakaiGrader extends gradableDataMixin(SakaiElement) {
       token: { type: String },
       rubric: { type: Object },
       assignmentsI18n: Object,
+      includeOverride: Boolean,
     };
   }
 
@@ -237,6 +239,21 @@ export class SakaiGrader extends gradableDataMixin(SakaiElement) {
               `)}` : ""}
           </div>
         </div> <!-- /submitted-block -->
+        <div class="allow-Late " id="allowLatePreview">
+            <input type="checkbox" id="allowLateTogglePreview" @click=${this.showHideAllowLatePanel} .checked=${this.includeOverride} name="allowLateToggle">
+            <label for="allowLateTogglePreview">${this.i18n['override_accept_date']}</label><br/>
+            <div id="allowLateSubmitContainerPreview" style="display: ${this.includeOverride ? 'inline' : 'none'};">
+                <span id="allowLateSubmitTimePreview">
+                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<label for="allowLateSubmitDatePreview">
+                    ${this.i18n['accept_until']}
+                </label>&nbsp;
+                <sakai-date-picker
+                    epoch-millis="${this.submission.properties.allow_latesubmit_closeTime}"
+                    @datetime-selected=${this.overrideAcceptDateSelected}
+                </sakai-date-picker>
+                </span>
+            </div> <!-- End of the allowLateSubmitContainer -->
+        </div>
         <div class="grade-block">
           ${this.gradeScale === "LETTER_GRADE_TYPE" ? html`
             <span>${this.assignmentsI18n["gen.assign.gra"]}</span>
@@ -583,8 +600,13 @@ export class SakaiGrader extends gradableDataMixin(SakaiElement) {
 
       if (this.submissionId) {
         this.submission = this.submissions.find(s => s.id === this.submissionId);
+        if(this.submission.properties.allow_latesubmit_closeTime){
+          this.includeOverride = true;
+        }
+        else{
+          this.includeOverride = false;
+        }
       }
-
       this.requestUpdate();
     };
 
@@ -616,6 +638,9 @@ export class SakaiGrader extends gradableDataMixin(SakaiElement) {
     formData.set("feedbackText", this.submission.feedbackText);
     formData.set("feedbackComment", this.submission.feedbackComment);
     formData.set("privateNotes", this.submission.privateNotes);
+    if(this.includeOverride){
+        formData.set("overrideAcceptUntilDate", this.submission.properties.allow_latesubmit_closeTime);
+    }
 
     this.rubricParams.forEach((value, name) => formData.set(name, value));
 
@@ -637,7 +662,6 @@ export class SakaiGrader extends gradableDataMixin(SakaiElement) {
         console.log(pair[0] + ': ' + pair[1]);
       }
     }
-
     return formData;
   }
 
@@ -904,6 +928,15 @@ export class SakaiGrader extends gradableDataMixin(SakaiElement) {
     this.setSetting("grader", "graderOnLeft", e.target.checked);
   }
 
+  showHideAllowLatePanel(e) {
+    this.includeOverride = e.target.checked;
+  }
+
+  overrideAcceptDateSelected(e){
+    if(this.includeOverride){
+        this.submission.properties.allow_latesubmit_closeTime = e.detail.epochMillis;
+    }
+  }
   resubmitDateSelected(e) {
 
     this.submission.resubmitDate = e.detail.epochMillis;
