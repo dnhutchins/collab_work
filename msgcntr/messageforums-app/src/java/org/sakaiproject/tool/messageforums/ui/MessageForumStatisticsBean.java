@@ -2893,11 +2893,9 @@ public class MessageForumStatisticsBean {
     }
   }
 
-  public String processGradeAssignChange(ValueChangeEvent vce) {
+  public void processGradeAssignChange(ValueChangeEvent vce) {
     String changeAssign = (String) vce.getNewValue();
-    if (changeAssign == null) {
-      return null;
-    } else {
+    if (changeAssign != null) {
       gradebookItemChosen = true;
       selectedAssign = changeAssign;
       if (!DEFAULT_GB_ITEM.equalsIgnoreCase(selectedAssign)) {
@@ -2905,9 +2903,16 @@ public class MessageForumStatisticsBean {
         selAssignName =
             ((SelectItem) assignments.get((Integer.valueOf(selectedAssign)).intValue())).getLabel();
       }
-
-      return null;
     }
+
+    // https://stackoverflow.com/questions/1590484/updating-jsf-datatable-based-on-selectonemenu-values
+    // When submitting the page JSF will run through the UPDATE_MODEL phase AFTER call to
+    // processGradeAssignChange().
+    // So the change to the BackingBean will be overwritten by the values in the HTTP request.
+    FacesContext.getCurrentInstance()
+        .getApplication()
+        .getNavigationHandler()
+        .handleNavigation(FacesContext.getCurrentInstance(), null, "dfStatisticsListByTopic");
   }
 
   public String processGroupChange(ValueChangeEvent vce) {
