@@ -40,6 +40,13 @@
 
 				bodyHtml += '>';
 
+        // COL-8441 lessons embeds assignments, quizzes, etc in a subframe and won't have PBJQ defined
+        var useParentFramePBJQ = false;
+        if (typeof $PBJQ === 'undefined' && typeof parent.$PBJQ !== 'undefined' ) {
+          $PBJQ = parent.$PBJQ;
+          useParentFramePBJQ = true;
+        }
+
         var sakaiStylesheets = "";
         $PBJQ("link[rel='stylesheet']").each(function(){
           sakaiStylesheets = sakaiStylesheets + this.outerHTML;
@@ -93,7 +100,7 @@
                         CKEDITOR.tools.buildStyleHtml( editor.config.contentsCss ) +
                         sakaiStylesheets +
                         mathjaxIncludes +
-			'<script>portal = {"siteId": "' + sakai.editor.siteId + '", "user": {"id": undefined}};</script>'+
+			'<script>portal = {"siteId": "' + (useParentFramePBJQ ? parent.sakai.editor.siteId : sakai.editor.siteId) + '", "user": {"id": undefined}};</script>'+
 			'<script src="/media-gallery-tool/js/kaltura-upgrade.js" defer></script></head>'+
                     '</head>'+
                     bodyHtml +
@@ -106,7 +113,7 @@
             $iframe.attr('srcdoc', html);
             $iframe.attr('frameborder', '0');
             $iframe.attr('width', '100%');
-            $iframe.attr('height', $PBJQ(window).height() - 240 + "px");
+            $iframe.attr('height', (useParentFramePBJQ ? $PBJQ(parent.window).height() : $PBJQ(window).height()) - 240 + "px");
             return $iframe;
         }
 
@@ -176,7 +183,11 @@
                     $modal.find(".modal-header").append($message);
                 }
 
-                $PBJQ(document.body).append($modal);
+                if (useParentFramePBJQ) {
+                  $PBJQ(parent.body).append($modal);
+                } else {
+                  $PBJQ(document.body).append($modal);
+                }
 
                 $modal.find(".sakaipreview-print").on("click", function() {
                   $modal.find(".sakaipreview-print").prop("disabled", true);
@@ -208,6 +219,10 @@
                 $modal.find(".modal-body").append(getIframe(sHTML));
                 $modal.on("hidden.bs.modal", function() {
                     $modal.remove();
+                    if (useParentFramePBJQ) {
+                      // reset on close so repeats behave the same
+                      delete $PBJQ;
+                    }
                 });
 
                 return true;
