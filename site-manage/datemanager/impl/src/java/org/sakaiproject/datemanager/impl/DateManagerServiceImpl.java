@@ -67,13 +67,10 @@ import org.sakaiproject.tool.api.SessionManager;
 import org.sakaiproject.tool.api.Tool;
 import org.sakaiproject.tool.api.ToolManager;
 import org.sakaiproject.tool.assessment.data.dao.assessment.AssessmentData;
+import org.sakaiproject.tool.assessment.data.dao.assessment.ExtendedTime;
 import org.sakaiproject.tool.assessment.data.ifc.assessment.AssessmentAccessControlIfc;
 import org.sakaiproject.tool.assessment.data.ifc.assessment.AssessmentFeedbackIfc;
-import org.sakaiproject.tool.assessment.facade.AssessmentFacade;
-import org.sakaiproject.tool.assessment.facade.AssessmentFacadeQueriesAPI;
-import org.sakaiproject.tool.assessment.facade.PublishedAssessmentFacade;
-import org.sakaiproject.tool.assessment.facade.PublishedAssessmentFacadeQueries;
-import org.sakaiproject.tool.assessment.facade.PublishedAssessmentFacadeQueriesAPI;
+import org.sakaiproject.tool.assessment.facade.*;
 import org.sakaiproject.tool.assessment.services.PersistenceService;
 import org.sakaiproject.user.api.PreferencesService;
 import org.sakaiproject.util.ResourceLoader;
@@ -377,10 +374,15 @@ public class DateManagerServiceImpl implements DateManagerService {
     List<PublishedAssessmentFacade> pubAssessments =
         pubAssessmentServiceQueries.getBasicInfoOfAllPublishedAssessments2(
             PublishedAssessmentFacadeQueries.TITLE, true, getCurrentSiteId());
+    ExtendedTimeFacade extendedTimeFacade =
+        PersistenceService.getInstance().getExtendedTimeFacade();
+
     String url = getUrlForTool(DateManagerConstants.COMMON_ID_ASSESSMENTS);
     String toolTitle = toolManager.getTool(DateManagerConstants.COMMON_ID_ASSESSMENTS).getTitle();
     for (AssessmentData assessment : assessments) {
       AssessmentAccessControlIfc control = assessment.getAssessmentAccessControl();
+      List<ExtendedTime> extendedTimes =
+          extendedTimeFacade.getEntriesForAss(control.getAssessmentBase());
       boolean lateHandling =
           (control.getLateHandling() != null
               && control.getLateHandling() == AssessmentAccessControlIfc.ACCEPT_LATE_SUBMISSION);
@@ -395,6 +397,7 @@ public class DateManagerServiceImpl implements DateManagerService {
       assobj.put("tool_title", toolTitle);
       assobj.put("url", url);
       assobj.put("extraInfo", rb.getString("itemtype.working_copy"));
+      assobj.put("exceptions", extendedTimes.size() > 0 ? true : false);
       if (AssessmentFeedbackIfc.FEEDBACK_BY_DATE.equals(
           assessment.getAssessmentFeedback().getFeedbackDelivery())) {
         assobj.put("feedback_start", formatToUserDateFormat(control.getFeedbackDate()));
@@ -412,6 +415,7 @@ public class DateManagerServiceImpl implements DateManagerService {
           pubAssessmentServiceQueries.getSettingsOfPublishedAssessment(
               paf.getPublishedAssessmentId());
       AssessmentAccessControlIfc control = assessment.getAssessmentAccessControl();
+      List<ExtendedTime> extendedTimes = extendedTimeFacade.getEntriesForPub(assessment.getData());
       boolean lateHandling =
           (control.getLateHandling() != null
               && control.getLateHandling() == AssessmentAccessControlIfc.ACCEPT_LATE_SUBMISSION);
@@ -426,6 +430,7 @@ public class DateManagerServiceImpl implements DateManagerService {
       assobj.put("tool_title", toolTitle);
       assobj.put("url", url);
       assobj.put("extraInfo", "false");
+      assobj.put("exceptions", extendedTimes.size() > 0 ? true : false);
       if (AssessmentFeedbackIfc.FEEDBACK_BY_DATE.equals(
           assessment.getAssessmentFeedback().getFeedbackDelivery())) {
         assobj.put("feedback_start", formatToUserDateFormat(control.getFeedbackDate()));
@@ -580,7 +585,7 @@ public class DateManagerServiceImpl implements DateManagerService {
                     rb.getString("error.feedback.start.not.found"),
                     "assessments",
                     toolTitle,
-                    i));
+                    idx));
             errored = true;
           }
           if (feedbackEnd == null) {
@@ -590,7 +595,27 @@ public class DateManagerServiceImpl implements DateManagerService {
                     rb.getString("error.feedback.end.not.found"),
                     "assessments",
                     toolTitle,
-                    i));
+                    idx));
+            errored = true;
+          }
+          if (acceptUntil != null && feedbackStart != null && feedbackStart.isBefore(acceptUntil)) {
+            errors.add(
+                new DateManagerError(
+                    "feedback_start",
+                    rb.getString("error.feedback.start.accept.until.invalid"),
+                    "assessments",
+                    toolTitle,
+                    idx));
+            errored = true;
+          }
+          if (dueDate != null && feedbackStart != null && feedbackStart.isBefore(dueDate)) {
+            errors.add(
+                new DateManagerError(
+                    "feedback_start",
+                    rb.getString("error.feedback.start.due.invalid"),
+                    "assessments",
+                    toolTitle,
+                    idx));
             errored = true;
           }
           if (feedbackStart != null && feedbackEnd != null && feedbackEnd.isBefore(feedbackStart)) {
@@ -600,7 +625,7 @@ public class DateManagerServiceImpl implements DateManagerService {
                     rb.getString("error.feedback.start.before.feedback.end"),
                     "assessments",
                     toolTitle,
-                    i));
+                    idx));
             errored = true;
           }
         }
