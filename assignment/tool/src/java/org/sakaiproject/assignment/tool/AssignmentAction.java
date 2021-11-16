@@ -7062,40 +7062,6 @@ public class AssignmentAction extends PagedResourceActionII {
             submission.setGradedBy(null);
             submission.setGrade(null);
             submission.setGradeReleased(false);
-
-            // COL-8560 remove released grades from gradebook if externally maintained
-            final String integrateWithGradebook =
-                a.getProperties().get(NEW_ASSIGNMENT_ADD_TO_GRADEBOOK);
-            if (Assignment.GradeType.SCORE_GRADE_TYPE.equals(a.getTypeOfGrade())
-                && aReference != null
-                && integrateWithGradebook != null
-                && !integrateWithGradebook.equals(GRADEBOOK_INTEGRATION_NO)) {
-
-              try {
-                final String siteId = a.getContext();
-                if (gradebookService.isGradebookDefined(siteId)) {
-                  // only sync gradebook for externally-maintained assignments
-                  // don't want to overwrite or remove grades entered into gradebook
-                  if (gradebookExternalAssessmentService.isExternalAssignmentDefined(
-                      siteId, aReference)) {
-                    for (AssignmentSubmissionSubmitter submissionSubmitter :
-                        submission.getSubmitters()) {
-                      gradebookExternalAssessmentService.updateExternalAssessmentScore(
-                          siteId, aReference, submissionSubmitter.getSubmitter(), "");
-                      gradebookExternalAssessmentService.updateExternalAssessmentComment(
-                          siteId, aReference, submissionSubmitter.getSubmitter(), "");
-                    }
-                  }
-                }
-              } catch (Exception e) {
-                log.warn(
-                    "caught exception removing linked grades for submission {}: {}, {}",
-                    submission.getId(),
-                    e.getMessage(),
-                    e.getStackTrace());
-              }
-            }
-            // end COL-8459 changes
           }
 
           // following involves content, not grading, so always do on resubmit, not just if graded
