@@ -148,13 +148,13 @@
 	margin-right: 5px;
 }
 
-.Mrphs-sakai-forums #msgForum a.button.markAsReadIcon{
+#msgForum a.button.markAsReadIcon{
 	cursor: pointer;
 	margin-left:.5em;
 	position:relative;
 }
 
-.Mrphs-sakai-forums #msgForum a.button.markAsReadIcon::before{
+#msgForum a.button.markAsReadIcon::before{
 	position:absolute;
 	font-family: FontAwesome;
 	content: "\f003";
@@ -162,7 +162,7 @@
 	left: 5px;
 }
 
-.Mrphs-sakai-forums #msgForum a.markAsReadIcon:hover::before{
+#msgForum a.markAsReadIcon:hover::before{
 	font-family: FontAwesome;
     content: "\f2b7";
 }
