@@ -240,19 +240,33 @@ export class SakaiGrader extends gradableDataMixin(SakaiElement) {
           </div>
         </div> <!-- /submitted-block -->
         <div class="allow-Late " id="allowLatePreview">
-            <input type="checkbox" id="allowLateTogglePreview" @click=${this.showHideAllowLatePanel} .checked=${this.includeOverride} name="allowLateToggle">
+            <input type="checkbox" id="allowLateTogglePreview" ?disabled=${this.submission.submittedTime} @click=${this.showHideAllowLatePanel} .checked=${this.includeOverride} name="allowLateToggle">
             <label for="allowLateTogglePreview">${this.i18n['override_accept_date']}</label><br/>
-            <div id="allowLateSubmitContainerPreview" style="display: ${this.includeOverride ? 'inline' : 'none'};">
-                <span id="allowLateSubmitTimePreview">
-                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<label for="allowLateSubmitDatePreview">
-                    ${this.i18n['accept_until']}
-                </label>&nbsp;
-                <sakai-date-picker
-                    epoch-millis="${this.submission.properties.allow_latesubmit_closeTime}"
-                    @datetime-selected=${this.overrideAcceptDateSelected}
-                </sakai-date-picker>
-                </span>
-            </div> <!-- End of the allowLateSubmitContainer -->
+            ${this.submission.submittedTime ? html`
+                <div id="allowLateSubmitContainerPreview" style="display: ${this.includeOverride ? 'inline' : 'none'}; pointer-events: none; opacity: 0.7;">
+                    <span id="allowLateSubmitTimePreview">
+                    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<label for="allowLateSubmitDatePreview">
+                        ${this.i18n['accept_until']}
+                    </label>&nbsp;
+                    <sakai-date-picker
+                        epoch-millis="${this.submission.properties.allow_latesubmit_closeTime}"
+                        @datetime-selected=${this.overrideAcceptDateSelected}
+                    </sakai-date-picker>
+                    </span>
+                </div> <!-- End of the allowLateSubmitContainer -->
+            ` : html`
+                <div id="allowLateSubmitContainerPreview" style="display: ${this.includeOverride ? 'inline' : 'none'};">
+                    <span id="allowLateSubmitTimePreview">
+                    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<label for="allowLateSubmitDatePreview">
+                        ${this.i18n['accept_until']}
+                    </label>&nbsp;
+                    <sakai-date-picker
+                        epoch-millis="${this.submission.properties.allow_latesubmit_closeTime}"
+                        @datetime-selected=${this.overrideAcceptDateSelected}
+                    </sakai-date-picker>
+                    </span>
+                </div> <!-- End of the allowLateSubmitContainer -->
+            `}
         </div>
         <div class="grade-block">
           ${this.gradeScale === "LETTER_GRADE_TYPE" ? html`
