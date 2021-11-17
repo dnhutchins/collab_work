@@ -588,7 +588,7 @@ public class DateManagerServiceImpl implements DateManagerService {
                     idx));
             errored = true;
           }
-          if (feedbackEnd == null) {
+          /*if (feedbackEnd == null) {
             errors.add(
                 new DateManagerError(
                     "feedback_end",
@@ -597,7 +597,7 @@ public class DateManagerServiceImpl implements DateManagerService {
                     toolTitle,
                     idx));
             errored = true;
-          }
+          } COL-7937 */
           if (acceptUntil != null && feedbackStart != null && feedbackStart.isBefore(acceptUntil)) {
             errors.add(
                 new DateManagerError(
