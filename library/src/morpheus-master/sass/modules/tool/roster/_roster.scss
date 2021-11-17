@@ -299,8 +299,9 @@
                     word-break: break-all;
 
                     .roster-picture {
-                        width: 30px;
-                        height: 24px;
+                        width: auto;
+                        height: auto;
+                        max-height: 24px;
                         padding: 0;
                     }
                 }
