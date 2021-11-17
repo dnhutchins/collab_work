@@ -40,11 +40,17 @@
 
 				bodyHtml += '>';
 
-        // COL-8441 lessons embeds assignments, quizzes, etc in a subframe and won't have PBJQ defined
+        // COL-8441 $PBJQ may not be defined for several reasons:
+        //   - lessons embedding other tool content in iframe
+        //   - samigo delivery via direct URL
         var useParentFramePBJQ = false;
-        if (typeof $PBJQ === 'undefined' && typeof parent.$PBJQ !== 'undefined' ) {
-          $PBJQ = parent.$PBJQ;
-          useParentFramePBJQ = true;
+        if (typeof $PBJQ === 'undefined') {
+          if (typeof parent.$PBJQ !== 'undefined' ) {
+            $PBJQ = parent.$PBJQ;
+            useParentFramePBJQ = true;
+          } else {
+            $PBJQ = jQuery;
+          }
         }
 
         var sakaiStylesheets = "";

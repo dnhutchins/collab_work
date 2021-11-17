@@ -54,6 +54,9 @@
 	    if (typeof window.top.portal == "undefined" || typeof window.top.portal.siteId == "undefined") {
 	      window.top.portal = {"siteId": "<h:outputText value='#{delivery.siteId}' />","user": {"id": undefined} };
 	    }
+	    if (typeof sakai !== 'undefined' && typeof sakai.editor !== 'undefined' && typeof sakai.editor.siteId === 'undefined') {
+	      sakai.editor.siteId = "<h:outputText value='#{delivery.siteId}' />";
+	    }
     </script>
       </head>
 	<body>
