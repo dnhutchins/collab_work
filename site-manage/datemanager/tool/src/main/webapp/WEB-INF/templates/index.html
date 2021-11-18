@@ -292,7 +292,10 @@
 						if ($hidden.val() == '') {
 							datepickerOpts.allowEmptyDate = true;
 						}
-
+						if ($hidden.val() == '' && (dataTool == 'assessments'&& dataField == 'open_date')) {
+							datepickerOpts.allowEmptyDate = false;
+							$hidden.val(moment().locale(sakai.locale.userLocale).format(dateFormat));
+						}
 						if ($hidden.val() != '') datepickerOpts.val = $hidden.val();
 						localDatePicker(datepickerOpts);
 
