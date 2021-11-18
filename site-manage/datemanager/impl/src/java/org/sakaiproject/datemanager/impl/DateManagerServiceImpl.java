@@ -720,7 +720,9 @@ public class DateManagerServiceImpl implements DateManagerService {
         if (AssessmentFeedbackIfc.FEEDBACK_BY_DATE.equals(
             assessment.getAssessmentFeedback().getFeedbackDelivery())) {
           control.setFeedbackDate(Date.from(update.feedbackStartDate));
-          control.setFeedbackEndDate(Date.from(update.feedbackEndDate));
+          Date fbEndDate =
+              update.feedbackEndDate != null ? Date.from(update.feedbackEndDate) : null;
+          control.setFeedbackEndDate(fbEndDate);
         }
         assessment.setAssessmentAccessControl(control);
         assessmentServiceQueries.saveOrUpdate(assessment);
@@ -742,7 +744,9 @@ public class DateManagerServiceImpl implements DateManagerService {
         if (AssessmentFeedbackIfc.FEEDBACK_BY_DATE.equals(
             assessment.getAssessmentFeedback().getFeedbackDelivery())) {
           control.setFeedbackDate(Date.from(update.feedbackStartDate));
-          control.setFeedbackEndDate(Date.from(update.feedbackEndDate));
+          Date fbEndDate =
+              update.feedbackEndDate != null ? Date.from(update.feedbackEndDate) : null;
+          control.setFeedbackEndDate(fbEndDate);
         }
         assessment.setAssessmentAccessControl(control);
         pubAssessmentServiceQueries.saveOrUpdate(assessment);
