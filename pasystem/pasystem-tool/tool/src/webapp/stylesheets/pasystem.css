@@ -74,12 +74,6 @@ a.pasystem-banner-alert-toggle {
   text-align: center;
   text-decoration: none;
 }
-.pasystem-banner-alert-toggle::before {
-  font-family: 'pasystem-icons';
-  content: '\f071';
-  margin-right: 4px;
-  color: #f7e084;
-}
 a.pasystem-banner-alert-toggle:hover {
 	color: #fff;
 	text-decoration: none;
