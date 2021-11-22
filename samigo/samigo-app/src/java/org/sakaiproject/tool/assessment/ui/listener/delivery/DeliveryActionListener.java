@@ -362,7 +362,7 @@ public class DeliveryActionListener implements ActionListener {
           if (ae != null) {
             if (ae.getComponent().getId().startsWith("beginAssessment")) {
               log.info(
-                  "User '{}' beginning to take linear assessment '{}' with time limit of '{}' seconds, due date '{}' and retract date '{}'",
+                  "User '{}' beginning to take assessment '{}' with time limit of '{}' seconds, due date '{}' and retract date '{}'",
                   agent,
                   id,
                   delivery.getTimeLimit(),
@@ -370,7 +370,7 @@ public class DeliveryActionListener implements ActionListener {
                   delivery.getRetractDate());
             } else if (ae.getComponent().getId().startsWith("continueAssessment")) {
               log.info(
-                  "User '{}' continuing to take linear assessment '{}' with time limit of '{}' seconds, due date '{}' and retract date '{}'",
+                  "User '{}' continuing to take assessment '{}' with time limit of '{}' seconds, due date '{}' and retract date '{}'",
                   agent,
                   id,
                   delivery.getTimeLimit(),
