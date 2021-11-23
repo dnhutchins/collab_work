@@ -194,7 +194,7 @@
 		  <h:outputText id="instruction"  value="#{msgs.cdfm_settings_instruction}"/>
 		  <h:outputText value="#{msgs.cdfm_info_required_sign}" styleClass="reqStarInline" />
 		</h:panelGroup>
-			<h:messages layout="table" styleClass="sak-banner-error" id="errorMessages" rendered="#{! empty facesContext.maximumSeverity}"/>
+			<h:messages layout="table" styleClass="sak-banner-error" id="errorMessages" role="alert" rendered="#{! empty facesContext.maximumSeverity}"/>
      
 			<h:panelGrid columns="1" styleClass="jsfFormTable" columnClasses="shorttext">
 				<h:panelGroup>
