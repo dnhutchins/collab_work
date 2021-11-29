@@ -123,7 +123,11 @@ PASystemBannerAlerts.prototype.setupAlertBannerToggle = function() {
 
   self.$toggle = $($("#pasystemBannerAlertsToggleTemplate").html().trim());
   self.$toggle.hide();
-  $("sakai-search").after(self.$toggle);
+  if($("sakai-search").length) {
+    $("sakai-search").after(self.$toggle);
+  } else {
+    $("#mastLogin").prepend(self.$toggle);
+  }
 
   self.$toggle.on("click", function(event) {
     event.preventDefault();
