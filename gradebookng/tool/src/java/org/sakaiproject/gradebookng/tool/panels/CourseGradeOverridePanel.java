@@ -182,7 +182,7 @@ public class CourseGradeOverridePanel extends BasePanel {
                     "overrideGrade", new PropertyModel<String>(rowOverride, "grade"), gradeList) {
                   @Override
                   protected String getNullValidDisplayValue() {
-                    return "";
+                    return "None";
                   }
                 };
             overrideField.setNullValid(true);
