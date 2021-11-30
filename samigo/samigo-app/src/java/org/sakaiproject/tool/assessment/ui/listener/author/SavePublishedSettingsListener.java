@@ -35,6 +35,7 @@ import org.sakaiproject.component.cover.ServerConfigurationService;
 import org.sakaiproject.event.cover.EventTrackingService;
 import org.sakaiproject.samigo.util.SamigoConstants;
 import org.sakaiproject.service.gradebook.shared.GradebookExternalAssessmentService;
+import org.sakaiproject.service.gradebook.shared.InvalidCategoryException;
 import org.sakaiproject.spring.SpringBeanLocator;
 import org.sakaiproject.tool.assessment.api.SamigoApiFactory;
 import org.sakaiproject.tool.assessment.data.dao.assessment.AssessmentAccessControl;
@@ -1077,6 +1078,16 @@ public class SavePublishedSettingsListener extends AbstractSaveAssessmentSetting
                 log.warn("Exception occues in " + i + "th record. Message:" + e.getMessage());
               }
             }
+          } catch (InvalidCategoryException e) {
+            String gbInvalidCategory_error =
+                ContextUtil.getLocalizedString(
+                    "org.sakaiproject.tool.assessment.bundle.AssessmentSettingsMessages",
+                    "gbInvalidCategory_error");
+            context.addMessage(
+                null, new FacesMessage(gbInvalidCategory_error + " " + e.getMessage()));
+            evaluation.setToGradeBook("0");
+            log.warn("Exception thrown in updateGB():" + e.getMessage());
+            return false;
           } catch (Exception e) {
             log.warn("oh well, must have been added already:" + e.getMessage());
           }
