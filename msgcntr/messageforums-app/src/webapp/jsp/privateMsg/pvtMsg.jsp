@@ -231,7 +231,7 @@
 				<f:verbatim rendered="#{rcvdItems.msg.hasAttachments}"><i class="fa fa-paperclip" aria-hidden="true"></i></f:verbatim>
 			</h:column>
 			<h:column>
-				<f:facet name="header"
+				<f:facet name="header">
 			        <f:verbatim><i class="fa fa-reply" aria-hidden="true" title="Replied messages"></i></f:verbatim>
 				</f:facet>
 				<f:verbatim rendered="#{rcvdItems.replied}"><i class="fa fa-reply" aria-hidden="true" title="Already replied"></i></f:verbatim>
