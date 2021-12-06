@@ -518,7 +518,7 @@ public class DateManagerServiceImpl implements DateManagerService {
           errors.add(
               new DateManagerError(
                   "open_date",
-                  rb.getString("error.open.date.not.found"),
+                  rb.getString("error.open.date.not.found.assessments"),
                   "assessments",
                   toolTitle,
                   idx));
@@ -662,7 +662,7 @@ public class DateManagerServiceImpl implements DateManagerService {
           errors.add(
               new DateManagerError(
                   "open_date",
-                  rb.getString("error.open.date.before.due.date"),
+                  rb.getString("error.open.date.before.due.date.assessments"),
                   "assessments",
                   toolTitle,
                   idx));
