@@ -530,7 +530,7 @@ public class DateManagerServiceImpl implements DateManagerService {
                     toolTitle,
                     idx));
             errored = true;
-          } else if (acceptUntil.isBefore(dueDate)) {
+          } else if (acceptUntil.isAfter(dueDate)) {
             errors.add(
                 new DateManagerError(
                     "accept_until",
