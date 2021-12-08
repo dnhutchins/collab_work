@@ -281,8 +281,8 @@
                 <f:facet name="header">
                     <h:commandLink action="#{mfStatisticsBean.toggleTopicAuthoredNewSort}" title="#{msgs.stat_authored_new}">
                         <h:outputText value="#{msgs.stat_authored_new}" />
-                        <h:graphicImage value="/images/sortascending.gif" rendered="#{mfStatisticsBean.authoredNewSort && mfStatisticsBean.ascending}" alt="#{msgs.stat_sort_authored_new}"/>
-                        <h:graphicImage value="/images/sortdescending.gif" rendered="#{mfStatisticsBean.authoredNewSort && !mfStatisticsBean.ascending}" alt="#{msgs.stat_sort_authored_new}"/>
+                        <f:verbatim rendered="#{mfStatisticsBean.authoredNewSort && mfStatisticsBean.ascending}" ><i class="fa fa-sort-amount-asc" aria-hidden="true"></i></f:verbatim>
+                        <f:verbatim rendered="#{mfStatisticsBean.authoredNewSort && !mfStatisticsBean.ascending}"><i class="fa fa-sort-amount-desc" aria-hidden="true"></i></f:verbatim>
                     </h:commandLink>
                 </f:facet>
                 <h:outputText value="#{stat.authoredForumsNewAmt}" />
@@ -291,8 +291,8 @@
                 <f:facet name="header">
                     <h:commandLink action="#{mfStatisticsBean.toggleTopicAuthoredRepliesSort}" title="#{msgs.stat_authored_replies}">
                         <h:outputText value="#{msgs.stat_authored_replies}" />
-                        <h:graphicImage value="/images/sortascending.gif" rendered="#{mfStatisticsBean.authoredRepliesSort && mfStatisticsBean.ascending}" alt="#{msgs.stat_sort_authored_replies}"/>
-                        <h:graphicImage value="/images/sortdescending.gif" rendered="#{mfStatisticsBean.authoredRepliesSort && !mfStatisticsBean.ascending}" alt="#{msgs.stat_sort_authored_replies}"/>
+                        <f:verbatim rendered="#{mfStatisticsBean.authoredRepliesSort && mfStatisticsBean.ascending}" ><i class="fa fa-sort-amount-asc" aria-hidden="true"></i></f:verbatim>
+                        <f:verbatim rendered="#{mfStatisticsBean.authoredRepliesSort && !mfStatisticsBean.ascending}"><i class="fa fa-sort-amount-desc" aria-hidden="true"></i></f:verbatim>
                     </h:commandLink>
                 </f:facet>
                 <h:outputText value="#{stat.authoredForumsRepliesAmt}" />
