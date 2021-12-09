@@ -237,11 +237,19 @@
 					$('.datepicker').each(function (idx, elt) {
 						var $td = $(elt).closest('td');
 						var $hidden = $td.find('input[type=hidden]');
+						var $textField = $td.find('input[type=text]');
 
 						var dataTool = $hidden.data('tool');
 						var dataField = $hidden.data('field');
 						var dataIdx = $hidden.data('idx');
 						$td.attr('id', 'cell_' + dataTool + '_' + dataField + '_' + dataIdx);
+
+						$textField.on('click', function () {
+							$('#submit-form-button').prop('disabled', false);
+						});
+						$textField.on('keyup', function () {
+							$('#submit-form-button').prop('disabled', false);
+						});
 
 						$hidden.on('change', function () {
 							var idx = $(this).data('idx');
@@ -284,7 +292,7 @@
 						if (dataTool == 'gradebookItems' ||
 						    dataTool == 'resources' ||
 					            dataTool == 'forums' ||
-						    (dataTool == 'assessments'&& (dataField == 'accept_until' || dataField == 'due_date' || dataField == 'feedback_end' ))) {
+						    (dataTool == 'assessments'&& (dataField == 'accept_until' || dataField == 'due_date' || dataField == 'feedback_end' || dataField == 'feedback_start' ))) {
 							    datepickerOpts.allowEmptyDate = true;
 						}
 
@@ -310,7 +318,7 @@
 							var disabled = !updates[dataTool][dataIdx].feedback_by_date || (updates[dataTool][dataIdx].feedback_by_date && updates[dataTool][dataIdx].exceptions);
 							$(elt).prop('disabled', disabled);
 							if(disabled == true && updates[dataTool][dataIdx].feedback_by_date && updates[dataTool][dataIdx].exceptions){
-							   $td.append('<a class="fa fa-info-circle" data-toggle="popover" data-container="body" data-placement="auto" data-content="This assessment has exceptions and feedback dates enabled. Modify its dates within the assessment\'s Settings."></a>');
+							   $td.append('<a tabindex="0" style="cursor: pointer;" class="fa fa-info-circle" data-toggle="popover" data-container="body" data-placement="auto" data-content="This assessment has exceptions and feedback dates enabled. Modify its dates within the assessment\'s Settings."></a>');
 							}
 							$td.find('.ui-datepicker-trigger').prop('disabled', disabled);
 						}
