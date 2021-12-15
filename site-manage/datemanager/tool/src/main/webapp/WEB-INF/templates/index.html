@@ -237,7 +237,6 @@
 					$('.datepicker').each(function (idx, elt) {
 						var $td = $(elt).closest('td');
 						var $hidden = $td.find('input[type=hidden]');
-						var $textField = $td.find('input[type=text]');
 
 						var dataTool = $hidden.data('tool');
 						var dataField = $hidden.data('field');
@@ -321,9 +320,12 @@
 							$td.find('.ui-datepicker-trigger').prop('disabled', disabled);
 						}
 						// Make DataTables
-						$(".table-datemanager").dataTable();
-						$('[data-toggle="popover"]').popover();
+						//$(".table-datemanager").dataTable();
+						//$('[data-toggle="popover"]').popover();
 					});
+					// Make DataTables
+ 					$(".table-datemanager").dataTable();
+					$('[data-toggle="popover"]').popover();
 
 					function printErrors() {
 						$('.errors').empty();
