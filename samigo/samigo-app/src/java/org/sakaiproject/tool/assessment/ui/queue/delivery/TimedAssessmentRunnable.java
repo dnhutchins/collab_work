@@ -272,12 +272,12 @@ public class TimedAssessmentRunnable implements Runnable {
       Date dueDate = assessmentExtended.getDueDate();
       return (dueDate != null && dueDate.before(currentTime));
     } else {
+      AssessmentAccessControlIfc accessControl = publishedAssessment.getAssessmentAccessControl();
       if (AssessmentAccessControlIfc.NOT_ACCEPT_LATE_SUBMISSION.equals(
-          publishedAssessment.getLateHandling())) {
+          accessControl.getLateHandling())) {
         return false;
       }
-      AssessmentAccessControlIfc a = publishedAssessment.getAssessmentAccessControl();
-      return a.getDueDate() != null && a.getDueDate().before(currentTime);
+      return accessControl.getDueDate() != null && accessControl.getDueDate().before(currentTime);
     }
   }
 }
