@@ -602,7 +602,7 @@ public class DateManagerServiceImpl implements DateManagerService {
             errors.add(
                 new DateManagerError(
                     "feedback_start",
-                    rb.getString("error.feedback.start.accept.until.invalid"),
+                    rb.getString("error.feedback.start.accept.until.invalid.assessments"),
                     "assessments",
                     toolTitle,
                     idx));
