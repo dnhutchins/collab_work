@@ -310,7 +310,7 @@
 							var disabled = !updates[dataTool][dataIdx].feedback_by_date || (updates[dataTool][dataIdx].feedback_by_date && updates[dataTool][dataIdx].exceptions);
 							$(elt).prop('disabled', disabled);
 							if(disabled == true && updates[dataTool][dataIdx].feedback_by_date && updates[dataTool][dataIdx].exceptions){
-							   $td.append('<a tabindex="0" style="cursor: pointer; text-decoration: none;" class="fa fa-info-circle fa-lg" data-toggle="popover" data-trigger="focus" data-container="body" data-placement="auto" data-content="This assessment has exceptions and feedback dates enabled. Modify its dates within the assessment\'s Settings."></a>');
+							   $td.append('<a tabindex="0" style="cursor: pointer; text-decoration: none;" class="fa fa-info-circle fa-lg" data-toggle="popover" data-trigger="focus" data-container="body" data-placement="auto" data-content="This assessment has exceptions and feedback dates enabled. Modify its dates within the assessment\'s Settings."><span class="sr-only">This assessment has exceptions and feedback dates enabled. Modify its dates within the assessment\'s Settings.</span></a>');
 							}
 							$td.find('.ui-datepicker-trigger').prop('disabled', disabled);
 						}
