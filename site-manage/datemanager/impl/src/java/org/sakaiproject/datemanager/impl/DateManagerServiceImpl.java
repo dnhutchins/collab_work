@@ -628,6 +628,16 @@ public class DateManagerServiceImpl implements DateManagerService {
                     idx));
             errored = true;
           }
+          if (acceptUntil == null && lateHandling && feedbackStart != null) {
+            errors.add(
+                new DateManagerError(
+                    "accept_until",
+                    rb.getString("error.accept.until.not.found.assessments"),
+                    "assessments",
+                    toolTitle,
+                    idx));
+            errored = true;
+          }
         }
 
         if (errored) {
