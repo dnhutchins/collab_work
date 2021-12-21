@@ -529,8 +529,8 @@ public class DateManagerServiceImpl implements DateManagerService {
           if (dueDate == null) {
             errors.add(
                 new DateManagerError(
-                    "accept_until",
-                    "You need to set a valid Due Date if the assessment has a Late Acceptance Date.",
+                    "due_date",
+                    rb.getString("error.due.date.not.found.accept.until"),
                     "assessments",
                     toolTitle,
                     idx));
@@ -539,7 +539,7 @@ public class DateManagerServiceImpl implements DateManagerService {
             errors.add(
                 new DateManagerError(
                     "accept_until",
-                    "The Late Submission Date cannot be earlier than the Available Date or the Due Date.",
+                    rb.getString("error.accept.until.before.due.date.open.date"),
                     "assessments",
                     toolTitle,
                     idx));
@@ -633,6 +633,16 @@ public class DateManagerServiceImpl implements DateManagerService {
                 new DateManagerError(
                     "accept_until",
                     rb.getString("error.accept.until.not.found.assessments"),
+                    "assessments",
+                    toolTitle,
+                    idx));
+            errored = true;
+          }
+          if (dueDate == null && !lateHandling && feedbackStart != null) {
+            errors.add(
+                new DateManagerError(
+                    "due_date",
+                    rb.getString("error.due.date.not.found.assessments"),
                     "assessments",
                     toolTitle,
                     idx));
