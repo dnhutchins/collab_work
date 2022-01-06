@@ -33,11 +33,9 @@
 package org.sakaiproject.roster.api;
 
 import java.util.HashMap;
-import java.util.Iterator;
 import java.util.Map;
-import lombok.Getter;
-import lombok.RequiredArgsConstructor;
-import lombok.Setter;
+import java.util.stream.Collectors;
+import lombok.Data;
 
 /**
  * <code>RosterMember</code> wraps together fields from <code>User</code>, <code>Member</code>, and
@@ -45,25 +43,26 @@ import lombok.Setter;
  *
  * @author d.b.robinson@lancaster.ac.uk
  */
-@RequiredArgsConstructor
+@Data
 public class RosterMember {
 
-  @Getter private final String userId;
-  @Setter private String eid;
-  @Getter @Setter private String displayId;
-  @Getter @Setter private String displayName;
-  @Getter @Setter private String sortName;
-  @Getter @Setter private String email;
-  @Getter @Setter private String role;
-  @Getter @Setter private String enrollmentStatusId;
-  @Getter @Setter private String enrollmentStatusText;
-  @Getter @Setter private String credits;
-  @Getter @Setter private String pronunciation;
-  @Getter private Map<String, String> groups = new HashMap<String, String>();
-  @Getter @Setter private Map<String, String> userProperties = new HashMap<>();
-  @Getter @Setter private int connectionStatus; // connection status to the current user
-  @Getter @Setter private int totalSiteVisits;
-  @Getter @Setter private long lastVisitTime;
+  private final String userId;
+  private String eid;
+  private String displayId;
+  private String displayName;
+  private String sortName;
+  private String email;
+  private String role;
+  private String enrollmentStatusId;
+  private String enrollmentStatusText;
+  private String credits;
+  private String pronouns;
+  private String pronunciation;
+  private Map<String, String> groups = new HashMap<String, String>();
+  private Map<String, String> userProperties = new HashMap<>();
+  private int connectionStatus; // connection status to the current user
+  private int totalSiteVisits;
+  private long lastVisitTime;
 
   public void addGroup(String groupId, String groupTitle) {
 
@@ -75,25 +74,10 @@ public class RosterMember {
   }
 
   public String getGroupsToString() {
-
-    StringBuilder groupsString = new StringBuilder();
-
-    Iterator<String> iterator = groups.values().iterator();
-    while (iterator.hasNext()) {
-      groupsString.append(iterator.next());
-
-      if (iterator.hasNext()) {
-        groupsString.append(", ");
-      }
-    }
-    return groupsString.toString();
+    return groups.values().stream().collect(Collectors.joining(","));
   }
 
   public String getEid() {
-    if (null == eid) {
-      return userId;
-    }
-
-    return eid;
+    return eid == null ? userId : eid;
   }
 }

@@ -30,6 +30,7 @@ import org.sakaiproject.api.common.edu.person.SakaiPerson;
 public class SakaiPersonImpl extends EduPersonImpl
     implements Person, OrganizationalPerson, InetOrgPerson, SakaiPerson {
   @Getter @Setter private String phoneticPronunciation;
+  @Getter @Setter private String pronouns;
 
   /** Empty constuctor for hibernate */
   public SakaiPersonImpl() {

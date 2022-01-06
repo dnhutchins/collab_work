@@ -36,7 +36,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import lombok.Setter;
+import javax.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
 import org.sakaiproject.entitybroker.EntityReference;
 import org.sakaiproject.entitybroker.EntityView;
@@ -79,7 +79,7 @@ public class RosterSiteEntityProvider extends AbstractEntityProvider
   public static final String KEY_ENROLLMENT_STATUS = "enrollmentStatus";
   public static final String KEY_PAGE_SIZE = "pageSize";
 
-  @Setter private SakaiProxy sakaiProxy;
+  @Resource private SakaiProxy sakaiProxy;
 
   /** {@inheritDoc} */
   public String getEntityPrefix() {
@@ -317,23 +317,6 @@ public class RosterSiteEntityProvider extends AbstractEntityProvider
     return sakaiProxy.getSearchIndex(
         siteId, userId, groupId, roleId, enrollmentSetId, enrollmentStatus);
   }
-
-  /*
-  @EntityCustomAction(action = "get-enrollment", viewKey = EntityView.VIEW_SHOW)
-  public Object getEnrollment(EntityReference reference, Map<String, Object> parameters) {
-
-  	if (null == reference.getId() || DEFAULT_ID.equals(reference.getId())) {
-  		throw new EntityException(ERROR_INVALID_SITE, reference.getReference());
-  	}
-
-  	String enrollmentSetId = null;
-  	if (parameters != null && parameters.containsKey(KEY_ENROLLMENT_SET_ID)) {
-  		enrollmentSetId = parameters.get(KEY_ENROLLMENT_SET_ID).toString();
-  	}
-
-  	return sakaiProxy.getEnrollmentMembership(reference.getId(), enrollmentSetId, null);
-  }
-     */
 
   /** {@inheritDoc} */
   public String[] getHandledOutputFormats() {

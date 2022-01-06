@@ -43,6 +43,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
+import javax.annotation.Resource;
 import javax.servlet.http.HttpServletResponse;
 import lombok.Setter;
 import lombok.extern.slf4j.Slf4j;
@@ -76,7 +77,6 @@ import org.sakaiproject.util.ResourceLoader;
  *
  * @author d.b.robinson@lancaster.ac.uk
  */
-@Setter
 @Slf4j
 public class RosterPOIEntityProvider extends AbstractEntityProvider
     implements AutoRegisterEntityProvider, ActionsExecutable, RequestAware {
@@ -132,8 +132,8 @@ public class RosterPOIEntityProvider extends AbstractEntityProvider
   public static final String FILENAME_UNGROUPED = "Ungrouped";
 
   private static final ResourceLoader rl = new ResourceLoader("roster");
-  private SakaiProxy sakaiProxy;
-  private RequestGetter requestGetter;
+  @Resource private SakaiProxy sakaiProxy;
+  @Setter private RequestGetter requestGetter;
 
   /** {@inheritDoc} */
   @Override
