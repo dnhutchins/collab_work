@@ -58,7 +58,7 @@ public class ExportPanel extends BasePanel {
 
   private static final String IGNORE_COLUMN_PREFIX = "#";
   private static final String COMMENTS_COLUMN_PREFIX = "*";
-  private static final String GRADE_OVERRIDE_COLUMN_PREFIX = "^ ";
+  private static final String GRADE_OVERRIDE_COLUMN_PREFIX = "^";
   private static final char CSV_SEMICOLON_SEPARATOR = ';';
   private static final String BOM = "\uFEFF";
 
@@ -514,8 +514,13 @@ public class ExportPanel extends BasePanel {
                   getString("importExport.export.csv.headers.courseGrade")));
         }
         if (isCustomExport && this.includeGradeOverride) {
+          final String overrideColumnHeaderPrefix =
+              GRADE_OVERRIDE_COLUMN_PREFIX
+                  + " "
+                  + getString("importExport.columnheader.cgoverride")
+                  + " ";
           for (String scheme : schemes) {
-            header.add(String.format("%s%s", GRADE_OVERRIDE_COLUMN_PREFIX, scheme));
+            header.add(String.format("%s%s", overrideColumnHeaderPrefix, scheme));
           }
         }
         if (isCustomExport && this.includeLastLogDate) {

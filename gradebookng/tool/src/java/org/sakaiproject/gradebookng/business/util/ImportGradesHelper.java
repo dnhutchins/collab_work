@@ -1128,7 +1128,14 @@ public class ImportGradesHelper {
 
     m = GRADE_OVERRIDE_PATTERN.matcher(headerValue);
     if (m.matches()) {
-      column.setColumnTitle(m.group(2));
+      // COL-7950 remove potential prefix text
+      String columnTitle = m.group(2);
+      final String cgoHeaderText = MessageHelper.getString("importExport.columnheader.cgoverride");
+      if (StringUtils.contains(columnTitle, cgoHeaderText)) {
+        columnTitle = StringUtils.remove(columnTitle, cgoHeaderText);
+        columnTitle = StringUtils.strip(columnTitle);
+      }
+      column.setColumnTitle(columnTitle);
       column.setType(ImportedColumn.Type.GRADE_OVERRIDE);
       return column;
     }
