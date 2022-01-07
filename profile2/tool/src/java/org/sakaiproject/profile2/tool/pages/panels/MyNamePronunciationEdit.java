@@ -98,7 +98,6 @@ public class MyNamePronunciationEdit extends Panel {
     pronounOptions.add(messages.getString("profile.pronouns.usemyname"));
     String enterMyOwn = messages.getString("profile.pronouns.entermyown");
     pronounOptions.add(enterMyOwn);
-    pronounOptions.add(messages.getString("profile.pronouns.prefernottosay"));
     String pronounsUnknown = messages.getString("profile.pronouns.unknown");
     pronounOptions.add(pronounsUnknown);
     boolean ownEntered = false;

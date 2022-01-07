@@ -29,7 +29,19 @@
         <div class="roster-table-cell roster-pronouns-cell">
             <div class="roster-mobile-label">{{tr 'facet_pronouns'}}</div>
             <span class="pronouns">
-                {{{pronouns}}}
+                {{#if pronouns}}
+                    {{{pronouns}}}
+                {{else}}
+                    {{#ifCond ../currentUserId userId}}
+                        {{#if ../profilePronounsLink}}
+                            <a href="{{../profilePronounsLink}}">{{tr 'pronouns_profile_link'}}</a>
+                        {{else}}
+                            {{{tr 'pronouns_not_provided'}}}
+                        {{/if}}
+                    {{else}}
+                        {{{tr 'pronouns_not_provided'}}}
+                    {{/ifCond}}
+                {{/if}}
             </span>
         </div>
     {{/if}}

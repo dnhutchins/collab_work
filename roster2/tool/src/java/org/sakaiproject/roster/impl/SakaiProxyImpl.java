@@ -137,7 +137,10 @@ public class SakaiProxyImpl implements SakaiProxy, Observer {
   @Resource private ProfileLogic profileLogic;
   @Resource private ProfileConnectionsLogic connectionsLogic;
   @Resource private SakaiPersonManager sakaiPersonManager;
-  @Resource private SecurityService securityService;
+
+  @Resource(name = "org.sakaiproject.authz.api.SecurityService")
+  private SecurityService securityService;
+
   @Resource private ServerConfigurationService serverConfigurationService;
   @Resource private SessionManager sessionManager;
   @Resource private SiteService siteService;

@@ -569,6 +569,7 @@ roster.renderMembers = function (members, target, enrollmentsMode, renderAll, op
           viewConnections: ((undefined !== window.friendStatus) && roster.viewConnections),
           showVisits: roster.showVisits,
           profileNamePronunciationLink: roster.profileNamePronunciationLink,
+          profilePronounsLink: roster.profilePronounsLink,
       };
 
   if (!renderAll) {

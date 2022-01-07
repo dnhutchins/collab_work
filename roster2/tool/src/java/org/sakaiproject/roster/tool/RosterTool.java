@@ -130,6 +130,7 @@ public class RosterTool extends HttpServlet {
         "siteMaintainer", sakaiProxy.isSiteMaintainer(sakaiProxy.getCurrentSiteId()));
     request.setAttribute("viewConnections", sakaiProxy.getViewConnections());
     request.setAttribute("showVisits", sakaiProxy.getShowVisits());
+    request.setAttribute("profilePronounsLink", sakaiProxy.getProfileToolLink());
     request.setAttribute("profileNamePronunciationLink", sakaiProxy.getProfileToolLink());
     request.setAttribute("portalCDNQuery", PortalUtils.getCDNQuery());
 

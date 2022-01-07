@@ -28,10 +28,22 @@
             {{/unless}}
 
             {{#if ../viewPronouns}}
+            <div class="roster-card-label">{{tr 'facet_pronouns'}}</div>
+            <div class="roster-card-value pronouns">
                 {{#if pronouns}}
-                <div class="roster-card-label">{{tr 'facet_pronouns'}}</div>
-                <div class="roster-card-value pronouns">{{{pronouns}}}</div>
+                {{{pronouns}}}
+                {{else}}
+                    {{#ifCond ../currentUserId userId}}
+                        {{#if ../profilePronounsLink}}
+                        <a href="{{../profilePronounsLink}}">{{tr 'pronouns_profile_link'}}</a>
+                        {{else}}
+                        {{{tr 'pronouns_not_provided'}}}
+                        {{/if}}
+                        {{else}}
+                        {{{tr 'pronouns_not_provided'}}}
+                    {{/ifCond}}
                 {{/if}}
+            </div>
             {{/if}}
 
             {{#if ../viewUserNamePronunciation}}

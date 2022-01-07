@@ -49,6 +49,7 @@
                 i18n: {},
                 showVisits: ${showVisits},
                 profileNamePronunciationLink: '${profileNamePronunciationLink}',
+                profilePronounsLink: '${profilePronounsLink}',
             };
     
         </script>
