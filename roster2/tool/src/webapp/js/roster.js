@@ -575,7 +575,7 @@ roster.renderMembers = function (members, target, enrollmentsMode, renderAll, op
   if (!renderAll) {
       $(window).off('scroll.roster.rendered').on('scroll.roster.rendered', roster.checkScroll);
   }
-  const t = roster.currentLayout === "cards" ? Handlebars.templates['members_cardview'] : Handlebars.templates['members'];
+  var t = Handlebars.templates['members'];
   target.append(t(templateData, {helpers: roster.helpers}));
   if (!renderAll) {
       $(window).trigger('scroll.roster.rendered');
