@@ -17,14 +17,20 @@
 const pronounsSelect = document.getElementById("pronouns-select");
 
 pronounsSelect && pronounsSelect.addEventListener("change", function (e) {
-
-  const text = pronounsSelect.options[e.target.value].text;
-
-  var pronounsInput = document.getElementById("pronouns-input");
-  if (text === pronounsSelect.dataset.entermyown) {
-    pronounsInput && (pronounsInput.style.display = "inline");
-  } else {
-    pronounsInput && (pronounsInput.style.display = "none");
-    pronounsInput && (pronounsInput.value = "");
-  }
+  showHidePronounsInput();
 });
+
+$(document).ready(showHidePronounsInput);
+
+function showHidePronounsInput() {
+  if(pronounsSelect) {
+    const text = pronounsSelect.options[pronounsSelect.selectedIndex].text;
+    var pronounsInput = document.getElementById("pronouns-input");
+    if (text === pronounsSelect.dataset.entermyown) {
+      pronounsInput && (pronounsInput.style.display = "inline");
+    } else {
+      pronounsInput && (pronounsInput.style.display = "none");
+      pronounsInput && (pronounsInput.value = "");
+    }
+  }
+}
