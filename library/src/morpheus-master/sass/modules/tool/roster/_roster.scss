@@ -210,7 +210,11 @@
             .roster-picture-cell {
                 float: left;
                 margin-right: 5px;
-                margin-bottom: 3em;
+            }
+
+            .roster-text-cells {
+                display: inline-block;
+                width: 247px;
             }
 
             .roster-name-cell, .roster-userId-cell, .roster-role-cell, .roster-groups-cell, .roster-email-cell, .roster-user-name-pronunciation-cell, .roster-pronouns-cell {
