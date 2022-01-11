@@ -122,7 +122,8 @@
                 <a href="javascript:;" class="roster-group-link" data-groupid="{{singleGroup.id}}">{{singleGroup.title}}</a>
                 {{else}}
                 <span class="skip">{{tr 'screenreader_comboBox'}}</span>
-                <select class="roster-groups-selector">
+                <label for="roster-groups-{{userId}}" class="sr-only">{{tr 'roster_user_groups_label'}}</label>
+                <select class="roster-groups-selector" id="roster-groups-{{userId}}">
                     <option value="all">{{tr 'member_group_all_option'}}</option>
                     {{#each groups}}
                     <option value="{{id}}">{{title}}</option>
