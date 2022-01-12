@@ -26,10 +26,11 @@ function showHidePronounsInput() {
   if(pronounsSelect) {
     const text = pronounsSelect.options[pronounsSelect.selectedIndex].text;
     var pronounsInput = document.getElementById("pronouns-input");
+    var pronounsInputContainer = document.getElementById("pronounsInputContainer");
     if (text === pronounsSelect.dataset.entermyown) {
-      pronounsInput && (pronounsInput.style.display = "inline");
+      pronounsInputContainer && (pronounsInputContainer.style.display = "table-row");
     } else {
-      pronounsInput && (pronounsInput.style.display = "none");
+      pronounsInputContainer && (pronounsInputContainer.style.display = "none");
       pronounsInput && (pronounsInput.value = "");
     }
   }

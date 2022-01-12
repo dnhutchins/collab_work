@@ -182,7 +182,7 @@
                 border: 1px solid #BBB;
             }
 
-            .roster-name-cell, .roster-userId-cell, .roster-role-cell, .roster-email-cell, .roster-user-name-pronunciation-cell, .roster-pronouns-cell {
+            .roster-name-cell, .roster-userId-cell, .roster-role-cell, .roster-email-cell, .roster-pronouns-cell {
                 .roster-mobile-label ~ span, .roster-mobile-label ~ a {
                     overflow: hidden;
                     text-overflow: ellipsis;
@@ -190,7 +190,7 @@
                 }
             }
 
-            .roster-status-cell, .roster-credits-cell, .roster-total-visits-cell, .roster-last-visit-cell, .roster-user-props-cell {
+            .roster-status-cell, .roster-credits-cell, .roster-total-visits-cell, .roster-last-visit-cell, .roster-user-props-cell, .roster-user-name-pronunciation-cell {
                 display: none;
             }
         }
@@ -210,14 +210,10 @@
             .roster-picture-cell {
                 float: left;
                 margin-right: 5px;
+                margin-bottom: 3em;
             }
 
-            .roster-text-cells {
-                display: inline-block;
-                width: 247px;
-            }
-
-            .roster-name-cell, .roster-userId-cell, .roster-role-cell, .roster-groups-cell, .roster-email-cell, .roster-user-name-pronunciation-cell, .roster-pronouns-cell {
+            .roster-name-cell, .roster-userId-cell, .roster-role-cell, .roster-groups-cell, .roster-email-cell, .roster-pronouns-cell {
                 @include display-flex();
                 @include align-items(center);
                 @include justify-content(space-between);

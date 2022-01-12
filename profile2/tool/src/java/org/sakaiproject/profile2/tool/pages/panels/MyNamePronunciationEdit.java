@@ -119,16 +119,23 @@ public class MyNamePronunciationEdit extends Panel {
     pronounsSelect.setOutputMarkupId(true);
     pronounsSelect.add(new AttributeAppender("data-entermyown", new Model<String>(enterMyOwn)));
     pronounsContainer.add(pronounsSelect);
+    pronounsContainer.setVisible(
+        serverConfigurationService.getBoolean("profile2.profile.pronouns.enabled", true));
+    form.add(pronounsContainer);
+
+    WebMarkupContainer pronounsInputContainer = new WebMarkupContainer("pronounsInputContainer");
+    pronounsInputContainer.add(
+        new Label("pronounsInputLabel", new ResourceModel("profile.pronouns.input")));
     TextField pronouns =
         new TextField("pronounsInput", new PropertyModel(userProfile, "pronounsInput"));
     pronouns.setOutputMarkupId(true);
     if (ownEntered) {
       pronouns.add(new AttributeAppender("style", new Model<String>("display: inline;")));
     }
-    pronounsContainer.add(pronouns);
-    pronounsContainer.setVisible(
+    pronounsInputContainer.add(pronouns);
+    pronounsInputContainer.setVisible(
         serverConfigurationService.getBoolean("profile2.profile.pronouns.enabled", true));
-    form.add(pronounsContainer);
+    form.add(pronounsInputContainer);
 
     // phoneticPronunciation
     WebMarkupContainer phoneticContainer = new WebMarkupContainer("phoneticContainer");
@@ -308,14 +315,16 @@ public class MyNamePronunciationEdit extends Panel {
     // get the backing model
     UserProfile userProfile = (UserProfile) form.getModelObject();
 
-    // get userId from the UserProfile (because admin could be editing), then get existing
+    // get userId from the UserProfile (because admin could be editing), then get
+    // existing
     // SakaiPerson for that userId
     String userId = userProfile.getUserUuid();
     SakaiPerson sakaiPerson = sakaiProxy.getSakaiPerson(userId);
 
     String pronounsInput = userProfile.getPronounsInput();
     if (StringUtils.isNotBlank(pronounsInput)) {
-      sakaiPerson.setPronouns(pronounsInput);
+      // Only take in 16 max characters for pronouns
+      sakaiPerson.setPronouns(StringUtils.substring(pronounsInput, 0, 16));
     } else {
       sakaiPerson.setPronouns(userProfile.getPronounsSelected());
     }

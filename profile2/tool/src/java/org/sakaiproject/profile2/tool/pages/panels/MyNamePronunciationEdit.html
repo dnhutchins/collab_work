@@ -22,10 +22,15 @@
                                 <wicket:message key="accessibility.profile.pronouns.select">Pronouns</wicket:message>
                             </label>
                             <select wicket:id="pronounsSelect" id="pronouns-select"></select>
+                        </td>
+                    </tr>
+                    <tr id="pronounsInputContainer" wicket:id="pronounsInputContainer">
+                        <td class="label" wicket:id="pronounsInputLabel">[pronounsInputLabel]</td>
+                        <td class="content">
                             <label for="pronouns-input" class="accessibility-label">
-                                <wicket:message key="accessibility.profile.pronouns.input">Pronouns</wicket:message>
+                                <wicket:message key="accessibility.profile.pronouns.input">My pronouns</wicket:message>
                             </label>
-                            <input type="text" wicket:id="pronounsInput" id="pronouns-input" class="formInputField" />
+                            <input type="text" wicket:id="pronounsInput" id="pronouns-input" class="formInputField" maxlength="16"/>
                         </td>
                     </tr>
 
