@@ -56,6 +56,7 @@ function analyzeItem(questionType) {
 function selectionText(questionType) {
   if (questionType == FILL_IN_BLANK) return samigoStrings.export_blank;
   if (questionType == FILL_IN_NUMERIC) return samigoStrings.export_blank;
+  if (questionType == CALCULATED_QUESTION) return samigoStrings.export_blank;
   return samigoStrings.export_selection;
 }
 
@@ -81,6 +82,7 @@ function showLabelColumn(questionType) {
   if (questionType == AUDIO_RECORDING) return false;
   if (questionType == FILL_IN_BLANK) return false;
   if (questionType == FILL_IN_NUMERIC) return false;
+  if (questionType == CALCULATED_QUESTION) return false;
   if (questionType == MATRIX_CHOICES_SURVEY) return false;
   if (questionType == MULTIPLE_CHOICE_SURVEY) return false;
   return true;
@@ -1812,13 +1814,22 @@ function loadResponses(data) {
           var gradingComments = "";
           var thisStudentReaponseAnswer = thisStudentResponse.responses[responseIndex];
           var multiField = thisStudentReaponseAnswer["response-items"].length > 1 ? true : false;
-          var responseItems = thisStudentReaponseAnswer["response-items"].sort(function (a, b) {
-            if (a["question-text-id"] == b["question-text-id"]) {
-              return answerSequence[a.id] - answerSequence[b.id];
-            } else {
-              return textSequence[a["question-text-id"]] - textSequence[b["question-text-id"]]
-            }
-          });
+          var responseItems = {};
+          // Calculated question responses get sorted on answer ID, all other responses are sorted
+          // on item ID, see QuestionScoreListener.questionScores() for more details.
+          if (CALCULATED_QUESTION === questions[thisStudentReaponseAnswer["response-items"][0]["pub-item-id"]].questionType) {
+            responseItems = thisStudentReaponseAnswer["response-items"].sort(function (a, b) {
+              return a.id - b.id;
+            });
+          } else {
+            responseItems = thisStudentReaponseAnswer["response-items"].sort(function (a, b) {
+              if (a["question-text-id"] == b["question-text-id"]) {
+                return answerSequence[a.id] - answerSequence[b.id];
+              } else {
+                return textSequence[a["question-text-id"]] - textSequence[b["question-text-id"]]
+              }
+            });
+          }
           thisStudentReaponseAnswer.agentId = stuIdentifier;
           thisStudentReaponseAnswer["final-score"] = studentResponse["final-score"];
           questionAnalysis[thisStudentReaponseAnswer.id].responses.push(thisStudentReaponseAnswer);

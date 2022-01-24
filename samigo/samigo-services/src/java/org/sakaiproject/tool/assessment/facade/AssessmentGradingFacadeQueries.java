@@ -2481,7 +2481,11 @@ public class AssessmentGradingFacadeQueries extends HibernateDaoSupport
             stuQuestion = getQuestionForCalculated(publishedItemData, gradingId, agentId);
             correctness =
                 getCalcualtedCorrectness(
-                    gradingData.getItemGradingSet(), publishedItemData, gradingId, agentId);
+                    itemGradingData,
+                    gradingData.getItemGradingSet(),
+                    publishedItemData,
+                    gradingId,
+                    agentId);
             break;
           case MATCHING:
             if (questionResponseItemId.equals("-1")) {
@@ -2677,13 +2681,17 @@ public class AssessmentGradingFacadeQueries extends HibernateDaoSupport
   }
 
   private Boolean getCalcualtedCorrectness(
-      Set<ItemGradingData> itemGradingSet, ItemDataIfc itemdata, Long gradingId, String agentId) {
+      ItemGradingData itemGradeToCheck,
+      Set<ItemGradingData> itemGradingSet,
+      ItemDataIfc itemdata,
+      Long gradingId,
+      String agentId) {
     ItemTextIfc text = (ItemTextIfc) itemdata.getItemTextArraySorted().toArray()[0];
     List<AnswerIfc> calcQuestionEntities = text.getAnswerArraySorted();
     GradingService service = new GradingService();
     Map<Integer, String> calculatedAnswersMap = new HashMap<>();
     Boolean correctness = null;
-    int i = 0;
+    int i = 1;
     service.extractCalcQAnswersArray(calculatedAnswersMap, itemdata, gradingId, agentId);
     Collections.sort(
         calcQuestionEntities,
@@ -2702,7 +2710,7 @@ public class AssessmentGradingFacadeQueries extends HibernateDaoSupport
         new Comparator<ItemGradingData>() {
           public int compare(ItemGradingData a1, ItemGradingData a2) {
             try {
-              return a2.getPublishedAnswerId().compareTo(a1.getPublishedAnswerId());
+              return a1.getPublishedAnswerId().compareTo(a2.getPublishedAnswerId());
             } catch (Exception e) {
               return 0;
             }
@@ -2713,14 +2721,16 @@ public class AssessmentGradingFacadeQueries extends HibernateDaoSupport
       if (service.extractVariables(answer.getText()).isEmpty()) {
         continue;
       }
-      i++;
       if (itemGradingList == null || itemGradingList.isEmpty()) {
         correctness = false;
       } else {
         for (ItemGradingData igd : itemGradingList) {
           if ((igd.getPublishedAnswerId() != null)
               && (igd.getPublishedAnswerId().equals(answer.getId()))) {
-            correctness = service.getCalcQResult(igd, itemdata, calculatedAnswersMap, i);
+            correctness = service.getCalcQResult(igd, itemdata, calculatedAnswersMap, i++);
+            if (itemGradeToCheck.getItemGradingId().equals(igd.getItemGradingId())) {
+              return correctness;
+            }
           }
         }
       }
