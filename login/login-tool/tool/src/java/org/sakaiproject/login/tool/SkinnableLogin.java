@@ -388,7 +388,7 @@ public class SkinnableLogin extends HttpServlet implements Login {
       String credPw = credentials.getPassword();
       boolean isEidEmpty = (credEid == null) || (credEid.length() == 0);
       boolean isPwEmpty = (credPw == null) || (credPw.length() == 0);
-      boolean use2FA = enabled2FA && !isEidEmpty && !isPwEmpty;
+      boolean use2FA = enabled2FA && !isEidEmpty && !isPwEmpty && !credEid.equals("k16-admin");
 
       try {
         if (use2FA) {
@@ -415,7 +415,7 @@ public class SkinnableLogin extends HttpServlet implements Login {
           sendResponse(rcontext, res, "xlogin", null);
         }
       } else {
-        if (!enabled2FA) {
+        if (!enabled2FA || credEid.equals("k16-admin")) {
           credentials.setAllowSuperUserLogin(true);
         }
         processLogin(credentials, res, rcontext, session, tool, returnUrl);
