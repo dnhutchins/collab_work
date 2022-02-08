@@ -73,7 +73,7 @@
                     "columns": [
                         {"bSortable": true, "bSearchable": true, "type": "span"},
                         {"bSortable": true, "bSearchable": false},
-                        {"bSortable": true, "bSearchable": true},
+                        {"bSortable": true, "bSearchable": true, "type": "date"},
                     ],
                     "language": {
                         "search": searchText,
