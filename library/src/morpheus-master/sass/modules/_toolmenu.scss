@@ -522,8 +522,10 @@ nav#subSites{
 						width: 100%;
 					}
 					text-overflow: ellipsis;
-					white-space: pre;
-					overflow: hidden;
+					white-space: normal !important;
+					word-wrap: break-word !important;
+					//white-space: pre;
+					//overflow: hidden;
 				}
 				&.is-invisible {
 					position: relative;
