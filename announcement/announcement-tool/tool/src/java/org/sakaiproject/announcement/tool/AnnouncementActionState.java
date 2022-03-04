@@ -30,6 +30,8 @@ import java.util.Vector;
 import org.apache.commons.lang3.StringUtils;
 import org.sakaiproject.announcement.api.AnnouncementMessageEdit;
 import org.sakaiproject.cheftool.ControllerState;
+import org.sakaiproject.component.api.ServerConfigurationService;
+import org.sakaiproject.component.cover.ComponentManager;
 import org.sakaiproject.entity.cover.EntityManager;
 import org.sakaiproject.site.api.Site;
 import org.sakaiproject.time.api.Time;
@@ -73,9 +75,13 @@ public class AnnouncementActionState extends ControllerState implements SessionB
 
     private static final String varNameShowOnlyOptionsButton = "showOnlyOptionsButton";
 
+    private static final String varNameNotificationOption = "notificationOption";
+
     private static final String VarNameDisplaySelection = "displaySelection";
 
     private static final String ANNOUNCEMENT_TOOL_ID = "sakai.announcements";
+
+    private ServerConfigurationService serverConfigurationService;
 
     boolean showAllColumns = true;
 
@@ -95,8 +101,14 @@ public class AnnouncementActionState extends ControllerState implements SessionB
 
     boolean showOnlyOptionsButton = false;
 
+    String notificationOption = null;
+
     /** Default constructor */
-    public DisplayOptions() {}
+    public DisplayOptions() {
+      serverConfigurationService = ComponentManager.get(ServerConfigurationService.class);
+      notificationOption =
+          serverConfigurationService.getString("announcement.default.notification", "n");
+    }
 
     /** Gets the number of announcements that we will show (if the limit is enabled). */
     public int getNumberOfAnnouncements() {
@@ -231,6 +243,17 @@ public class AnnouncementActionState extends ControllerState implements SessionB
       }
     }
 
+    /** */
+    String getStringParameter(Map<?, ?> params, String paramName, String defaultValue) {
+      String valString = (String) params.get(paramName);
+
+      if (valString != null) {
+        return valString;
+      } else {
+        return defaultValue;
+      }
+    }
+
     /** Loads properties from a map into our object. */
     public void loadProperties(Map<?, ?> params) {
       setShowAllColumns(getBooleanParameter(params, varNameShowAllColumns, showAllColumns));
@@ -263,6 +286,17 @@ public class AnnouncementActionState extends ControllerState implements SessionB
       } else {
         setEnforceNumberOfCharsPerAnnouncement(false);
       }
+
+      setNotificationOption(
+          getStringParameter(params, varNameNotificationOption, notificationOption));
+    }
+
+    public String getNotificationOption() {
+      return notificationOption;
+    }
+
+    public void setNotificationOption(String notificationOption) {
+      this.notificationOption = notificationOption;
     }
 
     /**
@@ -333,6 +367,11 @@ public class AnnouncementActionState extends ControllerState implements SessionB
       setEnforceNumberOfAnnouncementsLimit(
           StringUtils.trimToNull(parameters.get(varNameNumberOfAnnouncements)) != null);
 
+      if (parameters.getString(varNameNotificationOption) != null) {
+        setNotificationOption(parameters.getString(varNameNotificationOption));
+      } else {
+        setNotificationOption(notificationOption);
+      }
       // setNumberOfCharsPerAnnouncement(parameters.getInt(varNameNumberCharsPerAnnouncement,
       // numberOfCharsPerAnnouncement));
       // setEnforceNumberOfCharsPerAnnouncement(StringUtils.trimToNull(parameters.get(varNameNumberCharsPerAnnouncement)) != null);
@@ -343,6 +382,8 @@ public class AnnouncementActionState extends ControllerState implements SessionB
       resEdit.setProperty(varNameShowAllColumns, Boolean.toString(showAllColumns));
       resEdit.setProperty(varNameShowAnnouncementBody, Boolean.toString(showAnnouncementBody));
       resEdit.setProperty(varNameShowOnlyOptionsButton, Boolean.toString(showOnlyOptionsButton));
+      resEdit.setProperty(varNameNotificationOption, notificationOption);
+
       if (isEnforceNumberOfDaysInThePastLimit()) {
         resEdit.setProperty(varNameNumberOfDaysInPast, Integer.toString(numberOfDaysInThePast));
       } else {
@@ -407,6 +448,11 @@ public class AnnouncementActionState extends ControllerState implements SessionB
     /** Gets a variable name for use in Velocity scripts to name input fields, etc. */
     public static String getVarNameShowAnnouncementBody() {
       return varNameShowAnnouncementBody;
+    }
+
+    /** Gets a variable name for use in Velocity scripts to name input fields, etc. */
+    public static String getVarNameNotificationOption() {
+      return varNameNotificationOption;
     }
 
     public boolean isShowOnlyOptionsButton() {

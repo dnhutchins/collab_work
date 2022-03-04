@@ -1390,7 +1390,6 @@ public class AnnouncementAction extends PagedResourceActionII {
   /**
    * Returns true if the tool with the id passed in exists in the current site.
    *
-   * @param toolId The tool id to search for.
    * @return TRUE if tool exists, FALSE otherwise.
    */
   private boolean isSynopticTool() {
@@ -1675,8 +1674,9 @@ public class AnnouncementAction extends PagedResourceActionII {
       // "r", "o" or "n"
       // Get default notification
       if (notification == null) {
-        notification =
-            serverConfigurationService.getString("announcement.default.notification", "n");
+        // notification =
+        //    serverConfigurationService.getString("announcement.default.notification", "n");
+        notification = state.getDisplayOptions().getNotificationOption();
       }
       context.put("noti", notification);
 
@@ -2116,11 +2116,7 @@ public class AnnouncementAction extends PagedResourceActionII {
     return channelId;
   } // getChannelIdFromReference
 
-  /**
-   * corresponding to chef_announcements doShowMetadata
-   *
-   * @param itemId The string used to record the announcement id
-   */
+  /** corresponding to chef_announcements doShowMetadata */
   public void doShowmetadata(RunData rundata, Context context) {
     // retrieve the state from state object
     AnnouncementActionState state =
@@ -2235,7 +2231,6 @@ public class AnnouncementAction extends PagedResourceActionII {
   /**
    * Read user inputs in announcement form
    *
-   * @param data
    * @param checkForm need to check form data or not
    */
   protected void readAnnouncementForm(RunData rundata, Context context, boolean checkForm) {
@@ -2359,7 +2354,7 @@ public class AnnouncementAction extends PagedResourceActionII {
    * convert the am pm hour into 24-hour format
    *
    * @param params
-   * @param hour
+   * @param param_hour_name
    * @return
    */
   private int hourAmPmConvert(

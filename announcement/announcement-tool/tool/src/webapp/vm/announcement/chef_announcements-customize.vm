@@ -244,6 +244,27 @@
 				</div>
 			</div>
 
+			<div class="row">
+                <div class="form-group">
+                    <label class="control-label col-sm-2" for="${displayOptions.getVarNameNotificationOption()}EntryField">
+                    $tlang.getString("revise.notify")
+                    </label>
+                    <div class="col-md-10">
+                      <select name="$displayOptions.getVarNameNotificationOption()" id="${displayOptions.getVarNameNotificationOption()}EntryField">
+                        #if ($displayOptions.getNotificationOption())
+                            <option value="r" #if($displayOptions.getNotificationOption()=="r") selected="selected" #end>$tlang.getString("revise.notify_high")</option>
+                            <option value="o" #if($displayOptions.getNotificationOption()=="o") selected="selected" #end>$tlang.getString("revise.notify_low")</option>
+                            <option value="n" #if($displayOptions.getNotificationOption()=="n") selected="selected" #end>$tlang.getString("revise.notify_none")</option>
+                        #else
+                            <option value="r">$tlang.getString("revise.notify_high")</option>
+                            <option value="o">$tlang.getString("revise.notify_low")</option>
+                            <option value="n" selected="selected">$tlang.getString("revise.notify_none")</option>
+                        #end
+                      </select>
+                    </div>
+                </div>
+            </div>
+
         </fielset>
 
 		<p class="act">

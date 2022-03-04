@@ -409,11 +409,11 @@ function resizeFrame(){
 					</label>
 					<div class="col-md-10">
 						<select name="notify" id="notify">
-							#if ($noti)
-								<option value="r" #if($noti=="r") selected="selected" #end>$tlang.getString("revise.notify_high")</option>
-								<option value="o" #if($noti=="o") selected="selected" #end>$tlang.getString("revise.notify_low")</option>
-								<option value="n" #if($noti=="n") selected="selected" #end>$tlang.getString("revise.notify_none")</option>
-							#else	
+							#if ($displayOptions.getNotificationOption())
+								<option value="r" #if($displayOptions.getNotificationOption()=="r") selected="selected" #end>$tlang.getString("revise.notify_high")</option>
+                                <option value="o" #if($displayOptions.getNotificationOption()=="o") selected="selected" #end>$tlang.getString("revise.notify_low")</option>
+                                <option value="n" #if($displayOptions.getNotificationOption()=="n") selected="selected" #end>$tlang.getString("revise.notify_none")</option>
+                			#else
 								<option value="r">$tlang.getString("revise.notify_high")</option>
 								<option value="o">$tlang.getString("revise.notify_low")</option>
 								<option value="n" selected="selected">$tlang.getString("revise.notify_none")</option>
