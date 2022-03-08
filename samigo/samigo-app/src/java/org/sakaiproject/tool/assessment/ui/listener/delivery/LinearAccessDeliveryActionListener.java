@@ -99,23 +99,34 @@ public class LinearAccessDeliveryActionListener extends DeliveryActionListener
           agent,
           id);
     }
-    if (ae != null) {
+    if (ae != null
+        && (ae.getComponent().getId().startsWith("beginAssessment")
+            || ae.getComponent().getId().startsWith("continueAssessment"))) {
+      String lateSubmissions = delivery.isAcceptLateSubmission() ? "accepting" : "not accepting";
+      String retractDate =
+          (!delivery.isAcceptLateSubmission()) ? "due date" : delivery.getRetractDate().toString();
       if (ae.getComponent().getId().startsWith("beginAssessment")) {
+        String timeLimit =
+            (delivery.getTimeLimitString() != null) ? delivery.getTimeLimitString() : "no";
         log.info(
-            "User '{}' beginning to take linear assessment '{}' with time limit of '{}' seconds, due date '{}' and retract date '{}'",
+            "User '{}' beginning to take linear assessment '{}' with '{}' time limit, due date '{}', '{}' late submissions and retract date '{}'",
             agent,
             id,
-            delivery.getTimeLimit(),
+            timeLimit,
             delivery.getDueDate(),
-            delivery.getRetractDate());
-      } else if (ae.getComponent().getId().startsWith("continueAssessment")) {
+            lateSubmissions,
+            retractDate);
+      } else {
+        int timeRemaining =
+            Integer.parseInt(delivery.getTimeLimit()) - Integer.parseInt(delivery.getTimeElapse());
         log.info(
-            "User '{}' continuing to take linear assessment '{}' with time limit of '{}' seconds, due date '{}' and retract date '{}'",
+            "User '{}' continuing to take linear assessment '{}' with '{}' seconds remaining, due date '{}', '{}' late submissions and retract date '{}'",
             agent,
             id,
-            delivery.getTimeLimit(),
+            timeRemaining,
             delivery.getDueDate(),
-            delivery.getRetractDate());
+            lateSubmissions,
+            retractDate);
       }
     }
 
