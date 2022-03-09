@@ -895,7 +895,9 @@ body {
 						}
 						font-size: $tool-lessons-subpage-menu-fontsize;
 						text-overflow: ellipsis;
-						white-space: nowrap;
+						//white-space: nowrap;
+						white-space: normal !important;
+                        word-wrap: break-word !important;
 						color: $tool-menu-item-text-color !important;
 						text-decoration: none;
 
