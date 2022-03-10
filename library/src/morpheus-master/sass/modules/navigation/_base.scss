@@ -655,7 +655,7 @@ body.is-logged-out{
 			{
 				&:after {
 					content: 'Change';
-					background: #888;
+					background: $uva-navy;
 					color: #FFFFFF;
 					position: absolute;
 					bottom: 0px;
