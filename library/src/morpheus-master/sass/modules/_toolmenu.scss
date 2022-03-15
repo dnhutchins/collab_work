@@ -708,7 +708,7 @@ body {
 					}
 
 					.lessons-goto-top-page {
-						@include flex-grow(1);	// to make sure the text takes up the needed space
+						//@include flex-grow(1);	// to make sure the text takes up the needed space
 						padding: $tool-lessons-toplevel-menu-text-padding;
 						padding-left: 0; 	// remove space from text to icon
 						width: calc(#{$tool-menu-width} - calc(#{$standard-spacing} * 2));
@@ -726,8 +726,8 @@ body {
 						.lessons-goto-top-page {
 							
 							.Mrphs-toolsNav__menuitem--title {
-								text-overflow: clip;
-								width: calc(#{$tool-menu-width} - #{$tool-menu-width-collapsed} - calc(#{$standard-spacing} * 1.5));
+								//text-overflow: clip;
+								//width: calc(#{$tool-menu-width} - #{$tool-menu-width-collapsed} - calc(#{$standard-spacing} * 1.5));
 								//&:after {
 								//	font-family: 'FontAwesome';
 								//	content: '\f0a9';
