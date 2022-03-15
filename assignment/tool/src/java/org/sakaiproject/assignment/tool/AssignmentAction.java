@@ -11790,7 +11790,15 @@ public class AssignmentAction extends PagedResourceActionII {
           AssignmentReferenceReckoner.reckoner().assignment(a).reckon().getReference();
 
       List<AssignmentSubmission> submissions = getFilteredSubmitters(state, aReference);
+      HashSet<String> updatedSubmissions = new HashSet<>();
       for (AssignmentSubmission s : submissions) {
+        // prevents repeating same release process for group submissions. need to do only once
+        // COL-8611
+        if (a.getIsGroup() && updatedSubmissions.contains(s.getId())) {
+          continue;
+        } else {
+          updatedSubmissions.add(s.getId());
+        }
         String grade = s.getGrade();
         if (s.getGraded() || StringUtils.isNotBlank(grade)) {
           boolean withGrade =
