@@ -201,6 +201,16 @@
     ]]>
   </query>
 
+  <query name="findViewableMessageCountByTopicIdByUserIds">
+    <![CDATA[select message.createdBy, message.approved, count(*) from org.sakaiproject.component.app.messageforums.dao.hibernate.MessageImpl as message
+            where message.topic.id = :topicId and
+            message.draft = false and
+            message.deleted = false
+            and message.createdBy IN (:userIds)
+            group by message.createdBy, message.approved
+    ]]>
+  </query>
+
   <query name="findReadMessageCountByTopicId">
     <![CDATA[select count(*) from org.sakaiproject.component.app.messageforums.dao.hibernate.MessageImpl as message, org.sakaiproject.component.app.messageforums.dao.hibernate.UnreadStatusImpl as us where message.topic.id = :topicId and us.userId = :userId and message.id = us.messageId and us.read = true and message.draft = false and message.deleted = false]]>
   </query>

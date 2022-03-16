@@ -178,12 +178,13 @@ public class UIPermissionsManagerImpl implements UIPermissionsManager {
     if (isSuperUser()) {
       return true;
     }
-    if (securityService.unlock(siteService.SECURE_UPDATE_SITE, getContextSiteId())) {
+    String siteId = getContextSiteId();
+    if (securityService.unlock(siteService.SECURE_UPDATE_SITE, siteId)) {
       if (!forum.getRestrictPermissionsForGroups()) {
         return true;
       }
       // if restricted && belongs to group
-      if (isInstructorForAllowedGroup(forum.getId(), true)) {
+      if (isInstructorForAllowedGroup(forum.getId(), true, siteId, getCurrentUserId())) {
         return true;
       }
     }
@@ -206,7 +207,8 @@ public class UIPermissionsManagerImpl implements UIPermissionsManager {
     return false;
   }
 
-  public boolean isInstructorForAllowedGroup(Long objectId, boolean isForum) {
+  public boolean isInstructorForAllowedGroup(
+      Long objectId, boolean isForum, String siteId, String userId) {
 
     if (objectId == null || !isInstructor()) {
       return false;
@@ -224,8 +226,8 @@ public class UIPermissionsManagerImpl implements UIPermissionsManager {
     }
     log.debug("Allowed group title {} for object {}", groupTitle, objectId);
     try {
-      Site site = siteService.getSite(toolManager.getCurrentPlacement().getContext());
-      Set<String> groups = getGroupsWithMember(site, getCurrentUserId());
+      Site site = siteService.getSite(siteId);
+      Set<String> groups = getGroupsWithMember(site, userId);
       return groups.stream().map(site::getGroup).anyMatch(g -> groupTitle.contains(g.getTitle()));
     } catch (Exception e) {
       log.error(
@@ -243,9 +245,10 @@ public class UIPermissionsManagerImpl implements UIPermissionsManager {
     if (isSuperUser()) {
       return true;
     }
-    if (securityService.unlock(siteService.SECURE_UPDATE_SITE, getContextSiteId())) {
+    String siteId = getContextSiteId();
+    if (securityService.unlock(siteService.SECURE_UPDATE_SITE, siteId)) {
       if (forum.getRestrictPermissionsForGroups()
-          && isInstructorForAllowedGroup(forum.getId(), true)) {
+          && isInstructorForAllowedGroup(forum.getId(), true, siteId, getCurrentUserId())) {
         return true;
       }
     }
@@ -383,15 +386,16 @@ public class UIPermissionsManagerImpl implements UIPermissionsManager {
     if (isSuperUser(userId)) {
       return true;
     }
-    if (securityService.unlock(userId, siteService.SECURE_UPDATE_SITE, getContextSiteId())) {
+    String siteId = getContextSiteId();
+    if (securityService.unlock(userId, siteService.SECURE_UPDATE_SITE, siteId)) {
       if (!forum.getRestrictPermissionsForGroups() && !topic.getRestrictPermissionsForGroups()) {
         return true;
       }
       // if restricted && belongs to group
       if ((forum.getRestrictPermissionsForGroups()
-              && isInstructorForAllowedGroup(forum.getId(), true))
+              && isInstructorForAllowedGroup(forum.getId(), true, siteId, userId))
           || (topic.getRestrictPermissionsForGroups()
-              && isInstructorForAllowedGroup(topic.getId(), false))) {
+              && isInstructorForAllowedGroup(topic.getId(), false, siteId, userId))) {
         return true;
       }
     }
@@ -519,15 +523,13 @@ public class UIPermissionsManagerImpl implements UIPermissionsManager {
       if (checkBaseConditions(null, null, userId, "/site/" + siteId)) {
         return true;
       }
+      if (isForumDraft || isTopicDraft) {
+        return false;
+      }
       Iterator iter = getTopicItemsByUser(topicId, userId, siteId);
       while (iter.hasNext()) {
         DBMembershipItem item = (DBMembershipItem) iter.next();
-        if (item.getPermissionLevel().getRead().booleanValue()
-            && isForumDraft.equals(Boolean.FALSE)
-            //            && forum.getLocked().equals(Boolean.FALSE)
-            && isTopicDraft.equals(Boolean.FALSE))
-        //            && topic.getLocked().equals(Boolean.FALSE))
-        {
+        if (item.getPermissionLevel().getRead().booleanValue()) {
           return true;
         }
       }
@@ -1291,10 +1293,10 @@ public class UIPermissionsManagerImpl implements UIPermissionsManager {
     // if restricted && belongs to group
     if ((forum != null
             && forum.getRestrictPermissionsForGroups()
-            && isInstructorForAllowedGroup(forum.getId(), true))
+            && isInstructorForAllowedGroup(forum.getId(), true, contextSiteId, userId))
         || (topic != null
             && topic.getRestrictPermissionsForGroups()
-            && isInstructorForAllowedGroup(topic.getId(), false))) {
+            && isInstructorForAllowedGroup(topic.getId(), false, contextSiteId, userId))) {
       return true;
     }
     return false;
