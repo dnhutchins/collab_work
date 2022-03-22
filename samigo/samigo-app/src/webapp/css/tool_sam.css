@@ -645,7 +645,7 @@ span.author_mcLabelText {
 
 .featherlight .featherlight-content {
 	max-width: initial !important;
-	max-height: initial !important;
+	max-height: 95% !important;
 }
 
 .featherlight .featherlight-close-icon {
@@ -665,6 +665,9 @@ span.author_mcLabelText {
 #audio-popup-question {
     font-size: 1.1em;
     font-weight: bold;
+    padding-bottom: 12px;
+}
+.audio-popup-question-text {
     padding-bottom: 12px;
 }
 #audio-recorder-intro div {

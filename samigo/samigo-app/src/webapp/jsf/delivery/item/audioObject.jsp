@@ -37,6 +37,10 @@
   <f:verbatim> <span id="audio-popup-question-total">100</span> </f:verbatim>
 <f:verbatim></div></f:verbatim>
 
+<h:panelGroup styleClass="audio-popup-question-text" layout="block">
+  <h:outputText value="#{question.text} "  escape="false"/>
+</h:panelGroup>
+
 <f:verbatim><div id="audio-recorder-intro"></f:verbatim>
   <f:verbatim><div class="time-allowed"></f:verbatim>
     <h:outputFormat value=" #{deliveryMessages.audio_recorder_timelimit}" escape="false"> <f:param value="<span id=\"audio-time-allowed\"> </span>" /> </h:outputFormat>
