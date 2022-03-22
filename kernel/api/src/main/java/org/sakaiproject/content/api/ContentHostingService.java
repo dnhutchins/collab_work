@@ -454,6 +454,8 @@ public interface ContentHostingService extends EntityProducer {
    */
   public List getAllDeletedResources(String id);
 
+  public List getAllDeletedResourcesBetween(String id, String startDate, String endDate);
+
   /**
    * check permissions for editCollection()
    *

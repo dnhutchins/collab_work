@@ -1855,6 +1855,33 @@ public class DbContentService extends BaseContentService {
       }
     }
 
+    /**
+     * return a list of deleted resources for the given collection id, deleted between a start date
+     * (inclusive) and end date (exclusive)
+     */
+    public List getDeletedResourcesBetween(
+        ContentCollection collection, String startDate, String endDate) {
+      List rv = null;
+      boolean goin = in();
+      try {
+        if (resolver != null && goin) {
+          // rv = resolver.getDeletedResources(collectionId);
+        } else {
+          String whereStr = "WHERE IN_COLLECTION like '" + collection.getId() + "%'";
+          if (startDate != null) {
+            whereStr += " AND DELETE_DATE >= '" + startDate + "'";
+          }
+          if (endDate != null) {
+            whereStr += " AND DELETE_DATE < '" + endDate + "'";
+          }
+          rv = m_resourceDeleteStore.getSelectedResourcesWhere(whereStr);
+        }
+        return rv;
+      } finally {
+        out();
+      }
+    }
+
     // htripath - start
     /** Add resource to content_resouce_delete table for user deleted resources */
     public ContentResourceEdit putDeleteResource(String id, String uuid, String userId) {

@@ -24,7 +24,6 @@ import org.quartz.JobExecutionException;
 import org.sakaiproject.component.api.ServerConfigurationService;
 import org.sakaiproject.content.api.ContentHostingService;
 import org.sakaiproject.content.api.ContentResource;
-import org.sakaiproject.entity.api.ResourceProperties;
 import org.sakaiproject.exception.IdUnusedException;
 import org.sakaiproject.exception.InUseException;
 import org.sakaiproject.exception.PermissionException;
@@ -65,50 +64,75 @@ public class CleanupDeletedContent implements Job {
   }
 
   public void execute(JobExecutionContext context) throws JobExecutionException {
+    log.info("CleanupDeletedContent Job starting.");
+
     Session sakaiSession = sm.getCurrentSession();
     sakaiSession.setUserId("admin");
     sakaiSession.setUserEid("admin");
 
-    List<ContentResource> deleted = (List<ContentResource>) chs.getAllDeletedResources("/");
     long daysToKeep = scs.getInt("content.keep.deleted.files.days", 30);
-    Time oldest = ts.newTime(System.currentTimeMillis() - (daysToKeep * 1000 * 60 * 60 * 24));
-    log.info(
-        "Looking at "
-            + deleted.size()
-            + " resources, and removing anything older than: "
-            + oldest.toStringLocalDate());
+    long yearsToIterate = scs.getInt("content.keep.deleted.files.iterate.years", 0);
+
+    long currentTime = System.currentTimeMillis();
+
+    if (yearsToIterate > 0) {
+      // when processing in yearly batches, run from oldest batch to newest
+      for (long y = yearsToIterate; (y * 365) > daysToKeep; y--) {
+        long oDays = 365 * y;
+        long nDays = ((365 * (y - 1)) <= daysToKeep) ? daysToKeep : (365 * (y - 1));
+
+        Time after = ts.newTime(currentTime - (oDays * 1000 * 60 * 60 * 24));
+        Time before = ts.newTime(currentTime - (nDays * 1000 * 60 * 60 * 24));
+
+        processDeletedResourcesBetween(after, before);
+      }
+    } else {
+      // when not processing batches (default) process all older than daysToKeep
+      Time before = ts.newTime(currentTime - (daysToKeep * 1000 * 60 * 60 * 24));
+      processDeletedResourcesBetween(null, before);
+    }
+
+    // log finish
+    log.info("CleanupDeletedContent Job finished.");
+  }
+
+  private void processDeletedResourcesBetween(Time startTime, Time endTime) {
+
+    String after = convertToMysqlDate(startTime);
+    String before = convertToMysqlDate(endTime);
+
+    List<ContentResource> deleted =
+        (List<ContentResource>) chs.getAllDeletedResourcesBetween("/", after, before);
+    if (startTime == null) {
+      log.info(
+          "Looking at {} resources, and removing anything older than {}", deleted.size(), before);
+    } else {
+      log.info(
+          "Looking at {} resources, and removing anything between {} and {}",
+          deleted.size(),
+          after,
+          before);
+    }
     int removed = 0, attempted = 0;
     long totalSize = 0, removedSize = 0;
     for (ContentResource resource : deleted) {
       // We can't get at the deleted field in the DB but the modification
       // time is updated when it's deleted.
-      Object property = resource.getProperties().get(ResourceProperties.PROP_MODIFIED_DATE);
       long size = resource.getContentLength();
       totalSize += size;
-      if (property != null && property instanceof String) {
-        Time time = ts.newTimeGmt((String) property);
-        if (oldest.after(time)) {
-          try {
-            attempted++;
-            chs.removeDeletedResource(resource.getId());
-            removed++;
-            removedSize += size;
-          } catch (PermissionException e) {
-            log.warn("Failed to remove due to lack of permission: " + resource.getId());
-          } catch (IdUnusedException e) {
-            log.warn("Failed to remove due to not beging able to find: " + resource.getId());
-          } catch (TypeException e) {
-            log.warn("Failed to remove due to type exception: " + resource.getId());
-          } catch (InUseException e) {
-            log.warn("Failed to remove due resource being in use: " + resource.getId());
-          }
-        } else {
-          log.debug("Resource {} is still too new, skipping.", resource.getId());
-        }
-      } else {
-        log.warn(
-            "No modified date set for file with id {}. Cannot process for deletion.",
-            resource.getId());
+      try {
+        attempted++;
+        chs.removeDeletedResource(resource.getId());
+        removed++;
+        removedSize += size;
+      } catch (PermissionException e) {
+        log.warn("Failed to remove due to lack of permission: " + resource.getId());
+      } catch (IdUnusedException e) {
+        log.warn("Failed to remove due to not beging able to find: " + resource.getId());
+      } catch (TypeException e) {
+        log.warn("Failed to remove due to type exception: " + resource.getId());
+      } catch (InUseException e) {
+        log.warn("Failed to remove due resource being in use: " + resource.getId());
       }
     }
     int failed = attempted - removed;
@@ -119,6 +143,23 @@ public class CleanupDeletedContent implements Job {
         removed,
         formatSize(removedSize),
         failed);
+  }
+
+  // return format YYYY-MM-DD hh:mm:ss
+  private String convertToMysqlDate(Time time) {
+    if (time == null) return null;
+
+    return time.toStringLocal().substring(0, 4)
+        + "-"
+        + time.toStringLocal().substring(4, 6)
+        + "-"
+        + time.toStringLocal().substring(6, 8)
+        + " "
+        + time.toStringLocal().substring(8, 10)
+        + ":"
+        + time.toStringLocal().substring(10, 12)
+        + ":"
+        + time.toStringLocal().substring(12, 14);
   }
 
   static String formatSize(long size) {

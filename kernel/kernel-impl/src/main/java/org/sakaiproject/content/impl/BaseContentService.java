@@ -2185,6 +2185,43 @@ public abstract class BaseContentService
   } // getAllDeletedResources
 
   /**
+   * Access a List of all the deleted ContentResource objects in this path (and below), deleted
+   * between two dates, to which the current user has access.
+   *
+   * @param id A collection id.
+   * @param String startDate, a mysql-formatted datetime string
+   * @param String endDate, a mysql-formatted datetime string
+   * @return a List of the ContentResource objects.
+   */
+  public List getAllDeletedResourcesBetween(String id, String startDate, String endDate) {
+    List rv = new ArrayList();
+    try {
+      ContentCollection collection = getCollection(id);
+      if (unlockCheck(AUTH_RESOURCE_WRITE_ANY, id)) {
+        return m_storage.getDeletedResourcesBetween(collection, startDate, endDate);
+      } else {
+        List l = m_storage.getDeletedResourcesBetween(collection, startDate, endDate);
+        String currentUserId = sessionManager.getCurrentSessionUserId();
+        // Check if the file was removed by the current user
+        for (Object o : l) {
+          BaseResourceEdit e = (BaseResourceEdit) o;
+          String removedBy = e.getProperties().getProperty(ResourceProperties.PROP_CREATOR);
+          if (removedBy != null && removedBy.equals(currentUserId)) {
+            rv.add(e);
+          }
+        }
+      }
+    } catch (IdUnusedException iue) {
+      log.warn("getAllDeletedResources: cannot retrieve collection for : " + id);
+    } catch (TypeException te) {
+      log.warn("getAllDeletedResources: resource with id: " + id + " not a collection");
+    } catch (PermissionException pe) {
+      log.warn("getAllDeletedResources: access to resource with id: " + id + " failed : " + pe);
+    }
+    return rv;
+  } // getAllDeletedResourcesBetween
+
+  /**
    * Access a List of all the ContentResource objects in this path (and below) which the current
    * user has access.
    *
@@ -12176,6 +12213,9 @@ public abstract class BaseContentService
     public ContentResourceEdit putDeleteResource(String resourceId, String uuid, String userId);
 
     public List getDeletedResources(ContentCollection collection);
+
+    public List getDeletedResourcesBetween(
+        ContentCollection collection, String startDate, String endDate);
 
     public ContentResourceEdit editDeletedResource(String resourceId);
 
