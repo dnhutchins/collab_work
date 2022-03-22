@@ -1496,6 +1496,14 @@ label#itemForm\:noFeedbackMsg {
 	padding-left: 0;
 }
 
+.matchingChoices tbody tr td select {
+	margin-bottom: 5px;
+}
+
+.mcAnswerText p img {
+	margin-bottom: 5px;
+}
+
 .extraCreditLabel {
 	font-weight: bold;
 	color: #004400;
