@@ -117,13 +117,15 @@ public class LinearAccessDeliveryActionListener extends DeliveryActionListener
             lateSubmissions,
             retractDate);
       } else {
-        int timeRemaining =
-            Integer.parseInt(delivery.getTimeLimit()) - Integer.parseInt(delivery.getTimeElapse());
+        String timeLimit =
+            (delivery.getTimeLimit() != null && !delivery.getTimeLimit().equals("0"))
+                ? delivery.getTimeLimit() + " seconds"
+                : "no";
         log.info(
-            "User '{}' continuing to take linear assessment '{}' with '{}' seconds remaining, due date '{}', '{}' late submissions and retract date '{}'",
+            "User '{}' continuing to take linear assessment '{}' with '{} seconds' time limit, due date '{}', '{}' late submissions and retract date '{}'",
             agent,
             id,
-            timeRemaining,
+            timeLimit,
             delivery.getDueDate(),
             lateSubmissions,
             retractDate);
