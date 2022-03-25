@@ -70,7 +70,7 @@ body.is-logged-out{
 						text-align: center;
 						border-radius: $tool-menu-item-collapsed-border-radius;
 						margin: $tool-menu-item-collapsed-margin; 
-						padding: $tool-menu-item-collapsed-padding;
+						//padding: $tool-menu-item-collapsed-padding;
 						&:hover, &:focus {
 							position: relative;
 							.#{$namespace}toolsNav__menuitem--title{
@@ -522,7 +522,7 @@ nav#subSites{
 						width: 100%;
 					}
 					text-overflow: ellipsis;
-					white-space: normal !important;
+					white-space: normal;
 					word-wrap: break-word !important;
 					//white-space: pre;
 					//overflow: hidden;
