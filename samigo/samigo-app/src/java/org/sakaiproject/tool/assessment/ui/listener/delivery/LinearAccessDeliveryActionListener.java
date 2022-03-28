@@ -122,7 +122,7 @@ public class LinearAccessDeliveryActionListener extends DeliveryActionListener
                 ? delivery.getTimeLimit() + " seconds"
                 : "no";
         log.info(
-            "User '{}' continuing to take linear assessment '{}' with '{} seconds' time limit, due date '{}', '{}' late submissions and retract date '{}'",
+            "User '{}' continuing to take linear assessment '{}' with '{}' time limit, due date '{}', '{}' late submissions and retract date '{}'",
             agent,
             id,
             timeLimit,
