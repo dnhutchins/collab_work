@@ -2086,6 +2086,15 @@ public class SiteManageApiServiceImpl implements SiteManageApiService {
     tool.setTool(toolId, sakaiTool);
     tool.setTitle(sakaiTool.getTitle());
 
+    if (sakaiTool.getRegisteredConfig().containsKey("allowMultipleInstances")
+        && sakaiTool
+            .getRegisteredConfig()
+            .getProperty("allowMultipleInstances")
+            .equalsIgnoreCase(Boolean.TRUE.toString())) {
+      page.setTitle(sakaiTool.getTitle());
+      page.setTitleCustom(true);
+    }
+
     if (CreationType.CREATION_TYPES_BASED_ON_SITE.contains(creationInfo.getMethod())) {
       org.sakaiproject.site.api.Site sourceSite =
           this.siteService.getSite(creationInfo.getTemplateId());
