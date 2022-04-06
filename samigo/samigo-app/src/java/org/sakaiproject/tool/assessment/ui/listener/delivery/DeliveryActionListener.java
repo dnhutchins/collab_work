@@ -367,7 +367,9 @@ public class DeliveryActionListener implements ActionListener {
             String retractDate =
                 (!delivery.isAcceptLateSubmission())
                     ? "due date"
-                    : delivery.getRetractDate().toString();
+                    : (delivery.getRetractDate() != null)
+                        ? delivery.getRetractDate().toString()
+                        : "never";
             if (ae.getComponent().getId().startsWith("beginAssessment")) {
               String timeLimit =
                   (delivery.getTimeLimitString() != null) ? delivery.getTimeLimitString() : "no";

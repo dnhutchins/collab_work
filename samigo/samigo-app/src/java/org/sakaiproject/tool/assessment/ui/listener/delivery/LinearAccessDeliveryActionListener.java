@@ -104,7 +104,11 @@ public class LinearAccessDeliveryActionListener extends DeliveryActionListener
             || ae.getComponent().getId().startsWith("continueAssessment"))) {
       String lateSubmissions = delivery.isAcceptLateSubmission() ? "accepting" : "not accepting";
       String retractDate =
-          (!delivery.isAcceptLateSubmission()) ? "due date" : delivery.getRetractDate().toString();
+          (!delivery.isAcceptLateSubmission())
+              ? "due date"
+              : (delivery.getRetractDate() != null)
+                  ? delivery.getRetractDate().toString()
+                  : "never";
       if (ae.getComponent().getId().startsWith("beginAssessment")) {
         String timeLimit =
             (delivery.getTimeLimitString() != null) ? delivery.getTimeLimitString() : "no";
