@@ -2980,6 +2980,7 @@ public class MessageForumStatisticsBean {
       return null;
     } else {
       selectedGroup = changeAssign;
+      FacesContext.getCurrentInstance().renderResponse();
       return null;
     }
   }
