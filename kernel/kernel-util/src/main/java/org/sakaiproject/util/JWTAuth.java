@@ -65,7 +65,7 @@ public class JWTAuth {
       dToken = verifier.verify(token);
 
     } catch (Exception e) {
-      M_log.info("JWT auth validate failed for userId " + userId + " with token " + token, e);
+      M_log.info("JWT auth validate failed for userId " + userId, e);
       return false;
     }
 
