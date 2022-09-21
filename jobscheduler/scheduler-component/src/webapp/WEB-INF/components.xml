@@ -504,6 +504,52 @@
          </property>
     </bean>
 
+    <!-- job to remove a tool from all users's Home sites -->
+    <bean id="org.sakaiproject.component.app.scheduler.jobs.removefromhome.RemoveToolFromHomeSitesJob"
+          class="org.sakaiproject.component.app.scheduler.jobs.removefromhome.RemoveToolFromHomeSitesJob">
+        <property name="sessionManager" ref="org.sakaiproject.tool.api.SessionManager" />
+        <property name="siteService" ref="org.sakaiproject.site.api.SiteService" />
+        <property name="toolManager" ref="org.sakaiproject.tool.api.ToolManager" />
+        <property name="emailService" ref="org.sakaiproject.email.api.EmailService" />
+        <property name="userDirectoryService" ref="org.sakaiproject.user.api.UserDirectoryService" />
+    </bean>
+
+    <bean id="org.sakaiproject.api.app.scheduler.JobBeanWrapper.RemoveToolFromHomeSitesJob"
+          class="org.sakaiproject.component.app.scheduler.jobs.SpringConfigurableJobBeanWrapper"
+          init-method="init">
+        <property name="beanId" value="org.sakaiproject.component.app.scheduler.jobs.removefromhome.RemoveToolFromHomeSitesJob" />
+        <property name="jobName" value="Remove Tool from Home Sites" />
+        <property name="resourceBundleBase" value="org.sakaiproject.component.app.scheduler.jobs.removefromhome.Messages"/>
+        <property name="configurableJobProperties">
+           <set>
+               <bean id="tool.id" class="org.sakaiproject.component.app.scheduler.jobs.SpringConfigurableJobProperty">
+                    <property name="required" value="true"/>
+                    <property name="labelResourceKey" value="tool.id"/>
+                    <property name="descriptionResourceKey" value="tool.id.description"/>
+                    <property name="defaultValue" value=""/>
+               </bean>
+               <bean id="email.to" class="org.sakaiproject.component.app.scheduler.jobs.SpringConfigurableJobProperty">
+                    <property name="required" value="false"/>
+                    <property name="labelResourceKey" value="email.to"/>
+                    <property name="descriptionResourceKey" value="email.to.description"/>
+                    <property name="defaultValue" value=""/>
+               </bean>
+	             <bean id="log.interval" class="org.sakaiproject.component.app.scheduler.jobs.SpringConfigurableJobProperty">
+                    <property name="required" value="false"/>
+                    <property name="labelResourceKey" value="log.interval"/>
+                    <property name="descriptionResourceKey" value="log.interval.description"/>
+                    <property name="defaultValue" value="1200"/>
+               </bean>
+           </set>
+        </property>
+        <property name="configurableJobPropertyValidator">
+           <bean class="org.sakaiproject.component.app.scheduler.jobs.removefromhome.RemoveFromHomeConfigValidator"/>
+        </property>
+         <property name="schedulerManager">
+            <ref bean="org.sakaiproject.api.app.scheduler.SchedulerManager" />
+         </property>
+    </bean>
+
     <!-- job to replace all instances of a bridge-tool with an LTI tool -->
     <bean id="org.sakaiproject.component.app.scheduler.jobs.replacebridge.ReplaceBridgeTool"
           class="org.sakaiproject.component.app.scheduler.jobs.replacebridge.ReplaceBridgeTool">
