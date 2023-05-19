@@ -118,15 +118,19 @@ public class MoreSiteViewImpl extends AbstractSiteViewImpl {
         serverConfigurationService.getString("portal.preferencestool", "sakai.preferences");
     String worksiteToolId =
         serverConfigurationService.getString("portal.worksitetool", "sakai.sitesetup");
+    String sitebuilderToolId =
+        serverConfigurationService.getString("portal.sitebuildertool", "sakai.worksiteui");
 
     String profileToolUrl = null;
     String calendarToolUrl = null;
     String worksiteToolUrl = null;
     String prefsToolUrl = null;
+    String sitebuilderToolUrl = null;
     String mrphs_profileToolUrl = null;
     String mrphs_worksiteToolUrl = null;
     String mrphs_prefsToolUrl = null;
     String mrphs_worksiteUrl = null;
+    String mrphs_sitebuilderToolUrl = null;
     if (myWorkspaceSiteId != null) {
       for (Iterator iSi = mySites.iterator(); iSi.hasNext(); ) {
         Site s = (Site) iSi.next();
@@ -193,6 +197,21 @@ public class MoreSiteViewImpl extends AbstractSiteViewImpl {
                             + Web.escapeUrl(siteHelper.getSiteEffectiveId(s))
                             + "/tool-reset/"
                             + Web.escapeUrl(placement.getId()));
+              } else if (sitebuilderToolId.equals(placement.getToolId())) {
+                sitebuilderToolUrl =
+                    Web.returnUrl(
+                        request,
+                        "/site/"
+                            + Web.escapeUrl(siteHelper.getSiteEffectiveId(s))
+                            + "/page/"
+                            + Web.escapeUrl(p.getId()));
+                mrphs_sitebuilderToolUrl =
+                    Web.returnUrl(
+                        request,
+                        "/site/"
+                            + Web.escapeUrl(siteHelper.getSiteEffectiveId(s))
+                            + "/tool-reset/"
+                            + Web.escapeUrl(placement.getId()));
               }
             }
           }
@@ -217,6 +236,10 @@ public class MoreSiteViewImpl extends AbstractSiteViewImpl {
     if (worksiteToolUrl != null) {
       renderContextMap.put("worksiteToolUrl", worksiteToolUrl);
       renderContextMap.put("mrphs_worksiteToolUrl", mrphs_worksiteToolUrl);
+    }
+    if (sitebuilderToolUrl != null) {
+      renderContextMap.put("sitebuilderToolUrl", sitebuilderToolUrl);
+      renderContextMap.put("mrphs_sitebuilderToolUrl", mrphs_sitebuilderToolUrl);
     }
     if (serverConfigurationService.getBoolean("portal.use.tutorial", true)) {
       renderContextMap.put("tutorial", true);

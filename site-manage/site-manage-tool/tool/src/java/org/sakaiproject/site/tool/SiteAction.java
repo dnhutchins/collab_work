@@ -1569,6 +1569,43 @@ public class SiteAction extends PagedResourceActionII {
         // make sure auto-updates are enabled
         Hashtable views = new Hashtable();
 
+        // put siteBuilder Url in the context object
+        Site homeSiteFull = null;
+
+        try {
+          homeSiteFull =
+              (Site)
+                  SiteService.getSite(
+                      SiteService.getUserSiteId(SessionManager.getCurrentSessionUserId()));
+        } catch (IdUnusedException e) {
+          addAlert(state, rb.getFormattedMessage("java.couldntlocate"));
+        }
+
+        if (homeSiteFull != null) {
+          String sitebuilderToolId =
+              ServerConfigurationService.getString("portal.sitebuildertool", "sakai.worksiteui");
+
+          List pages = homeSiteFull.getPages();
+
+          for (Iterator iPg = pages.iterator(); iPg.hasNext(); ) {
+            SitePage p = (SitePage) iPg.next();
+            List<ToolConfiguration> pTools = p.getTools();
+            Iterator iPt = pTools.iterator();
+            while (iPt.hasNext()) {
+              ToolConfiguration placement = (ToolConfiguration) iPt.next();
+              if (sitebuilderToolId.equals(placement.getToolId())) {
+                context.put(
+                    "sitebuilderUrl",
+                    "/portal/site/"
+                        + Validator.escapeUrl(
+                            SiteService.getUserSiteId(SessionManager.getCurrentSessionUserId()))
+                        + "/page/"
+                        + Validator.escapeUrl(p.getId()));
+              }
+            }
+          }
+        }
+
         // Allow a user to see their deleted sites.
         if (ServerConfigurationService.getBoolean("site.soft.deletion", true)) {
           views.put(SiteConstants.SITE_TYPE_DELETED, rb.getString("java.sites.deleted"));
