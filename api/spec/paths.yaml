@@ -319,11 +319,11 @@ paths:
                     example:
                     - id: course
                       name: Course
-                      description: A site for an academic course, with a robust set of tools for instructors to communicate with students and integrate rosters and grades with the Student Information System (SIS).
+                      description: <a target="_blank" href="https://canvas.virginia.edu/">UVACanvas</a> has succeeded UVACollab as the platform for official academic course sites. New course sites created in UVACollab will not be able to connect to SIS to import rosters or export grades.
                       course: true
                     - id: collaboration
                       name: Collaboration
-                      description: A site for teams or committees to make announcements, discuss online, and share resources, complemented by the same robust tools used in course sites.
+                      description: UVACollab is scheduled to retire in December 2025. If you expect your work to continue beyond that time, consider whether <a target="_blank" href="https://virginia.service-now.com/its/?id=itsweb_kb_article&sys_id=c138fd4cdb0a1b80f032f1f51d9619fd">another collaboration tool</a> could better meet your needs.
                       course: false
   /sites:
     get:
