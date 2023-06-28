@@ -269,11 +269,6 @@
 				<input type="text" name="siteContactEmail" id="siteContactEmail" size="20" maxlength="99" value="$!form_site_contact_email" />
 			</div>
 		</div>
-		#if (!$isCourseSite)
-		  <div class="sak-banner-warn" id="uvacollabRetire">
-                    UVACollab is scheduled for retirement and will become a read-only platform in Fall 2023.  While you may continue to create new sites for the time being, you are encouraged to begin considering other options.  Learn more about the <a href="https://virginia.service-now.com/its/?id=itsweb_kb_article&sys_id=587dfeff873b701014821fcd3fbb35b7">UVACollab Non-Course Site Transition</a>.
-                  </div>
-		#end
 		#if ($isMathJaxInstalled)
 			#if ($isMathJaxEnabledForSite)
 				<input type="hidden" name="isMathJaxEnabledForSite" id="isMathJaxEnabledForSite" value="on"/>
@@ -285,7 +280,7 @@
 		<input type="hidden" name="option" id="option" value="x" />
 		<input type="hidden" name="eventSubmit_doEdit_site_info" value="x" />
 	<div class="act">
-		<input aria-describedby="uvacollabRetire" type="submit" accesskey="s" class= "active" name="continue" value="$tlang.getString("sitediinf.con")" 
+		<input type="submit" accesskey="s" class= "active" name="continue" value="$tlang.getString("sitediinf.con")" 
 				onclick="resetOption('continue', 'classInformationForm'); SPNR.disableControlsAndSpin( this, null );" />
 		#if(!$existingSite)
 			## have the back button for creating site wizard
