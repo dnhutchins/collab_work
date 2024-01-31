@@ -91,15 +91,6 @@ sakai.editor.editors.ckeditor.launch = function(targetId, config, w, h) {
             flashBrowseUrl : elfinderUrl + '&startdir=' + collectionId + '&type=flash'
         };
 
-    } else {
-        var fckeditorUrl = '/library/editor/FCKeditor/editor/filemanager/browser/default/browser.html' +
-            '?Connector=/sakai-fck-connector/web/editor/filemanager/browser/default/connectors/jsp/connector';
-
-        var filebrowser = {
-            browseUrl : fckeditorUrl + collectionId + '&' + folder,
-            imageBrowseUrl : fckeditorUrl + collectionId + '&' + folder + "&Type=Image",
-            flashBrowseUrl : fckeditorUrl + collectionId + '&' + folder + "&Type=Flash"
-        };
     }
 
     var ckAutoSaveId = (typeof portal != 'undefined' && portal != null && portal.user != null) ? (window.location.hostname + "_" + portal.user.id + "_" + portal.siteId) : window.location;
@@ -136,7 +127,8 @@ sakai.editor.editors.ckeditor.launch = function(targetId, config, w, h) {
         language_list: [ 'ar:Arabic', 'zh:Chinese', 'en:English', 'fa:Farsi (Persian)', 'fr:French', 'de:German', 'el:Greek', 'ht:Haitian Creole', 'he:Hebrew:rtl', 'hi:Hindi', 'it:Italian', 'ja:Japanese', 'ko:Korean', 'la:Latin', 'pt:Portuguese', 'ru:Russian', 'sa:Sanskrit', 'es:Spanish', 'sw:Swahili', 'bo:Tibetan', 'ur:Urdu' ],
         // This is used for uploading by the autorecorder plugin.
         // TODO Get this to work with elfinder.
-        fileConnectorUrl : '/sakai-fck-connector/web/editor/filemanager/browser/default/connectors/jsp/connector' + collectionId + '?' + folder,
+        // TODO May be a problem after SAK-44872/COL-8663
+        fileConnectorUrl : '',
 
         // These are the general URLs for browsing generally and specifically for images/flash object.
         filebrowserBrowseUrl :      filebrowser.browseUrl,
