@@ -129,7 +129,8 @@ public class SkinnableLogin extends HttpServlet implements Login {
       String clientSecret = serverConfigurationService.getString("login.duo.skey");
       String apiHost = serverConfigurationService.getString("login.duo.endpoint");
       String serverUrl = serverConfigurationService.getString("serverUrl");
-      String redirectPath = serverConfigurationService.getString("login.duo.redirect");
+      // String redirectPath = serverConfigurationService.getString("login.duo.redirect");
+      String redirectPath = "/portal/xlogin";
       duoClient =
           new Client.Builder(clientId, clientSecret, apiHost, serverUrl + redirectPath).build();
     } catch (DuoException ex) {
