@@ -18,7 +18,8 @@
  */
 package org.sakaiproject.login.tool;
 
-import com.duosecurity.duoweb.DuoWeb;
+import com.duosecurity.Client;
+import com.duosecurity.exception.DuoException;
 import edu.umd.cs.findbugs.annotations.SuppressWarnings;
 import java.io.IOException;
 import java.io.PrintWriter;
@@ -103,6 +104,8 @@ public class SkinnableLogin extends HttpServlet implements Login {
 
   private String loginContext;
 
+  private Client duoClient;
+
   public void init(ServletConfig config) throws ServletException {
     super.init(config);
     loginContext = config.getInitParameter("login.context");
@@ -120,6 +123,18 @@ public class SkinnableLogin extends HttpServlet implements Login {
     userDirectoryService = (UserDirectoryService) ComponentManager.get(UserDirectoryService.class);
 
     securityService = (SecurityService) ComponentManager.get(SecurityService.class);
+
+    try {
+      String clientId = serverConfigurationService.getString("login.duo.ikey");
+      String clientSecret = serverConfigurationService.getString("login.duo.skey");
+      String apiHost = serverConfigurationService.getString("login.duo.endpoint");
+      String serverUrl = serverConfigurationService.getString("serverUrl");
+      String redirectPath = serverConfigurationService.getString("login.duo.redirect");
+      duoClient =
+          new Client.Builder(clientId, clientSecret, apiHost, serverUrl + redirectPath).build();
+    } catch (DuoException ex) {
+      log.error("Error while creating Duo client object", ex);
+    }
 
     log.info("init()");
   }
@@ -140,9 +155,8 @@ public class SkinnableLogin extends HttpServlet implements Login {
   }
 
   @SuppressWarnings(
-    value = "HRS_REQUEST_PARAMETER_TO_HTTP_HEADER",
-    justification = "Looks like the data is already URL encoded"
-  )
+      value = "HRS_REQUEST_PARAMETER_TO_HTTP_HEADER",
+      justification = "Looks like the data is already URL encoded")
   protected void doGet(HttpServletRequest req, HttpServletResponse res)
       throws ServletException, IOException {
     log.debug(
@@ -156,158 +170,193 @@ public class SkinnableLogin extends HttpServlet implements Login {
     // get my tool registration
     Tool tool = (Tool) req.getAttribute(Tool.TOOL);
 
-    // recognize what to do from the path
-    String option = req.getPathInfo();
-
-    // maybe we don't want to do the container this time
-    boolean skipContainer = true;
-    if ("true".equals(req.getParameter("containerLogin"))) {
-      // user has explicitly chosen sso container login from gateway or xlogin page
-      skipContainer = false;
-    }
-
-    // flag for whether we should show the auth choice page
-    boolean showAuthChoice = false;
-
-    // if missing, set it to "/login"
-    if ((option == null) || ("/".equals(option))) {
-      option = "/login";
-    }
-
-    // look for the extreme login (i.e. to skip container checks)
-    else if ("/xlogin".equals(option)) {
-      option = "/login";
-    }
-
-    // get the parts (the first will be "", second will be "login" or "logout")
-    String[] parts = option.split("/");
-
-    if (parts[1].equals("logout")) {
-
-      // if this is an impersonation, then reset the users old session and
-      if (isImpersonating()) {
-        UsageSession oldSession =
-            (UsageSession) session.getAttribute(UsageSessionService.USAGE_SESSION_KEY);
-        String impersonatingEid = session.getUserEid();
-        String userId = oldSession.getUserId();
-        String userEid = oldSession.getUserEid();
-        log.info("Exiting impersonation of " + impersonatingEid + " and returning to " + userEid);
-        ArrayList<String> saveAttributes = new ArrayList<>();
-        saveAttributes.add(UsageSessionService.USAGE_SESSION_KEY);
-        saveAttributes.add(UsageSessionService.SAKAI_CSRF_SESSION_ATTRIBUTE);
-        session.clearExcept(saveAttributes);
-
-        // login - set the user id and eid into session, and refresh this user's authz information
-        session.setUserId(userId);
-        session.setUserEid(userEid);
-        authzGroupService.refreshUser(userId);
-
+    if (req.getParameterMap().containsKey("state")
+        && req.getParameterMap().containsKey("duo_code")) {
+      LoginRenderContext rcontext = startPageContext("", req, res);
+      LoginCredentials credentials = (LoginCredentials) session.getAttribute("duo2FA_credentials");
+      session.removeAttribute("duo2FA_credentials");
+      try {
+        duoClient.healthCheck();
+      } catch (DuoException ex) {
+        log.error("2FA required, Duo health check failed", ex);
+        rcontext.put(ATTR_MSG, rb.getString("log.invalid.duoHealthCheckFailed"));
+        logFailedAttempt(credentials);
+        sendResponse(rcontext, res, "xlogin", null);
+      }
+      String state = req.getParameter("state");
+      String duoCode = req.getParameter("duo_code");
+      String userState = (String) session.getAttribute("duo2FA_state");
+      session.removeAttribute("duo2FA_state");
+      if (state.equals(userState)) {
         try {
-          res.sendRedirect(serverConfigurationService.getString("portalPath", "/portal"));
-          res.getWriter().close();
-        } catch (IOException e) {
-          log.error("failed to redirect after impersonating", e);
+          duoClient.exchangeAuthorizationCodeFor2FAResult(duoCode, credentials.getIdentifier());
+          // If no exception then duo login was successful
+          String returnUrl = (String) session.getAttribute(Tool.HELPER_DONE_URL);
+          credentials.setAllowSuperUserLogin(true);
+          processLogin(credentials, res, rcontext, session, tool, returnUrl);
+        } catch (DuoException ex) {
+          log.error("2FA required, Duo login failed", ex);
+          rcontext.put(ATTR_MSG, rb.getString("log.invalid"));
+          logFailedAttempt(credentials);
+          sendResponse(rcontext, res, "xlogin", null);
         }
+      }
+    } else {
+      // recognize what to do from the path
+      String option = req.getPathInfo();
 
-        return;
+      // maybe we don't want to do the container this time
+      boolean skipContainer = true;
+      if ("true".equals(req.getParameter("containerLogin"))) {
+        // user has explicitly chosen sso container login from gateway or xlogin page
+        skipContainer = false;
       }
 
-      // get the session info complete needs, since the logout will invalidate and clear the session
-      String containerLogoutUrl =
-          serverConfigurationService.getString("login.container.logout.url", null);
-      String containerLogout = getServletConfig().getInitParameter("container-logout");
-      if (containerLogoutUrl != null
-          && session.getAttribute(ATTR_CONTAINER_SUCCESS) != null
-          && containerLogout != null) {
-        res.sendRedirect(res.encodeRedirectURL(containerLogout));
-      } else {
-        String returnUrl = (String) session.getAttribute(Tool.HELPER_DONE_URL);
-        // logout the user
-        UsageSessionService.logout();
-        complete(returnUrl, null, tool, res);
+      // flag for whether we should show the auth choice page
+      boolean showAuthChoice = false;
+
+      // if missing, set it to "/login"
+      if ((option == null) || ("/".equals(option))) {
+        option = "/login";
       }
-      return;
-    }
 
-    // SAK-29092 if an auth is specified in the URL, skip any other checks and go straight to it
-    String authPreferred = req.getParameter("auth");
-    log.debug("authPreferred: " + authPreferred);
+      // look for the extreme login (i.e. to skip container checks)
+      else if ("/xlogin".equals(option)) {
+        option = "/login";
+      }
 
-    if (StringUtils.equalsIgnoreCase(authPreferred, AuthChoices.XLOGIN.toString())) {
-      log.debug("Going straight to xlogin");
-      skipContainer = true;
-    }
+      // get the parts (the first will be "", second will be "login" or "logout")
+      String[] parts = option.split("/");
 
-    // see if we need to check container
-    boolean checkContainer = serverConfigurationService.getBoolean("container.login", false);
-    if (checkContainer && !skipContainer) {
-      // if we have not checked the container yet, check it now
-      if (session.getAttribute(ATTR_CONTAINER_CHECKED) == null) {
-        // save our return path
-        session.setAttribute(ATTR_RETURN_URL, Web.returnUrl(req, null));
+      if (parts[1].equals("logout")) {
 
-        String containerCheckPath = this.getServletConfig().getInitParameter("container");
-        String containerCheckUrl = RequestFilter.serverUrl(req) + containerCheckPath;
+        // if this is an impersonation, then reset the users old session and
+        if (isImpersonating()) {
+          UsageSession oldSession =
+              (UsageSession) session.getAttribute(UsageSessionService.USAGE_SESSION_KEY);
+          String impersonatingEid = session.getUserEid();
+          String userId = oldSession.getUserId();
+          String userEid = oldSession.getUserEid();
+          log.info("Exiting impersonation of " + impersonatingEid + " and returning to " + userEid);
+          ArrayList<String> saveAttributes = new ArrayList<>();
+          saveAttributes.add(UsageSessionService.USAGE_SESSION_KEY);
+          saveAttributes.add(UsageSessionService.SAKAI_CSRF_SESSION_ATTRIBUTE);
+          session.clearExcept(saveAttributes);
 
-        // support query parms in url for container auth
-        String queryString = req.getQueryString();
-        if (queryString != null) containerCheckUrl = containerCheckUrl + "?" + queryString;
+          // login - set the user id and eid into session, and refresh this user's authz information
+          session.setUserId(userId);
+          session.setUserEid(userEid);
+          authzGroupService.refreshUser(userId);
 
-        /*
-         * FindBugs: HRS_REQUEST_PARAMETER_TO_HTTP_HEADER Looks like the
-         * data is already URL encoded. Had to @SuppressWarnings
-         * the entire method.
-         */
+          try {
+            res.sendRedirect(serverConfigurationService.getString("portalPath", "/portal"));
+            res.getWriter().close();
+          } catch (IOException e) {
+            log.error("failed to redirect after impersonating", e);
+          }
 
-        // SAK-21498 choice page for selecting auth sources
-        showAuthChoice = serverConfigurationService.getBoolean("login.auth.choice", false);
-        URL helperUrl = null;
-        // /portal/relogin doesn't explicitly set a HELPER_DONE_URL so we can't be sure it's there.
-        if (session.getAttribute(Tool.HELPER_DONE_URL) != null) {
-          helperUrl = new URL((String) session.getAttribute(Tool.HELPER_DONE_URL));
-        }
-        String helperPath = helperUrl == null ? null : helperUrl.getPath();
-
-        if (StringUtils.equalsIgnoreCase(authPreferred, AuthChoices.CONTAINER.toString())) {
-          log.debug("Going straight to container login");
-          showAuthChoice = false;
+          return;
         }
 
-        if (showAuthChoice
-            && !(StringUtils.isEmpty(helperPath)
-                || helperPath.equals("/portal")
-                || helperPath.equals("/portal/"))) {
-          String xloginUrl = serverConfigurationService.getPortalUrl() + "/xlogin";
-
-          // Present the choice template
-          LoginRenderContext rcontext = startChoiceContext("", req, res);
-          rcontext.put("containerLoginUrl", containerCheckUrl);
-          rcontext.put("xloginUrl", xloginUrl);
-
-          sendResponse(rcontext, res, "choice", null);
-
+        // get the session info complete needs, since the logout will invalidate and clear the
+        // session
+        String containerLogoutUrl =
+            serverConfigurationService.getString("login.container.logout.url", null);
+        String containerLogout = getServletConfig().getInitParameter("container-logout");
+        if (containerLogoutUrl != null
+            && session.getAttribute(ATTR_CONTAINER_SUCCESS) != null
+            && containerLogout != null) {
+          res.sendRedirect(res.encodeRedirectURL(containerLogout));
         } else {
-          // go straight to container check
-          res.sendRedirect(res.encodeRedirectURL(containerCheckUrl));
+          String returnUrl = (String) session.getAttribute(Tool.HELPER_DONE_URL);
+          // logout the user
+          UsageSessionService.logout();
+          complete(returnUrl, null, tool, res);
         }
         return;
       }
+
+      // SAK-29092 if an auth is specified in the URL, skip any other checks and go straight to it
+      String authPreferred = req.getParameter("auth");
+      log.debug("authPreferred: " + authPreferred);
+
+      if (StringUtils.equalsIgnoreCase(authPreferred, AuthChoices.XLOGIN.toString())) {
+        log.debug("Going straight to xlogin");
+        skipContainer = true;
+      }
+
+      // see if we need to check container
+      boolean checkContainer = serverConfigurationService.getBoolean("container.login", false);
+      if (checkContainer && !skipContainer) {
+        // if we have not checked the container yet, check it now
+        if (session.getAttribute(ATTR_CONTAINER_CHECKED) == null) {
+          // save our return path
+          session.setAttribute(ATTR_RETURN_URL, Web.returnUrl(req, null));
+
+          String containerCheckPath = this.getServletConfig().getInitParameter("container");
+          String containerCheckUrl = RequestFilter.serverUrl(req) + containerCheckPath;
+
+          // support query parms in url for container auth
+          String queryString = req.getQueryString();
+          if (queryString != null) containerCheckUrl = containerCheckUrl + "?" + queryString;
+
+          /*
+           * FindBugs: HRS_REQUEST_PARAMETER_TO_HTTP_HEADER Looks like the
+           * data is already URL encoded. Had to @SuppressWarnings
+           * the entire method.
+           */
+
+          // SAK-21498 choice page for selecting auth sources
+          showAuthChoice = serverConfigurationService.getBoolean("login.auth.choice", false);
+          URL helperUrl = null;
+          // /portal/relogin doesn't explicitly set a HELPER_DONE_URL so we can't be sure it's
+          // there.
+          if (session.getAttribute(Tool.HELPER_DONE_URL) != null) {
+            helperUrl = new URL((String) session.getAttribute(Tool.HELPER_DONE_URL));
+          }
+          String helperPath = helperUrl == null ? null : helperUrl.getPath();
+
+          if (StringUtils.equalsIgnoreCase(authPreferred, AuthChoices.CONTAINER.toString())) {
+            log.debug("Going straight to container login");
+            showAuthChoice = false;
+          }
+
+          if (showAuthChoice
+              && !(StringUtils.isEmpty(helperPath)
+                  || helperPath.equals("/portal")
+                  || helperPath.equals("/portal/"))) {
+            String xloginUrl = serverConfigurationService.getPortalUrl() + "/xlogin";
+
+            // Present the choice template
+            LoginRenderContext rcontext = startChoiceContext("", req, res);
+            rcontext.put("containerLoginUrl", containerCheckUrl);
+            rcontext.put("xloginUrl", xloginUrl);
+
+            sendResponse(rcontext, res, "choice", null);
+
+          } else {
+            // go straight to container check
+            res.sendRedirect(res.encodeRedirectURL(containerCheckUrl));
+          }
+          return;
+        }
+      }
+
+      String portalUrl = (String) session.getAttribute(Tool.HELPER_DONE_URL);
+
+      // Present the xlogin template
+      LoginRenderContext rcontext = startPageContext("", req, res);
+
+      // Decide whether or not to put up the Cancel
+      String actualPortal = serverConfigurationService.getPortalUrl();
+      if (portalUrl != null
+          && portalUrl.indexOf("/site/") < 1
+          && portalUrl.startsWith(actualPortal)) {
+        rcontext.put("doCancel", Boolean.TRUE);
+      }
+
+      sendResponse(rcontext, res, "xlogin", null);
     }
-
-    String portalUrl = (String) session.getAttribute(Tool.HELPER_DONE_URL);
-
-    // Present the xlogin template
-    LoginRenderContext rcontext = startPageContext("", req, res);
-
-    // Decide whether or not to put up the Cancel
-    String actualPortal = serverConfigurationService.getPortalUrl();
-    if (portalUrl != null
-        && portalUrl.indexOf("/site/") < 1
-        && portalUrl.startsWith(actualPortal)) {
-      rcontext.put("doCancel", Boolean.TRUE);
-    }
-
-    sendResponse(rcontext, res, "xlogin", null);
   }
 
   /**
@@ -335,13 +384,6 @@ public class SkinnableLogin extends HttpServlet implements Login {
     // Determine if the user canceled this request
     String cancel = req.getParameter("cancel");
 
-    // Duo 2FA parameters
-    String duo_ikey = serverConfigurationService.getString("login.duo.ikey");
-    String duo_skey = serverConfigurationService.getString("login.duo.skey");
-    String duo_akey = serverConfigurationService.getString("login.duo.akey");
-    String duo_endpoint = serverConfigurationService.getString("login.duo.endpoint");
-    String duo_response = req.getParameter("sig_response");
-
     String returnUrl = (String) session.getAttribute(Tool.HELPER_DONE_URL);
 
     // cancel
@@ -357,25 +399,6 @@ public class SkinnableLogin extends HttpServlet implements Login {
 
       // TODO: send to the cancel URL, cleanup session
       complete(returnUrl, session, tool, res);
-    }
-
-    // Duo 2FA
-    else if (duo_response != null) {
-      LoginCredentials credentials = (LoginCredentials) session.getAttribute("duo2FA_credentials");
-      session.removeAttribute("duo2FA_credentials");
-      try {
-        if (DuoWeb.verifyResponse(duo_ikey, duo_skey, duo_akey, duo_response)
-            .equals(credentials.getIdentifier())) {
-          credentials.setAllowSuperUserLogin(true);
-          processLogin(credentials, res, rcontext, session, tool, returnUrl);
-        } else {
-          throw new LoginException();
-        }
-      } catch (Exception e) {
-        rcontext.put(ATTR_MSG, rb.getString("log.invalid"));
-        logFailedAttempt(credentials);
-        sendResponse(rcontext, res, "xlogin", null);
-      }
     }
 
     // submit
@@ -401,13 +424,26 @@ public class SkinnableLogin extends HttpServlet implements Login {
         User authUser = userDirectoryService.authenticate(credEid, credPw, true);
         if (authUser != null) {
           log.debug("2FA required, primary authentication succeeded");
+          try {
+            duoClient.healthCheck();
+          } catch (DuoException ex) {
+            log.error("2FA required, Duo health check failed", ex);
+            rcontext.put(ATTR_MSG, rb.getString("log.invalid.duoHealthCheckFailed"));
+            logFailedAttempt(credentials);
+            sendResponse(rcontext, res, "xlogin", null);
+          }
           session.setAttribute("duo2FA_credentials", credentials);
-          rcontext.put("duo2FA", true);
-          rcontext.put(
-              "duo2FA_request",
-              DuoWeb.signRequest(duo_ikey, duo_skey, duo_akey, authUser.getEid()));
-          rcontext.put("duo2FA_host", duo_endpoint);
-          sendResponse(rcontext, res, "xlogin", null);
+          String state = duoClient.generateState();
+          session.setAttribute("duo2FA_state", state);
+          try {
+            String authUrl = duoClient.createAuthUrl(authUser.getEid(), state);
+            res.sendRedirect(authUrl);
+          } catch (DuoException ex) {
+            log.error("2FA required, Duo auth url creation failed", ex);
+            rcontext.put(ATTR_MSG, rb.getString("log.invalid.duoAuthUrlFailed"));
+            logFailedAttempt(credentials);
+            sendResponse(rcontext, res, "xlogin", null);
+          }
         } else {
           log.debug("2FA required, primary authentication failed");
           rcontext.put(ATTR_MSG, rb.getString("log.invalid"));

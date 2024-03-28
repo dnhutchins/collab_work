@@ -18,36 +18,16 @@
         		<div class="alertMessage" role="alert">${notify}</div>
         	#end
     		<fieldset>
-		 #if (${duo2FA})
-
-		  <script type="text/javascript" src="/library/js/Duo-Web-v2.js"></script>
-		  <script>
-		    Duo.init({
-		 	'host': '${duo2FA_host}',
-			'sig_request': '${duo2FA_request}',
-			'post_action': '${action}'
-		    });
-		  </script>
-		  <iframe id="duo_iframe" frameborder="0"></iframe>
-		  <style>
-		    #duo_iframe {
-			width: 100%;
-			min-width: 355px;
-			max-width: 620px;
-			height: 355px;
-		    }
-		  </style>
-		 #else
-                  #if ("true" == ${escapeToContainerLogin})
-   				<div>
-   					<h3>${loginEnterpriseWording} users</h3>
-   					<a href="${containerLoginLink}">Log in with ${loginSSOWording} (click here)</a>
-   				</div>
-   				<div>
-   					<h3>Guest users</h3>
-   					<span>&nbsp;</span>
-   				</div>
-   			#end
+                #if ("true" == ${escapeToContainerLogin})
+   				    <div>
+   				    	<h3>${loginEnterpriseWording} users</h3>
+   					    <a href="${containerLoginLink}">Log in with ${loginSSOWording} (click here)</a>
+   				    </div>
+   				    <div>
+       					<h3>Guest users</h3>
+       					<span>&nbsp;</span>
+       				</div>
+       			#end
     			<label for="eid">${loginEidWording}</label>
     			<input name="eid" id="eid" value="${eid}" type="text" autocomplete="username" size="15"/>
     			<label for="pw">${loginPwWording}</label>
@@ -68,7 +48,6 @@
     					<a href="${passwordResetUrl}">${passwordResetWording}</a>
     				</p>
     			#end
-		    #end
     		</fieldset>
     	</form>
     	#set ( $d = "$")
