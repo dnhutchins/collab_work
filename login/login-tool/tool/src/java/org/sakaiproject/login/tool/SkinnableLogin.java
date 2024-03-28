@@ -155,8 +155,9 @@ public class SkinnableLogin extends HttpServlet implements Login {
   }
 
   @SuppressWarnings(
-      value = "HRS_REQUEST_PARAMETER_TO_HTTP_HEADER",
-      justification = "Looks like the data is already URL encoded")
+    value = "HRS_REQUEST_PARAMETER_TO_HTTP_HEADER",
+    justification = "Looks like the data is already URL encoded"
+  )
   protected void doGet(HttpServletRequest req, HttpServletResponse res)
       throws ServletException, IOException {
     log.debug(
