@@ -20,10 +20,12 @@ while ($p=<P>) {
         ($p1,$p2) = split(/=/,$p,2);
 
         if ($p1 =~ /^url\@javax\.sql\.BaseDataSource/) {
+                # strip protocol and querystring off
                 $p2 =~ s/^jdbc:mysql:\/\///;
-                $p2 =~ s/3306\///;
                 $p2 =~ s/\?.*$//;
-                ($dbhost,$db) = split(/:/,$p2,2);
+                # remaining string is <dbhost>:<dbport>/<database>
+                ($dbhp,$db) = split(/\//,$p2,2);
+                ($dbhost,$dbport) = split(/:/,$dbhp,2);
                 $items++; $items++; next;
         }
 
@@ -47,6 +49,7 @@ $DB = $db;
 $DBUSER = $dbuser;
 $DBPASS = $dbpass;
 $DBHOST = $dbhost;
+$DBPORT = $dbport;
 
 #----------------------------------------------------------------------------
 # Validate Arguments
@@ -127,7 +130,7 @@ sub getCourses() {
 	"inner join CM_ACADEMIC_SESSION_T SESS on (M.ACADEMIC_SESSION = SESS.ACADEMIC_SESSION_ID) " .
 	"inner join CM_ENROLLMENT_T EN on (EN.ENROLLMENT_SET = ES.ENROLLMENT_SET_ID) where SESS.TITLE=? ".
 	"group by SESS.TITLE, ES.ENTERPRISE_ID";
-    my $dbh = DBI->connect("DBI:mysql:$DB;host=$DBHOST",$DBUSER,$DBPASS, { RaiseError => 1 } );
+    my $dbh = DBI->connect("DBI:mysql:$DB;host=$DBHOST;port=$DBPORT",$DBUSER,$DBPASS, { RaiseError => 1 } );
     
     my $sth = $dbh->prepare($sql);
     $sth->execute(@_);
@@ -252,7 +255,7 @@ sub getData() {
 	exit 1;
     }
     
-    my $dbh = DBI->connect("DBI:mysql:$DB;host=$DBHOST",$DBUSER,$DBPASS, { RaiseError => 1 } );
+    my $dbh = DBI->connect("DBI:mysql:$DB;host=$DBHOST;port=$DBPORT",$DBUSER,$DBPASS, { RaiseError => 1 } );
     my $sth = $dbh->prepare($sql);
     $sth->execute(@sqlargs);
     my $result = $sth->fetchall_arrayref({});
