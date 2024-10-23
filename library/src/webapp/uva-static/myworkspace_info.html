@@ -4,45 +4,12 @@
 <title>My Workspace Information</title>
 <link href="/library/skin/tool_base.css" type="text/css" rel="stylesheet" media="all">
 <link href="/library/skin/morpheus-default/tool.css" type="text/css" rel="stylesheet" media="all">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/vue/2.5.16/vue.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/vue-resource/1.5.0/vue-resource.min.js"></script>
 </head>
 
 <body>
 
-<h4>Create Your Own Collaboration and Course Sites </h4>
-
-<p>Members of the UVA community may create new <em>collaboration</em> and <em>course</em> sites as follows:</p>
-
-<ol>
-  <li>Select <strong>Site Builder</strong> in the <strong>Home</strong> tool menu.</li>
-  <li>Follow the prompts on each screen to complete site setup.</li>
-</ol>
-
-<p>For further guidelines and help, please refer to <a href="https://uvacollab.screenstepslive.com/s/help/m/gettingstarted/l/1149088-how-do-i-create-a-course-site-using-the-quick-guide" target="_blank"><strong>Help</strong>(opens new window)</a> documentation, or contact <a href="mailto:collab-support@virginia.edu">collab-support@virginia.edu</a>.</p>
-
-
-<div id="usage-stats" v-if="stats" style="border: 1.0px solid rgb(204,204,204); background-color: rgb(240,240,240); padding:5px; margin-right: 10px;">
-<h4>UVACollab Usage Stats</h4>
-<ul>
-  <li>Number of collaboration sites: <b>{{ stats.sites.collaboration.count | formatnumber }}</b> </li>
-  <li>Number of course sites: <b>{{ stats.sites.course.count | formatnumber }}</b>
-    <ul>
-      <li v-for="term in stats.sites.course.terms" v-bind:style="term.active ? 'font-weight: bold;' : ''">{{ term.name }}: {{ term.count | formatnumber }}</li>
-    </ul>
-  </li>
-  <li>Number of users: <b>{{ stats.users | formatnumber }}</b></li>
-</ul>
-<i style="font-size: 12px;">Last updated on {{ stats.updated }}</i>
-</div>
-
-<script type="text/javascript">
-  Vue.filter("formatnumber", function (value) { return value.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ","); });
-  new Vue({
-        el: '#usage-stats',
-        data: { stats: null },
-        mounted: function() { this.$http.get('/access/content/public/usage-stats.json').then(response => { this.stats = response.body }) }
-  });
-</script>
+<h4>Retirement Announcement</h4>
+<p><strong>UVACollab retires 12/31/25</strong></p>
+<p>UVACollab will be retired on <strong>December 31, 2025</strong>. Course and collaboration sites and their associated content will not be accessible after that time. If you have any materials you wish to retain, <a href="https://collab-help.its.virginia.edu/m/gettingstarted/l/1664665-uvacollab-transition-checklist" target="_blank">review the guides in the UVACollab help portal</a> or <a href="mailto:collab-retirement@virginia.edu">contact the UVACollab retirement team for assistance</a>.</p>
 
 </body></html>
